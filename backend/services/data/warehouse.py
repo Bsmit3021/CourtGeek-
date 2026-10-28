@@ -42,6 +42,14 @@ Schema
 * `odds_snapshots(game_id, provider, captured_at, ...)` — append-only
 * `prediction_snapshots(fixture_uid, generated_at, model_version, ...)`
 * `schema_version(version, applied_at)`
+
+CourtGeek player observations — present in the same file so there is one
+schema, but read by no forecast path:
+
+* `courtgeek_athletes(provider, athlete_id, guid, display_name, …)`
+* `courtgeek_player_games(game_id, provider, athlete_id, team_id, …, pts,
+   reb, ast, minutes, source_hash, observed_at, fetched_at)` — statistics
+  are nullable so an unpublished value stays distinct from a published zero
 """
 
 from __future__ import annotations
@@ -66,7 +74,10 @@ WAREHOUSE_PATH = (
 # v1: teams/games/scheduled_games/elo_ratings/odds_snapshots.
 # v2: prediction_snapshots (append-only forecast provenance).
 # v3: playoff_series (the bracket layer's resolved ties).
-SCHEMA_VERSION = 3
+# v4: courtgeek_athletes/courtgeek_player_games — player observations for the
+#     research surfaces. Read by no forecast path; see the comment above their
+#     DDL and `test_courtgeek_schema.py::TestModelIsolation`.
+SCHEMA_VERSION = 4
 
 # Season type ids, ESPN's own. Kept as integers because that is what the
 # scoreboard payload carries; named here so no call site writes a bare 2.
@@ -241,7 +252,83 @@ _DDL_STATEMENTS: Tuple[str, ...] = (
     "CREATE INDEX IF NOT EXISTS idx_sched_date ON scheduled_games(date_utc)",
     "CREATE INDEX IF NOT EXISTS idx_sched_season ON scheduled_games(season, season_type)",
     "CREATE INDEX IF NOT EXISTS idx_elo_date ON elo_ratings(date)",
+    """
+    -- CourtGeek player observations.
+    --
+    -- Separate from `games` and prefixed, because these rows are NOT model
+    -- input. Nothing under services/prediction or services/ratings may read
+    -- them; `test_courtgeek_schema.py::TestModelIsolation` asserts it, which
+    -- is the only thing that actually holds the line — the prefix is a
+    -- convention, the test is the enforcement.
+    --
+    -- Identity is the provider's, not ours. `(provider, athlete_id)` mirrors
+    -- `AthleteIdentity` in `src/lib/athleteIdentity.ts`, so the same pair
+    -- names a player on both sides. ESPN publishes `guid` alongside `id`;
+    -- both are recorded because which one survives a trade is not yet known.
+    CREATE TABLE IF NOT EXISTS courtgeek_athletes (
+        provider TEXT NOT NULL,
+        athlete_id TEXT NOT NULL,
+        guid TEXT,
+        display_name TEXT NOT NULL,
+        short_name TEXT,
+        first_seen_utc TEXT NOT NULL,
+        last_seen_utc TEXT NOT NULL,
+        PRIMARY KEY (provider, athlete_id)
+    )
+    """,
+    """
+    -- One observed player line in one game.
+    --
+    -- **Every statistic is nullable and that is the point.** NULL means the
+    -- provider published no value; 0 means it published a zero. A DNP has
+    -- `did_not_play = 1` and NULL statistics — ESPN sends `stats: []` for
+    -- those, so a parser that pads the array to the label count would invent
+    -- a line of zeros for a player who never left the bench.
+    --
+    -- `game_id` deliberately carries NO foreign key to `games`. `games` is
+    -- results-only, and a live box score is observed while the game is still
+    -- in `scheduled_games`; an FK here would reject exactly the rows FR-07
+    -- needs. The game's own identity is denormalised instead, so a player
+    -- query never has to guess which table its parent lives in.
+    --
+    -- `source_hash` is over the provider's athlete entry as received. A
+    -- re-ingest whose hash matches is a no-op; one that differs is a
+    -- correction, and the row records when it was seen rather than silently
+    -- replacing history.
+    CREATE TABLE IF NOT EXISTS courtgeek_player_games (
+        game_id TEXT NOT NULL,
+        provider TEXT NOT NULL,
+        athlete_id TEXT NOT NULL,
+        team_id INTEGER NOT NULL REFERENCES teams(team_id),
+        opponent_team_id INTEGER REFERENCES teams(team_id),
+        date_utc TEXT NOT NULL,
+        season INTEGER NOT NULL,
+        season_type INTEGER NOT NULL,
+        did_not_play INTEGER NOT NULL DEFAULT 0
+            CHECK (did_not_play IN (0, 1)),
+        dnp_reason TEXT,
+        starter INTEGER CHECK (starter IS NULL OR starter IN (0, 1)),
+        ejected INTEGER CHECK (ejected IS NULL OR ejected IN (0, 1)),
+        minutes REAL,
+        pts REAL,
+        reb REAL,
+        ast REAL,
+        source TEXT NOT NULL,
+        source_hash TEXT NOT NULL,
+        observed_at TEXT NOT NULL,
+        fetched_at TEXT NOT NULL,
+        PRIMARY KEY (provider, athlete_id, game_id),
+        FOREIGN KEY (provider, athlete_id)
+            REFERENCES courtgeek_athletes(provider, athlete_id)
+    )
+    """,
     "CREATE INDEX IF NOT EXISTS idx_series_season ON playoff_series(season, competition_id)",
+    # The two read patterns R0 actually has: a player's last N games, and a
+    # player's history against one opponent. Neither is servable from the
+    # existing index set.
+    "CREATE INDEX IF NOT EXISTS idx_cg_player_date ON courtgeek_player_games(provider, athlete_id, date_utc)",
+    "CREATE INDEX IF NOT EXISTS idx_cg_player_opponent ON courtgeek_player_games(provider, athlete_id, opponent_team_id, date_utc)",
+    "CREATE INDEX IF NOT EXISTS idx_cg_game ON courtgeek_player_games(game_id)",
 )
 
 

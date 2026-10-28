@@ -1,0 +1,2140 @@
+{
+ "_fixture": {
+  "source": "https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=231028020",
+  "captured_at": "2026-10-27T20:08:43-0400",
+  "note": "2004 regular-season game \u2014 oldest era with full player coverage. Short (pre-401) game-id format.",
+  "pruning": "Unmodified sub-objects `header` and `boxscore.players` copied verbatim from the response. No field was edited; everything else was dropped to keep the fixture small."
+ },
+ "header": {
+  "id": "231028020",
+  "uid": "s:40~l:46~e:231028020",
+  "season": {
+   "year": 2004,
+   "current": false,
+   "type": 2
+  },
+  "timeValid": true,
+  "competitions": [
+   {
+    "id": "231028020",
+    "uid": "s:40~l:46~e:231028020~c:231028020",
+    "date": "2003-10-29T00:00Z",
+    "neutralSite": false,
+    "conferenceCompetition": false,
+    "boxscoreAvailable": true,
+    "commentaryAvailable": false,
+    "liveAvailable": false,
+    "shotChartAvailable": false,
+    "timeoutsAvailable": true,
+    "possessionArrowAvailable": false,
+    "onWatchESPN": false,
+    "recent": false,
+    "wallclockAvailable": false,
+    "boxscoreSource": "basic",
+    "playByPlaySource": "none",
+    "competitors": [
+     {
+      "id": "20",
+      "uid": "s:40~l:46~t:20",
+      "order": 0,
+      "homeAway": "home",
+      "winner": true,
+      "team": {
+       "id": "20",
+       "guid": "ca1685ed-b799-53e4-7924-e58ea6eb8f3a",
+       "uid": "s:40~l:46~t:20",
+       "location": "Philadelphia",
+       "name": "76ers",
+       "abbreviation": "PHI",
+       "displayName": "Philadelphia 76ers",
+       "color": "000000",
+       "alternateColor": "e01234",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
+         "width": 500,
+         "height": 500,
+         "alt": "",
+         "rel": [
+          "full",
+          "default"
+         ],
+         "lastUpdated": "2024-06-25T21:17Z"
+        },
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/phi.png",
+         "width": 500,
+         "height": 500,
+         "alt": "",
+         "rel": [
+          "full",
+          "dark"
+         ],
+         "lastUpdated": "2024-06-25T21:13Z"
+        },
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/phi.png",
+         "width": 500,
+         "height": 500,
+         "alt": "",
+         "rel": [
+          "full",
+          "scoreboard"
+         ],
+         "lastUpdated": "2024-06-25T21:18Z"
+        },
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/phi.png",
+         "width": 500,
+         "height": 500,
+         "alt": "",
+         "rel": [
+          "full",
+          "scoreboard",
+          "dark"
+         ],
+         "lastUpdated": "2024-06-25T21:14Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/ca1685ed-b799-53e4-7924-e58ea6eb8f3a/logos/primary_logo_on_white_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "primary_logo_on_white_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/ca1685ed-b799-53e4-7924-e58ea6eb8f3a/logos/primary_logo_on_black_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "primary_logo_on_black_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/ca1685ed-b799-53e4-7924-e58ea6eb8f3a/logos/primary_logo_on_primary_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "primary_logo_on_primary_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/ca1685ed-b799-53e4-7924-e58ea6eb8f3a/logos/primary_logo_on_secondary_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "primary_logo_on_secondary_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/ca1685ed-b799-53e4-7924-e58ea6eb8f3a/logos/primary_logo_black.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "primary_logo_black"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/ca1685ed-b799-53e4-7924-e58ea6eb8f3a/logos/primary_logo_white.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "primary_logo_white"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/ca1685ed-b799-53e4-7924-e58ea6eb8f3a/logos/secondary_logo_on_white_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "secondary_logo_on_white_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/ca1685ed-b799-53e4-7924-e58ea6eb8f3a/logos/secondary_logo_on_black_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "secondary_logo_on_black_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/ca1685ed-b799-53e4-7924-e58ea6eb8f3a/logos/secondary_logo_on_primary_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "secondary_logo_on_primary_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/ca1685ed-b799-53e4-7924-e58ea6eb8f3a/logos/secondary_logo_on_secondary_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "secondary_logo_on_secondary_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/ca1685ed-b799-53e4-7924-e58ea6eb8f3a/logos/secondary_logo_black.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "secondary_logo_black"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/ca1685ed-b799-53e4-7924-e58ea6eb8f3a/logos/secondary_logo_white.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "secondary_logo_white"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        }
+       ],
+       "links": [
+        {
+         "rel": [
+          "clubhouse",
+          "desktop",
+          "team"
+         ],
+         "href": "https://www.espn.com/nba/team/_/name/phi/philadelphia-76ers",
+         "text": "Clubhouse"
+        }
+       ]
+      },
+      "score": "89",
+      "linescores": [
+       {
+        "displayValue": "24"
+       },
+       {
+        "displayValue": "20"
+       },
+       {
+        "displayValue": "21"
+       },
+       {
+        "displayValue": "24"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "1-0",
+        "displayValue": "1-0"
+       },
+       {
+        "type": "home",
+        "summary": "1-0",
+        "displayValue": "1-0"
+       },
+       {
+        "type": "vsconf",
+        "summary": "1-0",
+        "displayValue": "1-0"
+       }
+      ],
+      "possession": false
+     },
+     {
+      "id": "14",
+      "uid": "s:40~l:46~t:14",
+      "order": 1,
+      "homeAway": "away",
+      "winner": false,
+      "team": {
+       "id": "14",
+       "guid": "81e3212c-30ef-9b1b-5edb-453b13ff265a",
+       "uid": "s:40~l:46~t:14",
+       "location": "Miami",
+       "name": "Heat",
+       "abbreviation": "MIA",
+       "displayName": "Miami Heat",
+       "color": "000000",
+       "alternateColor": "000000",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nba/500/mia.png",
+         "width": 500,
+         "height": 500,
+         "alt": "",
+         "rel": [
+          "full",
+          "default"
+         ],
+         "lastUpdated": "2024-06-25T21:17Z"
+        },
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/mia.png",
+         "width": 500,
+         "height": 500,
+         "alt": "",
+         "rel": [
+          "full",
+          "dark"
+         ],
+         "lastUpdated": "2024-06-25T21:13Z"
+        },
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/mia.png",
+         "width": 500,
+         "height": 500,
+         "alt": "",
+         "rel": [
+          "full",
+          "scoreboard"
+         ],
+         "lastUpdated": "2024-06-25T21:18Z"
+        },
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/mia.png",
+         "width": 500,
+         "height": 500,
+         "alt": "",
+         "rel": [
+          "full",
+          "scoreboard",
+          "dark"
+         ],
+         "lastUpdated": "2024-06-25T21:14Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/81e3212c-30ef-9b1b-5edb-453b13ff265a/logos/primary_logo_on_white_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "primary_logo_on_white_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/81e3212c-30ef-9b1b-5edb-453b13ff265a/logos/primary_logo_on_black_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "primary_logo_on_black_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/81e3212c-30ef-9b1b-5edb-453b13ff265a/logos/primary_logo_on_primary_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "primary_logo_on_primary_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/81e3212c-30ef-9b1b-5edb-453b13ff265a/logos/primary_logo_on_secondary_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "primary_logo_on_secondary_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/81e3212c-30ef-9b1b-5edb-453b13ff265a/logos/primary_logo_black.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "primary_logo_black"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/81e3212c-30ef-9b1b-5edb-453b13ff265a/logos/primary_logo_white.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "primary_logo_white"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/81e3212c-30ef-9b1b-5edb-453b13ff265a/logos/secondary_logo_on_white_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "secondary_logo_on_white_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/81e3212c-30ef-9b1b-5edb-453b13ff265a/logos/secondary_logo_on_black_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "secondary_logo_on_black_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/81e3212c-30ef-9b1b-5edb-453b13ff265a/logos/secondary_logo_on_primary_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "secondary_logo_on_primary_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/81e3212c-30ef-9b1b-5edb-453b13ff265a/logos/secondary_logo_on_secondary_color.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "secondary_logo_on_secondary_color"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/81e3212c-30ef-9b1b-5edb-453b13ff265a/logos/secondary_logo_black.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "secondary_logo_black"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        },
+        {
+         "href": "https://a.espncdn.com/guid/81e3212c-30ef-9b1b-5edb-453b13ff265a/logos/secondary_logo_white.png",
+         "width": 4096,
+         "height": 4096,
+         "alt": "",
+         "rel": [
+          "full",
+          "secondary_logo_white"
+         ],
+         "lastUpdated": "2026-07-22T20:23Z"
+        }
+       ],
+       "links": [
+        {
+         "rel": [
+          "clubhouse",
+          "desktop",
+          "team"
+         ],
+         "href": "https://www.espn.com/nba/team/_/name/mia/miami-heat",
+         "text": "Clubhouse"
+        }
+       ]
+      },
+      "score": "74",
+      "linescores": [
+       {
+        "displayValue": "19"
+       },
+       {
+        "displayValue": "20"
+       },
+       {
+        "displayValue": "23"
+       },
+       {
+        "displayValue": "12"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "0-1",
+        "displayValue": "0-1"
+       },
+       {
+        "type": "road",
+        "summary": "0-1",
+        "displayValue": "0-1"
+       },
+       {
+        "type": "vsconf",
+        "summary": "0-1",
+        "displayValue": "0-1"
+       }
+      ],
+      "possession": false
+     }
+    ],
+    "status": {
+     "type": {
+      "id": "3",
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true,
+      "description": "Final",
+      "detail": "Final",
+      "shortDetail": "Final"
+     }
+    },
+    "broadcasts": [
+     {
+      "type": {
+       "id": "1",
+       "shortName": "TV"
+      },
+      "market": {
+       "id": "1",
+       "type": "National"
+      },
+      "media": {
+       "shortName": "CSN"
+      },
+      "lang": "en",
+      "region": "us",
+      "isNational": true
+     }
+    ],
+    "series": [
+     {
+      "type": "season",
+      "title": "Regular Season Series",
+      "description": "Regular Season Series",
+      "summary": "PHI leads series 1-0",
+      "completed": false,
+      "totalCompetitions": 4,
+      "competitors": [
+       {
+        "id": "20",
+        "uid": "s:40~l:46~t:20",
+        "wins": 1,
+        "ties": 0,
+        "team": {
+         "$ref": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2004/teams/20?lang=en&region=us"
+        }
+       },
+       {
+        "id": "14",
+        "uid": "s:40~l:46~t:14",
+        "wins": 0,
+        "ties": 0,
+        "team": {
+         "$ref": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2004/teams/14?lang=en&region=us"
+        }
+       }
+      ],
+      "events": [
+       {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/events/231028020?lang=en&region=us",
+        "id": "231028020"
+       },
+       {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/events/231205014?lang=en&region=us",
+        "id": "231205014"
+       },
+       {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/events/231217020?lang=en&region=us",
+        "id": "231217020"
+       },
+       {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/events/240320014?lang=en&region=us",
+        "id": "240320014"
+       }
+      ],
+      "startDate": "2003-10-29T00:00Z"
+     }
+    ],
+    "boxscoreMinutes": false
+   }
+  ],
+  "links": [
+   {
+    "rel": [
+     "summary",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/nba/game/_/gameId/231028020/heat-76ers",
+    "text": "Gamecast",
+    "shortText": "Summary",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "boxscore",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/nba/boxscore/_/gameId/231028020",
+    "text": "Box Score",
+    "shortText": "Box Score",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "teamstats",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/nba/matchup?gameId=231028020",
+    "text": "Team Stats",
+    "shortText": "Team Stats",
+    "isExternal": false,
+    "isPremium": false
+   }
+  ],
+  "week": 1,
+  "league": {
+   "id": "46",
+   "uid": "s:40~l:46",
+   "name": "National Basketball Association",
+   "abbreviation": "NBA",
+   "shortName": "NBA",
+   "slug": "nba",
+   "isTournament": false,
+   "links": [
+    {
+     "rel": [
+      "index",
+      "desktop",
+      "league"
+     ],
+     "href": "https://www.espn.com/nba/",
+     "text": "Index"
+    },
+    {
+     "rel": [
+      "index",
+      "sportscenter",
+      "app",
+      "league"
+     ],
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46",
+     "text": "Index"
+    },
+    {
+     "rel": [
+      "schedule",
+      "desktop",
+      "league"
+     ],
+     "href": "https://www.espn.com/nba/schedule",
+     "text": "Schedule"
+    },
+    {
+     "rel": [
+      "schedule",
+      "sportscenter",
+      "app",
+      "league"
+     ],
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46&section=scores",
+     "text": "Schedule"
+    },
+    {
+     "rel": [
+      "standings",
+      "desktop",
+      "league"
+     ],
+     "href": "https://www.espn.com/nba/standings",
+     "text": "Standings"
+    },
+    {
+     "rel": [
+      "standings",
+      "sportscenter",
+      "app",
+      "league"
+     ],
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46&section=standings",
+     "text": "Standings"
+    },
+    {
+     "rel": [
+      "rankings",
+      "desktop",
+      "league"
+     ],
+     "href": "https://www.espn.com/nba/rankings",
+     "text": "Rankings"
+    },
+    {
+     "rel": [
+      "rankings",
+      "sportscenter",
+      "app",
+      "league"
+     ],
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46&section=rankings",
+     "text": "Rankings"
+    },
+    {
+     "rel": [
+      "scores",
+      "desktop",
+      "league"
+     ],
+     "href": "https://www.espn.com/nba/scoreboard",
+     "text": "Scores"
+    },
+    {
+     "rel": [
+      "scores",
+      "sportscenter",
+      "app",
+      "league"
+     ],
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46&section=scores",
+     "text": "Scores"
+    },
+    {
+     "rel": [
+      "stats",
+      "desktop",
+      "league"
+     ],
+     "href": "https://www.espn.com/nba/stats",
+     "text": "Stats"
+    },
+    {
+     "rel": [
+      "stats",
+      "sportscenter",
+      "app",
+      "league"
+     ],
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46&section=stats",
+     "text": "Stats"
+    },
+    {
+     "rel": [
+      "teams",
+      "desktop",
+      "league"
+     ],
+     "href": "https://www.espn.com/nba/teams",
+     "text": "Teams"
+    },
+    {
+     "rel": [
+      "athletes",
+      "desktop",
+      "league"
+     ],
+     "href": "https://www.espn.com/nba/players",
+     "text": "Players"
+    },
+    {
+     "rel": [
+      "injuries",
+      "desktop",
+      "league"
+     ],
+     "href": "https://www.espn.com/nba/injuries",
+     "text": "Injuries"
+    },
+    {
+     "rel": [
+      "odds",
+      "desktop",
+      "league"
+     ],
+     "href": "https://www.espn.com/nba/odds",
+     "text": "Odds"
+    },
+    {
+     "rel": [
+      "odds",
+      "sportscenter",
+      "app",
+      "league"
+     ],
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46&section=odds",
+     "text": "Odds"
+    },
+    {
+     "rel": [
+      "playoff-bracket",
+      "desktop",
+      "league"
+     ],
+     "href": "https://www.espn.com/nba/playoff-bracket",
+     "text": "Bracket"
+    },
+    {
+     "rel": [
+      "playoff-bracket",
+      "sportscenter",
+      "app",
+      "league"
+     ],
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46&section=bracket",
+     "text": "Bracket"
+    }
+   ],
+   "logos": [
+    {
+     "href": "https://a.espncdn.com/i/teamlogos/leagues/500/nba.png",
+     "rel": [
+      "full",
+      "default"
+     ]
+    },
+    {
+     "href": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500-dark/nba.png&w=500&h=500&transparent=true",
+     "rel": [
+      "full",
+      "dark"
+     ]
+    }
+   ]
+  }
+ },
+ "boxscore": {
+  "players": [
+   {
+    "team": {
+     "id": "14",
+     "uid": "s:40~l:46~t:14",
+     "slug": "miami-heat",
+     "location": "Miami",
+     "name": "Heat",
+     "abbreviation": "MIA",
+     "displayName": "Miami Heat",
+     "shortDisplayName": "Heat",
+     "color": "000000",
+     "alternateColor": "000000",
+     "logo": "https://a.espncdn.com/i/teamlogos/nba/500/mia.png"
+    },
+    "statistics": [
+     {
+      "names": [
+       "MIN",
+       "PTS",
+       "FG",
+       "3PT",
+       "FT",
+       "REB",
+       "AST",
+       "TO",
+       "STL",
+       "BLK",
+       "OREB",
+       "DREB",
+       "PF",
+       "+/-"
+      ],
+      "keys": [
+       "minutes",
+       "points",
+       "fieldGoalsMade-fieldGoalsAttempted",
+       "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+       "freeThrowsMade-freeThrowsAttempted",
+       "rebounds",
+       "assists",
+       "turnovers",
+       "steals",
+       "blocks",
+       "offensiveRebounds",
+       "defensiveRebounds",
+       "fouls",
+       "plusMinus"
+      ],
+      "labels": [
+       "MIN",
+       "PTS",
+       "FG",
+       "3PT",
+       "FT",
+       "REB",
+       "AST",
+       "TO",
+       "STL",
+       "BLK",
+       "OREB",
+       "DREB",
+       "PF",
+       "+/-"
+      ],
+      "descriptions": [
+       "Minutes",
+       "Points",
+       "Field Goals Made/Attempted",
+       "3-Point Field Goals Made/Attempted",
+       "Free Throws Made/Attempted",
+       "Rebounds",
+       "Assists",
+       "Turnovers",
+       "Steals",
+       "Blocks",
+       "Offensive Rebounds",
+       "Defensive Rebounds",
+       "Personal Fouls",
+       "Teams net points while player is on the court."
+      ],
+      "athletes": [
+       {
+        "active": false,
+        "athlete": {
+         "id": "280",
+         "uid": "s:40~l:46~a:280",
+         "guid": "ec262734-aeb6-ac47-9241-cb3e3dd0d09d",
+         "displayName": "Brian Grant",
+         "shortName": "B. Grant",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/280/brian-grant",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Power Forward",
+          "displayName": "Power Forward",
+          "abbreviation": "PF"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "29",
+         "13",
+         "4-5",
+         "0-0",
+         "5-6",
+         "7",
+         "0",
+         "5",
+         "0",
+         "0",
+         "2",
+         "5",
+         "3",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "617",
+         "uid": "s:40~l:46~a:617",
+         "guid": "c9294b4a-9d8d-134b-363c-38614c6fe0cb",
+         "displayName": "Lamar Odom",
+         "shortName": "L. Odom",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/617/lamar-odom",
+           "text": "Player Card"
+          }
+         ],
+         "headshot": {
+          "href": "https://a.espncdn.com/i/headshots/nba/players/full/617.png",
+          "alt": "Lamar Odom"
+         },
+         "position": {
+          "name": "Power Forward",
+          "displayName": "Power Forward",
+          "abbreviation": "PF"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "8",
+         "0",
+         "0-0",
+         "0-0",
+         "0-0",
+         "2",
+         "1",
+         "1",
+         "0",
+         "0",
+         "0",
+         "2",
+         "0",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "2184",
+         "uid": "s:40~l:46~a:2184",
+         "guid": "cf71b775-6197-4141-5c2e-921ea60d009d",
+         "displayName": "Udonis Haslem",
+         "shortName": "U. Haslem",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/2184/udonis-haslem",
+           "text": "Player Card"
+          }
+         ],
+         "headshot": {
+          "href": "https://a.espncdn.com/i/headshots/nba/players/full/2184.png",
+          "alt": "Udonis Haslem"
+         },
+         "position": {
+          "name": "Power Forward",
+          "displayName": "Power Forward",
+          "abbreviation": "PF"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "26",
+         "2",
+         "1-5",
+         "0-0",
+         "0-0",
+         "8",
+         "1",
+         "1",
+         "1",
+         "1",
+         "2",
+         "6",
+         "4",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "402",
+         "uid": "s:40~l:46~a:402",
+         "guid": "e0518684-7565-365d-7ae5-2f080fb1028a",
+         "displayName": "Eddie Jones",
+         "shortName": "E. Jones",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/402/eddie-jones",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Shooting Guard",
+          "displayName": "Shooting Guard",
+          "abbreviation": "SG"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "39",
+         "15",
+         "5-15",
+         "1-5",
+         "4-4",
+         "8",
+         "0",
+         "1",
+         "0",
+         "0",
+         "2",
+         "6",
+         "3",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "1987",
+         "uid": "s:40~l:46~a:1987",
+         "guid": "e555367f-c657-8096-8816-a75ac1c9d6b2",
+         "displayName": "Dwyane Wade",
+         "shortName": "D. Wade",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/1987/dwyane-wade",
+           "text": "Player Card"
+          }
+         ],
+         "headshot": {
+          "href": "https://a.espncdn.com/i/headshots/nba/players/full/1987.png",
+          "alt": "Dwyane Wade"
+         },
+         "position": {
+          "name": "Guard",
+          "displayName": "Guard",
+          "abbreviation": "G"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "41",
+         "18",
+         "8-18",
+         "0-1",
+         "2-3",
+         "4",
+         "4",
+         "5",
+         "0",
+         "0",
+         "1",
+         "3",
+         "3",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "10",
+         "uid": "s:40~l:46~a:10",
+         "guid": "1b853ae5-1652-b1ae-52b0-fbebb16da2ef",
+         "displayName": "Malik Allen",
+         "shortName": "M. Allen",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/10/malik-allen",
+           "text": "Player Card"
+          }
+         ],
+         "headshot": {
+          "href": "https://a.espncdn.com/i/headshots/nba/players/full/10.png",
+          "alt": "Malik Allen"
+         },
+         "position": {
+          "name": "Power Forward",
+          "displayName": "Power Forward",
+          "abbreviation": "PF"
+         }
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "22",
+         "5",
+         "2-7",
+         "0-0",
+         "1-1",
+         "4",
+         "0",
+         "1",
+         "1",
+         "0",
+         "2",
+         "2",
+         "2",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "882",
+         "uid": "s:40~l:46~a:882",
+         "guid": "fc7416c8-c9fd-c164-d108-5d5636410182",
+         "displayName": "Samaki Walker",
+         "shortName": "S. Walker",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/882/samaki-walker",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Power Forward",
+          "displayName": "Power Forward",
+          "abbreviation": "PF"
+         }
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "9",
+         "6",
+         "3-4",
+         "0-0",
+         "0-0",
+         "3",
+         "0",
+         "1",
+         "0",
+         "0",
+         "1",
+         "2",
+         "0",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "884",
+         "uid": "s:40~l:46~a:884",
+         "guid": "daf9f448-d3a6-bf67-2e67-e08cf17670c7",
+         "displayName": "John Wallace",
+         "shortName": "J. Wallace",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/884/john-wallace",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Small Forward",
+          "displayName": "Small Forward",
+          "abbreviation": "SF"
+         }
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "28",
+         "9",
+         "4-9",
+         "0-0",
+         "1-1",
+         "4",
+         "5",
+         "3",
+         "0",
+         "1",
+         "0",
+         "4",
+         "2",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "1029",
+         "uid": "s:40~l:46~a:1029",
+         "guid": "a487e554-e8c7-16f7-f433-5c2db5299d33",
+         "displayName": "Loren Woods",
+         "shortName": "L. Woods",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/1029/loren-woods",
+           "text": "Player Card"
+          }
+         ],
+         "headshot": {
+          "href": "https://a.espncdn.com/i/headshots/nba/players/full/1029.png",
+          "alt": "Loren Woods"
+         },
+         "position": {
+          "name": "Center",
+          "displayName": "Center",
+          "abbreviation": "C"
+         }
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "9",
+         "0",
+         "0-2",
+         "0-0",
+         "0-0",
+         "2",
+         "0",
+         "1",
+         "0",
+         "0",
+         "2",
+         "0",
+         "1",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "11",
+         "uid": "s:40~l:46~a:11",
+         "guid": "cc988e98-6520-fd65-9f78-6954e75154a3",
+         "displayName": "Rafer Alston",
+         "shortName": "R. Alston",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/11/rafer-alston",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Point Guard",
+          "displayName": "Point Guard",
+          "abbreviation": "PG"
+         }
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "24",
+         "6",
+         "2-6",
+         "1-2",
+         "1-2",
+         "2",
+         "5",
+         "0",
+         "1",
+         "0",
+         "0",
+         "2",
+         "4",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "159",
+         "uid": "s:40~l:46~a:159",
+         "guid": "30f6b78e-5638-61cf-8450-92721a562436",
+         "displayName": "Bimbo Coles",
+         "shortName": "B. Coles",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/159/bimbo-coles",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Point Guard",
+          "displayName": "Point Guard",
+          "abbreviation": "PG"
+         }
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "5",
+         "0",
+         "0-0",
+         "0-0",
+         "0-0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "1991",
+         "uid": "s:40~l:46~a:1991",
+         "guid": "d977f154-f905-018f-2671-0260210e28d4",
+         "displayName": "Jerome Beasley",
+         "shortName": "J. Beasley",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/1991/jerome-beasley",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Power Forward",
+          "displayName": "Power Forward",
+          "abbreviation": "PF"
+         }
+        },
+        "starter": false,
+        "didNotPlay": true,
+        "ejected": false,
+        "stats": []
+       }
+      ],
+      "totals": [
+       "",
+       "74",
+       "29-71",
+       "2-8",
+       "14-17",
+       "44",
+       "16",
+       "0",
+       "3",
+       "2",
+       "12",
+       "32",
+       "22",
+       ""
+      ]
+     }
+    ],
+    "displayOrder": 1
+   },
+   {
+    "team": {
+     "id": "20",
+     "uid": "s:40~l:46~t:20",
+     "slug": "philadelphia-76ers",
+     "location": "Philadelphia",
+     "name": "76ers",
+     "abbreviation": "PHI",
+     "displayName": "Philadelphia 76ers",
+     "shortDisplayName": "76ers",
+     "color": "000000",
+     "alternateColor": "e01234",
+     "logo": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png"
+    },
+    "statistics": [
+     {
+      "names": [
+       "MIN",
+       "PTS",
+       "FG",
+       "3PT",
+       "FT",
+       "REB",
+       "AST",
+       "TO",
+       "STL",
+       "BLK",
+       "OREB",
+       "DREB",
+       "PF",
+       "+/-"
+      ],
+      "keys": [
+       "minutes",
+       "points",
+       "fieldGoalsMade-fieldGoalsAttempted",
+       "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+       "freeThrowsMade-freeThrowsAttempted",
+       "rebounds",
+       "assists",
+       "turnovers",
+       "steals",
+       "blocks",
+       "offensiveRebounds",
+       "defensiveRebounds",
+       "fouls",
+       "plusMinus"
+      ],
+      "labels": [
+       "MIN",
+       "PTS",
+       "FG",
+       "3PT",
+       "FT",
+       "REB",
+       "AST",
+       "TO",
+       "STL",
+       "BLK",
+       "OREB",
+       "DREB",
+       "PF",
+       "+/-"
+      ],
+      "descriptions": [
+       "Minutes",
+       "Points",
+       "Field Goals Made/Attempted",
+       "3-Point Field Goals Made/Attempted",
+       "Free Throws Made/Attempted",
+       "Rebounds",
+       "Assists",
+       "Turnovers",
+       "Steals",
+       "Blocks",
+       "Offensive Rebounds",
+       "Defensive Rebounds",
+       "Personal Fouls",
+       "Teams net points while player is on the court."
+      ],
+      "athletes": [
+       {
+        "active": false,
+        "athlete": {
+         "id": "156",
+         "uid": "s:40~l:46~a:156",
+         "guid": "4afa5e88-03c6-fdae-2630-c4cfe7b233d5",
+         "displayName": "Derrick Coleman",
+         "shortName": "D. Coleman",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/156/derrick-coleman",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Power Forward",
+          "displayName": "Power Forward",
+          "abbreviation": "PF"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "31",
+         "10",
+         "3-8",
+         "1-2",
+         "3-5",
+         "5",
+         "1",
+         "0",
+         "1",
+         "1",
+         "1",
+         "4",
+         "4",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "849",
+         "uid": "s:40~l:46~a:849",
+         "guid": "71c25de1-58c3-b099-a204-1fc2d43100d4",
+         "displayName": "Kenny Thomas",
+         "shortName": "K. Thomas",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/849/kenny-thomas",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Power Forward",
+          "displayName": "Power Forward",
+          "abbreviation": "PF"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "30",
+         "15",
+         "6-10",
+         "0-0",
+         "3-8",
+         "7",
+         "1",
+         "1",
+         "1",
+         "1",
+         "3",
+         "4",
+         "1",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "1726",
+         "uid": "s:40~l:46~a:1726",
+         "guid": "bafc99d1-6a92-1a9e-5ba7-b44c48e8a3b2",
+         "displayName": "John Salmons",
+         "shortName": "J. Salmons",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/1726/john-salmons",
+           "text": "Player Card"
+          }
+         ],
+         "headshot": {
+          "href": "https://a.espncdn.com/i/headshots/nba/players/full/1726.png",
+          "alt": "John Salmons"
+         },
+         "position": {
+          "name": "Small Forward",
+          "displayName": "Small Forward",
+          "abbreviation": "SF"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "28",
+         "10",
+         "4-6",
+         "1-2",
+         "1-3",
+         "5",
+         "4",
+         "2",
+         "2",
+         "0",
+         "1",
+         "4",
+         "1",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "796",
+         "uid": "s:40~l:46~a:796",
+         "guid": "07bcaea9-775f-047d-07bc-7f575b48e017",
+         "displayName": "Eric Snow",
+         "shortName": "E. Snow",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/796/eric-snow",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Point Guard",
+          "displayName": "Point Guard",
+          "abbreviation": "PG"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "31",
+         "1",
+         "0-5",
+         "0-1",
+         "1-2",
+         "4",
+         "6",
+         "1",
+         "1",
+         "0",
+         "2",
+         "2",
+         "2",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "366",
+         "uid": "s:40~l:46~a:366",
+         "guid": "ca1d1609-ab9a-6cd1-283a-6aac291ca192",
+         "displayName": "Allen Iverson",
+         "shortName": "A. Iverson",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/366/allen-iverson",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Shooting Guard",
+          "displayName": "Shooting Guard",
+          "abbreviation": "SG"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "45",
+         "26",
+         "9-25",
+         "3-11",
+         "5-8",
+         "5",
+         "11",
+         "3",
+         "5",
+         "0",
+         "1",
+         "4",
+         "2",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "377",
+         "uid": "s:40~l:46~a:377",
+         "guid": "353ba057-7227-6d06-4776-5f8721f8b252",
+         "displayName": "Marc Jackson",
+         "shortName": "M. Jackson",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/377/marc-jackson",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Power Forward",
+          "displayName": "Power Forward",
+          "abbreviation": "PF"
+         }
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "23",
+         "7",
+         "3-7",
+         "0-0",
+         "1-1",
+         "4",
+         "1",
+         "0",
+         "0",
+         "1",
+         "1",
+         "3",
+         "1",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "991",
+         "uid": "s:40~l:46~a:991",
+         "guid": "a3f73edf-41ab-c01c-1c22-b43c30046c08",
+         "displayName": "Samuel Dalembert",
+         "shortName": "S. Dalembert",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/991/samuel-dalembert",
+           "text": "Player Card"
+          }
+         ],
+         "headshot": {
+          "href": "https://a.espncdn.com/i/headshots/nba/players/full/991.png",
+          "alt": "Samuel Dalembert"
+         },
+         "position": {
+          "name": "Center",
+          "displayName": "Center",
+          "abbreviation": "C"
+         }
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "1",
+         "0",
+         "0-0",
+         "0-0",
+         "0-0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "1039",
+         "uid": "s:40~l:46~a:1039",
+         "guid": "2b8f1020-7a74-f220-6300-80341b8a70ac",
+         "displayName": "Amal McCaskill",
+         "shortName": "A. McCaskill",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/1039/amal-mccaskill",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Center",
+          "displayName": "Center",
+          "abbreviation": "C"
+         }
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "11",
+         "2",
+         "1-1",
+         "0-0",
+         "0-1",
+         "4",
+         "0",
+         "0",
+         "1",
+         "0",
+         "3",
+         "1",
+         "0",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "539",
+         "uid": "s:40~l:46~a:539",
+         "guid": "008c1372-7595-c462-ea89-a3433895b436",
+         "displayName": "Aaron McKie",
+         "shortName": "A. McKie",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/539/aaron-mckie",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Shooting Guard",
+          "displayName": "Shooting Guard",
+          "abbreviation": "SG"
+         }
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "24",
+         "10",
+         "3-7",
+         "2-2",
+         "2-2",
+         "4",
+         "1",
+         "1",
+         "1",
+         "0",
+         "0",
+         "4",
+         "3",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "2004",
+         "uid": "s:40~l:46~a:2004",
+         "guid": "37b37c00-4b51-8a2e-2344-0408bb8b30f6",
+         "displayName": "Willie Green",
+         "shortName": "W. Green",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/2004/willie-green",
+           "text": "Player Card"
+          }
+         ],
+         "headshot": {
+          "href": "https://a.espncdn.com/i/headshots/nba/players/full/2004.png",
+          "alt": "Willie Green"
+         },
+         "position": {
+          "name": "Shooting Guard",
+          "displayName": "Shooting Guard",
+          "abbreviation": "SG"
+         }
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "13",
+         "8",
+         "4-4",
+         "0-0",
+         "0-0",
+         "1",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "1",
+         "3",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "2011",
+         "uid": "s:40~l:46~a:2011",
+         "guid": "2fe5c94c-8cf1-d9bc-0648-aeec431cb35d",
+         "displayName": "Kyle Korver",
+         "shortName": "K. Korver",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/2011/kyle-korver",
+           "text": "Player Card"
+          }
+         ],
+         "headshot": {
+          "href": "https://a.espncdn.com/i/headshots/nba/players/full/2011.png",
+          "alt": "Kyle Korver"
+         },
+         "position": {
+          "name": "Guard",
+          "displayName": "Guard",
+          "abbreviation": "G"
+         }
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "ejected": false,
+        "stats": [
+         "3",
+         "0",
+         "0-2",
+         "0-2",
+         "0-0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "2",
+         "0"
+        ]
+       },
+       {
+        "active": false,
+        "athlete": {
+         "id": "717",
+         "uid": "s:40~l:46~a:717",
+         "guid": "6fa40f7e-59f7-5be0-b6fc-d78f58903815",
+         "displayName": "Glenn Robinson",
+         "shortName": "G. Robinson",
+         "links": [
+          {
+           "rel": [
+            "playercard",
+            "desktop",
+            "athlete"
+           ],
+           "href": "https://www.espn.com/nba/player/_/id/717/glenn-robinson",
+           "text": "Player Card"
+          }
+         ],
+         "position": {
+          "name": "Small Forward",
+          "displayName": "Small Forward",
+          "abbreviation": "SF"
+         }
+        },
+        "starter": false,
+        "didNotPlay": true,
+        "ejected": false,
+        "stats": []
+       }
+      ],
+      "totals": [
+       "",
+       "89",
+       "33-75",
+       "7-20",
+       "16-30",
+       "39",
+       "25",
+       "0",
+       "12",
+       "3",
+       "12",
+       "27",
+       "19",
+       ""
+      ]
+     }
+    ],
+    "displayOrder": 2
+   }
+  ]
+ }
+}
