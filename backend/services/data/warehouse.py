@@ -55,6 +55,7 @@ schema, but read by no forecast path:
 from __future__ import annotations
 
 import logging
+import os
 import sqlite3
 import threading
 from contextlib import contextmanager
@@ -67,8 +68,13 @@ from backend.services.forecast.history import utc
 
 logger = logging.getLogger(__name__)
 
-WAREHOUSE_PATH = (
-    Path(__file__).resolve().parent.parent.parent / "data" / "warehouse.sqlite"
+# The default is unchanged and is what every workflow uses. `HARDWOOD_WAREHOUSE`
+# points a local shell at another file — a CourtGeek development copy, say —
+# without touching the committed default. Unset in CI and in the daily job,
+# so production reads exactly what it always did.
+WAREHOUSE_PATH = Path(
+    os.environ.get("HARDWOOD_WAREHOUSE")
+    or Path(__file__).resolve().parent.parent.parent / "data" / "warehouse.sqlite"
 )
 
 # v1: teams/games/scheduled_games/elo_ratings/odds_snapshots.
@@ -77,7 +83,12 @@ WAREHOUSE_PATH = (
 # v4: courtgeek_athletes/courtgeek_player_games — player observations for the
 #     research surfaces. Read by no forecast path; see the comment above their
 #     DDL and `test_courtgeek_schema.py::TestModelIsolation`.
-SCHEMA_VERSION = 4
+# v5: courtgeek_player_game_corrections — the superseded observation, kept
+#     when a re-ingest finds a different source hash.
+# v6: courtgeek_player_games.source_line_count — how many storable lines the
+#     provider published for the game, so completeness is a fact the row
+#     carries rather than a guess from how many rows happen to be present.
+SCHEMA_VERSION = 6
 
 # Season type ids, ESPN's own. Kept as integers because that is what the
 # scoreboard payload carries; named here so no call site writes a bare 2.
@@ -328,7 +339,72 @@ _DDL_STATEMENTS: Tuple[str, ...] = (
     # existing index set.
     "CREATE INDEX IF NOT EXISTS idx_cg_player_date ON courtgeek_player_games(provider, athlete_id, date_utc)",
     "CREATE INDEX IF NOT EXISTS idx_cg_player_opponent ON courtgeek_player_games(provider, athlete_id, opponent_team_id, date_utc)",
+    """
+    -- Superseded player observations. Append-only.
+    --
+    -- Written only when a re-ingest produces a different `source_hash` for
+    -- a line already stored. A first observation is NOT copied here —
+    -- `courtgeek_player_games` already holds it, and duplicating every
+    -- initial row would double the table to record nothing. The full
+    -- history of a line is therefore its correction rows in `revision`
+    -- order, followed by the live row in `courtgeek_player_games`.
+    --
+    -- The key is `(provider, athlete_id, game_id, revision)`, a counter per
+    -- line rather than a timestamp. Two corrections detected inside the
+    -- same clock tick would collide on a timestamp key; a counter cannot,
+    -- and it also gives the versions an unambiguous order.
+    --
+    -- Every column except the last three is the prior row exactly as it
+    -- was persisted, `source_hash` and its local timestamps included, so
+    -- the superseded observation can be read back without reference to
+    -- the row that replaced it.
+    CREATE TABLE IF NOT EXISTS courtgeek_player_game_corrections (
+        game_id TEXT NOT NULL,
+        provider TEXT NOT NULL,
+        athlete_id TEXT NOT NULL,
+        revision INTEGER NOT NULL,
+        team_id INTEGER NOT NULL,
+        opponent_team_id INTEGER,
+        date_utc TEXT NOT NULL,
+        season INTEGER NOT NULL,
+        season_type INTEGER NOT NULL,
+        did_not_play INTEGER NOT NULL,
+        dnp_reason TEXT,
+        starter INTEGER,
+        ejected INTEGER,
+        minutes REAL,
+        pts REAL,
+        reb REAL,
+        ast REAL,
+        source TEXT NOT NULL,
+        source_hash TEXT NOT NULL,
+        observed_at TEXT NOT NULL,
+        fetched_at TEXT NOT NULL,
+        -- The hash that replaced `source_hash`, so a correction can be
+        -- followed forwards without re-deriving it.
+        superseded_by_hash TEXT NOT NULL,
+        -- `HASH_VERSION` in force when this correction was recorded. It
+        -- describes `superseded_by_hash`; the archived `source_hash` was
+        -- produced by whichever version wrote it, which the v4 row does
+        -- not record.
+        hash_version INTEGER NOT NULL,
+        -- When the correction was detected here. A local clock, like
+        -- `observed_at`: ESPN publishes no per-observation timestamp.
+        detected_at TEXT NOT NULL,
+        PRIMARY KEY (provider, athlete_id, game_id, revision)
+    )
+    """,
     "CREATE INDEX IF NOT EXISTS idx_cg_game ON courtgeek_player_games(game_id)",
+    "CREATE INDEX IF NOT EXISTS idx_cg_corrections_game "
+    "ON courtgeek_player_game_corrections(game_id)",
+)
+
+
+# Columns added to a table that already exists. `CREATE TABLE IF NOT EXISTS`
+# cannot widen one, so an addition goes here and is applied only when absent.
+# Every entry must be nullable: an existing row has no value for it.
+_COLUMN_ADDITIONS: Tuple[Tuple[str, str, str], ...] = (
+    ("courtgeek_player_games", "source_line_count", "INTEGER"),
 )
 
 
@@ -494,6 +570,12 @@ class Warehouse:
         with self.transaction() as conn:
             for stmt in _DDL_STATEMENTS:
                 conn.execute(stmt)
+            for table, column, decl in _COLUMN_ADDITIONS:
+                existing = {
+                    r["name"] for r in conn.execute(f"PRAGMA table_info({table})")
+                }
+                if existing and column not in existing:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")
             row = conn.execute(
                 "SELECT MAX(version) AS v FROM schema_version"
             ).fetchone()

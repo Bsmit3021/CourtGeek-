@@ -15,7 +15,8 @@ import pytest
 
 from backend.services.data.warehouse import SCHEMA_VERSION, Warehouse
 
-CG_TABLES = ("courtgeek_athletes", "courtgeek_player_games")
+CG_TABLES = ("courtgeek_athletes", "courtgeek_player_games",
+             "courtgeek_player_game_corrections")
 
 # Everything that computes or feeds a forecast. A new module here is a
 # deliberate addition, not something to discover by accident.
@@ -103,11 +104,11 @@ class TestMigration:
         }
         assert set(CG_TABLES) <= names
 
-    def test_version_is_four(self, warehouse):
-        assert SCHEMA_VERSION == 4
+    def test_version_matches_the_constant(self, warehouse):
+        assert SCHEMA_VERSION == 6
         assert warehouse.conn.execute(
             "SELECT MAX(version) FROM schema_version"
-        ).fetchone()[0] == 4
+        ).fetchone()[0] == SCHEMA_VERSION
 
     def test_repeatable(self, warehouse):
         """Re-migrating is a no-op, and does not stack version rows forever."""
@@ -165,6 +166,105 @@ class TestMigration:
         }
         assert after == before, "an existing table definition changed"
         assert old.conn.execute("SELECT COUNT(*) FROM games").fetchone()[0] == games_before
+
+
+class TestUpgradePaths:
+    """v5 must land on the databases that actually exist: the restored v3
+    warehouse, and a v4 one written before corrections existed."""
+
+    RESTORED = Path(__file__).resolve().parents[1] / "data/warehouse.sqlite"
+
+    def _v4(self, path) -> Warehouse:
+        """A v4 database, built by taking the current one back to it."""
+        wh = Warehouse(path)
+        wh.migrate()
+        with wh.transaction() as conn:
+            conn.execute("DROP TABLE courtgeek_player_game_corrections")
+            conn.execute("ALTER TABLE courtgeek_player_games "
+                         "DROP COLUMN source_line_count")
+            conn.execute("DELETE FROM schema_version")
+            conn.execute("INSERT INTO schema_version (version, applied_at) "
+                         "VALUES (4, '2026-10-27T00:00:00+00:00')")
+        wh.close()
+        return Warehouse(path)
+
+    def test_upgrade_from_v4(self, tmp_path):
+        wh = self._v4(tmp_path / "v4.sqlite")
+        assert wh.conn.execute(
+            "SELECT MAX(version) FROM schema_version").fetchone()[0] == 4
+        assert "source_line_count" not in self._columns(wh)
+        assert wh.migrate() == SCHEMA_VERSION
+        assert wh.conn.execute(
+            "SELECT COUNT(*) FROM courtgeek_player_game_corrections").fetchone()[0] == 0
+        assert "source_line_count" in self._columns(wh)
+        assert wh.conn.execute(
+            "SELECT MAX(version) FROM schema_version").fetchone()[0] == SCHEMA_VERSION
+
+    def _columns(self, wh) -> set:
+        return {r["name"] for r in wh.conn.execute(
+            "PRAGMA table_info(courtgeek_player_games)")}
+
+    def test_the_added_column_is_nullable_for_existing_rows(self, tmp_path):
+        """An ALTER on a populated table must not need a value per row."""
+        wh = self._v4(tmp_path / "v4.sqlite")
+        _team(wh); _athlete(wh); _line(wh)
+        wh.migrate()
+        assert wh.conn.execute(
+            "SELECT source_line_count FROM courtgeek_player_games").fetchone()[0] is None
+
+    def test_column_addition_is_repeatable(self, tmp_path):
+        wh = Warehouse(tmp_path / "x.sqlite")
+        wh.migrate(); wh.migrate(); wh.migrate()
+        cols = [r["name"] for r in wh.conn.execute(
+            "PRAGMA table_info(courtgeek_player_games)")]
+        assert cols.count("source_line_count") == 1
+
+    def test_upgrade_from_v4_keeps_existing_player_rows(self, tmp_path):
+        """The new column appears; every value already there is untouched."""
+        wh = self._v4(tmp_path / "v4.sqlite")
+        _team(wh)
+        _athlete(wh)
+        _line(wh)
+        shared = ", ".join(sorted(self._columns(wh)))
+        before = [tuple(r) for r in wh.conn.execute(
+            f"SELECT {shared} FROM courtgeek_player_games")]
+        wh.migrate()
+        after = [tuple(r) for r in wh.conn.execute(
+            f"SELECT {shared} FROM courtgeek_player_games")]
+        assert after == before
+
+    @pytest.mark.skipif(not RESTORED.exists(),
+                        reason="restored warehouse not present")
+    def test_upgrade_from_the_restored_warehouse_copy(self, tmp_path):
+        """Runs against a COPY. The original is never migrated here."""
+        import shutil
+        copy = tmp_path / "restored.sqlite"
+        shutil.copy(self.RESTORED, copy)
+        original_bytes = self.RESTORED.read_bytes()
+
+        wh = Warehouse(copy)
+        start = wh.conn.execute(
+            "SELECT MAX(version) FROM schema_version").fetchone()[0]
+        counts = {t: wh.conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+                  for t in ("games", "teams", "odds_snapshots",
+                            "prediction_snapshots")}
+        definitions = {r["name"]: r["sql"] for r in wh.conn.execute(
+            "SELECT name, sql FROM sqlite_master WHERE type='table'")}
+
+        assert wh.migrate() == SCHEMA_VERSION
+        wh.migrate()  # repeatable
+
+        assert start < SCHEMA_VERSION
+        assert wh.conn.execute(
+            "SELECT MAX(version) FROM schema_version").fetchone()[0] == SCHEMA_VERSION
+        assert {t: wh.conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+                for t in counts} == counts
+        after = {r["name"]: r["sql"] for r in wh.conn.execute(
+            "SELECT name, sql FROM sqlite_master WHERE type='table'")}
+        assert all(after[n] == sql for n, sql in definitions.items())
+        assert set(CG_TABLES) <= set(after)
+        assert wh.conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        assert self.RESTORED.read_bytes() == original_bytes, "original was modified"
 
 
 class TestNullability:

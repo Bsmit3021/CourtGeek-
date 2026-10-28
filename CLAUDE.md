@@ -538,6 +538,8 @@ would compare our 200th state to ESPN's 240th play and look perfectly fine.
 ### Backend (`backend/`)
 
 - **`services/data/`** — `warehouse.py` (SQLite, gitignored), `espn_loader.py`. Team identity is ESPN's integer id; there is **no fuzzy resolver** and there does not need to be.
+- **`services/data/player_box.py`** — CourtGeek's ESPN player box-score parser. Pure; no network, no database, no clock. It is the *second* parser over these bytes — `src/lib/espn.ts` renders the same block — so it joins on ESPN's semantic `keys` (`points`, `rebounds`), never on `names` or array position, and it is cross-checked against the TypeScript output over the recorded fixtures. A DNP is asserted only on `didNotPlay`: an empty `stats` array is what a game with no player coverage looks like, and `active: false` appears on players who plainly played.
+- **`services/data/player_ingest.py`** — the transactional writer. Resolves ESPN team ids through `teams.espn_id`, refuses rather than inventing a franchise, writes only completed games, and archives a superseded row to `courtgeek_player_game_corrections` when a re-ingest changes its `source_hash`.
 - **`services/espn/`** — `client.py`. Host is `site.web.api.espn.com`, **never** `site.api` (Akamai answers datacentre IPs with 403 and no CORS headers). Named once here and once in `src/lib/espnHost.ts`.
 - **`services/ratings/elo.py`** — Elo with an MOV multiplier and an autocorrelation correction. Swept, not chosen.
 - **`services/prediction/`** — `margin_model.py` (the served forecaster), `market.py` (de-vig, scoring rules, EV, Kelly), `feature_builder.py` (19 features, structurally point-in-time).
@@ -585,10 +587,37 @@ Design language is **Bugatti, Arena variant** (owner-directed re-theme 2026-08-2
 | Replay a season's title race | `python3 -m backend.scripts.title_race --replay 2026 --every 10 --sims 4000` |
 | Regenerate icons | `npm run icons` |
 | Screenshot every route | `node scripts/shoot.mjs` |
+| **Backfill player box scores** | `python3 -m backend.scripts.backfill_player_logs --current-season` |
+| Preview what it would fetch | `python3 -m backend.scripts.backfill_player_logs --current-season --dry-run` |
 | Backend tests | `python3 -m pytest backend/tests/` |
 | Frontend tests | `npm test` |
 | Lint (Vercel hard gate) | `npx next lint` |
 | Dev server | `npm run dev` |
+
+### Player logs (CourtGeek)
+
+`backfill_player_logs` is one ESPN summary request per completed game, through
+`ESPNClient` so it inherits the rate limiter, the three bounded retries and the
+429 backoff. Measured: **1.05 s/game**, 362 B per packed line.
+
+**Resume is derived from the data, not tracked in a run table.** Each row
+records `source_line_count` — how many storable lines the payload carried — so
+a game is complete when the rows present equal the number the provider
+published. A game that lost six of twenty-eight rows still clears any row-count
+floor; only the recorded count catches it. Re-running is the recovery
+mechanism, and a game that was in fact whole costs one request and writes
+nothing.
+
+**Point it at a development database** without touching the committed default:
+
+```bash
+export HARDWOOD_WAREHOUSE=~/courtgeek-backfill/courtgeek-dev.sqlite
+```
+
+Unset in CI and in the daily job, so production reads exactly what it always
+did. **The player backfill depends on `games` being current** — it only
+considers games already in the results table, so run `build_warehouse
+--current-season` first or last night's games will be missing.
 
 ## What is genuinely missing
 
@@ -596,7 +625,7 @@ Recorded rather than papered over:
 
 - **No injury or roster data IN THE MODEL.** The model knows nothing about trades, the draft, or who is playing. This is still the largest single gap and it is why preseason title odds stay more concentrated than a real futures market. Availability is now *shown* on an upcoming game page from ESPN's injuries endpoint, with an explicit statement that the forecast beside it has not read it. It is deliberately not folded into a rating: **ESPN publishes injuries as a snapshot of today with no historical archive**, so an availability-adjusted model cannot be walk-forward tested against this corpus at all — it could only be validated forward, from zero, over years. This project does not publish a number it cannot benchmark.
 - **No live win probability of our own.** ESPN's `winprobability` curve is now rendered on an archived game page, labelled as ESPN's — a different model reading time, score and possession, none of which this forecaster has. Computing our own is a separate project and must not be confused with displaying theirs.
-- **No player-level anything feeds a probability.** `/games/[id]` renders full player box scores fetched from ESPN at request time and cached for a day. Until 2026-10-27 they were also kept out of the warehouse entirely, on the grounds that 31,844 games of player lines is hundreds of megabytes of JSON no forecast reads — a figure that measured the raw payload; parsed into typed rows the same data is ~70–100 MB. Schema v4 adds `courtgeek_athletes` and `courtgeek_player_games` for the research surfaces (L3/L5/L10, opponent history). **The model boundary did not move.** Nothing on a forecast path reads them, and `backend/tests/test_courtgeek_schema.py::TestModelIsolation` asserts that no module under `services/{prediction,ratings,simulation,playoffs,forecast}` so much as names them. That is a static check on source, not a runtime guarantee. The tables are empty: no ingestion exists yet.
+- **No player-level anything feeds a probability.** `/games/[id]` renders full player box scores fetched from ESPN at request time and cached for a day. Until 2026-10-27 they were also kept out of the warehouse entirely, on the grounds that 31,844 games of player lines is hundreds of megabytes of JSON no forecast reads — a figure that measured the raw payload; **measured at real scale the packed cost is 362 B per line, so a full 82-game season is ~13 MB and the whole regular-season archive ~279 MB.** Schema v4 added `courtgeek_athletes` and `courtgeek_player_games`, v5 `courtgeek_player_game_corrections`, v6 `source_line_count`. The 2026-27 season to date is ingested: 56 games, 1,551 observations. **The model boundary did not move.** Nothing on a forecast path reads these tables, and `backend/tests/test_courtgeek_schema.py::TestModelIsolation` asserts that no module under `services/{prediction,ratings,simulation,playoffs,forecast}` so much as names them. That is a static check on source, not a runtime guarantee.
 - **Title-race replays exist for 2024, 2025 and 2026 only.** Each is ~2 minutes of compute and past seasons never change, so they are generated on demand rather than in a workflow. Add one with `title_race --replay <season>`.
 - **Odds coverage is uneven by era** — see the provider table above. 2019 has no market at all.
 - **The live published record is empty** because the season has not started. It will grow from zero and be reported at whatever n it reaches, never merged with the historical walk-forward. The machinery is in place and tested — see *Provenance* below.
