@@ -7,8 +7,12 @@ name: Weekly Benchmark
 # should change on a schedule someone can notice rather than continuously.
 
 on:
-  schedule:
-    - cron: '0 13 * * 1'   # Mondays, after the weekend's games are settled
+  # CourtGeek fork: disabled for the same reason as daily_forecast.yml —
+  # this job restores a warehouse release asset this repository does not
+  # publish yet. Run it manually, or re-enable the cron once it does.
+  #
+  # schedule:
+  #   - cron: '0 13 * * 1'   # Mondays, after the weekend's games are settled
   workflow_dispatch:
 
 concurrency:

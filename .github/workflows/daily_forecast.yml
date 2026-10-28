@@ -8,10 +8,16 @@ name: Daily Forecast
 # played games leave the remaining set. Nothing here is a preseason snapshot.
 
 on:
-  schedule:
-    # 11:00 UTC = 06:00 ET, after every North American game has finished and
-    # ESPN has settled the previous night's results.
-    - cron: '0 11 * * *'
+  # CourtGeek fork: the schedule is disabled. This job restores a
+  # `warehouse-latest` release asset that exists in the upstream repository
+  # and not in this one, so a scheduled run would fail at the restore step
+  # and open an issue every morning. Re-enable the cron once this repository
+  # publishes its own warehouse asset.
+  #
+  # schedule:
+  #   # 11:00 UTC = 06:00 ET, after every North American game has finished and
+  #   # ESPN has settled the previous night's results.
+  #   - cron: '0 11 * * *'
   workflow_dispatch:
     inputs:
       sims:
