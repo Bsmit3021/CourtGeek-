@@ -540,6 +540,7 @@ would compare our 200th state to ESPN's 240th play and look perfectly fine.
 - **`services/data/`** — `warehouse.py` (SQLite, gitignored), `espn_loader.py`. Team identity is ESPN's integer id; there is **no fuzzy resolver** and there does not need to be.
 - **`services/data/player_box.py`** — CourtGeek's ESPN player box-score parser. Pure; no network, no database, no clock. It is the *second* parser over these bytes — `src/lib/espn.ts` renders the same block — so it joins on ESPN's semantic `keys` (`points`, `rebounds`), never on `names` or array position, and it is cross-checked against the TypeScript output over the recorded fixtures. A DNP is asserted only on `didNotPlay`: an empty `stats` array is what a game with no player coverage looks like, and `active: false` appears on players who plainly played.
 - **`services/data/player_ingest.py`** — the transactional writer. Resolves ESPN team ids through `teams.espn_id`, refuses rather than inventing a franchise, writes only completed games, and archives a superseded row to `courtgeek_player_game_corrections` when a re-ingest changes its `source_hash`.
+- **`services/data/player_history.py`** — CourtGeek's player-history read contract, and the only one. The last N *completed, played* observations for one `(provider, athlete_id)`, oldest first by `(date_utc, game_id)`. Four rules, each tested: a row is admitted only if its `game_id` is in `games` (results-only, so the join *is* the completed-game filter); a `did_not_play` row is excluded from the window and reported as `dnp_games` rather than entering it as zeros; every statistic is `Optional[float]` and NULL never becomes 0; an athlete with no `courtgeek_athletes` row returns `None`, because *never observed* and *no completed games* are different answers. No mean, no rate, no probability — an average over these rows would be a new claim needing its own contract.
 - **`services/espn/`** — `client.py`. Host is `site.web.api.espn.com`, **never** `site.api` (Akamai answers datacentre IPs with 403 and no CORS headers). Named once here and once in `src/lib/espnHost.ts`.
 - **`services/ratings/elo.py`** — Elo with an MOV multiplier and an autocorrelation correction. Swept, not chosen.
 - **`services/prediction/`** — `margin_model.py` (the served forecaster), `market.py` (de-vig, scoring rules, EV, Kelly), `feature_builder.py` (19 features, structurally point-in-time).
@@ -588,6 +589,7 @@ Design language is **Bugatti, Arena variant** (owner-directed re-theme 2026-08-2
 | Regenerate icons | `npm run icons` |
 | Screenshot every route | `node scripts/shoot.mjs` |
 | **Backfill player box scores** | `python3 -m backend.scripts.backfill_player_logs --current-season` |
+| **Publish the player-history artifact** | `python3 -m backend.scripts.build_player_history` |
 | Preview what it would fetch | `python3 -m backend.scripts.backfill_player_logs --current-season --dry-run` |
 | Backend tests | `python3 -m pytest backend/tests/` |
 | Frontend tests | `npm test` |
@@ -595,6 +597,75 @@ Design language is **Bugatti, Arena variant** (owner-directed re-theme 2026-08-2
 | Dev server | `npm run dev` |
 
 ### Player logs (CourtGeek)
+
+**The frontend cannot read the warehouse, so it reads an artifact.** The
+warehouse is gitignored and republished as a release asset, and Next reads its
+data off disk at build time — the deployed site has no database at all. So the
+player surfaces take the path every other surface already takes:
+`build_player_history` writes `backend/data/courtgeek/player_history.json`
+(committed), `src/lib/courtgeekPlayerHistory.ts` reads it, and nothing in the
+frontend queries or aggregates. **No second backend, service or database was
+added**; the artifact lives in its own directory rather than
+`data/predictions/`, because it is observation, not forecast, and `basis:
+"observed"` rides on the file and on every entry.
+
+**The artifact is bounded by the contract it serves** — the last 10 played
+observations per athlete, the widest window `read_player_history` offers.
+That is deliberate: an unbounded per-season dump is ~13 MB regenerated daily,
+and D-1 §4 Option B records why committing that churn is disqualifying.
+Measured on the 56 ingested games: **452 athletes, 1,276 observations, 733 KB**,
+reaching roughly 2.6 MB once every player has ten games and then **not
+growing**. Each entry reports `completed_observations` and `dnp_games` over
+the whole corpus, so a truncated window says so rather than passing as
+complete.
+
+**It runs in the daily job, after the forecast has been committed.** The
+order is deliberate: `backfill_player_logs --current-season` (continue-on-error
+— nothing here feeds a probability, and a thin night must not end the run),
+then `build_player_history`, then a gate that parses the file the way the
+frontend does, then a SECOND commit carrying `backend/data/courtgeek/` alone.
+The forecast, the live-record stamp and the injury observation are
+unrecoverable if a run does not finish, so they are committed *before* any
+CourtGeek step can fail the job; player history is recoverable by re-running,
+so it is strict and carries its own commit. The authoritative source is
+`backend/data/warehouse.sqlite`, restored from the `warehouse-latest` release
+asset — never the development backfill database.
+
+**A failed ingest skips publication rather than republishing stale rows.**
+The ingest step carries `id: player_ingest`, and the publish, gate and commit
+steps are gated on `steps.player_ingest.outcome == 'success'` — `outcome`, not
+`conclusion`, which `continue-on-error` rewrites to success. Without the gate a
+failed ingest would stamp a fresh `generated_at` on yesterday's observations:
+an artifact that looks refreshed and is not. A skip emits a `::warning::`,
+leaves the committed artifact in place, and still republishes the warehouse so
+the next run inherits whatever rows did land.
+
+The publisher **refuses rather than publishing something nobody can trust.**
+An empty result, a source below schema v4, a result covering fewer athletes or
+observations than the artifact already published (the guard `build_history`
+applies to seasons), and a file that will not read back as what was built are
+all exit 1. The write goes to a temporary file, is **verified before the
+rename**, and only then replaces the artifact — a check after the rename
+proves the file is broken once the good one it replaced is gone. The
+`schema_version` stamped in the artifact is the SOURCE's, not the code
+constant's: a v5 database published under a v6 stamp is a false provenance
+claim on every row.
+
+The publisher **opens the warehouse read-only and never migrates it.**
+`get_warehouse()` upgrades the schema on open, so a `--dry-run` took the local
+`warehouse.sqlite` from v3 to v6 as a side effect of asking what it *would*
+publish — and broke the migration test that read that file. A reader does not
+change its source: `ReadOnlySource` opens with SQLite's `mode=ro`, a database
+too old to serve the read is reported rather than upgraded, and
+`TestDryRunDoesNotTouchTheSource` fingerprints the source across every path
+through the script. Migration tests build their own fixtures in `tmp_path`
+for the same reason — a test that reads the local warehouse stops testing
+anything the first time a script migrates it.
+
+The publisher **refuses to write an empty artifact**. A warehouse with no
+player rows is a real state and it is reported, but it does not overwrite a
+file that has them — an empty `players` map renders as "no player has ever
+played".
 
 `backfill_player_logs` is one ESPN summary request per completed game, through
 `ESPNClient` so it inherits the rate limiter, the three bounded retries and the

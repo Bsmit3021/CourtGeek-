@@ -94,6 +94,41 @@ def _line(warehouse: Warehouse, **over):
     return row
 
 
+def _table_names(warehouse: Warehouse) -> set:
+    return {r["name"] for r in warehouse.conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table'")}
+
+
+def _populate(warehouse: Warehouse) -> None:
+    """Rows in the tables a migration must not disturb."""
+    _team(warehouse, 1)
+    _team(warehouse, 2)
+    with warehouse.transaction() as conn:
+        conn.execute(
+            "INSERT OR IGNORE INTO competitions (competition_id, name, level) "
+            "VALUES ('nba', 'NBA', 'league')"
+        )
+        conn.execute(
+            "INSERT INTO games (game_id, source, competition_id, season, "
+            "season_type, date_utc, home_team_id, away_team_id, home_score, "
+            "away_score, fetched_at) VALUES ('g-upgrade', 'espn', 'nba', 2027, 2, "
+            "'2026-10-20T02:00:00+00:00', 1, 2, 101, 99, "
+            "'2026-10-20T05:00:00+00:00')"
+        )
+        conn.execute(
+            "INSERT INTO odds_snapshots (game_id, provider, captured_at, ml_home, "
+            "ml_away, before_tipoff) VALUES ('g-upgrade', 'espn', "
+            "'2026-10-20T01:00:00+00:00', -140, 120, 1)"
+        )
+        conn.execute(
+            "INSERT INTO prediction_snapshots (fixture_uid, generated_at, "
+            "model_version, competition_id, season, tipoff_utc, home_team, "
+            "away_team, p_home, p_away, exp_margin, exp_total) VALUES "
+            "('g-upgrade', '2026-10-20T00:00:00+00:00', 'test', 'nba', 2027, "
+            "'2026-10-20T02:00:00+00:00', 'Team 1', 'Team 2', 0.58, 0.42, 2.5, 220.0)"
+        )
+
+
 class TestMigration:
     def test_tables_are_created(self, warehouse):
         names = {
@@ -169,10 +204,38 @@ class TestMigration:
 
 
 class TestUpgradePaths:
-    """v5 must land on the databases that actually exist: the restored v3
-    warehouse, and a v4 one written before corrections existed."""
+    """v6 must land on the schema versions that actually exist: a v3 database
+    written before the CourtGeek tables, and a v4 one written before
+    corrections existed.
 
-    RESTORED = Path(__file__).resolve().parents[1] / "data/warehouse.sqlite"
+    **Both fixtures are built in `tmp_path`, never from
+    `backend/data/warehouse.sqlite`.** That file is mutable derived data and
+    anything opening it through `get_warehouse()` migrates it on the spot
+    (`warehouse.py:1122-1127`), so a test asserting it predates the current
+    schema destroys its own premise the first time any script runs — which is
+    exactly what happened. A fixture states the version it is testing instead
+    of hoping a local file still happens to have it.
+
+    **What the fixtures do not reproduce:** they are built from the CURRENT
+    DDL and then taken back a version, so the table definitions they preserve
+    are today's, not the bytes an older release wrote. They prove the
+    migration is data-preserving and repeatable over a populated database;
+    they do not prove it against DDL this code has never generated.
+    """
+
+    def _v3(self, path) -> Warehouse:
+        """A v3 database: populated, and predating the CourtGeek tables."""
+        wh = Warehouse(path)
+        wh.migrate()
+        _populate(wh)
+        with wh.transaction() as conn:
+            for table in CG_TABLES:
+                conn.execute(f"DROP TABLE {table}")
+            conn.execute("DELETE FROM schema_version")
+            conn.execute("INSERT INTO schema_version (version, applied_at) "
+                         "VALUES (3, '2026-10-20T00:00:00+00:00')")
+        wh.close()
+        return Warehouse(path)
 
     def _v4(self, path) -> Warehouse:
         """A v4 database, built by taking the current one back to it."""
@@ -233,28 +296,25 @@ class TestUpgradePaths:
             f"SELECT {shared} FROM courtgeek_player_games")]
         assert after == before
 
-    @pytest.mark.skipif(not RESTORED.exists(),
-                        reason="restored warehouse not present")
-    def test_upgrade_from_the_restored_warehouse_copy(self, tmp_path):
-        """Runs against a COPY. The original is never migrated here."""
-        import shutil
-        copy = tmp_path / "restored.sqlite"
-        shutil.copy(self.RESTORED, copy)
-        original_bytes = self.RESTORED.read_bytes()
+    def test_upgrade_from_a_populated_v3_database(self, tmp_path):
+        """v3 -> v6 over real rows: every count, every existing table
+        definition and the file's own integrity survive it."""
+        wh = self._v3(tmp_path / "v3.sqlite")
 
-        wh = Warehouse(copy)
         start = wh.conn.execute(
             "SELECT MAX(version) FROM schema_version").fetchone()[0]
+        assert start == 3 < SCHEMA_VERSION
+        assert not set(CG_TABLES) & _table_names(wh), "v3 predates these tables"
         counts = {t: wh.conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
                   for t in ("games", "teams", "odds_snapshots",
                             "prediction_snapshots")}
+        assert all(counts.values()), "the fixture must have rows to preserve"
         definitions = {r["name"]: r["sql"] for r in wh.conn.execute(
             "SELECT name, sql FROM sqlite_master WHERE type='table'")}
 
         assert wh.migrate() == SCHEMA_VERSION
         wh.migrate()  # repeatable
 
-        assert start < SCHEMA_VERSION
         assert wh.conn.execute(
             "SELECT MAX(version) FROM schema_version").fetchone()[0] == SCHEMA_VERSION
         assert {t: wh.conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
@@ -263,8 +323,41 @@ class TestUpgradePaths:
             "SELECT name, sql FROM sqlite_master WHERE type='table'")}
         assert all(after[n] == sql for n, sql in definitions.items())
         assert set(CG_TABLES) <= set(after)
+        assert {"idx_cg_player_date", "idx_cg_player_opponent", "idx_cg_game"} <= {
+            r["name"] for r in wh.conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='index'")}
+        assert "source_line_count" in self._columns(wh)
         assert wh.conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-        assert self.RESTORED.read_bytes() == original_bytes, "original was modified"
+
+    def test_upgrade_from_v3_keeps_the_rows_readable_and_constrained(self, tmp_path):
+        """A v3 upgrade must leave usable tables, not just present ones."""
+        wh = self._v3(tmp_path / "v3.sqlite")
+        wh.migrate()
+        _athlete(wh)
+        _line(wh)
+        row = wh.conn.execute(
+            "SELECT * FROM courtgeek_player_games").fetchone()
+        assert (row["pts"], row["source_line_count"]) == (21.0, None)
+        # The FK and the CHECK arrived with the tables, not merely their names.
+        with pytest.raises(sqlite3.IntegrityError):
+            _line(wh, game_id="g-orphan", athlete_id="404404404")
+        with pytest.raises(sqlite3.IntegrityError):
+            _line(wh, game_id="g-bad-flag", did_not_play=2)
+
+    def test_the_local_warehouse_is_not_a_test_fixture(self):
+        """The regression this class is named for. A test that reads
+        `backend/data/warehouse.sqlite` passes or fails on whichever scripts
+        have run on this machine, and silently stops testing anything once
+        one of them migrates it."""
+        source = Path(__file__).read_text()
+        # The names may be DISCUSSED — the docstrings above explain why they
+        # are not used — so a mention is allowed only inside backticks, where
+        # it is prose. Code that opened the file would carry none. Each
+        # needle is split so these lines are not themselves matches.
+        for needle in ("warehouse" + ".sqlite", "WAREHOUSE" + "_PATH"):
+            assert all(
+                "`" in line for line in source.splitlines() if needle in line
+            ), f"a test in this module reaches for {needle}"
 
 
 class TestNullability:

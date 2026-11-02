@@ -1,0 +1,726 @@
+"""The player-history read contract.
+
+Every fixture here is synthetic. The cases are the ones that silently produce
+a wrong answer rather than an error: a history shorter than the window, a DNP
+that could enter the window as a zero, a NULL statistic that could become a
+zero, an unknown athlete that could look like a player with no games, and a
+window sliced off the wrong end of the ordering.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+import pytest
+
+from backend.scripts import build_player_history as script
+from backend.scripts.build_player_history import build
+from backend.services.data.player_history import (
+    MAX_WINDOW,
+    WINDOWS,
+    iter_observed_athletes,
+    read_player_history,
+)
+from backend.services.data.warehouse import Warehouse
+
+ATHLETE = "900000001"
+
+
+@pytest.fixture()
+def warehouse(tmp_path) -> Warehouse:
+    wh = Warehouse(tmp_path / "test.sqlite")
+    wh.migrate()
+    with wh.transaction() as conn:
+        conn.execute(
+            "INSERT INTO competitions (competition_id, name, level) "
+            "VALUES ('nba', 'NBA', 'league')"
+        )
+        for team_id, name, abbr in ((1, "Team One", "ONE"), (2, "Team Two", "TWO")):
+            conn.execute(
+                "INSERT INTO teams (team_id, espn_id, display_name, abbreviation) "
+                "VALUES (?, ?, ?, ?)",
+                (team_id, str(team_id), name, abbr),
+            )
+        conn.execute(
+            "INSERT INTO courtgeek_athletes (provider, athlete_id, guid, display_name, "
+            "short_name, first_seen_utc, last_seen_utc) VALUES "
+            "('espn', ?, 'g-1', 'QA Guard', 'Q. Guard', ?, ?)",
+            (ATHLETE, "2026-10-01T00:00:00+00:00", "2026-10-20T00:00:00+00:00"),
+        )
+    return wh
+
+
+def _completed_game(wh: Warehouse, game_id: str, day: int, *, home: int = 1) -> str:
+    """A played game, i.e. a row in results-only `games`."""
+    with wh.transaction() as conn:
+        conn.execute(
+            "INSERT INTO games (game_id, source, competition_id, season, season_type, "
+            "date_utc, home_team_id, away_team_id, home_score, away_score, fetched_at) "
+            "VALUES (?, 'espn', 'nba', 2027, 2, ?, ?, ?, 100, 95, ?)",
+            (game_id, f"2026-10-{day:02d}T00:00:00+00:00", home,
+             2 if home == 1 else 1, "2026-10-20T00:00:00+00:00"),
+        )
+    return game_id
+
+
+def _scheduled_game(wh: Warehouse, game_id: str, day: int) -> str:
+    """An unfinished game: present in `scheduled_games`, absent from `games`."""
+    with wh.transaction() as conn:
+        conn.execute(
+            "INSERT INTO scheduled_games (game_id, source, competition_id, season, "
+            "season_type, date_utc, home_team_id, away_team_id, fetched_at) "
+            "VALUES (?, 'espn', 'nba', 2027, 2, ?, 1, 2, ?)",
+            (game_id, f"2026-10-{day:02d}T00:00:00+00:00", "2026-10-20T00:00:00+00:00"),
+        )
+    return game_id
+
+
+def _line(
+    wh: Warehouse,
+    game_id: str,
+    day: int,
+    *,
+    athlete_id: str = ATHLETE,
+    dnp: bool = False,
+    pts=10.0,
+    reb=4.0,
+    ast=2.0,
+    minutes=30.0,
+    team_id: int = 1,
+    opponent_team_id=2,
+) -> None:
+    with wh.transaction() as conn:
+        conn.execute(
+            "INSERT INTO courtgeek_player_games (game_id, provider, athlete_id, "
+            "team_id, opponent_team_id, date_utc, season, season_type, did_not_play, "
+            "dnp_reason, starter, ejected, minutes, pts, reb, ast, source, source_hash, "
+            "observed_at, fetched_at, source_line_count) VALUES "
+            "(?, 'espn', ?, ?, ?, ?, 2027, 2, ?, ?, 1, 0, ?, ?, ?, ?, 'espn:summary', "
+            "?, ?, ?, 27)",
+            (
+                game_id, athlete_id, team_id, opponent_team_id,
+                f"2026-10-{day:02d}T00:00:00+00:00",
+                int(dnp), "DNP-Coach's Decision" if dnp else None,
+                None if dnp else minutes,
+                None if dnp else pts,
+                None if dnp else reb,
+                None if dnp else ast,
+                f"hash-{game_id}-{athlete_id}",
+                "2026-10-20T00:00:00+00:00", "2026-10-20T00:00:00+00:00",
+            ),
+        )
+
+
+def _played(wh: Warehouse, count: int, *, first_day: int = 1) -> None:
+    for i in range(count):
+        day = first_day + i
+        _completed_game(wh, f"g{day:02d}", day)
+        _line(wh, f"g{day:02d}", day, pts=float(10 + i))
+
+
+# ------------------------------------------------------------------ ordering
+
+
+def test_window_is_the_newest_games_returned_oldest_first(warehouse):
+    _played(warehouse, 12)
+    history = read_player_history(warehouse, "espn", ATHLETE, 10)
+
+    dates = [o.date_utc for o in history.observations]
+    assert dates == sorted(dates), "observations are not in chronological order"
+    # Days 3..12 — the newest ten of twelve, not the first ten.
+    assert [o.game_id for o in history.observations] == [
+        f"g{d:02d}" for d in range(3, 13)
+    ]
+    assert history.observations[-1].pts == 21.0
+    assert history.truncated is True
+    assert history.completed_observations == 12
+
+
+@pytest.mark.parametrize("window", WINDOWS)
+def test_each_served_window_takes_the_last_n(warehouse, window):
+    _played(warehouse, 12)
+    history = read_player_history(warehouse, "espn", ATHLETE, window)
+    assert len(history.observations) == window
+    assert history.observations[-1].game_id == "g12"
+    assert history.observations[0].game_id == f"g{13 - window:02d}"
+    assert history.window == window
+
+
+def test_ties_on_date_are_broken_deterministically(warehouse):
+    """Two games at the same instant must not reorder between calls."""
+    for game_id in ("gB", "gA"):
+        _completed_game(warehouse, game_id, 5)
+        _line(warehouse, game_id, 5)
+    first = read_player_history(warehouse, "espn", ATHLETE, 1)
+    second = read_player_history(warehouse, "espn", ATHLETE, 1)
+    assert [o.game_id for o in first.observations] == ["gB"]
+    assert [o.game_id for o in second.observations] == ["gB"]
+
+
+# ------------------------------------------------------------ short history
+
+
+def test_a_history_shorter_than_the_window_is_not_padded(warehouse):
+    _played(warehouse, 3)
+    history = read_player_history(warehouse, "espn", ATHLETE, 10)
+    assert len(history.observations) == 3
+    assert history.completed_observations == 3
+    assert history.truncated is False, "a complete short history is not truncated"
+
+
+def test_a_single_game_is_a_valid_history(warehouse):
+    _played(warehouse, 1)
+    history = read_player_history(warehouse, "espn", ATHLETE, 5)
+    assert [o.pts for o in history.observations] == [10.0]
+    assert history.identity.display_name == "QA Guard"
+
+
+# --------------------------------------------------------------- DNP and gaps
+
+
+def test_dnp_rows_are_excluded_from_the_window_but_counted(warehouse):
+    _completed_game(warehouse, "g01", 1)
+    _line(warehouse, "g01", 1, pts=20.0)
+    for day in (2, 3):
+        _completed_game(warehouse, f"g{day:02d}", day)
+        _line(warehouse, f"g{day:02d}", day, dnp=True)
+    _completed_game(warehouse, "g04", 4)
+    _line(warehouse, "g04", 4, pts=14.0)
+
+    history = read_player_history(warehouse, "espn", ATHLETE, 5)
+    assert [o.game_id for o in history.observations] == ["g01", "g04"]
+    assert [o.pts for o in history.observations] == [20.0, 14.0]
+    assert history.completed_observations == 2
+    assert history.dnp_games == 2, "an excluded DNP must still be reported"
+
+
+def test_a_dnp_never_enters_the_window_as_zero(warehouse):
+    """The failure this guards: three DNPs halving an L5 scoring average."""
+    _played(warehouse, 5)
+    for day in (6, 7, 8):
+        _completed_game(warehouse, f"g{day:02d}", day)
+        _line(warehouse, f"g{day:02d}", day, dnp=True)
+
+    history = read_player_history(warehouse, "espn", ATHLETE, 5)
+    assert all(o.pts is not None and o.pts > 0 for o in history.observations)
+    assert len(history.observations) == 5
+    assert history.dnp_games == 3
+
+
+def test_an_all_dnp_player_has_an_empty_played_history(warehouse):
+    _completed_game(warehouse, "g01", 1)
+    _line(warehouse, "g01", 1, dnp=True)
+    history = read_player_history(warehouse, "espn", ATHLETE, 10)
+    assert history.observations == []
+    assert history.completed_observations == 0
+    assert history.dnp_games == 1
+    assert history.truncated is False
+    # Still publishable: "has not played" is not "unknown".
+    assert iter_observed_athletes(warehouse) == [("espn", ATHLETE)]
+
+
+# ------------------------------------------------------------ missing values
+
+
+def test_a_missing_statistic_stays_missing(warehouse):
+    _completed_game(warehouse, "g01", 1)
+    _line(warehouse, "g01", 1, pts=12.0, reb=None, ast=None, minutes=None)
+    observation = read_player_history(warehouse, "espn", ATHLETE, 5).observations[0]
+    assert observation.pts == 12.0
+    assert observation.minutes is None
+    assert observation.reb is None
+    assert observation.ast is None
+
+
+def test_a_published_zero_is_not_a_missing_value(warehouse):
+    _completed_game(warehouse, "g01", 1)
+    _line(warehouse, "g01", 1, pts=0.0, reb=0.0, ast=0.0, minutes=0.0)
+    observation = read_player_history(warehouse, "espn", ATHLETE, 5).observations[0]
+    assert (observation.pts, observation.reb, observation.ast) == (0.0, 0.0, 0.0)
+    assert observation.minutes == 0.0
+
+
+def test_a_missing_opponent_does_not_invent_one(warehouse):
+    _completed_game(warehouse, "g01", 1)
+    _line(warehouse, "g01", 1, opponent_team_id=None)
+    observation = read_player_history(warehouse, "espn", ATHLETE, 5).observations[0]
+    assert observation.opponent_team_id is None
+    assert observation.opponent is None
+    assert observation.opponent_abbreviation is None
+
+
+# -------------------------------------------------------------- empty results
+
+
+def test_an_unknown_athlete_is_none_not_an_empty_history(warehouse):
+    assert read_player_history(warehouse, "espn", "404404404", 10) is None
+    # Same number, different provider, different person.
+    assert read_player_history(warehouse, "nba", ATHLETE, 10) is None
+
+
+def test_a_known_athlete_with_no_completed_game_is_empty(warehouse):
+    history = read_player_history(warehouse, "espn", ATHLETE, 10)
+    assert history is not None
+    assert history.observations == []
+    assert (history.completed_observations, history.dnp_games) == (0, 0)
+    assert history.truncated is False
+    assert iter_observed_athletes(warehouse) == []
+
+
+def test_an_unfinished_game_is_not_history(warehouse):
+    """A line observed while the game is still scheduled must not be served."""
+    _played(warehouse, 2)
+    _scheduled_game(warehouse, "live01", 9)
+    _line(warehouse, "live01", 9, pts=31.0)
+
+    history = read_player_history(warehouse, "espn", ATHLETE, 10)
+    assert [o.game_id for o in history.observations] == ["g01", "g02"]
+    assert history.completed_observations == 2
+
+
+def test_a_non_positive_window_is_an_empty_window(warehouse):
+    _played(warehouse, 3)
+    for limit in (0, -5):
+        history = read_player_history(warehouse, "espn", ATHLETE, limit)
+        assert history.observations == []
+        assert history.completed_observations == 3
+        assert history.truncated is True
+
+
+# ------------------------------------------------- identity and provenance
+
+
+def test_identity_provenance_and_orientation_travel_with_the_observation(warehouse):
+    _completed_game(warehouse, "g01", 1, home=1)
+    _line(warehouse, "g01", 1)
+    _completed_game(warehouse, "g02", 2, home=2)
+    _line(warehouse, "g02", 2)
+
+    history = read_player_history(warehouse, "espn", ATHLETE, 5)
+    assert history.identity.as_dict() == {
+        "provider": "espn", "athlete_id": ATHLETE, "display_name": "QA Guard",
+        "short_name": "Q. Guard", "guid": "g-1",
+    }
+    assert [o.home for o in history.observations] == [True, False]
+    first = history.observations[0]
+    assert (first.team, first.team_abbreviation) == ("Team One", "ONE")
+    assert (first.opponent, first.opponent_abbreviation) == ("Team Two", "TWO")
+    assert first.source == "espn:summary"
+    assert first.source_hash == "hash-g01-900000001"
+    assert first.observed_at == "2026-10-20T00:00:00+00:00"
+
+
+def test_the_contract_publishes_no_prediction(warehouse):
+    """Observed statistics only — a probability here would be a new claim."""
+    _played(warehouse, 1)
+    fields = read_player_history(warehouse, "espn", ATHLETE, 5).observations[0].as_dict()
+    assert not [k for k in fields if k.startswith(("p_", "exp_", "elo"))]
+    assert set(fields) >= {"pts", "reb", "ast", "minutes", "source", "source_hash"}
+
+
+# ------------------------------------------------------------------ artifact
+
+
+def test_the_artifact_is_bounded_by_the_window_and_reports_what_it_omits(warehouse):
+    _played(warehouse, 14)
+    with warehouse.transaction() as conn:
+        conn.execute(
+            "INSERT INTO courtgeek_athletes (provider, athlete_id, guid, display_name, "
+            "short_name, first_seen_utc, last_seen_utc) VALUES "
+            "('espn', '900000002', 'g-2', 'QA Centre', 'Q. Centre', "
+            "'2026-10-20T00:00:00+00:00', '2026-10-20T00:00:00+00:00')"
+        )
+    _completed_game(warehouse, "g90", 20)
+    _line(warehouse, "g90", 20, athlete_id="900000002")
+
+    payload = build(warehouse, window=MAX_WINDOW, generated_at="2026-10-28T00:00:00+00:00")
+    assert payload["basis"] == "observed"
+    assert payload["window_max"] == 10
+    assert payload["athletes"] == 2
+    # Bounded: 14 played games publish 10 rows, not 14.
+    assert payload["observations"] == 11
+
+    entry = payload["players"][f"espn:{ATHLETE}"]
+    assert len(entry["observations"]) == 10
+    assert entry["completed_observations"] == 14
+    assert entry["truncated"] is True
+    assert entry["basis"] == "observed"
+    assert [o["game_id"] for o in entry["observations"]][0] == "g05"
+
+
+def test_the_artifact_round_trips_through_json(warehouse):
+    import json
+
+    _played(warehouse, 2)
+    payload = build(warehouse, generated_at="2026-10-28T00:00:00+00:00")
+    assert json.loads(json.dumps(payload)) == payload
+
+
+# ------------------------------------------------- the publisher reads only
+
+
+class TestDryRunDoesNotTouchTheSource:
+    """`build_player_history` is a reader, and the regression it caused was a
+    write: `get_warehouse()` migrates on open, so a `--dry-run` upgraded the
+    local warehouse v3 -> v6 and destroyed the premise of a migration test
+    that read that file. These tests pin the source database byte-for-byte
+    across every path through the script.
+    """
+
+    def _as_v3(self, path) -> None:
+        """A database predating the CourtGeek tables, as the local one was."""
+        wh = Warehouse(path)
+        wh.migrate()
+        with wh.transaction() as conn:
+            for table in ("courtgeek_player_game_corrections",
+                          "courtgeek_player_games", "courtgeek_athletes"):
+                conn.execute(f"DROP TABLE {table}")
+            conn.execute("DELETE FROM schema_version")
+            conn.execute("INSERT INTO schema_version (version, applied_at) "
+                         "VALUES (3, '2026-10-20T00:00:00+00:00')")
+        wh.close()
+
+    def _fingerprint(self, path: Path) -> tuple:
+        """Content and schema version — a migration changes both."""
+        import hashlib
+        import sqlite3 as sq
+
+        conn = sq.connect(f"file:{path}?mode=ro", uri=True)
+        try:
+            version = conn.execute(
+                "SELECT MAX(version) FROM schema_version").fetchone()[0]
+            tables = {r[0] for r in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'")}
+        finally:
+            conn.close()
+        return hashlib.sha256(path.read_bytes()).hexdigest(), version, tables
+
+    def test_a_dry_run_against_a_v3_database_migrates_nothing(
+        self, tmp_path, monkeypatch, caplog
+    ):
+        source = tmp_path / "v3.sqlite"
+        self._as_v3(source)
+        monkeypatch.setattr(script, "WAREHOUSE_PATH", source)
+        before = self._fingerprint(source)
+        assert before[1] == 3
+
+        out_dir = tmp_path / "out"
+        code = script.main(["--dry-run", "--out-dir", str(out_dir)])
+
+        assert code == 1, "an unreadable source is reported, not migrated"
+        assert "is at schema v3; the player tables arrived in v4" in caplog.text
+        assert self._fingerprint(source) == before
+        assert not out_dir.exists()
+
+    def test_a_dry_run_against_a_current_database_writes_nothing(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        _played(warehouse, 2)
+        warehouse.close()
+        source = warehouse.path
+        monkeypatch.setattr(script, "WAREHOUSE_PATH", source)
+        before = self._fingerprint(source)
+
+        out_dir = tmp_path / "out"
+        assert script.main(["--dry-run", "--out-dir", str(out_dir)]) == 0
+        assert self._fingerprint(source) == before
+        assert not (out_dir / script.FILENAME).exists()
+
+    def test_a_real_publish_writes_the_artifact_and_not_the_source(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        _played(warehouse, 2)
+        warehouse.close()
+        source = warehouse.path
+        monkeypatch.setattr(script, "WAREHOUSE_PATH", source)
+        before = self._fingerprint(source)
+
+        out_dir = tmp_path / "out"
+        assert script.main(["--out-dir", str(out_dir)]) == 0
+        published = json.loads((out_dir / script.FILENAME).read_text())
+        assert published["basis"] == "observed"
+        assert published["athletes"] == 1
+        assert self._fingerprint(source) == before
+
+    def test_an_empty_source_publishes_nothing_and_changes_nothing(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        warehouse.close()
+        monkeypatch.setattr(script, "WAREHOUSE_PATH", warehouse.path)
+        before = self._fingerprint(warehouse.path)
+        out_dir = tmp_path / "out"
+        assert script.main(["--out-dir", str(out_dir)]) == 1
+        assert not (out_dir / script.FILENAME).exists()
+        assert self._fingerprint(warehouse.path) == before
+
+    def test_a_missing_source_is_reported_not_created(
+        self, tmp_path, monkeypatch, caplog
+    ):
+        missing = tmp_path / "absent.sqlite"
+        monkeypatch.setattr(script, "WAREHOUSE_PATH", missing)
+        assert script.main(["--dry-run"]) == 1
+        assert "no warehouse at" in caplog.text
+        assert not missing.exists(), "opening must not create the database"
+
+    def test_the_source_connection_refuses_writes(self, warehouse, tmp_path, monkeypatch):
+        """`mode=ro` is the enforcement, not the comment above it."""
+        _played(warehouse, 1)
+        warehouse.close()
+        monkeypatch.setattr(script, "WAREHOUSE_PATH", warehouse.path)
+        source = script.ReadOnlySource.open()
+        try:
+            with pytest.raises(sqlite3.OperationalError):
+                source.conn.execute("DELETE FROM courtgeek_player_games")
+        finally:
+            source.close()
+
+
+# ------------------------------------------------ the daily publication run
+
+
+class TestDailyPublication:
+    """What the workflow depends on.
+
+    `build_player_history` runs unattended every morning against the restored
+    production warehouse, and the artifact it writes is committed and
+    deployed. The property that matters is not "it publishes" but **"it never
+    replaces a good artifact with a worse one"** — so every failure mode here
+    asserts the previous file is still exactly where it was.
+    """
+
+    def _publish(self, source: Path, out_dir: Path, monkeypatch, *argv) -> int:
+        monkeypatch.setattr(script, "WAREHOUSE_PATH", source)
+        return script.main(["--out-dir", str(out_dir), *argv])
+
+    def _artifact(self, out_dir: Path) -> Path:
+        return out_dir / script.FILENAME
+
+    # ------------------------------------------------------- the happy path
+
+    def test_a_daily_run_publishes_a_verified_artifact(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        _played(warehouse, 12)
+        _completed_game(warehouse, "g90", 20)
+        _line(warehouse, "g90", 20, dnp=True)
+        warehouse.close()
+        out_dir = tmp_path / "courtgeek"
+
+        assert self._publish(warehouse.path, out_dir, monkeypatch) == 0
+
+        payload = json.loads(self._artifact(out_dir).read_text())
+        entry = payload["players"][f"espn:{ATHLETE}"]
+        # The bounded L10 contract, the DNP count, attribution and schema
+        # metadata all survive the round trip to disk.
+        assert payload["window_max"] == 10
+        assert len(entry["observations"]) == 10
+        assert entry["completed_observations"] == 12
+        assert entry["truncated"] is True
+        assert entry["dnp_games"] == 1
+        assert payload["basis"] == entry["basis"] == "observed"
+        assert payload["schema_version"] == 6
+        assert {o["source"] for o in entry["observations"]} == {"espn:summary"}
+        assert all(o["source_hash"] and o["observed_at"] for o in entry["observations"])
+
+    def test_rerunning_on_unchanged_input_republishes_the_same_observations(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        """Only the publication timestamp may move."""
+        _played(warehouse, 4)
+        warehouse.close()
+        out_dir = tmp_path / "courtgeek"
+
+        assert self._publish(warehouse.path, out_dir, monkeypatch) == 0
+        first = json.loads(self._artifact(out_dir).read_text())
+        assert self._publish(warehouse.path, out_dir, monkeypatch) == 0
+        second = json.loads(self._artifact(out_dir).read_text())
+
+        assert {k: v for k, v in first.items() if k != "generated_at"} == {
+            k: v for k, v in second.items() if k != "generated_at"
+        }
+
+    def test_no_temporary_file_is_left_in_the_tree(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        """The workflow's `git add` would commit a stray `.tmp` as a file to
+        deploy."""
+        _played(warehouse, 2)
+        warehouse.close()
+        out_dir = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out_dir, monkeypatch) == 0
+        assert [p.name for p in out_dir.iterdir()] == [script.FILENAME]
+
+    # ------------------------------------------------------ the source is bad
+
+    def test_a_missing_warehouse_publishes_nothing(self, tmp_path, monkeypatch, caplog):
+        out_dir = tmp_path / "courtgeek"
+        assert self._publish(tmp_path / "absent.sqlite", out_dir, monkeypatch) == 1
+        assert "no warehouse at" in caplog.text
+        assert not out_dir.exists()
+
+    def test_an_outdated_schema_publishes_nothing(self, tmp_path, monkeypatch, caplog):
+        source = tmp_path / "v3.sqlite"
+        TestDryRunDoesNotTouchTheSource()._as_v3(source)
+        out_dir = tmp_path / "courtgeek"
+        assert self._publish(source, out_dir, monkeypatch) == 1
+        assert "arrived in v4" in caplog.text
+        assert not out_dir.exists()
+
+    def test_the_published_schema_version_is_the_sources_not_the_codes(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        """A v5 database published under a v6 stamp is a false claim about
+        every row in the file."""
+        _played(warehouse, 2)
+        with warehouse.transaction() as conn:
+            conn.execute("DELETE FROM schema_version")
+            conn.execute("INSERT INTO schema_version (version, applied_at) "
+                         "VALUES (5, '2026-10-20T00:00:00+00:00')")
+        warehouse.close()
+        out_dir = tmp_path / "courtgeek"
+
+        assert self._publish(warehouse.path, out_dir, monkeypatch) == 0
+        assert json.loads(self._artifact(out_dir).read_text())["schema_version"] == 5
+
+    def test_an_invalid_source_publishes_nothing(self, tmp_path, monkeypatch, caplog):
+        source = tmp_path / "not-a-database.sqlite"
+        source.write_text("this is not a SQLite file")
+        out_dir = tmp_path / "courtgeek"
+        assert self._publish(source, out_dir, monkeypatch) == 1
+        assert "not a readable warehouse" in caplog.text
+        assert not out_dir.exists()
+
+    # -------------------------------------- a bad run keeps the good artifact
+
+    def test_an_empty_source_leaves_the_previous_artifact_untouched(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        _played(warehouse, 3)
+        warehouse.close()
+        out_dir = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out_dir, monkeypatch) == 0
+        good = self._artifact(out_dir).read_bytes()
+
+        empty = tmp_path / "empty.sqlite"
+        Warehouse(empty).migrate()
+        assert self._publish(empty, out_dir, monkeypatch) == 1
+        assert self._artifact(out_dir).read_bytes() == good
+
+    def test_a_shrinking_run_is_refused_and_the_previous_artifact_stays(
+        self, warehouse, tmp_path, monkeypatch, caplog
+    ):
+        """Fewer athletes than yesterday means the SOURCE lost rows. The
+        live artifact is still correct and stays up."""
+        _played(warehouse, 3)
+        with warehouse.transaction() as conn:
+            conn.execute(
+                "INSERT INTO courtgeek_athletes (provider, athlete_id, guid, "
+                "display_name, short_name, first_seen_utc, last_seen_utc) VALUES "
+                "('espn', '900000002', 'g-2', 'QA Centre', 'Q. Centre', "
+                "'2026-10-20T00:00:00+00:00', '2026-10-20T00:00:00+00:00')"
+            )
+        _completed_game(warehouse, "g90", 20)
+        _line(warehouse, "g90", 20, athlete_id="900000002")
+        warehouse.close()
+        out_dir = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out_dir, monkeypatch) == 0
+        good = json.loads(self._artifact(out_dir).read_text())
+        assert good["athletes"] == 2
+
+        # A source that has lost one athlete's rows entirely.
+        thin = Warehouse(warehouse.path)
+        with thin.transaction() as conn:
+            conn.execute(
+                "DELETE FROM courtgeek_player_games WHERE athlete_id = '900000002'")
+        thin.close()
+
+        assert self._publish(warehouse.path, out_dir, monkeypatch) == 1
+        assert "would shrink the published artifact" in caplog.text
+        assert json.loads(self._artifact(out_dir).read_text()) == good
+
+        # ...unless somebody says the coverage genuinely went away.
+        assert self._publish(warehouse.path, out_dir, monkeypatch, "--allow-shrink") == 0
+        assert json.loads(self._artifact(out_dir).read_text())["athletes"] == 1
+
+    def test_a_first_publication_has_nothing_to_shrink(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        _played(warehouse, 1)
+        warehouse.close()
+        assert self._publish(warehouse.path, tmp_path / "courtgeek", monkeypatch) == 0
+
+    def test_a_failed_write_leaves_the_previous_artifact_untouched(
+        self, warehouse, tmp_path, monkeypatch, caplog
+    ):
+        _played(warehouse, 3)
+        warehouse.close()
+        out_dir = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out_dir, monkeypatch) == 0
+        good = self._artifact(out_dir).read_bytes()
+
+        def explode(*args, **kwargs):
+            raise OSError("no space left on device")
+
+        monkeypatch.setattr(Path, "write_text", explode)
+        assert self._publish(warehouse.path, out_dir, monkeypatch) == 1
+        monkeypatch.undo()
+        assert "previous artifact left in place" in caplog.text
+        assert self._artifact(out_dir).read_bytes() == good
+
+    def test_an_unverifiable_write_never_reaches_the_published_path(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        """The verify runs on the temporary file, so a corrupt write is
+        caught while the good artifact is still the one on disk."""
+        _played(warehouse, 3)
+        warehouse.close()
+        out_dir = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out_dir, monkeypatch) == 0
+        good = self._artifact(out_dir).read_bytes()
+
+        monkeypatch.setattr(script.json, "dumps", lambda *a, **k: "{truncated")
+        assert self._publish(warehouse.path, out_dir, monkeypatch) == 1
+        monkeypatch.undo()
+        assert self._artifact(out_dir).read_bytes() == good
+        assert [p.name for p in out_dir.iterdir()] == [script.FILENAME]
+
+    def test_verify_rejects_an_artifact_that_is_not_what_was_built(self, tmp_path):
+        path = tmp_path / "player_history.json"
+        payload = {"generated_at": "x", "schema_version": 6, "basis": "observed",
+                   "window_max": 10, "athletes": 1, "observations": 2,
+                   "players": {"espn:1": {}}}
+        path.write_text(json.dumps({**payload, "athletes": 2}))
+        with pytest.raises(script.SourceUnreadable, match="does not match"):
+            script.verify(path, payload)
+        path.write_text("{not json")
+        with pytest.raises(script.SourceUnreadable, match="missing or unparseable"):
+            script.verify(path, payload)
+
+    # ------------------------------------------- the frontend reads it back
+
+    def test_the_published_artifact_is_shaped_for_the_frontend_reader(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        """The keys `src/lib/courtgeekPlayerHistory.ts` indexes by name."""
+        _played(warehouse, 2)
+        warehouse.close()
+        out_dir = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out_dir, monkeypatch) == 0
+
+        payload = json.loads(self._artifact(out_dir).read_text())
+        assert set(payload) == {"generated_at", "schema_version", "basis",
+                                "window_max", "athletes", "observations", "players"}
+        key = f"espn:{ATHLETE}"
+        assert key in payload["players"], "the reader keys on provider:athlete_id"
+        entry = payload["players"][key]
+        assert set(entry) == {"identity", "window", "basis", "completed_observations",
+                              "dnp_games", "truncated", "observations"}
+        assert set(entry["identity"]) == {"provider", "athlete_id", "display_name",
+                                          "short_name", "guid"}
+        assert set(entry["observations"][0]) == {
+            "game_id", "date_utc", "season", "season_type", "team_id", "team",
+            "team_abbreviation", "opponent_team_id", "opponent",
+            "opponent_abbreviation", "home", "starter", "ejected", "minutes",
+            "pts", "reb", "ast", "source", "source_hash", "observed_at"}

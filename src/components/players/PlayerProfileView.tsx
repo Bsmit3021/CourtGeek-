@@ -1,8 +1,10 @@
 import Link from 'next/link'
 import { AthletePortrait } from '@/components/players/AthletePortrait'
+import { ObservedHistory } from '@/components/players/ObservedHistory'
 import { BackLink } from '@/components/primitives/BackLink'
 import { StatTile } from '@/components/primitives/StatTile'
 import { permittedAthleteImage } from '@/lib/athleteIdentity'
+import type { PlayerHistoryView } from '@/lib/courtgeekPlayerHistory'
 import type { PlayerProfile } from '@/lib/playerProfile'
 
 const unavailableCopy = {
@@ -16,7 +18,18 @@ const unavailableCopy = {
 
 const date = (value: string) => new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' })
 
-export function PlayerProfileView({ profile }: { profile: PlayerProfile }) {
+/**
+ * `history` is the PUBLISHED observation record, read on the server from the
+ * artifact. It is optional because the single-game profile above it predates
+ * the artifact and must keep working without it: a caller that passes none
+ * renders no observed-history section, rather than an empty one implying the
+ * player has no games.
+ */
+export function PlayerProfileView({ profile, history, basePath }: {
+  profile: PlayerProfile
+  history?: PlayerHistoryView | null
+  basePath?: string
+}) {
   const game = profile.game
   const player = profile.status === 'available' ? profile.player : null
   const portrait = permittedAthleteImage(profile.identity)
@@ -106,6 +119,8 @@ export function PlayerProfileView({ profile }: { profile: PlayerProfile }) {
           <Link href={parent} className="mt-4 inline-flex min-h-[44px] items-center text-sm text-[var(--accent-info)] hover:underline">{game ? 'Return to the game →' : 'Browse published games →'}</Link>
         </section>
       )}
+
+      {history ? <ObservedHistory view={history} basePath={basePath ?? `/players/${profile.identity.provider}/${profile.identity.id}`} /> : null}
 
       <section aria-labelledby="profile-coverage" className="mb-6">
         <h2 id="profile-coverage" className="mb-3 text-sm">Season &amp; career coverage</h2>

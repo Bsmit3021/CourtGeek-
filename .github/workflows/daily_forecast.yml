@@ -169,6 +169,117 @@ jobs:
             git push
           fi
 
+      - name: Ingest last night's player box scores
+        id: player_ingest
+        # CourtGeek observations. One ESPN summary request per completed game
+        # that is not already whole, so a normal slate is a handful of
+        # requests at ~1.05 s each — resume is derived from the rows
+        # themselves, not from a progress table.
+        #
+        # `continue-on-error` on purpose, for the reason `track_injuries`
+        # exits 0 on an ESPN failure: **nothing here feeds a probability.** A
+        # thin night of player rows is not a reason to end the run before the
+        # warehouse is republished. Re-running is the recovery mechanism —
+        # resume is derived from the rows — and the publisher below refuses
+        # to shrink the live artifact, so a partial ingest cannot quietly
+        # reduce what the site serves.
+        #
+        # Everything downstream is gated on `outcome` — the step's REAL
+        # result, which `continue-on-error` hides from `conclusion`. A failed
+        # ingest leaves the warehouse holding yesterday's games, and
+        # republishing from it would stamp a fresh `generated_at` on stale
+        # observations: an artifact that looks refreshed and is not. Skipping
+        # is the honest outcome, and the previously committed artifact
+        # remains both correct and plainly dated.
+        continue-on-error: true
+        run: python -m backend.scripts.backfill_player_logs --current-season
+
+      - name: Publish the player-history artifact
+        if: steps.player_ingest.outcome == 'success'
+        # Reads the SAME warehouse every other step reads — restored from the
+        # `warehouse-latest` release asset — read-only, and only after the
+        # integrity check has passed on it. It publishes the last 10 played
+        # observations per athlete, and refuses an empty result, a source
+        # older than schema v4, a result covering fewer athletes or
+        # observations than the live artifact, and a file that will not read
+        # back as what it built. Every one of those leaves the previously
+        # published artifact exactly where it was.
+        #
+        # NOT continue-on-error: unlike the ingest above, a publisher that
+        # cannot write a valid artifact is a bug to see, not weather.
+        run: python -m backend.scripts.build_player_history
+
+      - name: Confirm the player-history artifact is deployable
+        if: steps.player_ingest.outcome == 'success'
+        # The artifact reaches production by being committed and built, so
+        # "the publisher ran" and "the deploy will have it" are different
+        # facts. This parses the file the way `courtgeekPlayerHistory.ts`
+        # does and fails the run if it is absent, unparseable or empty — a
+        # deploy must not be able to omit it silently.
+        run: |
+          python - <<'PY'
+          import json, sys
+          from pathlib import Path
+
+          # Workflow commands are read from STDOUT. `sys.exit("::error::…")`
+          # writes to stderr, where the runner renders it as plain log text
+          # and no annotation is raised — the run still fails, but silently
+          # as far as the Actions UI is concerned.
+          def fail(message):
+              print(f"::error::{message}", flush=True)
+              raise SystemExit(1)
+
+          path = Path("backend/data/courtgeek/player_history.json")
+          if not path.exists():
+              fail(f"{path} is missing; the publisher did not write it")
+          try:
+              payload = json.loads(path.read_text())
+          except json.JSONDecodeError as exc:
+              fail(f"{path} is not valid JSON: {exc}")
+          if payload.get("basis") != "observed" or not payload.get("players"):
+              fail(f"{path} carries no observations")
+          print(
+              f"{path}: {payload['athletes']} athletes, "
+              f"{payload['observations']} observations, "
+              f"schema v{payload['schema_version']}, {path.stat().st_size} bytes"
+          )
+          PY
+
+      - name: Commit the player-history artifact
+        if: steps.player_ingest.outcome == 'success'
+        # A SECOND commit, deliberately. The forecast, the live-record stamp
+        # and the injury observation above are unrecoverable if this run does
+        # not finish, and they are committed before any CourtGeek step can
+        # fail the job. Player history is recoverable by re-running, so it
+        # publishes after them and carries its own commit.
+        #
+        # `courtgeek/` is how observed player history reaches Vercel: the
+        # warehouse is gitignored, the deployed site has no database, and the
+        # frontend reads this file off disk. Left out of a `git add`, the
+        # publisher would run every morning and production would keep serving
+        # whatever was committed by hand.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add backend/data/courtgeek/ || true
+          if git diff --cached --quiet -I'"generated_at":'; then
+            echo "player history unchanged"
+          else
+            git commit -m "chore: refresh player history [automated]"
+            git pull --rebase --autostash origin main || true
+            git push
+          fi
+
+      - name: Report a skipped player-history publication
+        # `continue-on-error` keeps the job green, so without this a failed
+        # ingest and its skipped publication leave no trace anyone reads.
+        # A warning annotation, not an issue: the forecast is unaffected,
+        # the live artifact is still correct, and the next run recovers on
+        # its own because resume is derived from the rows.
+        if: steps.player_ingest.outcome == 'failure'
+        run: |
+          echo "::warning::Player box-score ingestion failed; the player-history artifact was NOT republished. The previously committed artifact is still served and is still accurate for the games it covers. The next run resumes from the rows already stored."
+
       - name: Republish the warehouse
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
