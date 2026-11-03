@@ -139,7 +139,7 @@ class TestSkippedPublicationPreservesHardwood:
     def test_the_player_commit_stages_nothing_else(self, steps):
         run = step(steps, COMMIT_PLAYERS)["run"]
         added = [line for line in run.splitlines() if line.strip().startswith("git add")]
-        assert added == ["git add backend/data/courtgeek/ || true"]
+        assert added == ["git add backend/data/courtgeek/"]
 
 
 @pytest.mark.skipif(not BASH or not Path(BASH).exists(), reason="bash required")
@@ -203,3 +203,121 @@ class TestTheDeployGateShell:
         result = self.run_gate(tmp_path, steps, json.dumps(
             {"basis": "backtest", "players": {"espn:1": {}}}))
         assert result.returncode != 0
+
+
+@pytest.mark.skipif(not BASH or not Path(BASH).exists(), reason="bash required")
+class TestTheCommitStepShell:
+    """The commit step's own script, run against a throwaway repository with a
+    local bare `origin`. The first production run published a 463-athlete
+    artifact and this step printed "player history unchanged": the artifact
+    is one minified line, and `git diff -I'"generated_at":'` ignored it."""
+
+    ARTIFACT = "backend/data/courtgeek/player_history.json"
+    FORECAST = "backend/data/predictions/game_forecasts.json"
+
+    def payload(self, athletes=452, stamp="2026-10-28T19:07:25+00:00") -> str:
+        # Minified exactly as `build_player_history._publish` writes it.
+        return json.dumps({
+            "generated_at": stamp, "schema_version": 6, "basis": "observed",
+            "window_max": 10, "athletes": athletes, "observations": athletes * 3,
+            "players": {f"espn:{n}": {"observations": []} for n in range(athletes)},
+        }, separators=(",", ":"))
+
+    def git(self, cwd, *args) -> str:
+        return subprocess.run(["git", *args], cwd=cwd, env=self.env, check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    @pytest.fixture
+    def repo(self, tmp_path, steps):
+        # Isolated from the machine's own Git configuration in both directions.
+        self.env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull,
+                    "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0"}
+        origin, work = tmp_path / "origin.git", tmp_path / "work"
+        self.git(tmp_path, "init", "-q", "--bare", "-b", "main", str(origin))
+        self.git(tmp_path, "clone", "-q", str(origin), str(work))
+        self.git(work, "config", "user.email", "seed@example.invalid")
+        self.git(work, "config", "user.name", "seed")
+        for rel, text in ((self.ARTIFACT, self.payload()), (self.FORECAST, "{}\n")):
+            (work / rel).parent.mkdir(parents=True, exist_ok=True)
+            (work / rel).write_text(text)
+        self.git(work, "add", ".")
+        self.git(work, "commit", "-qm", "seed")
+        self.git(work, "push", "-q", "origin", "HEAD:main")
+        self.git(work, "branch", "-q", "--set-upstream-to=origin/main")
+        (tmp_path / "commit.sh").write_text(step(steps, COMMIT_PLAYERS)["run"], newline="\n")
+        (tmp_path / "bin").mkdir()
+        shim = tmp_path / "bin/python"
+        shim.write_text(f'#!/usr/bin/env bash\nexec "{sys.executable}" "$@"\n', newline="\n")
+        shim.chmod(0o755)
+        self.origin, self.tmp = origin, tmp_path
+        return work
+
+    def run_step(self, work) -> subprocess.CompletedProcess:
+        # `bash -e` is what the runner uses for a `run:` block.
+        return subprocess.run(
+            [BASH, "-e", str(self.tmp / "commit.sh")], cwd=work, capture_output=True,
+            text=True, check=False,
+            env={**self.env, "PATH": f"{self.tmp / 'bin'}{os.pathsep}{self.env['PATH']}"},
+        )
+
+    def published(self) -> list:
+        return self.git(self.origin, "log", "--format=%s", "main").splitlines()
+
+    def test_a_changed_one_line_artifact_is_committed_and_pushed(self, repo):
+        (repo / self.ARTIFACT).write_text(
+            self.payload(athletes=463, stamp="2026-11-02T11:00:00+00:00"))
+        result = self.run_step(repo)
+        assert result.returncode == 0, result.stderr
+        assert "unchanged" not in result.stdout
+        assert self.published()[0] == "chore: refresh player history [automated]"
+        pushed = self.git(self.origin, "show", f"main:{self.ARTIFACT}")
+        assert json.loads(pushed)["athletes"] == 463
+
+    def test_a_first_publication_is_a_change(self, repo):
+        self.git(repo, "rm", "-q", "--cached", self.ARTIFACT)
+        self.git(repo, "commit", "-qm", "drop")
+        self.git(repo, "push", "-q", "origin", "HEAD:main")
+        result = self.run_step(repo)
+        assert result.returncode == 0, result.stderr
+        assert self.published()[0] == "chore: refresh player history [automated]"
+
+    def test_a_timestamp_only_change_makes_no_commit(self, repo):
+        (repo / self.ARTIFACT).write_text(self.payload(stamp="2026-11-02T11:00:00+00:00"))
+        result = self.run_step(repo)
+        assert result.returncode == 0, result.stderr
+        assert "player history unchanged" in result.stdout
+        assert self.published() == ["seed"]
+
+    def test_an_identical_artifact_makes_no_commit(self, repo):
+        result = self.run_step(repo)
+        assert result.returncode == 0, result.stderr
+        assert "player history unchanged" in result.stdout
+        assert self.published() == ["seed"]
+
+    def test_hardwood_artifacts_are_not_carried_by_this_commit(self, repo):
+        (repo / self.FORECAST).write_text('{"changed": true}\n')
+        (repo / self.ARTIFACT).write_text(self.payload(athletes=463))
+        result = self.run_step(repo)
+        assert result.returncode == 0, result.stderr
+        files = self.git(self.origin, "show", "--name-only", "--format=", "main")
+        assert files.splitlines() == [self.ARTIFACT]
+        assert self.git(self.origin, "show", f"main:{self.FORECAST}") == "{}"
+
+    def test_a_rejected_push_fails_the_step(self, repo):
+        hook = self.origin / "hooks/pre-receive"
+        hook.write_text("#!/bin/sh\necho rejected >&2\nexit 1\n", newline="\n")
+        hook.chmod(0o755)
+        (repo / self.ARTIFACT).write_text(self.payload(athletes=463))
+        result = self.run_step(repo)
+        assert result.returncode != 0
+        assert "unchanged" not in result.stdout
+        assert self.published() == ["seed"]
+
+    def test_a_failed_add_fails_the_step_rather_than_reading_as_unchanged(self, repo):
+        """A missing directory used to be swallowed by `|| true`, leave
+        nothing staged, and be reported as "player history unchanged"."""
+        self.git(repo, "rm", "-rq", "backend/data/courtgeek")
+        self.git(repo, "commit", "-qm", "drop")
+        result = self.run_step(repo)
+        assert result.returncode != 0
+        assert "unchanged" not in result.stdout

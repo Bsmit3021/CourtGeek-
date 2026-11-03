@@ -258,11 +258,36 @@ jobs:
         # frontend reads this file off disk. Left out of a `git add`, the
         # publisher would run every morning and production would keep serving
         # whatever was committed by hand.
+        #
+        # The timestamp-only test parses the JSON rather than using
+        # `git diff -I'"generated_at":'` as the forecast commit does. This
+        # artifact is minified onto ONE line, and `-I` ignores a hunk when
+        # every changed line matches — so the one line that carries the
+        # timestamp also carries every observation, and any change at all
+        # read as "unchanged".
+        #
+        # No `|| true` on the add: a failed add would leave nothing staged
+        # and be reported as "unchanged" instead of failing the run.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add backend/data/courtgeek/ || true
-          if git diff --cached --quiet -I'"generated_at":'; then
+          git add backend/data/courtgeek/
+          if git diff --cached --quiet || python - <<'PY'
+          import json, subprocess, sys
+
+          path = "backend/data/courtgeek/player_history.json"
+          shown = subprocess.run(["git", "show", f"HEAD:{path}"],
+                                 capture_output=True, text=True)
+          if shown.returncode:
+              sys.exit(1)  # not on HEAD yet: a first publication is a change
+          old = json.loads(shown.stdout)
+          new = json.loads(subprocess.run(["git", "show", f":{path}"], check=True,
+                                          capture_output=True, text=True).stdout)
+          old.pop("generated_at", None)
+          new.pop("generated_at", None)
+          sys.exit(0 if old == new else 1)
+          PY
+          then
             echo "player history unchanged"
           else
             git commit -m "chore: refresh player history [automated]"
