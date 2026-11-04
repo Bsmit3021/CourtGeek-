@@ -321,3 +321,32 @@ class TestTheCommitStepShell:
         result = self.run_step(repo)
         assert result.returncode != 0
         assert "unchanged" not in result.stdout
+
+
+class TestScheduledRunIsSelfContained:
+    """The cron was disabled while the warehouse asset lived only upstream.
+
+    It is enabled on the condition that restore and republish both address
+    THIS repository's `warehouse-latest` release. A `--repo`/`-R` flag or an
+    upstream name in either step would bring back the dependency that kept
+    the schedule off, and a scheduled run would fail at restore every day.
+    """
+
+    @pytest.fixture(scope="class")
+    def triggers(self):
+        document = yaml.safe_load(WORKFLOW.read_text())
+        # PyYAML reads the bare key `on` as the boolean True.
+        return document.get("on", document.get(True))
+
+    def test_the_daily_schedule_is_enabled(self, triggers):
+        assert {"cron": "0 11 * * *"} in triggers["schedule"]
+
+    def test_manual_dispatch_is_still_available(self, triggers):
+        assert "full_rebuild" in triggers["workflow_dispatch"]["inputs"]
+
+    @pytest.mark.parametrize("name", ["Restore the warehouse", REPUBLISH])
+    def test_the_warehouse_asset_is_this_repositorys_own(self, steps, name):
+        script = step(steps, name)["run"]
+        assert "warehouse-latest" in script
+        for foreign in ("--repo", "-R ", "roni-altshuler", "nba_predictor"):
+            assert foreign not in script, f"{name} must not address another repository"
