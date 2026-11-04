@@ -2,8 +2,8 @@
  "note": "Append-only transition log of NBA availability. A row is written when a player's status changes, not every day, and `observed_at` is when THIS PIPELINE saw the change rather than when it happened. Anything scored against this must key on observed_at or it will read the future. ESPN keeps no injury history; this file is the only record of it that will exist.",
  "source": "https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/injuries",
  "first_observed": "2026-08-17T15:55:26+00:00",
- "last_observed": "2026-11-03T03:11:05+00:00",
- "n_rows": 1447,
+ "last_observed": "2026-11-03T13:15:30+00:00",
+ "n_rows": 1473,
  "rows": [
   {
    "team": "Atlanta Hawks",
@@ -14474,6 +14474,266 @@
    "return_date": null,
    "espn_date": null,
    "observed_at": "2026-11-03T03:11:05+00:00"
+  },
+  {
+   "team": "Atlanta Hawks",
+   "player": "Jalen Johnson",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Left ankle",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T05:48Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Atlanta Hawks",
+   "player": "Jock Landale",
+   "position": "C",
+   "status": "Day-To-Day",
+   "detail": "Left hip",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T05:48Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Boston Celtics",
+   "player": "Paul George",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Rest",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T06:08Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Cleveland Cavaliers",
+   "player": "Jaylon Tyson",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Right ankle sprain",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T05:29Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Cleveland Cavaliers",
+   "player": "Peyton Watson",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Right hamstring soreness",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T05:29Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Dallas Mavericks",
+   "player": "Kyrie Irving",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Left knee",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T06:03Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Golden State Warriors",
+   "player": "Al Horford",
+   "position": "C",
+   "status": "Day-To-Day",
+   "detail": "Rest",
+   "return_date": "2026-11-05",
+   "espn_date": "2026-11-03T06:11Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Golden State Warriors",
+   "player": "Brandon Williams",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Left quadriceps bruise",
+   "return_date": "2026-11-05",
+   "espn_date": "2026-11-03T06:12Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Golden State Warriors",
+   "player": "Gui Santos",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Knee",
+   "return_date": "2026-11-05",
+   "espn_date": "2026-11-03T06:12Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Indiana Pacers",
+   "player": "Aaron Nesmith",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Rest",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T05:50Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Indiana Pacers",
+   "player": "Andrew Nembhard",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Neck",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T05:50Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Indiana Pacers",
+   "player": "Kelly Oubre Jr.",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Left knee bruise",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T05:49Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Indiana Pacers",
+   "player": "Larry Nance Jr.",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Illness",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T05:49Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Indiana Pacers",
+   "player": "Pascal Siakam",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Rest",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T05:50Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "LA Clippers",
+   "player": "Derrick Jones Jr.",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Right knee soreness",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T06:11Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "LA Clippers",
+   "player": "Rui Hachimura",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Left quadriceps bruise",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T06:11Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Memphis Grizzlies",
+   "player": "Quinten Post",
+   "position": "C",
+   "status": "Day-To-Day",
+   "detail": "Right ankle",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T06:02Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Memphis Grizzlies",
+   "player": "Scotty Pippen Jr.",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Back soreness",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T06:02Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Minnesota Timberwolves",
+   "player": "Terrence Shannon Jr.",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Left hip bruise",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T05:52Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Oklahoma City Thunder",
+   "player": "Nikola Topic",
+   "position": "G",
+   "status": "Out",
+   "detail": "Back",
+   "return_date": "2026-11-06",
+   "espn_date": "2026-10-27T21:38Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Orlando Magic",
+   "player": "Anthony Black",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Rest",
+   "return_date": "2026-11-05",
+   "espn_date": "2026-11-03T05:35Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Phoenix Suns",
+   "player": "Jordan Goodwin",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Left calf",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T04:33Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Toronto Raptors",
+   "player": "Jakob Poeltl",
+   "position": "C",
+   "status": "Day-To-Day",
+   "detail": "Left shoulder inflammation",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T06:10Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Washington Wizards",
+   "player": "Alex Sarr",
+   "position": "C",
+   "status": "Day-To-Day",
+   "detail": "Left knee soreness",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T05:34Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Washington Wizards",
+   "player": "Anthony Gill",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Back spasms",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-03T05:34Z",
+   "observed_at": "2026-11-03T13:15:30+00:00"
+  },
+  {
+   "team": "Atlanta Hawks",
+   "player": "Kingston Flemings",
+   "position": "G",
+   "status": "Available",
+   "detail": null,
+   "return_date": null,
+   "espn_date": null,
+   "observed_at": "2026-11-03T13:15:30+00:00"
   }
  ]
 }
