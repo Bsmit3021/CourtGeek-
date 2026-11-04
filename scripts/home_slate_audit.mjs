@@ -90,7 +90,7 @@ try {
     await page.waitForURL(url => url.pathname === '/teams/BOS' && !url.searchParams.has('scheduleCount'))
     assert.equal(await page.getByLabel('Schedule court').inputValue(), 'away')
     await page.goForward(); await page.waitForURL(teamUrl); await page.getByLabel('Schedule court').waitFor()
-    await page.getByRole('link', { name: 'Hardwood', exact: true }).click(); await home(page)
+    await page.getByRole('link', { name: 'CourtGeek', exact: true }).click(); await home(page)
     // Hold a distinct uncached RSC navigation, then choose a team instead.
     let arrived, release
     const held = new Promise(resolve => { arrived = resolve }), gate = new Promise(resolve => { release = resolve })

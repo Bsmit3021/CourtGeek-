@@ -21,7 +21,7 @@ test('preseason publication and zero settled regular-season forecasts are honest
   expect(screen.getByText(/Preseason exhibition forecasts are unavailable/)).toBeInTheDocument()
   expect(view.container.querySelectorAll('#home-games article')).toHaveLength(3)
   expect(view.container.querySelector('#home-season-outlook')).not.toHaveAttribute('open')
-  expect(screen.getByRole('navigation', { name: 'Explore Hardwood' })).toHaveTextContent('GamesTeamsPlayers')
+  expect(screen.getByRole('navigation', { name: 'Explore CourtGeek' })).toHaveTextContent('GamesTeamsPlayers')
   expect(screen.getByRole('heading', { name: 'Players & box scores' })).toBeInTheDocument()
   expect(screen.getByText(/preseason publication/).closest('details')).not.toHaveAttribute('open')
   expect(screen.queryByRole('article', { name: 'Selected matchup' })).not.toBeInTheDocument()

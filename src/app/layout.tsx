@@ -6,13 +6,13 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hardwood-predictor.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Hardwood — Calibrated NBA forecasting',
-    template: '%s · Hardwood',
+    default: 'CourtGeek — NBA Research & Predictive Intelligence Dashboard',
+    template: '%s · CourtGeek',
   },
   description:
-    'Calibrated NBA game and season forecasting, scored against the closing line on 14,600 priced games.',
+    'NBA research and predictive intelligence: calibrated game and season forecasts scored against the closing line on 14,600 priced games, beside observed player history.',
   manifest: '/manifest.json',
-  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Hardwood' },
+  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'CourtGeek' },
   // Chrome probes /favicon.ico before it reads these tags, so the .ico is
   // generated as well as the SVG — without it every cold load takes a 404.
   icons: {
@@ -26,17 +26,17 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    siteName: 'Hardwood',
-    title: 'Hardwood — Calibrated NBA forecasting',
+    siteName: 'CourtGeek',
+    title: 'CourtGeek — NBA Research & Predictive Intelligence Dashboard',
     description:
-      'Calibrated NBA game and season forecasting, scored against the closing line.',
+      'NBA research and predictive intelligence: calibrated forecasts scored against the closing line.',
     url: siteUrl,
-    images: [{ url: '/brand/og-default.png', width: 1200, height: 630, alt: 'Hardwood' }],
+    images: [{ url: '/brand/og-default.png', width: 1200, height: 630, alt: 'CourtGeek — NBA Research & Predictive Intelligence Dashboard' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Hardwood — Calibrated NBA forecasting',
-    description: 'Calibrated NBA forecasting, scored against the closing line.',
+    title: 'CourtGeek — NBA Research & Predictive Intelligence Dashboard',
+    description: 'NBA research and predictive intelligence, scored against the closing line.',
     images: ['/brand/og-default.png'],
   },
 }

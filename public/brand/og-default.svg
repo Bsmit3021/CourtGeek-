@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none" role="img" aria-label="Hardwood">
-  <title>Hardwood — Calibrated NBA forecasting</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none" role="img" aria-label="CourtGeek">
+  <title>CourtGeek — NBA Research &amp; Predictive Intelligence Dashboard</title>
   <defs>
     <linearGradient id="og-mark" x1="72" y1="72" x2="200" y2="200" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#f0913a"/>
@@ -23,9 +23,9 @@
   </g>
 
   <text x="188" y="118" font-family="Inter, sans-serif" font-size="30" font-weight="600"
-        letter-spacing="7" fill="#ffffff">HARDWOOD</text>
+        letter-spacing="7" fill="#ffffff">COURTGEEK</text>
   <text x="188" y="154" font-family="ui-monospace, monospace" font-size="21"
-        letter-spacing="1.5" fill="#999999">Calibrated NBA forecasting</text>
+        letter-spacing="1.5" fill="#999999">NBA research &amp; predictive intelligence</text>
 
   <text x="72" y="290" font-family="Inter, sans-serif" font-size="62" font-weight="600"
         letter-spacing="-1" fill="#ffffff">Scored against the closing line.</text>

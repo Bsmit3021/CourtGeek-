@@ -1,5 +1,5 @@
 /**
- * Generate the full Hardwood icon set from the brand SVG sources.
+ * Generate the full CourtGeek icon set from the brand SVG sources.
  *
  * Sources (single source of truth):
  *   public/brand/icon-maskable.svg → full-bleed mark (PWA + apple-touch)

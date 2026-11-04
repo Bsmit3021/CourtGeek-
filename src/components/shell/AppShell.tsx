@@ -110,7 +110,7 @@ export function AppShell({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/favicon.svg" alt="" width={20} height={20} aria-hidden="true" />
           <span className="ml-2.5 font-numeric text-sm uppercase tracking-[0.22em] text-[var(--accent-brand)]">
-            Hardwood
+            CourtGeek
           </span>
         </Link>
         <nav className="flex flex-1 flex-col gap-px overflow-y-auto p-3">
@@ -147,7 +147,7 @@ export function AppShell({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/favicon.svg" alt="" width={20} height={20} aria-hidden="true" />
           <span className="font-numeric text-sm uppercase tracking-[0.22em] text-[var(--accent-brand)]">
-            Hardwood
+            CourtGeek
           </span>
         </Link>
       </header>

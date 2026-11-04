@@ -1,11 +1,17 @@
-# Hardwood
+# CourtGeek
 
-NBA game and season forecasts, with historical market comparisons.
+**NBA Research & Predictive Intelligence Dashboard.**
+
+CourtGeek pairs calibrated NBA game and season forecasts, scored against the
+closing line, with observed research surfaces: a 23-season archive, team and
+matchup history, and player game logs labelled as observations rather than
+predictions.
 
 [Daily slate and matchup browsing](docs/SLATE_BROWSING_2026-10.md) adds shareable
 dates and franchise filters, a focused game preview and explicit forecast timing.
 
-A port of the sibling soccer project ([`soccer_predictor`](https://github.com/roni-altshuler/soccer_predictor)) to basketball. Same architecture, same evidence discipline, same design language — and several of the measured conclusions are the opposite, because basketball is a different sport with different institutions. Those inversions are documented in [CLAUDE.md](CLAUDE.md).
+CourtGeek is built on the open-source Hardwood project — see
+[Foundation and attribution](#foundation-and-attribution).
 
 ## What it does
 
@@ -52,7 +58,7 @@ probability and explicitly projected score/total. Matchup and day-slate links
 connect the view to the existing game pages. Filters and disclosure count are
 bookmarkable and restore on reload and browser history navigation. Section
 links keep season projections, players and rating history directly reachable.
-The cream panel stays within Hardwood's walnut shell and shows forecast and
+The cream panel stays within CourtGeek's walnut shell and shows forecast and
 training timestamps. Coverage is the published snapshot; preseason exhibition
 forecasts are unavailable here, and the empty live regular-season record before
 tip-off is expected. No models, probabilities or source timestamps change.
@@ -93,7 +99,7 @@ visible. This is reconstructed team context, without pace, roster or opponent
 adjustment; it does not change probabilities or estimate player talent, value or
 shot quality. See [scope and verification](docs/SHOOTING_CONTEXT_2026-10.md).
 
-**A consistent Hardwood theme** follows the full journey, including player
+**A consistent CourtGeek theme** follows the full journey, including player
 profiles, shooting context, comparisons and evidence. Walnut surfaces, cream
 logo plates and orange navigation retain the original dark design under either
 system color preference. Native controls use their local surface scheme,
@@ -281,6 +287,26 @@ npx next lint && npm run typecheck
 
 Everything comes from ESPN's public API. Odds are ESPN's `pickcenter` block, which mixes sportsbook prices with public model forecasts — the two are stored separately and only prices are used as the benchmark. See CLAUDE.md for the provider-by-era table.
 
+## Foundation and attribution
+
+CourtGeek began as a fork of **Hardwood**
+([`roni-altshuler/nba_predictor`](https://github.com/roni-altshuler/nba_predictor)),
+an open-source NBA forecasting project by Roni Altshuler, released under the
+MIT License. Hardwood supplies the forecasting engine, the warehouse and
+publishing pipeline, and the original design language. It was itself a port of
+the sibling soccer project
+([`soccer_predictor`](https://github.com/roni-altshuler/soccer_predictor)) to
+basketball: same architecture, same evidence discipline, and several measured
+conclusions that come out the opposite way, because basketball is a different
+sport with different institutions. Those inversions are documented in
+[CLAUDE.md](CLAUDE.md).
+
+The original copyright notice and permission notice are retained, unchanged, in
+[LICENSE](LICENSE), as the MIT License requires. Some internal identifiers
+still carry the Hardwood name — the `HARDWOOD_WAREHOUSE` environment variable,
+browser storage keys, and the forecasting system's name in CLAUDE.md — and are
+kept for compatibility rather than shown as the product's brand.
+
 ## Licence
 
-MIT. Nothing here is betting advice.
+MIT — see [LICENSE](LICENSE). Nothing here is betting advice.

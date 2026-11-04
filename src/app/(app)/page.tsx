@@ -95,10 +95,10 @@ export default function HomePage() {
   return (
     <div>
       <header className="mb-5">
-        <p className="eyebrow">{forecasts ? `${forecasts.season - 1}–${String(forecasts.season).slice(2)} regular season` : 'Hardwood'}</p>
+        <p className="eyebrow">{forecasts ? `${forecasts.season - 1}–${String(forecasts.season).slice(2)} regular season` : 'CourtGeek'}</p>
         <h1 className="mt-1 text-2xl">NBA games &amp; scores</h1>
         <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">Explore the matchups, find your team, and get closer to the game.</p>
-        <nav aria-label="Explore Hardwood" className="mt-4 grid grid-cols-3 gap-2 sm:flex">
+        <nav aria-label="Explore CourtGeek" className="mt-4 grid grid-cols-3 gap-2 sm:flex">
           {[['#home-games', 'Games'], [explorer.length ? '#home-teams' : '/season', 'Teams'], ['#home-players', 'Players']].map(([href, label]) => <Link key={href} href={href} prefetch={false} className="inline-flex min-h-[44px] items-center justify-center rounded-sm border border-[var(--border-color)] bg-[var(--card-bg)] px-5 font-numeric text-xs text-[var(--text-primary)] transition-colors hover:border-[var(--border-hover)]">{label}</Link>)}
         </nav>
       </header>

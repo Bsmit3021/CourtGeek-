@@ -30,7 +30,7 @@ PREDICTIONS = ROOT / "backend" / "data" / "predictions"
 DIAGNOSTICS = ROOT / "backend" / "data" / "diagnostics"
 
 app = FastAPI(
-    title="Hardwood API",
+    title="CourtGeek API",
     description=(
         "Calibrated NBA game and season forecasting. Every probability here "
         "was produced by a published model version and is scored against the "

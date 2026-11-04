@@ -24,7 +24,7 @@ import { getArchivedGame } from '@/lib/history'
  */
 
 export const runtime = 'nodejs'
-export const alt = 'Hardwood game forecast'
+export const alt = 'CourtGeek game forecast'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -63,7 +63,7 @@ export default async function Image({
               textTransform: 'uppercase',
             }}
           >
-            Hardwood
+            CourtGeek
           </div>
           <div style={{ color: MUTED, fontSize: 20, letterSpacing: 2 }}>
             {card.eyebrow}
@@ -178,10 +178,10 @@ function describe(id: string): Card {
   return {
     eyebrow: 'Game',
     away: 'NBA',
-    home: 'Hardwood',
+    home: 'CourtGeek',
     joiner: '·',
-    line: 'Calibrated NBA game and season forecasting',
-    footer: 'hardwood',
+    line: 'NBA research & predictive intelligence',
+    footer: 'courtgeek',
   }
 }
 

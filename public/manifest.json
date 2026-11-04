@@ -1,7 +1,7 @@
 {
-  "name": "Hardwood \u2014 Calibrated NBA forecasting",
-  "short_name": "Hardwood",
-  "description": "Calibrated NBA game and season forecasting, scored against the closing line.",
+  "name": "CourtGeek \u2014 NBA Research & Predictive Intelligence Dashboard",
+  "short_name": "CourtGeek",
+  "description": "NBA research and predictive intelligence: calibrated game and season forecasts scored against the closing line.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0c0705",
