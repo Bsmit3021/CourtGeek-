@@ -210,6 +210,27 @@ class PlayerGameRecord:
 
 
 @dataclass(frozen=True)
+class UnidentifiedLine:
+    """A published line with no usable athlete id and no participation.
+
+    ESPN sometimes lists a bench player with no `id`, `guid` or
+    `displayName` — measured in 33 Chicago games of 2025-26, always one
+    player and never with a played line. Nothing can key such a line, and
+    nothing here may invent a key from a short label, so it is never stored.
+    It is kept so the omission stays visible: an explicit DNP
+    (`did_not_play`) or a line with nothing showing he took the floor
+    (`participation_unconfirmed`). An unidentified line WITH evidence of
+    participation is not one of these; the game is refused instead.
+    """
+
+    espn_team_id: str
+    #: The provider's own label (`shortName`, else `displayName`), as
+    #: published. Provenance for a human reader only — never an identity.
+    label: Optional[str]
+    reason: str
+
+
+@dataclass(frozen=True)
 class ParsedBoxScore:
     game_id: str
     date_utc: str
@@ -222,6 +243,9 @@ class ParsedBoxScore:
     completed: bool
     athletes: List[AthleteRecord] = field(default_factory=list)
     lines: List[PlayerGameRecord] = field(default_factory=list)
+    #: Lines omitted because they carry no usable athlete id and no
+    #: participation. Not in `lines`, so never stored or counted.
+    unidentified: List[UnidentifiedLine] = field(default_factory=list)
 
     @property
     def has_player_coverage(self) -> bool:
@@ -403,6 +427,7 @@ def parse_box_score(payload: Any, *, source: str = SOURCE) -> ParsedBoxScore:
 
     athletes: List[AthleteRecord] = []
     lines: List[PlayerGameRecord] = []
+    unidentified: List[UnidentifiedLine] = []
     seen: set[Tuple[str, str]] = set()
 
     for block in blocks:
@@ -421,6 +446,12 @@ def parse_box_score(payload: Any, *, source: str = SOURCE) -> ParsedBoxScore:
             for entry in statistics.get("athletes") or []:
                 if not isinstance(entry, dict):
                     raise BoxScoreError(f"game {game_id} has a malformed athlete entry")
+                athlete = entry.get("athlete")
+                if isinstance(athlete, dict) and not provider_id(athlete.get("id")):
+                    unidentified.append(_unidentified(
+                        entry, athlete, columns=columns, game_id=game_id, team_id=team_id,
+                    ))
+                    continue
                 record, line = _athlete(
                     entry,
                     columns=columns,
@@ -450,6 +481,43 @@ def parse_box_score(payload: Any, *, source: str = SOURCE) -> ParsedBoxScore:
         completed=completed,
         athletes=athletes,
         lines=lines,
+        unidentified=unidentified,
+    )
+
+
+def _unidentified(
+    entry: Dict[str, Any],
+    athlete: Dict[str, Any],
+    *,
+    columns: Dict[int, str],
+    game_id: str,
+    team_id: str,
+) -> UnidentifiedLine:
+    """Omit a line with no usable id, or refuse the game if he played.
+
+    Judged by exactly the evidence `_athlete` uses for a named player. A
+    DNP or an unconfirmed line asserts nothing that needs an identity, so
+    dropping it loses no statistic. Anything else — numeric minutes
+    (including the "0" of a sub-minute appearance) or a non-zero cell —
+    is a played line nobody can attribute, and discarding it would
+    silently remove a real performance from the box score.
+    """
+    who = f"an athlete with an invalid id {athlete.get('id')!r}"
+    did_not_play, _stats, _values, unconfirmed = _evidence(
+        entry, columns=columns, game_id=game_id, who=who)
+    if not (did_not_play or unconfirmed):
+        raise BoxScoreError(
+            f"game {game_id} has {who} and evidence of participation"
+        )
+    label = next(
+        (athlete[k].strip() for k in ("shortName", "displayName")
+         if isinstance(athlete.get(k), str) and athlete[k].strip()),
+        None,
+    )
+    return UnidentifiedLine(
+        espn_team_id=team_id,
+        label=label,
+        reason="did_not_play" if did_not_play else "participation_unconfirmed",
     )
 
 
@@ -477,72 +545,8 @@ def _athlete(
     if not isinstance(display_name, str) or not display_name.strip():
         raise BoxScoreError(f"game {game_id} athlete {athlete_id} has no display name")
 
-    raw = entry.get("stats")
-    if raw is not None and not isinstance(raw, list):
-        raise BoxScoreError(f"game {game_id} athlete {athlete_id} has malformed stats")
-    values = raw or []
-
-    # A DNP is asserted only on `didNotPlay`, and only when it is literally
-    # true. Across the six fixtures that flag is exactly right: all 32
-    # empty-stats rows carry it, and no row with statistics does.
-    #
-    # **An empty `stats` array is deliberately NOT evidence.** At row level
-    # it is indistinguishable from a game ESPN published without player
-    # coverage — three of the six fixtures are such games — so treating it
-    # as a DNP would assert that a named player sat out when the provider
-    # never said so. A row like that parses as not-a-DNP with every
-    # statistic None, which `statistics_observed` reports and an ingester
-    # can refuse.
-    #
-    # **`active` is not evidence**, despite the name. Measured across the
-    # fixtures, `active: false` appears on 85 players who plainly played —
-    # 28 minutes and 13 points in one case — and on no row does it appear
-    # without `didNotPlay` also being set. Whatever it describes, it is not
-    # participation in this game.
-    #
-    # **`reason` is not evidence** either: ESPN sends "COACH'S DECISION" on
-    # players who played, so it is meaningful only once a DNP is already
-    # established, and is recorded only then.
-    did_not_play = entry.get("didNotPlay") is True
-
-    # Flagged as a DNP and carrying values is the provider contradicting
-    # itself. Dropping the values here would hide it — the record would
-    # reach the warehouse as an ordinary DNP and nothing downstream could
-    # tell. Neither reading can be preferred, so the game is refused.
-    if did_not_play and any(
-        v is not None and str(v).strip() not in ("", "--") for v in values
-    ):
-        raise BoxScoreError(
-            f"game {game_id} athlete {athlete_id}: contradictory participation "
-            f"evidence — didNotPlay with stats {values!r}"
-        )
-
-    stats: Dict[str, Optional[float]] = {"minutes": None, "pts": None, "reb": None, "ast": None}
-    if not did_not_play:
-        for index, column in columns.items():
-            if index >= len(values):
-                continue
-            value = values[index]
-            stats[column] = (
-                parse_minutes(value) if column == "minutes" else _stat(value)
-            )
-
-    # Zeros are not participation on their own. Measured over all 2,903
-    # lines of the first 107 games of 2026-27: ESPN publishes "0" minutes
-    # for players who entered briefly (9 lines, every one of them present in
-    # the play-by-play) and "--" exactly once — 401909095, an unflagged
-    # player with every other cell zero who appears in none of its 475
-    # plays. Published zeros beside "--" minutes are therefore no evidence
-    # that the player took the floor, and nor is the absence of `didNotPlay`
-    # evidence that he sat (`active` and `reason` remain uninformative, as
-    # above). The line is unconfirmed: neither a DNP nor a played game. A
-    # non-zero cell in ANY column — a foul, an attempt, a plus-minus —
-    # confirms participation even when minutes are missing.
-    participation_unconfirmed = (
-        not did_not_play
-        and stats["minutes"] is None
-        and not any(_records_activity(v) for v in values)
-    )
+    did_not_play, stats, values, participation_unconfirmed = _evidence(
+        entry, columns=columns, game_id=game_id, who=f"athlete {athlete_id}")
 
     reason = entry.get("reason")
     record = AthleteRecord(
@@ -578,6 +582,88 @@ def _athlete(
         participation_unconfirmed=participation_unconfirmed,
     )
     return record, _with_hash(line)
+
+
+def _evidence(
+    entry: Dict[str, Any],
+    *,
+    columns: Dict[int, str],
+    game_id: str,
+    who: str,
+) -> Tuple[bool, Dict[str, Optional[float]], List[Any], bool]:
+    """(did_not_play, stats, raw values, participation_unconfirmed).
+
+    The participation rules, shared by named and unidentified lines so the
+    two can never disagree about whether a player took the floor.
+    """
+    raw = entry.get("stats")
+    if raw is not None and not isinstance(raw, list):
+        raise BoxScoreError(f"game {game_id} {who} has malformed stats")
+    values = raw or []
+
+    # A DNP is asserted only on `didNotPlay`, and only when it is literally
+    # true. Across the six fixtures that flag is exactly right: all 32
+    # empty-stats rows carry it, and no row with statistics does.
+    #
+    # **An empty `stats` array is deliberately NOT evidence.** At row level
+    # it is indistinguishable from a game ESPN published without player
+    # coverage — three of the six fixtures are such games — so treating it
+    # as a DNP would assert that a named player sat out when the provider
+    # never said so. A row like that parses as not-a-DNP with every
+    # statistic None, which `statistics_observed` reports and an ingester
+    # can refuse.
+    #
+    # **`active` is not evidence**, despite the name. Measured across the
+    # fixtures, `active: false` appears on 85 players who plainly played —
+    # 28 minutes and 13 points in one case — and on no row does it appear
+    # without `didNotPlay` also being set. Whatever it describes, it is not
+    # participation in this game.
+    #
+    # **`reason` is not evidence** either: ESPN sends "COACH'S DECISION" on
+    # players who played, so it is meaningful only once a DNP is already
+    # established, and is recorded only then.
+    did_not_play = entry.get("didNotPlay") is True
+
+    # Flagged as a DNP and carrying values is the provider contradicting
+    # itself. Dropping the values here would hide it — the record would
+    # reach the warehouse as an ordinary DNP and nothing downstream could
+    # tell. Neither reading can be preferred, so the game is refused.
+    if did_not_play and any(
+        v is not None and str(v).strip() not in ("", "--") for v in values
+    ):
+        raise BoxScoreError(
+            f"game {game_id} {who}: contradictory participation "
+            f"evidence — didNotPlay with stats {values!r}"
+        )
+
+    stats: Dict[str, Optional[float]] = {"minutes": None, "pts": None, "reb": None, "ast": None}
+    if not did_not_play:
+        for index, column in columns.items():
+            if index >= len(values):
+                continue
+            value = values[index]
+            stats[column] = (
+                parse_minutes(value) if column == "minutes" else _stat(value)
+            )
+
+    # Zeros are not participation on their own. Measured over all 2,903
+    # lines of the first 107 games of 2026-27: ESPN publishes "0" minutes
+    # for players who entered briefly (9 lines, every one of them present in
+    # the play-by-play) and "--" exactly once — 401909095, an unflagged
+    # player with every other cell zero who appears in none of its 475
+    # plays. Published zeros beside "--" minutes are therefore no evidence
+    # that the player took the floor, and nor is the absence of `didNotPlay`
+    # evidence that he sat (`active` and `reason` remain uninformative, as
+    # above). The line is unconfirmed: neither a DNP nor a played game. A
+    # non-zero cell in ANY column — a foul, an attempt, a plus-minus —
+    # confirms participation even when minutes are missing.
+    participation_unconfirmed = (
+        not did_not_play
+        and stats["minutes"] is None
+        and not any(_records_activity(v) for v in values)
+    )
+
+    return did_not_play, stats, values, participation_unconfirmed
 
 
 def _with_hash(line: PlayerGameRecord) -> PlayerGameRecord:

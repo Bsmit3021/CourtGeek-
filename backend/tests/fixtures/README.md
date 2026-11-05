@@ -18,6 +18,8 @@ file's `_fixture` block.
 | `espn_summary_s2004reg_231028020.json` | 2004 regular season | Oldest era with full coverage; short game-id format |
 | `espn_summary_nocoverage_231005006.json` | 2004 preseason | **`boxscore.players` carries column labels and zero athletes** |
 | `espn_summary_unconfirmed_401909095.json` | NY @ BOS, 2027, completed | **Athlete 5211983: no `didNotPlay`, `--` minutes, every other cell zero**, absent from the play-by-play — participation unconfirmed |
+| `espn_summary_unidentified_dnp_401810126.json` | WSH @ CHI, 2026, completed | **A Chicago entry with no athlete id, guid or name** (`shortName` "Olbrich"), explicit DNP — omitted, rest of the game stored |
+| `espn_summary_unidentified_unconfirmed_401810150.json` | CHI @ IND, 2026, completed | The same unidentified entry with `--` minutes and every other cell zero — omitted, rest of the game stored |
 
 ## What these fixtures establish
 

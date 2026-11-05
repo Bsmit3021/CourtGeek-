@@ -58,6 +58,10 @@ class IngestResult:
     unchanged: int = 0
     #: Lines the provider published with neither a DNP nor any statistic.
     coverage_gaps: List[str] = field(default_factory=list)
+    #: Lines omitted because the provider gave no usable athlete id and the
+    #: line shows no participation, as `espn_team_id:label:reason`. The rest
+    #: of the game is stored; these are identity omissions, not failures.
+    identity_omissions: List[str] = field(default_factory=list)
     #: Superseded observations copied into the correction history.
     corrections_archived: int = 0
     athletes_seen: int = 0
@@ -153,6 +157,9 @@ def ingest_box_score(
     lands or none of it does.
     """
     result = IngestResult(game_id=parsed.game_id, final=parsed.is_final)
+    result.identity_omissions = [
+        f"{u.espn_team_id}:{u.label or '?'}:{u.reason}" for u in parsed.unidentified
+    ]
     if not parsed.is_final:
         result.reason = "not_final"
         return result

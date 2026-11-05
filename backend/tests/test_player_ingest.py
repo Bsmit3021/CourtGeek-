@@ -731,3 +731,131 @@ class TestRetraction:
         assert apply_retractions(stale, dry_run=True) == {r: "retracted"}
         assert [dict(x) for x in rows(stale)] == snapshot
         assert self.corrections(stale) == []
+
+
+# ------------------------------------------------- unidentified athlete lines
+
+UNIDENTIFIED_DNP = "espn_summary_unidentified_dnp_401810126.json"  # CHI 4 v WSH 27
+UNIDENTIFIED_UNCONFIRMED = "espn_summary_unidentified_unconfirmed_401810150.json"  # IND 11 v CHI 4
+
+
+def _unidentified_entry(payload):
+    """The one entry ESPN published without an athlete id."""
+    return next(
+        a for team in payload["boxscore"]["players"]
+        for st in team["statistics"] for a in st["athletes"]
+        if not (a.get("athlete") or {}).get("id")
+    )
+
+
+class TestUnidentifiedAthlete:
+    """33 Chicago games of 2025-26 list one bench player with no id, guid or
+    name. With no participation the line is omitted and the rest of the game
+    is stored; with any participation the game is still refused."""
+
+    @pytest.fixture()
+    def teams(self, warehouse):
+        register(warehouse, "4", "27", "11")
+        return warehouse
+
+    # 1. explicit DNP, valid teammates
+    def test_an_unidentified_dnp_is_omitted_and_teammates_are_stored(self, teams):
+        parsed = parse_box_score(load(UNIDENTIFIED_DNP))
+        assert [(u.espn_team_id, u.label, u.reason) for u in parsed.unidentified] == [
+            ("4", "Olbrich", "did_not_play")]
+        result = ingest(teams, UNIDENTIFIED_DNP)
+        stored = rows(teams)
+        assert len(stored) == len(parsed.lines) == result.inserted
+        assert result.identity_omissions == ["4:Olbrich:did_not_play"]
+        assert result.coverage_gaps == []
+        assert all(r["athlete_id"] for r in stored)
+        # The omitted DNP is not counted as a DNP for anyone.
+        raw_dnp = sum(1 for t in load(UNIDENTIFIED_DNP)["boxscore"]["players"]
+                      for st in t["statistics"] for a in st["athletes"] if a.get("didNotPlay"))
+        assert sum(r["did_not_play"] for r in stored) == raw_dnp - 1
+
+    # 2. zero-stat unconfirmed line, valid teammates
+    def test_an_unidentified_unconfirmed_line_is_omitted(self, teams):
+        parsed = parse_box_score(load(UNIDENTIFIED_UNCONFIRMED))
+        assert [u.reason for u in parsed.unidentified] == ["participation_unconfirmed"]
+        result = ingest(teams, UNIDENTIFIED_UNCONFIRMED)
+        assert result.identity_omissions == ["4:Olbrich:participation_unconfirmed"]
+        assert len(rows(teams)) == len(parsed.lines) - len(result.coverage_gaps)
+
+    # 3. unidentified with a positive statistic
+    def test_an_unidentified_line_with_a_statistic_refuses_the_game(self, teams):
+        payload = load(UNIDENTIFIED_UNCONFIRMED)
+        _unidentified_entry(payload)["stats"][1] = "2"  # PTS
+        with pytest.raises(BoxScoreError, match="evidence of participation"):
+            parse_box_score(payload)
+        assert rows(teams) == []
+
+    # 4. unidentified with minutes, including a sub-minute "0"
+    @pytest.mark.parametrize("minutes", ["3", "0"])
+    def test_an_unidentified_line_with_minutes_refuses_the_game(self, teams, minutes):
+        payload = load(UNIDENTIFIED_UNCONFIRMED)
+        _unidentified_entry(payload)["stats"][0] = minutes
+        with pytest.raises(BoxScoreError, match="evidence of participation"):
+            parse_box_score(payload)
+
+    def test_an_unidentified_dnp_that_also_carries_stats_is_still_contradictory(self, teams):
+        payload = load(UNIDENTIFIED_DNP)
+        _unidentified_entry(payload)["stats"] = ["12", "4"]
+        with pytest.raises(BoxScoreError, match="contradictory participation"):
+            parse_box_score(payload)
+
+    def test_no_identity_is_derived_from_the_label(self, teams):
+        ingest(teams, UNIDENTIFIED_DNP)
+        names = {r[0] for r in teams.conn.execute(
+            "SELECT display_name FROM courtgeek_athletes")}
+        assert not any("Olbrich" in n for n in names)
+
+    # 5. identified zero-stat appearance (sub-minute) is still a played line
+    def test_an_identified_zero_line_with_zero_minutes_is_stored_as_played(self, seeded):
+        payload = synthetic([athlete(aid="1001", stats=("0", "0", "0", "0"))])
+        result = ingest_box_score(seeded, parse_box_score(payload), fetched_at=FETCHED)
+        row = rows(seeded)[0]
+        assert result.identity_omissions == []
+        assert (row["did_not_play"], row["minutes"], row["pts"]) == (0, 0.0, 0.0)
+
+    # 6. identified explicit DNP is still a stored DNP
+    def test_an_identified_dnp_is_stored(self, seeded):
+        payload = synthetic([athlete(aid="1001", stats=(), didNotPlay=True,
+                                     reason="COACH'S DECISION"), athlete(aid="1002")])
+        ingest_box_score(seeded, parse_box_score(payload), fetched_at=FETCHED)
+        assert [(r["athlete_id"], r["did_not_play"]) for r in rows(seeded)] == [
+            ("1001", 1), ("1002", 0)]
+
+    # 7. Dadiet is unchanged by the new rule
+    def test_the_dadiet_line_is_still_an_identified_gap(self, warehouse):
+        register(warehouse, "2", "18")
+        parsed = parse_box_score(load(UNCONFIRMED))
+        assert parsed.unidentified == []
+        result = ingest(warehouse, UNCONFIRMED)
+        assert result.coverage_gaps == [DADIET] and result.identity_omissions == []
+        assert len(rows(warehouse)) == 27
+
+    # 8. whole-game reconciliation and completeness
+    def test_the_backfill_reconciles_and_marks_the_game_complete(self, teams):
+        from backend.scripts import backfill_player_logs as bf
+        payload = load(UNIDENTIFIED_DNP)
+        report = bf.BackfillReport()
+        bf.process_game(teams, "401810126", payload, report)
+        assert report.completed == 1 and report.failed == {}
+        assert report.reconciliation_failures == {}
+        assert report.identity_omissions == {"401810126": ["4:Olbrich:did_not_play"]}
+        assert report.as_dict()["identity_omissions"] == report.identity_omissions
+        stored = rows(teams)
+        assert {r["source_line_count"] for r in stored} == {len(stored)}
+        assert "401810126" in bf.already_ingested(teams)
+
+    # 9. reprocessing changes nothing
+    def test_reprocessing_the_game_writes_nothing(self, teams):
+        ingest(teams, UNIDENTIFIED_UNCONFIRMED)
+        before = [tuple(r) for r in rows(teams)]
+        again = ingest(teams, UNIDENTIFIED_UNCONFIRMED, observed_at="2027-01-01T00:00:00+00:00")
+        assert (again.inserted, again.updated, again.corrections_archived) == (0, 0, 0)
+        assert again.unchanged == len(before)
+        assert [tuple(r) for r in rows(teams)] == before
+        assert teams.conn.execute(
+            "SELECT COUNT(*) FROM courtgeek_player_game_corrections").fetchone()[0] == 0

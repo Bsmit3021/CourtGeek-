@@ -103,6 +103,10 @@ class BackfillReport:
     coverage_gaps: int = 0
     #: Games whose stored row count disagreed with the payload.
     reconciliation_failures: Dict[str, str] = field(default_factory=dict)
+    #: Games stored without lines ESPN published with no usable athlete id
+    #: and no participation (`IngestResult.identity_omissions`). Their
+    #: identifiable lines are complete; these lines are not in them.
+    identity_omissions: Dict[str, List[str]] = field(default_factory=dict)
 
     def as_dict(self) -> dict:
         return {
@@ -122,6 +126,7 @@ class BackfillReport:
                 "coverage_gaps": self.coverage_gaps,
             },
             "reconciliation_failures": self.reconciliation_failures,
+            "identity_omissions": self.identity_omissions,
         }
 
 
@@ -280,6 +285,12 @@ def process_game(
     if result.reason in ("no_player_coverage", "no_storable_lines"):
         report.missing_coverage.append(game_id)
         return
+
+    if result.identity_omissions:
+        report.identity_omissions[game_id] = result.identity_omissions
+        logger.warning("game %s: omitted %d line(s) with no athlete id and no "
+                       "participation: %s", game_id, len(result.identity_omissions),
+                       "; ".join(result.identity_omissions))
 
     expected = len(parsed.lines) - len(result.coverage_gaps)
     if problem := _reconcile(warehouse, game_id, expected):
