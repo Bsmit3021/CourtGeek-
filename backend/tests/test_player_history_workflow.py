@@ -139,7 +139,10 @@ class TestSkippedPublicationPreservesHardwood:
     def test_the_player_commit_stages_nothing_else(self, steps):
         run = step(steps, COMMIT_PLAYERS)["run"]
         added = [line for line in run.splitlines() if line.strip().startswith("git add")]
-        assert added == ["git add backend/data/courtgeek/"]
+        assert [line.strip() for line in added] == [
+            "git add backend/data/courtgeek/player_history.json",
+            "git add backend/data/courtgeek/player_matchups/",
+        ]
 
 
 @pytest.mark.skipif(not BASH or not Path(BASH).exists(), reason="bash required")

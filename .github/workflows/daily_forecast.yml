@@ -243,8 +243,79 @@ jobs:
           )
           PY
 
+      - name: Publish the opponent-matchup artifacts
+        id: player_matchups
+        if: steps.player_ingest.outcome == 'success'
+        # The newest three played games per player and opponent, from the same
+        # refreshed warehouse. The publisher checks every file before replacing
+        # any, refuses unexplained coverage gaps and lost observations, and
+        # leaves unchanged files untouched, generated_at included.
+        #
+        # `continue-on-error` so a refusal cannot strand the player history or
+        # the warehouse republish below. It is not hidden: the outcome gates
+        # staging, and "Fail the run if matchup publication failed" ends the
+        # job red once the warehouse is safe.
+        continue-on-error: true
+        run: python -m backend.scripts.build_player_matchups
+
+      - name: Validate the opponent-matchup artifacts
+        id: matchups_verified
+        if: steps.player_matchups.outcome == 'success'
+        # Reads the files back and rebuilds from the warehouse, so a pass means
+        # exactly the 30 expected files exist, nothing stray sits beside them,
+        # each passes the publisher's own validator, and each holds what THIS
+        # warehouse says. Only a pass lets the commit below stage them.
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          from backend.scripts.build_player_matchups import (
+              ARTIFACT_SCHEMA_VERSION, FRANCHISE_ESPN_IDS, build, load_manifest, validate,
+          )
+          from backend.scripts.build_player_history import ReadOnlySource
+          from backend.services.espn.client import current_season
+
+          def fail(message):
+              print(f"::error::{message}", flush=True)
+              raise SystemExit(1)
+
+          out = Path("backend/data/courtgeek/player_matchups")
+          expected = {f"{espn_id}.json" for espn_id in FRANCHISE_ESPN_IDS}
+          found = {p.name for p in out.iterdir()} if out.is_dir() else set()
+          if found != expected:
+              fail(f"{out}: missing {sorted(expected - found)}, unexpected {sorted(found - expected)}")
+          try:
+              source = ReadOnlySource.open()
+              try:
+                  built = build(source, season=current_season(),
+                                manifest=load_manifest(Path("backend/data/coverage/player_game_gaps.json")))
+              finally:
+                  source.close()
+              pairs = 0
+              for espn_id, payload in built.items():
+                  published = json.loads((out / f"{espn_id}.json").read_text())
+                  if published.get("schema_version") != ARTIFACT_SCHEMA_VERSION:
+                      fail(f"{espn_id}.json: schema_version {published.get('schema_version')}")
+                  validate(published)
+                  published.pop("generated_at")
+                  payload.pop("generated_at")
+                  if published != payload:
+                      fail(f"{espn_id}.json does not match the refreshed warehouse")
+                  pairs += published["pairs"]
+          except SystemExit:
+              raise
+          except Exception as exc:
+              fail(f"opponent-matchup validation failed: {exc!r}")
+          print(f"{out}: {len(found)} files, {pairs} player-opponent pairs, verified")
+          PY
+
       - name: Commit the player-history artifact
         if: steps.player_ingest.outcome == 'success'
+        env:
+          # False when validation failed or was skipped.
+          MATCHUPS_VERIFIED: ${{ steps.matchups_verified.outcome == 'success' }}
         # A SECOND commit, deliberately. The forecast, the live-record stamp
         # and the injury observation above are unrecoverable if this run does
         # not finish, and they are committed before any CourtGeek step can
@@ -266,24 +337,31 @@ jobs:
         #
         # No `|| true` on the add: a failed add would leave nothing staged
         # and be reported as "unchanged" instead of failing the run.
+        #
+        # Matchup files share this commit and push, and are staged only after
+        # validation, so a failed publication cannot reach a commit. Every
+        # staged file is compared, so a matchup change alone still commits.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add backend/data/courtgeek/
+          git add backend/data/courtgeek/player_history.json
+          if [ "$MATCHUPS_VERIFIED" = "true" ]; then
+            git add backend/data/courtgeek/player_matchups/
+          fi
           if git diff --cached --quiet || python - <<'PY'
           import json, subprocess, sys
 
-          path = "backend/data/courtgeek/player_history.json"
-          shown = subprocess.run(["git", "show", f"HEAD:{path}"],
-                                 capture_output=True, text=True)
-          if shown.returncode:
-              sys.exit(1)  # not on HEAD yet: a first publication is a change
-          old = json.loads(shown.stdout)
-          new = json.loads(subprocess.run(["git", "show", f":{path}"], check=True,
-                                          capture_output=True, text=True).stdout)
-          old.pop("generated_at", None)
-          new.pop("generated_at", None)
-          sys.exit(0 if old == new else 1)
+          def show(ref):
+              shown = subprocess.run(["git", "show", ref], capture_output=True, text=True)
+              if shown.returncode:
+                  sys.exit(1)  # absent on one side: an addition or removal is a change
+              payload = json.loads(shown.stdout)
+              payload.pop("generated_at", None)
+              return payload
+
+          staged = subprocess.run(["git", "diff", "--cached", "--name-only"], check=True,
+                                  capture_output=True, text=True).stdout.splitlines()
+          sys.exit(0 if all(show(f"HEAD:{p}") == show(f":{p}") for p in staged) else 1)
           PY
           then
             echo "player history unchanged"
@@ -301,7 +379,7 @@ jobs:
         # its own because resume is derived from the rows.
         if: steps.player_ingest.outcome == 'failure'
         run: |
-          echo "::warning::Player box-score ingestion failed; the player-history artifact was NOT republished. The previously committed artifact is still served and is still accurate for the games it covers. The next run resumes from the rows already stored."
+          echo "::warning::Player box-score ingestion failed; the player-history and opponent-matchup artifacts were NOT republished. The previously committed artifacts are still served and are still accurate for the games they cover. The next run resumes from the rows already stored."
 
       - name: Republish the warehouse
         env:
@@ -312,6 +390,15 @@ jobs:
             gh release create warehouse-latest --title 'Warehouse (latest)' \
               --notes 'Derived NBA game warehouse. Rebuilt daily.'
           gh release upload warehouse-latest /tmp/warehouse.sqlite.gz --clobber
+
+      - name: Fail the run if matchup publication failed
+        # After the republish, so the ingested rows are safe, and before the
+        # issue step, whose failure() this trips. A failed publication stays
+        # visible and is never repaired by a backfill.
+        if: steps.player_matchups.outcome == 'failure' || steps.matchups_verified.outcome == 'failure'
+        run: |
+          echo "::error::Opponent-matchup publication failed; those artifacts were NOT committed. The last committed files are still served. See the publish and validate steps above."
+          exit 1
 
       - name: Open an issue if this run failed
         # **The live record depends on this job running before each tip-off.**
