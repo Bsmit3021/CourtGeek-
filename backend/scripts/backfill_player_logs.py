@@ -48,7 +48,12 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence
 
 from backend.services.data.player_box import BoxScoreError, parse_box_score
-from backend.services.data.player_ingest import IngestError, ingest_box_score
+from backend.services.data.player_ingest import (
+    IngestError,
+    RetractionError,
+    apply_retractions,
+    ingest_box_score,
+)
 from backend.services.data.warehouse import (
     SEASON_TYPE_PLAY_IN,
     SEASON_TYPE_POSTSEASON,
@@ -389,6 +394,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     warehouse = get_warehouse()
     require_reference_data(warehouse)
 
+    # Before candidate selection: a retraction re-stamps its game's line
+    # count, and resume must read the game as complete afterwards. A refusal
+    # does not stop tonight's games being ingested, but it fails the run,
+    # so the workflow does not publish over a row it was told is wrong.
+    retraction_refused = None
+    try:
+        outcomes = apply_retractions(warehouse, dry_run=args.dry_run)
+    except RetractionError as exc:
+        retraction_refused = str(exc)
+        logger.error("retraction refused, nothing retracted: %s", exc)
+    else:
+        for r, outcome in outcomes.items():
+            logger.info("retraction %s:%s game %s (%s): %s%s", r.provider,
+                        r.athlete_id, r.game_id, r.reason, outcome,
+                        " (dry run)" if args.dry_run and outcome == "retracted" else "")
+
     if args.dry_run:
         previous = read_report()
         skip = set() if args.retry_empty else set(
@@ -399,7 +420,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         logger.info("%d games would be fetched across seasons %s", len(pending), seasons)
         for game_id in pending[:20]:
             logger.info("  %s", game_id)
-        return 0
+        return 1 if retraction_refused else 0
 
     report = asyncio.run(_run_async(args, warehouse, seasons))
     write_report(report)
@@ -416,7 +437,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                      len(report.reconciliation_failures),
                      report.reconciliation_failures)
         return 1
-    return 1 if report.failed else 0
+    return 1 if report.failed or retraction_refused else 0
 
 
 if __name__ == "__main__":

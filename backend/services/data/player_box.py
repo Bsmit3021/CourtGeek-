@@ -72,6 +72,18 @@ _PROVIDER_ID = re.compile(r"^[1-9]\d{0,15}$")
 
 _MMSS = re.compile(r"^(\d+):([0-5]\d)$")
 
+# A box-score cell that records nothing happening: "0", "0-0" (made-attempted),
+# "+0"/"-0" (plus-minus). Blank and "--" are absence, handled separately.
+_ZERO_CELL = re.compile(r"^[+-]?0+(?:\.0+)?(?:-0+(?:\.0+)?)?$")
+
+
+def _records_activity(value: Any) -> bool:
+    """True when a cell shows the player did something on the floor."""
+    if value is None:
+        return False
+    text = str(value).strip()
+    return text not in ("", "--") and not _ZERO_CELL.match(text)
+
 
 class BoxScoreError(ValueError):
     """A payload that cannot be turned into named rows.
@@ -172,6 +184,10 @@ class PlayerGameRecord:
     ast: Optional[float]
     source: str
     source_hash: str
+    #: Not flagged a DNP, no minutes published (`--`), and every published
+    #: cell a zero: nothing in the line shows the player took the floor.
+    #: Not persisted and not hashed — such a line is never stored.
+    participation_unconfirmed: bool = False
 
     @property
     def statistics_observed(self) -> bool:
@@ -185,6 +201,10 @@ class PlayerGameRecord:
           and said nothing about why. Not a DNP, not a zero line. An
           ingester should refuse this rather than store a row asserting
           either.
+
+        Published zeros count as statistics here, so a line can be
+        `statistics_observed` and still `participation_unconfirmed`: zeros
+        beside unpublished minutes do not show the player played.
         """
         return any(v is not None for v in (self.minutes, self.pts, self.reb, self.ast))
 
@@ -507,6 +527,23 @@ def _athlete(
                 parse_minutes(value) if column == "minutes" else _stat(value)
             )
 
+    # Zeros are not participation on their own. Measured over all 2,903
+    # lines of the first 107 games of 2026-27: ESPN publishes "0" minutes
+    # for players who entered briefly (9 lines, every one of them present in
+    # the play-by-play) and "--" exactly once — 401909095, an unflagged
+    # player with every other cell zero who appears in none of its 475
+    # plays. Published zeros beside "--" minutes are therefore no evidence
+    # that the player took the floor, and nor is the absence of `didNotPlay`
+    # evidence that he sat (`active` and `reason` remain uninformative, as
+    # above). The line is unconfirmed: neither a DNP nor a played game. A
+    # non-zero cell in ANY column — a foul, an attempt, a plus-minus —
+    # confirms participation even when minutes are missing.
+    participation_unconfirmed = (
+        not did_not_play
+        and stats["minutes"] is None
+        and not any(_records_activity(v) for v in values)
+    )
+
     reason = entry.get("reason")
     record = AthleteRecord(
         provider="espn",
@@ -538,6 +575,7 @@ def _athlete(
         ast=stats["ast"],
         source=source,
         source_hash="",
+        participation_unconfirmed=participation_unconfirmed,
     )
     return record, _with_hash(line)
 

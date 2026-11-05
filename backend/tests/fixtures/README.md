@@ -17,6 +17,7 @@ file's `_fixture` block.
 | `espn_summary_s2016_400830080.json` | 2016 preseason | Pre-`401` game-id format |
 | `espn_summary_s2004reg_231028020.json` | 2004 regular season | Oldest era with full coverage; short game-id format |
 | `espn_summary_nocoverage_231005006.json` | 2004 preseason | **`boxscore.players` carries column labels and zero athletes** |
+| `espn_summary_unconfirmed_401909095.json` | NY @ BOS, 2027, completed | **Athlete 5211983: no `didNotPlay`, `--` minutes, every other cell zero**, absent from the play-by-play — participation unconfirmed |
 
 ## What these fixtures establish
 

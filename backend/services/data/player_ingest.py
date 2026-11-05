@@ -121,6 +121,12 @@ def _classify(line: PlayerGameRecord, game_id: str) -> str:
         )
     if line.did_not_play:
         return "store"
+    if line.participation_unconfirmed:
+        # Zeros beside unpublished minutes, with no DNP flag: the provider
+        # has not said whether he played. Stored as a played game it would
+        # enter the L3/L5/L10 windows; stored as a DNP it would invent a
+        # flag ESPN did not set. A gap is the only honest record.
+        return "skip"
     if line.statistics_observed:
         return "store"
     # Neither. Not a DNP, not a line — the provider published the player
@@ -307,3 +313,123 @@ def _archive(conn, previous, replacement_hash: str, detected_at: str) -> None:
         (*(previous[c] for c in _ARCHIVE_COLUMNS),
          revision, replacement_hash, HASH_VERSION, detected_at),
     )
+
+
+# ------------------------------------------------------------- retractions
+#
+# A stored row that the CURRENT observation policy would not store, and that
+# re-ingestion cannot fix: ingestion upserts the lines it keeps and never
+# deletes, and resume does not re-fetch a game whose rows add up. Each such
+# row is named here by exact identity AND the hash it was stored under, so a
+# retraction removes that observation and nothing else — if the row has
+# changed since, it is refused rather than guessed at.
+#
+# The superseded row goes into `courtgeek_player_game_corrections` through
+# `_archive`, exactly as a provider correction does: every persisted column,
+# its `source_hash`, `observed_at` and `fetched_at` survive. Where a
+# correction records the hash that replaced the row, a retraction records
+# `retracted:<reason>` — no row replaced it, and the reason is the audit.
+
+RETRACTED_PREFIX = "retracted:"
+
+
+class RetractionError(IngestError):
+    """A retraction that cannot be applied exactly as specified."""
+
+
+@dataclass(frozen=True)
+class Retraction:
+    game_id: str
+    provider: str
+    athlete_id: str
+    #: The hash the row was stored under. Anything else is not this row.
+    source_hash: str
+    #: Short code, recorded in the archive as `retracted:<reason>`.
+    reason: str
+
+    @property
+    def marker(self) -> str:
+        return f"{RETRACTED_PREFIX}{self.reason}"
+
+
+RETRACTIONS: Tuple[Retraction, ...] = (
+    # NY @ BOS, 2026-10-23. Pacome Dadiet: no `didNotPlay`, "--" minutes,
+    # every other cell zero, absent from all 475 plays. Stored as a played
+    # game before `participation_unconfirmed` existed; the current policy
+    # records it as a coverage gap. Source evidence, verbatim:
+    # backend/tests/fixtures/espn_summary_unconfirmed_401909095.json.
+    Retraction(
+        game_id="401909095",
+        provider="espn",
+        athlete_id="5211983",
+        source_hash="cb69852d2a23a943e39d748413cd85dc9d83d35b548add62f881bcce386e9cac",
+        reason="participation_unconfirmed",
+    ),
+)
+
+
+def apply_retractions(
+    warehouse: Warehouse,
+    retractions: Tuple[Retraction, ...] = RETRACTIONS,
+    *,
+    detected_at: Optional[str] = None,
+    dry_run: bool = False,
+) -> Dict[Retraction, str]:
+    """Apply each retraction once. Idempotent; returns an outcome per entry.
+
+    * "retracted" — archived and removed now (or would be, on `dry_run`).
+    * "already_retracted" — gone, and the archive holds it under this reason.
+    * "not_stored" — never stored, e.g. ingested after the policy changed.
+
+    The game's remaining rows are re-stamped to the new line count in the
+    same transaction, so the game stays complete for resume and reconciles
+    on any later re-fetch. Raises `RetractionError` — writing nothing for
+    that entry — if the stored row's hash differs, or if the game was not
+    complete as stored.
+    """
+    detected_at = detected_at or _now()
+    outcomes: Dict[Retraction, str] = {}
+    conn = warehouse.conn
+    for r in retractions:
+        key = (r.provider, r.athlete_id, r.game_id)
+        row = conn.execute(
+            "SELECT * FROM courtgeek_player_games "
+            "WHERE provider = ? AND athlete_id = ? AND game_id = ?", key,
+        ).fetchone()
+        if row is None:
+            archived = conn.execute(
+                "SELECT 1 FROM courtgeek_player_game_corrections "
+                "WHERE provider = ? AND athlete_id = ? AND game_id = ? "
+                "AND source_hash = ? AND superseded_by_hash = ?",
+                (*key, r.source_hash, r.marker),
+            ).fetchone()
+            outcomes[r] = "already_retracted" if archived else "not_stored"
+            continue
+        if row["source_hash"] != r.source_hash:
+            raise RetractionError(
+                f"game {r.game_id} athlete {r.athlete_id}: stored hash "
+                f"{row['source_hash']} is not the retracted {r.source_hash}"
+            )
+        rest, low, high = conn.execute(
+            "SELECT COUNT(*), MIN(source_line_count), MAX(source_line_count) "
+            "FROM courtgeek_player_games WHERE game_id = ?", (r.game_id,),
+        ).fetchone()
+        if not (low == high == rest):
+            raise RetractionError(
+                f"game {r.game_id} is not complete as stored ({rest} rows, "
+                f"line counts {low}-{high}); refusing to re-stamp it"
+            )
+        outcomes[r] = "retracted"
+        if dry_run:
+            continue
+        with warehouse.transaction() as tx:
+            _archive(tx, row, r.marker, detected_at)
+            tx.execute(
+                "DELETE FROM courtgeek_player_games "
+                "WHERE provider = ? AND athlete_id = ? AND game_id = ?", key,
+            )
+            tx.execute(
+                "UPDATE courtgeek_player_games SET source_line_count = ? "
+                "WHERE game_id = ?", (rest - 1, r.game_id),
+            )
+    return outcomes

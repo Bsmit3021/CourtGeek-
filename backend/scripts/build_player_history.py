@@ -57,13 +57,14 @@ import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from backend.services.data.player_history import (
     MAX_WINDOW,
     iter_observed_athletes,
     read_player_history,
 )
+from backend.services.data.player_ingest import RETRACTED_PREFIX
 from backend.services.data.warehouse import SCHEMA_VERSION, WAREHOUSE_PATH
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)-7s %(message)s")
@@ -213,6 +214,59 @@ def coverage_lost(path: Path, payload: Dict[str, Any]) -> Optional[str]:
     return "; ".join(losses) or None
 
 
+def retracted_observations(source) -> Set[Tuple[str, str]]:
+    """`(provider:athlete_id, game_id)` for every audited retraction.
+
+    Read from the correction history in the SOURCE, the only place a
+    retraction is recorded (`player_ingest.apply_retractions`). A database
+    predating that table has made none.
+    """
+    try:
+        rows = source.conn.execute(
+            "SELECT provider, athlete_id, game_id FROM "
+            "courtgeek_player_game_corrections WHERE superseded_by_hash LIKE ?",
+            (f"{RETRACTED_PREFIX}%",),
+        ).fetchall()
+    except sqlite3.OperationalError:
+        return set()
+    return {(f"{provider}:{athlete}", game) for provider, athlete, game in rows}
+
+
+def removals(
+    previous: Dict[str, Any], payload: Dict[str, Any], retracted: Set[Tuple[str, str]]
+) -> Tuple[List[str], List[str]]:
+    """Published observations this run would drop: (retracted, unexplained).
+
+    A drop is expected in two cases only. A game that slid out of a FULL
+    window, older than the window's oldest game, is ordinary daily motion.
+    A game named in an audited retraction was removed on purpose. Anything
+    else — an athlete gone, a game missing from a window with room — is
+    the source losing rows, and is unexplained.
+    """
+    retracted_out: List[str] = []
+    unexplained: List[str] = []
+    window = payload["window_max"]
+    for key, old in (previous.get("players") or {}).items():
+        new = payload["players"].get(key)
+        if new is None:
+            unexplained.append(f"{key}: athlete absent")
+            continue
+        kept = new["observations"]
+        ids = {o["game_id"] for o in kept}
+        oldest = (kept[0]["date_utc"], kept[0]["game_id"]) if kept else None
+        for obs in old.get("observations") or []:
+            game = obs["game_id"]
+            if game in ids:
+                continue
+            if (key, game) in retracted:
+                retracted_out.append(f"{key} game {game}")
+            elif len(kept) >= window and (obs["date_utc"], game) < oldest:
+                continue
+            else:
+                unexplained.append(f"{key} game {game}")
+    return retracted_out, unexplained
+
+
 def verify(path: Path, payload: Dict[str, Any]) -> None:
     """Read a written file back and confirm it is the artifact just built.
 
@@ -309,6 +363,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             warehouse, window=args.window, provider=args.provider,
             schema_version=version,
         )
+        retracted = retracted_observations(warehouse)
     except sqlite3.OperationalError as exc:
         # Read-only, so a missing table cannot be fixed by migrating here.
         # Reported with the command that fixes it rather than upgrading
@@ -342,6 +397,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     out = Path(args.out_dir) / FILENAME
     lost = coverage_lost(out, payload)
+    if lost and not args.allow_shrink:
+        # The one shrink that is not a loss: every observation that left the
+        # artifact is an audited retraction (or slid out of a full window).
+        # Checked observation by observation against the live file, so a
+        # retraction cannot carry any other missing row through with it.
+        retracted_out, unexplained = removals(_published(out), payload, retracted)
+        if retracted_out and not unexplained:
+            logger.warning(
+                "smaller artifact accepted (%s): every removed observation is "
+                "an audited retraction: %s", lost, "; ".join(retracted_out),
+            )
+            lost = None
+        elif unexplained:
+            logger.error("observations missing without a retraction: %s",
+                         "; ".join(unexplained[:20]))
     if lost and not args.allow_shrink:
         # The live artifact is still correct; this run's is smaller than it.
         # Serving fewer games than yesterday is a data loss somewhere

@@ -724,3 +724,136 @@ class TestDailyPublication:
             "team_abbreviation", "opponent_team_id", "opponent",
             "opponent_abbreviation", "home", "starter", "ejected", "minutes",
             "pts", "reb", "ast", "source", "source_hash", "observed_at"}
+
+
+# ------------------------------------------------- audited retraction shrink
+
+
+class TestRetractionShrink:
+    """The publisher's one exception to "never shrink": a removal that is an
+    audited retraction in the source, and nothing else."""
+
+    OTHER = "900000002"
+
+    def _publish(self, source, out_dir, monkeypatch, *argv):
+        monkeypatch.setattr(script, "WAREHOUSE_PATH", source)
+        return script.main(["--out-dir", str(out_dir), *argv])
+
+    def _read(self, out_dir):
+        return json.loads((out_dir / script.FILENAME).read_text())
+
+    def _other_athlete(self, wh):
+        with wh.transaction() as conn:
+            conn.execute(
+                "INSERT INTO courtgeek_athletes (provider, athlete_id, guid, "
+                "display_name, short_name, first_seen_utc, last_seen_utc) VALUES "
+                "('espn', ?, 'g-2', 'QA Centre', 'Q. Centre', "
+                "'2026-10-01T00:00:00+00:00', '2026-10-20T00:00:00+00:00')",
+                (self.OTHER,))
+
+    def _retract(self, wh, game_id, athlete_id=ATHLETE):
+        from backend.services.data.player_ingest import Retraction, apply_retractions
+        conn = wh.conn
+        # These fixtures stamp 27 lines on a one-row game; make the game whole
+        # so the retraction's completeness check is the real one.
+        n = conn.execute("SELECT COUNT(*) FROM courtgeek_player_games "
+                         "WHERE game_id = ?", (game_id,)).fetchone()[0]
+        conn.execute("UPDATE courtgeek_player_games SET source_line_count = ? "
+                     "WHERE game_id = ?", (n, game_id))
+        conn.commit()
+        row = conn.execute(
+            "SELECT source_hash FROM courtgeek_player_games "
+            "WHERE game_id = ? AND athlete_id = ?", (game_id, athlete_id)).fetchone()
+        r = Retraction(game_id, "espn", athlete_id, row[0], "participation_unconfirmed")
+        assert apply_retractions(wh, (r,)) == {r: "retracted"}
+
+    def _shared_game(self, wh, game_id, day):
+        _completed_game(wh, game_id, day)
+        _line(wh, game_id, day)
+        _line(wh, game_id, day, athlete_id=self.OTHER)
+
+    def test_only_the_retracted_observation_leaves_and_it_publishes(
+        self, warehouse, tmp_path, monkeypatch, caplog
+    ):
+        self._other_athlete(warehouse)
+        for day in (1, 2):
+            self._shared_game(warehouse, f"s{day}", day)
+        out = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out, monkeypatch) == 0
+        before = self._read(out)
+        assert before["observations"] == 4
+
+        self._retract(warehouse, "s1")
+        assert self._publish(warehouse.path, out, monkeypatch) == 0
+        after = self._read(out)
+        assert after["observations"] == 3 and after["athletes"] == 2
+        assert [o["game_id"] for o in after["players"][f"espn:{ATHLETE}"]["observations"]] == ["s2"]
+        assert after["players"][f"espn:{self.OTHER}"] == {
+            **before["players"][f"espn:{self.OTHER}"]}
+        assert "every removed observation is an audited retraction" in caplog.text
+
+    def test_a_retraction_cannot_carry_another_missing_row_through(
+        self, warehouse, tmp_path, monkeypatch, caplog
+    ):
+        self._other_athlete(warehouse)
+        for day in (1, 2):
+            self._shared_game(warehouse, f"s{day}", day)
+        out = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out, monkeypatch) == 0
+        good = self._read(out)
+
+        self._retract(warehouse, "s1")
+        warehouse.conn.execute(
+            "DELETE FROM courtgeek_player_games WHERE game_id = 's2' AND athlete_id = ?",
+            (self.OTHER,))
+        warehouse.conn.commit()
+        assert self._publish(warehouse.path, out, monkeypatch) == 1
+        assert f"espn:{self.OTHER} game s2" in caplog.text
+        assert self._read(out) == good
+
+    def test_a_shrink_without_any_retraction_is_still_refused(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        _played(warehouse, 3)
+        out = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out, monkeypatch) == 0
+        good = self._read(out)
+        warehouse.conn.execute("DELETE FROM courtgeek_player_games WHERE game_id = 'g02'")
+        warehouse.conn.commit()
+        assert self._publish(warehouse.path, out, monkeypatch) == 1
+        assert self._read(out) == good
+
+    def test_a_window_slide_beside_a_retraction_is_accepted(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        """ATHLETE has a full window and plays again (oldest slides out);
+        OTHER's only played game is retracted. Net shrink of one."""
+        self._other_athlete(warehouse)
+        _played(warehouse, 10)
+        _completed_game(warehouse, "o1", 5, home=2)
+        _line(warehouse, "o1", 5, athlete_id=self.OTHER, team_id=2, opponent_team_id=1)
+        _completed_game(warehouse, "o2", 6, home=2)
+        _line(warehouse, "o2", 6, athlete_id=self.OTHER, team_id=2,
+              opponent_team_id=1, dnp=True)
+        out = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out, monkeypatch) == 0
+        assert self._read(out)["observations"] == 11
+
+        _played(warehouse, 1, first_day=11)
+        self._retract(warehouse, "o1", self.OTHER)
+        assert self._publish(warehouse.path, out, monkeypatch) == 0
+        after = self._read(out)
+        assert after["observations"] == 10
+        mine = [o["game_id"] for o in after["players"][f"espn:{ATHLETE}"]["observations"]]
+        assert mine == [f"g{d:02d}" for d in range(2, 12)]
+        assert after["players"][f"espn:{self.OTHER}"]["observations"] == []
+        assert after["players"][f"espn:{self.OTHER}"]["dnp_games"] == 1
+
+    def test_allow_shrink_is_unchanged(self, warehouse, tmp_path, monkeypatch):
+        _played(warehouse, 3)
+        out = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out, monkeypatch) == 0
+        warehouse.conn.execute("DELETE FROM courtgeek_player_games WHERE game_id = 'g02'")
+        warehouse.conn.commit()
+        assert self._publish(warehouse.path, out, monkeypatch, "--allow-shrink") == 0
+        assert self._read(out)["observations"] == 2

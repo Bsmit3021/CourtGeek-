@@ -315,6 +315,110 @@ class TestDnp:
         assert line.starter is None
 
 
+UNCONFIRMED = "espn_summary_unconfirmed_401909095.json"
+#: Real line in UNCONFIRMED: not flagged, `--` minutes, every other cell zero,
+#: and absent from the game's play-by-play.
+DADIET = "5211983"
+
+#: 14-column lines for the synthetic payload: MIN PTS FG 3PT FT REB AST TO
+#: STL BLK OREB DREB PF +/-.
+ALL_ZERO = ["0", "0", "0-0", "0-0", "0-0", "0", "0", "0", "0", "0", "0", "0", "0", "0"]
+
+
+def _line(stats, **over):
+    return parse_box_score(synthetic(athlete_over={"stats": stats, **over})).lines[0]
+
+
+class TestParticipationEvidence:
+    """Which provider fields say a player took the floor.
+
+    Measured over 2,903 lines of 2026-27: `didNotPlay` is exact (489 rows,
+    none with statistics); `active` is false on 1,338 players who logged
+    minutes and "COACH'S DECISION" rides on 2,403 played lines, so neither
+    says anything; "0" minutes marks a real sub-minute appearance; "--"
+    minutes beside an all-zero line appears once, for a player absent from
+    the play-by-play.
+    """
+
+    def test_the_recorded_case_is_unconfirmed_not_played_and_not_a_dnp(self):
+        box = parsed(UNCONFIRMED)
+        line = next(l for l in box.lines if l.athlete_id == DADIET)
+        assert line.participation_unconfirmed is True
+        assert line.did_not_play is False, "ESPN did not flag a DNP; none is invented"
+        assert line.dnp_reason is None
+        # The published values are kept as published — zeros stay zeros.
+        assert (line.minutes, line.pts, line.reb, line.ast) == (None, 0.0, 0.0, 0.0)
+
+    def test_it_is_the_only_unconfirmed_line_in_the_recorded_game(self):
+        flagged = [l.athlete_id for l in parsed(UNCONFIRMED).lines
+                   if l.participation_unconfirmed]
+        assert flagged == [DADIET]
+
+    @pytest.mark.parametrize("name", [n for n in ALL if n != NO_COVERAGE])
+    def test_no_existing_fixture_line_changes_classification(self, name):
+        assert not any(l.participation_unconfirmed for l in parsed(name).lines)
+
+    def test_explicit_dnp_flag_is_a_dnp_not_unconfirmed(self):
+        line = _line([], didNotPlay=True, reason="COACH'S DECISION", active=False)
+        assert line.did_not_play is True
+        assert line.participation_unconfirmed is False
+
+    def test_inactive_coachs_decision_with_minutes_is_played(self):
+        """A real line from the recorded game: `active: false`, "COACH'S
+        DECISION", 34 minutes. Neither field is DNP evidence."""
+        line = next(l for l in parsed(UNCONFIRMED).lines if l.athlete_id == "3934719")
+        assert line.did_not_play is False
+        assert line.participation_unconfirmed is False
+        assert line.minutes == 34.0
+
+    def test_inactive_coachs_decision_alone_does_not_make_a_dnp(self):
+        line = _line(["--", *ALL_ZERO[1:]], active=False, reason="COACH'S DECISION")
+        assert line.did_not_play is False
+        assert line.participation_unconfirmed is True
+
+    def test_genuine_zero_stat_appearance_is_played(self):
+        """Minutes published: three minutes of nothing is still a game."""
+        line = _line(["3", *ALL_ZERO[1:]])
+        assert line.participation_unconfirmed is False
+        assert (line.minutes, line.pts, line.reb, line.ast) == (3.0, 0.0, 0.0, 0.0)
+
+    def test_zero_minutes_published_is_a_sub_minute_appearance(self):
+        """ESPN writes "0" for players who entered for seconds; all nine
+        such 2026-27 lines appear in their game's play-by-play."""
+        line = _line(ALL_ZERO)
+        assert line.participation_unconfirmed is False
+        assert line.minutes == 0.0
+
+    @pytest.mark.parametrize("index,value", [
+        (1, "2"),       # points
+        (2, "0-1"),     # a missed field-goal attempt
+        (12, "1"),      # a personal foul
+        (13, "-3"),     # plus-minus
+    ])
+    def test_missing_minutes_with_any_recorded_activity_is_played(self, index, value):
+        stats = ["--", *ALL_ZERO[1:]]
+        stats[index] = value
+        line = _line(stats)
+        assert line.participation_unconfirmed is False
+        assert line.did_not_play is False
+        assert line.minutes is None, "missing minutes stay missing"
+
+    @pytest.mark.parametrize("zero", ["0", "0-0", "+0", "-0", "0.0"])
+    def test_every_zero_form_is_no_evidence(self, zero):
+        stats = ["--", *ALL_ZERO[1:]]
+        stats[13] = zero
+        assert _line(stats).participation_unconfirmed is True
+
+    def test_no_statistics_and_no_flag_is_unconfirmed(self):
+        line = _line([])
+        assert line.participation_unconfirmed is True
+        assert line.statistics_observed is False
+
+    def test_flag_with_statistics_remains_a_contradiction(self):
+        with pytest.raises(BoxScoreError, match="contradictory"):
+            _line(["--", "2", *ALL_ZERO[2:]], didNotPlay=True)
+
+
 class TestColumnResolution:
     def test_joined_on_keys_not_position(self):
         """Reordering the columns must move the values with them."""

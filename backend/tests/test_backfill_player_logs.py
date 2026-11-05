@@ -492,3 +492,106 @@ class TestRecordedCompleteness:
         assert already_ingested(warehouse) == {FINAL_ID}
         assert incomplete(warehouse) == set()
         assert pending_games(warehouse, [2027]) == []
+
+
+# ------------------------------------------- unconfirmed lines and retraction
+
+UNCONF_ID = "401909095"
+NAMES[UNCONF_ID] = "espn_summary_unconfirmed_401909095.json"
+
+
+class TestParticipationStates:
+    """The four outcomes, told apart by where they end up."""
+
+    @pytest.fixture()
+    def both(self, warehouse):
+        seed(warehouse, teams=("7", "9", "2", "18"),
+             games=((FINAL_ID, 2027), (UNCONF_ID, 2027), ("401999999", 2027)))
+        return warehouse
+
+    def test_one_run_separates_played_dnp_unconfirmed_and_failed(self, both):
+        report = backfill(both, [FINAL_ID, UNCONF_ID, "401999999"],
+                          fetcher(fail={"401999999"}), delay=0)
+        # Failed ingestion: recorded, nothing written, still pending.
+        assert set(report.failed) == {"401999999"}
+        assert stored(both, "401999999") == 0
+        # Unconfirmed: a gap, not a failure, and its game is complete.
+        assert report.coverage_gaps == 1
+        assert report.reconciliation_failures == {}
+        assert pending_games(both, [2027]) == ["401999999"]
+        conn = both.conn
+        dadiet = conn.execute(
+            "SELECT COUNT(*) FROM courtgeek_player_games WHERE athlete_id='5211983'"
+        ).fetchone()[0]
+        assert dadiet == 0
+        # Confirmed and explicit DNP: stored rows.
+        dnp, played = conn.execute(
+            "SELECT SUM(did_not_play), SUM(1 - did_not_play) "
+            "FROM courtgeek_player_games WHERE game_id = ?", (UNCONF_ID,)).fetchone()
+        assert (dnp, played) == (5, 22)
+
+    def test_repeated_runs_fetch_and_write_nothing(self, both):
+        backfill(both, [UNCONF_ID], fetcher(), delay=0)
+        assert pending_games(both, [2027]) == [FINAL_ID, "401999999"]
+        calls = []
+        report = backfill(both, [UNCONF_ID], fetcher(calls=calls), delay=0)
+        assert (report.rows_inserted, report.rows_updated) == (0, 0)
+        assert report.rows_unchanged == 27
+        assert report.reconciliation_failures == {}
+
+
+class TestStaleRowRetraction:
+    """A game stored under the old rule: 28 rows, one of them unconfirmed."""
+
+    @pytest.fixture()
+    def stale(self, warehouse):
+        from dataclasses import replace
+        from backend.services.data.player_box import parse_box_score
+        from backend.services.data.player_ingest import ingest_box_score
+        seed(warehouse, teams=("2", "18"), games=((UNCONF_ID, 2027),))
+        old = parse_box_score(payload(UNCONF_ID))
+        old = replace(old, lines=[replace(l, participation_unconfirmed=False)
+                                  for l in old.lines])
+        ingest_box_score(warehouse, old, fetched_at="2026-11-03T03:11:32+00:00")
+        return warehouse
+
+    def test_without_retraction_a_refetch_never_reconciles(self, stale):
+        """Why the retraction exists: the old row cannot be fixed by ingest."""
+        for _ in range(2):
+            report = backfill(stale, [UNCONF_ID], fetcher(), delay=0)
+            assert UNCONF_ID in report.reconciliation_failures
+            assert pending_games(stale, [2027]) == [UNCONF_ID]
+
+    def test_with_retraction_it_is_complete_and_reconciles(self, stale):
+        from backend.services.data.player_ingest import apply_retractions
+        apply_retractions(stale)
+        assert pending_games(stale, [2027]) == []
+        report = backfill(stale, [UNCONF_ID], fetcher(), delay=0)
+        assert report.reconciliation_failures == {}
+        assert (report.rows_inserted, report.rows_updated, report.rows_unchanged) == (0, 0, 27)
+        assert pending_games(stale, [2027]) == []
+
+
+class TestRetractionWiring:
+    def _main(self, warehouse, monkeypatch, *argv):
+        from backend.scripts import backfill_player_logs as script
+        monkeypatch.setattr(script, "get_warehouse", lambda: warehouse)
+        return script.main(["--seasons", "2027", *argv])
+
+    def test_dry_run_reports_without_writing(self, warehouse, monkeypatch, caplog):
+        seed(warehouse)
+        caplog.set_level("INFO")
+        assert self._main(warehouse, monkeypatch, "--dry-run") == 0
+        assert "participation_unconfirmed): not_stored" in caplog.text
+
+    def test_a_refused_retraction_fails_the_run(self, warehouse, monkeypatch, caplog):
+        from backend.services.data import player_ingest
+        from backend.services.data.player_ingest import RetractionError
+
+        def refuse(*a, **k):
+            raise RetractionError("stored hash differs")
+        monkeypatch.setattr(
+            "backend.scripts.backfill_player_logs.apply_retractions", refuse)
+        seed(warehouse)
+        assert self._main(warehouse, monkeypatch, "--dry-run") == 1
+        assert "retraction refused" in caplog.text

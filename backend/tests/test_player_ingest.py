@@ -17,7 +17,10 @@ from dataclasses import replace
 
 from backend.services.data.player_box import BoxScoreError, parse_box_score
 from backend.services.data.player_ingest import (
+    RETRACTIONS,
     IngestError,
+    RetractionError,
+    apply_retractions,
     ingest_box_score,
 )
 from backend.services.data.player_box import HASH_VERSION
@@ -231,6 +234,70 @@ class TestObservationPolicy:
                                   fetched_at=FETCHED)
         assert result.reason == "no_storable_lines"
         assert rows(warehouse) == []
+
+
+UNCONFIRMED = "espn_summary_unconfirmed_401909095.json"
+DADIET = "5211983"
+
+
+class TestUnconfirmedParticipation:
+    """401909095: a real line with "--" minutes, zeros elsewhere and no DNP
+    flag. Neither a played game nor a DNP, so it is not stored at all."""
+
+    @pytest.fixture()
+    def recorded(self, warehouse):
+        register(warehouse, "2", "18")
+        return warehouse
+
+    def test_the_recorded_line_is_a_gap_not_a_row(self, recorded):
+        result = ingest(recorded, UNCONFIRMED)
+        assert result.coverage_gaps == [DADIET]
+        stored = rows(recorded)
+        assert DADIET not in {r["athlete_id"] for r in stored}
+        assert len(stored) == 27
+        assert {r["source_line_count"] for r in stored} == {27}
+
+    def test_the_rest_of_the_game_is_unaffected(self, recorded):
+        ingest(recorded, UNCONFIRMED)
+        stored = rows(recorded)
+        assert sum(r["did_not_play"] for r in stored) == 5, "real DNPs still stored"
+        assert all(r["minutes"] is not None for r in stored if not r["did_not_play"])
+
+    def test_missing_minutes_with_activity_is_stored_with_null_minutes(self, warehouse):
+        register(warehouse, "7", "9")
+        payload = synthetic([athlete(aid="1001", stats=("--", "4", "0", "0"))])
+        result = ingest_box_score(warehouse, parse_box_score(payload), fetched_at=FETCHED)
+        assert result.coverage_gaps == []
+        row = rows(warehouse)[0]
+        assert (row["did_not_play"], row["minutes"], row["pts"]) == (0, None, 4.0)
+
+    def test_inactive_coachs_decision_zeros_without_minutes_is_not_stored(self, warehouse):
+        register(warehouse, "7", "9")
+        payload = synthetic([
+            athlete(aid="1001", stats=("--", "0", "0", "0"),
+                    active=False, reason="COACH'S DECISION"),
+            athlete(aid="1002"),
+        ])
+        result = ingest_box_score(warehouse, parse_box_score(payload), fetched_at=FETCHED)
+        assert result.coverage_gaps == ["1001"]
+        assert [r["athlete_id"] for r in rows(warehouse)] == ["1002"]
+
+    def test_reingest_over_rows_stored_before_the_rule_moves_no_hash(self, recorded):
+        """The game as the old rule stored it: 28 rows, Dadiet as played.
+        Re-ingesting under the new rule rewrites no observation and archives
+        no correction — the flag is outside the hash — and deletes nothing.
+        The stale row is left for a deliberate correction."""
+        old = parse_box_score(load(UNCONFIRMED))
+        old = replace(old, lines=[replace(l, participation_unconfirmed=False)
+                                  for l in old.lines])
+        ingest_box_score(recorded, old, fetched_at=FETCHED, observed_at=OBSERVED)
+        before = {r["athlete_id"]: r["source_hash"] for r in rows(recorded)}
+        assert len(before) == 28 and DADIET in before
+
+        result = ingest(recorded, UNCONFIRMED)
+        assert (result.inserted, result.updated, result.corrections_archived) == (0, 0, 0)
+        assert result.unchanged == 27
+        assert {r["athlete_id"]: r["source_hash"] for r in rows(recorded)} == before
 
 
 class TestLiveExclusion:
@@ -566,3 +633,101 @@ class TestCorrectionHistory:
         """The new table is under the same model boundary as the others."""
         from backend.tests.test_courtgeek_schema import CG_TABLES
         assert "courtgeek_player_game_corrections" in CG_TABLES
+
+
+class TestRetraction:
+    """Removing the one row stored before `participation_unconfirmed`."""
+
+    @pytest.fixture()
+    def stale(self, warehouse):
+        """401909095 exactly as the old rule stored it: 28 rows."""
+        register(warehouse, "2", "18")
+        old = parse_box_score(load(UNCONFIRMED))
+        old = replace(old, lines=[replace(l, participation_unconfirmed=False)
+                                  for l in old.lines])
+        ingest_box_score(warehouse, old, fetched_at=FETCHED, observed_at=OBSERVED)
+        return warehouse
+
+    def corrections(self, wh):
+        return wh.conn.execute(
+            "SELECT * FROM courtgeek_player_game_corrections").fetchall()
+
+    def test_the_manifest_names_the_recorded_line_exactly(self):
+        (r,) = RETRACTIONS
+        line = next(l for l in parse_box_score(load(UNCONFIRMED)).lines
+                    if l.athlete_id == r.athlete_id)
+        assert (r.game_id, r.provider) == (line.game_id, line.provider)
+        assert r.source_hash == line.source_hash
+        assert line.participation_unconfirmed is True
+
+    def test_the_row_is_archived_with_its_evidence_and_reason(self, stale):
+        before = {k: v for k, v in dict(next(
+            r for r in rows(stale) if r["athlete_id"] == DADIET)).items()}
+        (r,) = RETRACTIONS
+        assert apply_retractions(stale, detected_at="2026-11-05T00:00:00+00:00") \
+            == {r: "retracted"}
+        (archived,) = self.corrections(stale)
+        for column in ("game_id", "athlete_id", "did_not_play", "minutes", "pts",
+                       "reb", "ast", "source", "source_hash", "observed_at",
+                       "fetched_at"):
+            assert archived[column] == before[column], column
+        assert archived["superseded_by_hash"] == "retracted:participation_unconfirmed"
+        assert archived["detected_at"] == "2026-11-05T00:00:00+00:00"
+        assert archived["revision"] == 1
+
+    def test_the_game_stays_complete_and_nothing_else_moves(self, stale):
+        others = {r["athlete_id"]: r["source_hash"] for r in rows(stale)
+                  if r["athlete_id"] != DADIET}
+        apply_retractions(stale)
+        after = rows(stale)
+        assert {r["athlete_id"]: r["source_hash"] for r in after} == others
+        assert {r["source_line_count"] for r in after} == {27}
+
+    def test_applying_twice_is_a_no_op(self, stale):
+        (r,) = RETRACTIONS
+        apply_retractions(stale)
+        snapshot = [dict(x) for x in rows(stale)]
+        assert apply_retractions(stale) == {r: "already_retracted"}
+        assert [dict(x) for x in rows(stale)] == snapshot
+        assert len(self.corrections(stale)) == 1
+
+    def test_a_game_ingested_under_the_new_rule_has_nothing_to_retract(self, warehouse):
+        register(warehouse, "2", "18")
+        ingest(warehouse, UNCONFIRMED)
+        (r,) = RETRACTIONS
+        assert apply_retractions(warehouse) == {r: "not_stored"}
+        assert self.corrections(warehouse) == []
+
+    def test_reingest_after_retraction_reconciles_and_writes_nothing(self, stale):
+        apply_retractions(stale)
+        result = ingest(stale, UNCONFIRMED)
+        assert (result.inserted, result.updated, result.corrections_archived) == (0, 0, 0)
+        assert result.unchanged == 27 and result.coverage_gaps == [DADIET]
+        assert len(rows(stale)) == 27
+
+    def test_a_changed_row_is_refused_and_untouched(self, stale):
+        stale.conn.execute(
+            "UPDATE courtgeek_player_games SET source_hash = 'other' "
+            "WHERE athlete_id = ?", (DADIET,))
+        stale.conn.commit()
+        snapshot = [dict(x) for x in rows(stale)]
+        with pytest.raises(RetractionError, match="not the retracted"):
+            apply_retractions(stale)
+        assert [dict(x) for x in rows(stale)] == snapshot
+        assert self.corrections(stale) == []
+
+    def test_an_incomplete_game_is_refused_and_untouched(self, stale):
+        stale.conn.execute(
+            "DELETE FROM courtgeek_player_games WHERE athlete_id = '3934719'")
+        stale.conn.commit()
+        snapshot = [dict(x) for x in rows(stale)]
+        with pytest.raises(RetractionError, match="not complete"):
+            apply_retractions(stale)
+        assert [dict(x) for x in rows(stale)] == snapshot
+
+    def test_dry_run_reports_and_writes_nothing(self, stale):
+        (r,) = RETRACTIONS
+        snapshot = [dict(x) for x in rows(stale)]
+        assert apply_retractions(stale, dry_run=True) == {r: "retracted"}
+        assert [dict(x) for x in rows(stale)] == snapshot
+        assert self.corrections(stale) == []
