@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "description": "Known player-observation gaps that the warehouse cannot record itself. Read by backend/scripts/build_player_matchups.py. Recorded from the WP-A 2025-2026 backfill (2026-11-05). unavailable_games: completed games whose ESPN box score could not be retrieved, so no player observations exist for them. identity_omissions: ingested games where ESPN published one player line with no athlete id and no evidence of participation; the line is not stored, so athlete-level coverage of that game is incomplete although every identifiable player is present.",
+  "unavailable_games": [
+    {
+      "game_id": "401869402",
+      "season": 2026,
+      "season_type": 3,
+      "date": "2026-05-01",
+      "reason": "espn_summary_unavailable",
+      "detail": "ESPN summary returned no payload (HTTP 404) on every attempt during the WP-A backfill"
+    },
+    {
+      "game_id": "401871334",
+      "season": 2026,
+      "season_type": 3,
+      "date": "2026-05-07",
+      "reason": "espn_summary_unavailable",
+      "detail": "ESPN summary returned no payload (HTTP 404) on every attempt during the WP-A backfill"
+    },
+    {
+      "game_id": "401871337",
+      "season": 2026,
+      "season_type": 3,
+      "date": "2026-05-14",
+      "reason": "espn_summary_unavailable",
+      "detail": "ESPN summary returned no payload (HTTP 404) on every attempt during the WP-A backfill"
+    },
+    {
+      "game_id": "401873343",
+      "season": 2026,
+      "season_type": 3,
+      "date": "2026-05-24",
+      "reason": "espn_summary_unavailable",
+      "detail": "ESPN summary returned no payload (HTTP 404) on every attempt during the WP-A backfill"
+    }
+  ],
+  "identity_omissions": [
+    {
+      "game_id": "401810126",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2025-11-23",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "did_not_play"
+    },
+    {
+      "game_id": "401810144",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2025-11-25",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "did_not_play"
+    },
+    {
+      "game_id": "401810150",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2025-11-30",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810169",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2025-12-02",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810184",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2025-12-04",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810200",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2025-12-06",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810216",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2025-12-08",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810344",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-01-04",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "did_not_play"
+    },
+    {
+      "game_id": "401810358",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-01-06",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810372",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-01-08",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810401",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-01-11",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810458",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-01-19",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810469",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-01-21",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810486",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-01-23",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "did_not_play"
+    },
+    {
+      "game_id": "401810502",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-01-25",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "did_not_play"
+    },
+    {
+      "game_id": "401810516",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-01-27",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810527",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-01-29",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "did_not_play"
+    },
+    {
+      "game_id": "401810547",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-02-01",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810560",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-02-01",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810577",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-02-04",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810591",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-02-06",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810607",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-02-08",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810617",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-02-10",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "did_not_play"
+    },
+    {
+      "game_id": "401810633",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-02-12",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810652",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-02-20",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "did_not_play"
+    },
+    {
+      "game_id": "401810680",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-02-23",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "did_not_play"
+    },
+    {
+      "game_id": "401810691",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-02-25",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810708",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-02-27",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "did_not_play"
+    },
+    {
+      "game_id": "401810725",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-03-01",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810744",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-03-04",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810760",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-03-06",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401810785",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-03-09",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "participation_unconfirmed"
+    },
+    {
+      "game_id": "401850920",
+      "season": 2026,
+      "season_type": 2,
+      "date": "2026-01-30",
+      "team_espn_id": "4",
+      "source_label": "Olbrich",
+      "reason": "did_not_play"
+    }
+  ]
+}
