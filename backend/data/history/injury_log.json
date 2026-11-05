@@ -2,8 +2,8 @@
  "note": "Append-only transition log of NBA availability. A row is written when a player's status changes, not every day, and `observed_at` is when THIS PIPELINE saw the change rather than when it happened. Anything scored against this must key on observed_at or it will read the future. ESPN keeps no injury history; this file is the only record of it that will exist.",
  "source": "https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/injuries",
  "first_observed": "2026-08-17T15:55:26+00:00",
- "last_observed": "2026-11-05T18:30:40+00:00",
- "n_rows": 1560,
+ "last_observed": "2026-11-05T23:19:15+00:00",
+ "n_rows": 1578,
  "rows": [
   {
    "team": "Atlanta Hawks",
@@ -15604,6 +15604,186 @@
    "return_date": "2026-11-06",
    "espn_date": "2026-11-05T15:05Z",
    "observed_at": "2026-11-05T18:30:40+00:00"
+  },
+  {
+   "team": "Atlanta Hawks",
+   "player": "Asa Newell",
+   "position": "F",
+   "status": "Out",
+   "detail": "Left toe",
+   "return_date": "2026-11-07",
+   "espn_date": "2026-11-05T22:33Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Atlanta Hawks",
+   "player": "Jock Landale",
+   "position": "C",
+   "status": "Out",
+   "detail": "Left hip",
+   "return_date": "2026-11-07",
+   "espn_date": "2026-11-05T22:12Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Atlanta Hawks",
+   "player": "Keshon Gilbert",
+   "position": "G",
+   "status": "Out",
+   "detail": "Left knee inflammation",
+   "return_date": "2026-11-08",
+   "espn_date": "2026-11-05T22:41Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Charlotte Hornets",
+   "player": "Dennis Schroder",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Thigh",
+   "return_date": "2026-11-06",
+   "espn_date": "2026-11-05T22:11Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Charlotte Hornets",
+   "player": "Kon Knueppel",
+   "position": "G",
+   "status": "Out",
+   "detail": "Left hamstring strain",
+   "return_date": "2026-11-09",
+   "espn_date": "2026-11-05T22:05Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Charlotte Hornets",
+   "player": "Moussa Diabate",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Quadriceps",
+   "return_date": "2026-11-06",
+   "espn_date": "2026-11-05T22:08Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Cleveland Cavaliers",
+   "player": "Jaylon Tyson",
+   "position": "G",
+   "status": "Out",
+   "detail": "Right ankle sprain",
+   "return_date": "2026-11-07",
+   "espn_date": "2026-11-05T22:23Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Cleveland Cavaliers",
+   "player": "Tyrese Proctor",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Left ankle sprain",
+   "return_date": "2026-11-06",
+   "espn_date": "2026-11-05T22:29Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Dallas Mavericks",
+   "player": "Sergio de Larrea",
+   "position": "F",
+   "status": "Out",
+   "detail": "Right knee strain",
+   "return_date": "2026-11-12",
+   "espn_date": "2026-11-05T22:24Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Memphis Grizzlies",
+   "player": "Isaiah Stewart",
+   "position": "C",
+   "status": "Out",
+   "detail": "Right knee bruise",
+   "return_date": "2026-11-09",
+   "espn_date": "2026-11-05T23:04Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Memphis Grizzlies",
+   "player": "Scotty Pippen Jr.",
+   "position": "G",
+   "status": "Out",
+   "detail": "Back soreness",
+   "return_date": "2026-11-09",
+   "espn_date": "2026-11-05T23:03Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Milwaukee Bucks",
+   "player": "Kam Jones",
+   "position": "G",
+   "status": "Out",
+   "detail": "Right ankle",
+   "return_date": "2026-11-08",
+   "espn_date": "2026-11-05T23:02Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Philadelphia 76ers",
+   "player": "Adem Bona",
+   "position": "C",
+   "status": "Day-To-Day",
+   "detail": "Back sprain",
+   "return_date": "2026-11-06",
+   "espn_date": "2026-11-05T22:18Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Phoenix Suns",
+   "player": "Jordan Goodwin",
+   "position": "G",
+   "status": "Out",
+   "detail": "Left calf",
+   "return_date": "2026-11-07",
+   "espn_date": "2026-11-05T20:18Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Phoenix Suns",
+   "player": "Rasheer Fleming",
+   "position": "F",
+   "status": "Out",
+   "detail": "Left ankle sprain",
+   "return_date": "2026-11-07",
+   "espn_date": "2026-11-05T20:22Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Utah Jazz",
+   "player": "Trey Alexander",
+   "position": "G",
+   "status": "Out",
+   "detail": "Left knee bruise",
+   "return_date": "2026-11-08",
+   "espn_date": "2026-10-24T23:18Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Washington Wizards",
+   "player": "Anthony Davis",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Right ankle sprain",
+   "return_date": "2026-11-06",
+   "espn_date": "2026-11-05T22:51Z",
+   "observed_at": "2026-11-05T23:19:15+00:00"
+  },
+  {
+   "team": "Boston Celtics",
+   "player": "Jayson Tatum",
+   "position": "F",
+   "status": "Available",
+   "detail": null,
+   "return_date": null,
+   "espn_date": null,
+   "observed_at": "2026-11-05T23:19:15+00:00"
   }
  ]
 }
