@@ -1,6 +1,7 @@
 /** Synthetic observations test boundaries; they are never published coverage. */
 import {
   getPlayerHistory,
+  playerHistoryFreshness,
   playerHistoryKey,
   playerHistoryView,
   playerHistoryWindow,
@@ -9,6 +10,7 @@ import {
   type PlayerHistoryArtifact,
   type PlayerObservation,
 } from '@/lib/courtgeekPlayerHistory'
+import { ingestionHealth } from '@/lib/ingestion'
 
 const identity = { provider: 'espn', id: '900000001' } as const
 
@@ -125,4 +127,108 @@ test('an unrecognised window falls back to the widest, never the narrowest', () 
   expect(playerHistoryWindow(['3', '5'])).toBe(3)
   for (const bad of [undefined, null, '', '4', '0', '-5', '1e3', 'nonsense', {}, '10; drop table'])
     expect(playerHistoryWindow(bad)).toBe(10)
+})
+
+/* -------------------------------------------------------------- freshness */
+
+describe('freshness', () => {
+  // The record's latest game tipped off Oct 12 00:00 UTC; it was published
+  // on Oct 28 and has not changed since, because nothing new was played.
+  const record = artifact({ 'espn:900000001': entry(twelve) })
+  const now = new Date('2026-11-05T12:00:00Z')
+  // The site's existing ESPN-check status, fed through its real 36-hour rule.
+  const checked = (last_success_at: string, status = 'ok') =>
+    ingestionHealth({ source: 'espn', status, seasons: [2027], warehouse_updated: true,
+      last_success_at, event_count: 0 }, now)
+  const final = (game_id: string, tipoff_utc: string) => ({ game_id, tipoff_utc })
+  const finals = [final('g11', '2026-10-11T00:00:00+00:00'), final('g12', '2026-10-12T00:00:00+00:00')]
+
+  test('checked: the daily check succeeded and no tracked final is newer than the record', () => {
+    const fresh = playerHistoryFreshness(record, { finals, ingestion: checked('2026-11-05T11:05:00Z') })
+    expect(fresh).toEqual({
+      status: 'checked', published_at: '2026-10-28T00:00:00+00:00',
+      latest_game_at: '2026-10-12T00:00:00+00:00', checked_at: '2026-11-05T11:05:00Z',
+    })
+  })
+
+  test('weeks without games do not make an old publication stale', () => {
+    // generated_at is a week old and no game has been played since; the
+    // daily check found nothing new (event_count 0) and is still fresh.
+    expect(playerHistoryFreshness(record, { finals, ingestion: checked('2026-11-05T11:05:00Z') }).status)
+      .toBe('checked')
+  })
+
+  /* False-fresh scenarios. In the daily run the warehouse's ESPN check and
+   * `score_live` run BEFORE player ingestion, so a fresh check and a longer
+   * live record can sit beside a player record that failed to refresh. */
+
+  test('warehouse refreshed, then player ingestion failed: tracked finals make it behind', () => {
+    const tonight = [...finals, final('g13', '2026-10-13T00:00:00+00:00')]
+    const fresh = playerHistoryFreshness(record, { finals: tonight, ingestion: checked('2026-11-05T11:05:00Z') })
+    expect(fresh).toMatchObject({ status: 'delayed', missing_games: 1 })
+  })
+
+  test('warehouse refreshed, then player ingestion failed on an untracked game: never claimed complete', () => {
+    // The night's only game had no pre-tipoff forecast, so `finals` does not
+    // list it. Nothing proves the record behind, and nothing proves it whole:
+    // the state is `checked`, which the page words as a check, not a guarantee.
+    const fresh = playerHistoryFreshness(record, { finals, ingestion: checked('2026-11-05T11:05:00Z') })
+    expect(fresh.status).toBe('checked')
+    expect(fresh.status).not.toBe('current')
+  })
+
+  test('a game missing from earlier in the record is not "behind" and not proof of completeness', () => {
+    // g5 is final and tracked, but absent from the record (say a partial
+    // historical ingest). It is older than the latest game, so no newer
+    // evidence supports "behind"; the record is only `checked`.
+    const gappy = artifact({ 'espn:900000001': entry(twelve.filter(o => o.game_id !== 'g5')) })
+    const all = [final('g5', '2026-10-05T00:00:00+00:00'), ...finals]
+    expect(playerHistoryFreshness(gappy, { finals: all, ingestion: checked('2026-11-05T11:05:00Z') }).status)
+      .toBe('checked')
+  })
+
+  test('no status the logic can return claims the record up to date', () => {
+    const cases = [
+      { finals, ingestion: checked('2026-11-05T11:05:00Z') },
+      { finals: [...finals, final('g13', '2026-10-13T00:00:00+00:00')], ingestion: checked('2026-11-05T11:05:00Z') },
+      { finals, ingestion: checked('2026-11-03T11:05:00Z') },
+      { finals: null, ingestion: checked('2026-11-05T11:05:00Z') },
+    ]
+    for (const evidence of cases)
+      expect(['checked', 'delayed', 'stale', 'unconfirmed']).toContain(playerHistoryFreshness(record, evidence).status)
+  })
+
+  test('delayed: the site has finals newer than the record', () => {
+    const later = [...finals, final('g13', '2026-10-13T00:00:00+00:00'), final('g14', '2026-10-14T02:30:00+00:00')]
+    const fresh = playerHistoryFreshness(record, { finals: later, ingestion: checked('2026-11-05T11:05:00Z') })
+    expect(fresh).toMatchObject({ status: 'delayed', missing_games: 2, latest_missing_at: '2026-10-14T02:30:00+00:00' })
+  })
+
+  test('delayed does not need the check to be fresh: a missing final is evidence enough', () => {
+    const later = [...finals, final('g13', '2026-10-13T00:00:00+00:00')]
+    expect(playerHistoryFreshness(record, { finals: later, ingestion: checked('2026-11-05T11:05:00Z', 'unavailable') }).status)
+      .toBe('delayed')
+  })
+
+  test('stale: the daily check itself stopped succeeding under the existing rule', () => {
+    const fresh = playerHistoryFreshness(record, { finals, ingestion: checked('2026-11-03T11:05:00Z') })
+    expect(fresh).toMatchObject({ status: 'stale', checked_at: '2026-11-03T11:05:00Z' })
+  })
+
+  test.each([
+    ['no published finals to compare', null, checked('2026-11-05T11:05:00Z')],
+    ['the last check failed', finals, checked('2026-11-05T11:05:00Z', 'unavailable')],
+    ['no ingestion status at all', finals, ingestionHealth(null, now)],
+  ])('unconfirmed when %s: the publication time is all that is known', (_, evidence, ingestion) => {
+    const fresh = playerHistoryFreshness(record, { finals: evidence, ingestion })
+    expect(fresh.status).toBe('unconfirmed')
+    expect(fresh.published_at).toBe('2026-10-28T00:00:00+00:00')
+  })
+
+  test('the latest game is taken across every athlete, not one window', () => {
+    const other = { ...entry([observation(20)]), identity: { ...entry([]).identity, athlete_id: '2' } }
+    const both = artifact({ 'espn:900000001': entry(twelve), 'espn:2': other })
+    expect(playerHistoryFreshness(both, { finals, ingestion: checked('2026-11-05T11:05:00Z') }).latest_game_at)
+      .toBe('2026-10-20T00:00:00+00:00')
+  })
 })

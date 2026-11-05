@@ -7,6 +7,7 @@ import {
   playerHistoryView,
   type PlayerHistory,
   type PlayerHistoryArtifact,
+  type PlayerHistoryFreshness,
   type PlayerHistoryWindow,
   type PlayerObservation,
 } from '@/lib/courtgeekPlayerHistory'
@@ -210,4 +211,67 @@ test('a profile given no history renders no observed section at all', () => {
   render(<PlayerProfileView profile={profile} />)
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
   expect(screen.queryByText(/Recent games/)).not.toBeInTheDocument()
+})
+
+/* -------------------------------------------------------------- freshness */
+
+describe('freshness note', () => {
+  const base = {
+    published_at: '2026-10-28T07:40:00+00:00',
+    latest_game_at: '2026-10-12T23:00:00+00:00',
+    checked_at: '2026-11-05T11:05:00+00:00',
+  }
+  const showWith = (freshness: PlayerHistoryFreshness | null, players = { 'espn:900000001': entry(twelve) }) => {
+    const view = playerHistoryView(artifact(players), identity, 10)
+    return render(<ObservedHistory view={view} freshness={freshness} basePath="/players/espn/900000001" />)
+  }
+  const note = (container: HTMLElement) => container.querySelector('[data-freshness]')
+
+  test('checked says what was checked, not that the record is complete', () => {
+    const { container } = showWith({ ...base, status: 'checked' })
+    expect(note(container)).toHaveTextContent('Recently checked')
+    expect(note(container)).toHaveTextContent("No completed game this site tracks is newer than this record's latest game (Oct 12, 2026).")
+    expect(note(container)).toHaveTextContent('That does not confirm every game is included.')
+    expect(note(container)).not.toHaveTextContent(/up to date|Every game this site has recorded as final is included/i)
+    expect(note(container)).toHaveTextContent('Published Oct 28, 2026, 3:40 AM ET.')
+    expect(note(container)).toHaveTextContent('Results last checked Nov 5, 2026, 6:05 AM ET.')
+    expect(note(container)!.querySelector('time')).toHaveAttribute('datetime', base.published_at)
+  })
+
+  test('delayed names how many finals the record is missing', () => {
+    const { container } = showWith({ ...base, status: 'delayed', missing_games: 3, latest_missing_at: '2026-10-14T02:30:00+00:00' })
+    expect(note(container)).toHaveTextContent('Behind')
+    expect(note(container)).toHaveTextContent('3 completed games after Oct 12, 2026 are final on this site but not yet in this record (latest Oct 13, 2026).')
+    expect(note(container)).toHaveTextContent('Published Oct 28, 2026')
+  })
+
+  test('stale says the daily check has stopped and when it last succeeded', () => {
+    const { container } = showWith({ ...base, status: 'stale', checked_at: '2026-11-01T11:05:00+00:00' })
+    expect(note(container)).toHaveTextContent('Not recently confirmed')
+    // Daylight time ended that morning: 11:05 UTC is 6:05 AM EST.
+    expect(note(container)).toHaveTextContent('Results last checked Nov 1, 2026, 6:05 AM ET.')
+  })
+
+  test('unconfirmed claims no status and shows only what is known', () => {
+    const { container } = showWith({ ...base, status: 'unconfirmed', checked_at: null })
+    expect(note(container)).toHaveTextContent('could not be confirmed')
+    expect(note(container)).toHaveTextContent('Published Oct 28, 2026, 3:40 AM ET.')
+    expect(note(container)!.querySelector('strong')).toBeNull()
+    expect(note(container)).not.toHaveTextContent(/Recently checked|Behind|Not recently|last checked/)
+  })
+
+  test('it also dates the record for an athlete who has no rows', () => {
+    const { container } = showWith({ ...base, status: 'checked' }, { 'espn:900000001': entry([]) })
+    expect(screen.getByRole('status')).toHaveTextContent('No completed games observed')
+    expect(note(container)).toHaveTextContent('Recently checked')
+  })
+
+  test('no artifact, or no evidence passed, renders no note', () => {
+    const { container } = render(
+      <ObservedHistory view={playerHistoryView(null, identity, 10)} freshness={{ ...base, status: 'checked' }} basePath="/p" />,
+    )
+    expect(note(container)).toBeNull()
+    const second = showWith(null)
+    expect(note(second.container)).toBeNull()
+  })
 })

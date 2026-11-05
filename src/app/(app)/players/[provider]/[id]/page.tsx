@@ -1,10 +1,13 @@
 import { notFound } from 'next/navigation'
 import { PlayerProfileView } from '@/components/players/PlayerProfileView'
 import { providerId } from '@/lib/athleteIdentity'
+import { getLiveRecord } from '@/lib/artifacts'
 import {
   getPlayerHistoryView,
+  playerHistoryFreshness,
   playerHistoryWindow,
 } from '@/lib/courtgeekPlayerHistory'
+import { getIngestionHealth } from '@/lib/ingestion'
 import { getPlayerProfile } from '@/lib/playerProfile'
 
 export const metadata = { title: 'Player game profile', description: 'A verified ESPN single-game player line, with explicit coverage and source labels.' }
@@ -28,6 +31,15 @@ export default async function PlayerPage({ params, searchParams }: {
 
   const window = playerHistoryWindow(query.games)
   const history = getPlayerHistoryView({ provider: 'espn', id }, window)
+  // Freshness from evidence already deployed beside the artifact: the finals
+  // this site has published and its existing ESPN-check health rule. Read
+  // per request, so the ingestion clock is measured against now.
+  const freshness = history.artifact
+    ? playerHistoryFreshness(history.artifact, {
+        finals: getLiveRecord()?.games ?? null,
+        ingestion: getIngestionHealth(),
+      })
+    : null
   // The window links keep whichever game context the reader arrived with.
   const context = new URLSearchParams()
   if (gameId) context.set('game', gameId)
@@ -35,5 +47,5 @@ export default async function PlayerPage({ params, searchParams }: {
   const suffix = context.toString()
   const basePath = `/players/espn/${id}${suffix ? `?${suffix}` : ''}`
 
-  return <PlayerProfileView profile={profile} history={history} basePath={basePath} />
+  return <PlayerProfileView profile={profile} history={history} freshness={freshness} basePath={basePath} />
 }

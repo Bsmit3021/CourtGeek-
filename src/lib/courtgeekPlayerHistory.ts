@@ -182,6 +182,90 @@ export function getPlayerHistoryView(
   return playerHistoryView(getPlayerHistoryArtifact(), identity, window)
 }
 
+/* -------------------------------------------------------------- freshness */
+
+/**
+ * How recent the record is, told from evidence the site already holds.
+ *
+ * **`generated_at` is not a heartbeat.** The daily workflow skips the commit
+ * when only the timestamp would change, so the deployed artifact keeps its
+ * old `generated_at` through every day without games. Its age says nothing
+ * about whether the pipeline is running: it is shown as a publication time
+ * and never classified.
+ *
+ * Two independent facts are classified instead:
+ *
+ * - **`finals`**: the games this site has published as final
+ *   (`live_record.json`, written by the same daily run before player
+ *   ingestion). One that tipped off after the record's latest game is a game
+ *   the record is missing: `delayed`. It is not a complete schedule (it holds
+ *   only games forecast before tip-off), so its silence does not prove the
+ *   record complete.
+ * - **`ingestion`**: `ingestionHealth`, the site's existing rule for the
+ *   warehouse's ESPN check. That check succeeds on a night with no games, so
+ *   an idle schedule stays fresh. When it is `stale` the daily run itself has
+ *   stopped. It runs BEFORE player ingestion, so a fresh check does not prove
+ *   player ingestion succeeded.
+ *
+ * **Nothing here can prove the record complete.** Player ingestion can fail
+ * after a fresh check, on games `finals` does not track, and a game missing
+ * from earlier in the record is newer than nothing. So the best state is
+ * `checked` — the run is alive and no tracked final is newer than the record
+ * — never "up to date". Anything short of that is `unconfirmed`: the
+ * publication time is shown and no status is claimed.
+ */
+export interface PlayerHistoryFreshnessEvidence {
+  finals: ReadonlyArray<{ game_id: string; tipoff_utc: string }> | null
+  ingestion: { status: string; last_success_at: string | null }
+}
+
+type FreshnessBase = {
+  published_at: string
+  /** Tip-off of the most recent game in the record, or null if it has none. */
+  latest_game_at: string | null
+  /** The site's last successful ESPN check, when one is known. */
+  checked_at: string | null
+}
+
+export type PlayerHistoryFreshness =
+  | (FreshnessBase & { status: 'checked' })
+  | (FreshnessBase & { status: 'delayed'; missing_games: number; latest_missing_at: string })
+  | (FreshnessBase & { status: 'stale' })
+  | (FreshnessBase & { status: 'unconfirmed' })
+
+/** Pure: `ingestion` already carries the clock, so no `now` is taken here. */
+export function playerHistoryFreshness(
+  artifact: PlayerHistoryArtifact,
+  { finals, ingestion }: PlayerHistoryFreshnessEvidence,
+): PlayerHistoryFreshness {
+  let latest = -Infinity
+  let latest_game_at: string | null = null
+  for (const entry of Object.values(artifact.players))
+    for (const { date_utc } of entry.observations) {
+      const at = Date.parse(date_utc)
+      if (at > latest) [latest, latest_game_at] = [at, date_utc]
+    }
+  const base: FreshnessBase = {
+    published_at: artifact.generated_at,
+    latest_game_at,
+    checked_at: ingestion.last_success_at,
+  }
+
+  if (ingestion.status === 'stale') return { ...base, status: 'stale' }
+
+  const missing = (finals ?? []).filter(game => Date.parse(game.tipoff_utc) > latest)
+  if (missing.length) {
+    const latest_missing_at = missing.reduce((a, b) =>
+      Date.parse(b.tipoff_utc) > Date.parse(a.tipoff_utc) ? b : a,
+    ).tipoff_utc
+    return { ...base, status: 'delayed', missing_games: missing.length, latest_missing_at }
+  }
+
+  return finals && ingestion.status === 'fresh'
+    ? { ...base, status: 'checked' }
+    : { ...base, status: 'unconfirmed' }
+}
+
 /**
  * The window a `?games=` parameter asks for.
  *

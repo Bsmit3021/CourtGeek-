@@ -4,7 +4,7 @@ import { ObservedHistory } from '@/components/players/ObservedHistory'
 import { BackLink } from '@/components/primitives/BackLink'
 import { StatTile } from '@/components/primitives/StatTile'
 import { permittedAthleteImage } from '@/lib/athleteIdentity'
-import type { PlayerHistoryView } from '@/lib/courtgeekPlayerHistory'
+import type { PlayerHistoryFreshness, PlayerHistoryView } from '@/lib/courtgeekPlayerHistory'
 import type { PlayerProfile } from '@/lib/playerProfile'
 
 const unavailableCopy = {
@@ -25,9 +25,10 @@ const date = (value: string) => new Date(value).toLocaleDateString('en-US', { mo
  * renders no observed-history section, rather than an empty one implying the
  * player has no games.
  */
-export function PlayerProfileView({ profile, history, basePath }: {
+export function PlayerProfileView({ profile, history, freshness, basePath }: {
   profile: PlayerProfile
   history?: PlayerHistoryView | null
+  freshness?: PlayerHistoryFreshness | null
   basePath?: string
 }) {
   const game = profile.game
@@ -120,7 +121,7 @@ export function PlayerProfileView({ profile, history, basePath }: {
         </section>
       )}
 
-      {history ? <ObservedHistory view={history} basePath={basePath ?? `/players/${profile.identity.provider}/${profile.identity.id}`} /> : null}
+      {history ? <ObservedHistory view={history} freshness={freshness} basePath={basePath ?? `/players/${profile.identity.provider}/${profile.identity.id}`} /> : null}
 
       <section aria-labelledby="profile-coverage" className="mb-6">
         <h2 id="profile-coverage" className="mb-3 text-sm">Season &amp; career coverage</h2>
