@@ -2,8 +2,8 @@
  "note": "Append-only transition log of NBA availability. A row is written when a player's status changes, not every day, and `observed_at` is when THIS PIPELINE saw the change rather than when it happened. Anything scored against this must key on observed_at or it will read the future. ESPN keeps no injury history; this file is the only record of it that will exist.",
  "source": "https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/injuries",
  "first_observed": "2026-08-17T15:55:26+00:00",
- "last_observed": "2026-11-05T01:37:47+00:00",
- "n_rows": 1527,
+ "last_observed": "2026-11-05T13:25:10+00:00",
+ "n_rows": 1541,
  "rows": [
   {
    "team": "Atlanta Hawks",
@@ -15274,6 +15274,146 @@
    "return_date": null,
    "espn_date": null,
    "observed_at": "2026-11-05T01:37:47+00:00"
+  },
+  {
+   "team": "Boston Celtics",
+   "player": "Payton Pritchard",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Right eye abrasion",
+   "return_date": "2026-11-06",
+   "espn_date": "2026-11-05T02:56Z",
+   "observed_at": "2026-11-05T13:25:10+00:00"
+  },
+  {
+   "team": "Brooklyn Nets",
+   "player": "Day'Ron Sharpe",
+   "position": "C",
+   "status": "Day-To-Day",
+   "detail": "Undisclosed",
+   "return_date": "2026-11-04",
+   "espn_date": "2026-11-05T02:29Z",
+   "observed_at": "2026-11-05T13:25:10+00:00"
+  },
+  {
+   "team": "Brooklyn Nets",
+   "player": "Noah Clowney",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Right knee soreness",
+   "return_date": "2026-11-07",
+   "espn_date": "2026-11-05T07:12Z",
+   "observed_at": "2026-11-05T13:25:10+00:00"
+  },
+  {
+   "team": "Charlotte Hornets",
+   "player": "Kon Knueppel",
+   "position": "G",
+   "status": "Out",
+   "detail": "Left leg soreness",
+   "return_date": "2026-11-06",
+   "espn_date": "2026-11-05T01:54Z",
+   "observed_at": "2026-11-05T13:25:10+00:00"
+  },
+  {
+   "team": "Chicago Bulls",
+   "player": "Jalen Smith",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Left hand",
+   "return_date": "2026-11-08",
+   "espn_date": "2026-11-05T01:35Z",
+   "observed_at": "2026-11-05T13:25:10+00:00"
+  },
+  {
+   "team": "Chicago Bulls",
+   "player": "Zach Collins",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Undisclosed",
+   "return_date": "2026-11-08",
+   "espn_date": "2026-11-05T03:04Z",
+   "observed_at": "2026-11-05T13:25:10+00:00"
+  },
+  {
+   "team": "Cleveland Cavaliers",
+   "player": "Jarrett Allen",
+   "position": "C",
+   "status": "Day-To-Day",
+   "detail": "Right knee",
+   "return_date": "2026-11-06",
+   "espn_date": "2026-11-05T03:36Z",
+   "observed_at": "2026-11-05T13:25:10+00:00"
+  },
+  {
+   "team": "Cleveland Cavaliers",
+   "player": "Tyrese Proctor",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Ankle",
+   "return_date": "2026-11-06",
+   "espn_date": "2026-11-05T03:32Z",
+   "observed_at": "2026-11-05T13:25:10+00:00"
+  },
+  {
+   "team": "Denver Nuggets",
+   "player": "DeMar DeRozan",
+   "position": "G",
+   "status": "Out",
+   "detail": "Back spasms",
+   "return_date": "2026-11-07",
+   "espn_date": "2026-11-05T02:05Z",
+   "observed_at": "2026-11-05T13:25:10+00:00"
+  },
+  {
+   "team": "Memphis Grizzlies",
+   "player": "Isaiah Stewart",
+   "position": "C",
+   "status": "Day-To-Day",
+   "detail": "Right knee",
+   "return_date": "2026-11-06",
+   "espn_date": "2026-11-05T03:40Z",
+   "observed_at": "2026-11-05T13:25:10+00:00"
+  },
+  {
+   "team": "Philadelphia 76ers",
+   "player": "Adem Bona",
+   "position": "C",
+   "status": "Day-To-Day",
+   "detail": "Head",
+   "return_date": "2026-11-06",
+   "espn_date": "2026-11-05T03:01Z",
+   "observed_at": "2026-11-05T13:25:10+00:00"
+  },
+  {
+   "team": "Portland Trail Blazers",
+   "player": "Vit Krejci",
+   "position": "G",
+   "status": "Out",
+   "detail": "Left ankle",
+   "return_date": "2027-01-02",
+   "espn_date": "2026-11-05T05:17Z",
+   "observed_at": "2026-11-05T13:25:10+00:00"
+  },
+  {
+   "team": "LA Clippers",
+   "player": "Isaiah Jackson",
+   "position": "F",
+   "status": "Available",
+   "detail": null,
+   "return_date": null,
+   "espn_date": null,
+   "observed_at": "2026-11-05T13:25:10+00:00"
+  },
+  {
+   "team": "Miami Heat",
+   "player": "Giannis Antetokounmpo",
+   "position": "F",
+   "status": "Available",
+   "detail": null,
+   "return_date": null,
+   "espn_date": null,
+   "observed_at": "2026-11-05T13:25:10+00:00"
   }
  ]
 }
