@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation'
 import { PlayerProfileView } from '@/components/players/PlayerProfileView'
 import { providerId } from '@/lib/athleteIdentity'
-import { getLiveRecord } from '@/lib/artifacts'
+import { getGameForecasts, getLiveRecord } from '@/lib/artifacts'
+import { getMatchupView, opponentByAbbreviation, selectOpponent } from '@/lib/courtgeekMatchups'
 import {
   getPlayerHistoryView,
   playerHistoryFreshness,
@@ -44,8 +45,25 @@ export default async function PlayerPage({ params, searchParams }: {
   const context = new URLSearchParams()
   if (gameId) context.set('game', gameId)
   if (teamId) context.set('team', teamId)
+  // An explicit opponent survives an L3/L5/L10 change.
+  const asked = opponentByAbbreviation(query.vs)
+  if (asked) context.set('vs', asked.abbreviation)
   const suffix = context.toString()
   const basePath = `/players/espn/${id}${suffix ? `?${suffix}` : ''}`
 
-  return <PlayerProfileView profile={profile} history={history} freshness={freshness} basePath={basePath} />
+  // Oldest first, so the last row of the published window is the latest game.
+  const latest = history.artifact?.players[`espn:${id}`]?.observations.at(-1) ?? null
+  const selection = selectOpponent(query.vs, {
+    latest,
+    schedule: getGameForecasts()?.games ?? null,
+    now: new Date(),
+  })
+  const matchup = {
+    selection,
+    view: getMatchupView({ provider: 'espn', id }, selection.opponent),
+    params: Object.entries(query).flatMap(([key, value]) =>
+      key === 'vs' || value === undefined ? [] : [value].flat().map(item => [key, item] as const)),
+  }
+
+  return <PlayerProfileView profile={profile} history={history} freshness={freshness} basePath={basePath} matchup={matchup} />
 }

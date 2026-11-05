@@ -1,9 +1,11 @@
 import Link from 'next/link'
 import { AthletePortrait } from '@/components/players/AthletePortrait'
 import { ObservedHistory } from '@/components/players/ObservedHistory'
+import { OpponentMatchup } from '@/components/players/OpponentMatchup'
 import { BackLink } from '@/components/primitives/BackLink'
 import { StatTile } from '@/components/primitives/StatTile'
 import { permittedAthleteImage } from '@/lib/athleteIdentity'
+import type { MatchupView, OpponentSelection } from '@/lib/courtgeekMatchups'
 import type { PlayerHistoryFreshness, PlayerHistoryView } from '@/lib/courtgeekPlayerHistory'
 import type { PlayerProfile } from '@/lib/playerProfile'
 
@@ -25,14 +27,19 @@ const date = (value: string) => new Date(value).toLocaleDateString('en-US', { mo
  * renders no observed-history section, rather than an empty one implying the
  * player has no games.
  */
-export function PlayerProfileView({ profile, history, freshness, basePath }: {
+export function PlayerProfileView({ profile, history, freshness, basePath, matchup }: {
   profile: PlayerProfile
   history?: PlayerHistoryView | null
   freshness?: PlayerHistoryFreshness | null
   basePath?: string
+  matchup?: { view: MatchupView; selection: OpponentSelection; params: ReadonlyArray<readonly [string, string]> } | null
 }) {
   const game = profile.game
   const player = profile.status === 'available' ? profile.player : null
+  // The single-game line is optional context. Without it, the name comes from
+  // the published records on this page; only with none is the player unknown.
+  const name = player?.name ?? history?.history?.identity.display_name ??
+    (matchup?.view.status === 'observed' ? matchup.view.playerName : null)
   const portrait = permittedAthleteImage(profile.identity)
   const extraLabels = profile.status === 'available' ? profile.labels.filter(label => !['PTS', 'REB', 'AST', 'MIN'].includes(label)) : []
   const parent = game ? `/games/${game.id}#player-box-scores` : '/games'
@@ -40,11 +47,11 @@ export function PlayerProfileView({ profile, history, freshness, basePath }: {
     <article>
       <header className="mb-6">
         <BackLink href={parent} label={game ? 'Game box score' : 'Browse games'} />
-        <p className="eyebrow mt-3">Player · {player ? 'final game line' : 'coverage unavailable'}</p>
+        <p className="eyebrow mt-3">Player · {player ? 'final game line' : name ? 'observed record' : 'coverage unavailable'}</p>
         <div className="card mt-3 flex items-start gap-4 p-4 sm:items-center sm:gap-5 sm:p-6">
-          <AthletePortrait identity={profile.identity} name={player?.name ?? null} jersey={player?.jersey ?? null} asset={portrait} />
+          <AthletePortrait identity={profile.identity} name={name} jersey={player?.jersey ?? null} asset={portrait} />
           <div className="min-w-0 flex-1">
-            <h1 className="break-words text-xl leading-tight sm:text-3xl">{player?.name ?? 'Player profile unavailable'}</h1>
+            <h1 className="break-words text-xl leading-tight sm:text-3xl">{name ?? 'Player profile unavailable'}</h1>
             {game ? (
               <div className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
                 <p>Game-reported team · {game.team.gameReportedName ?? 'Unavailable'}</p>
@@ -122,6 +129,8 @@ export function PlayerProfileView({ profile, history, freshness, basePath }: {
       )}
 
       {history ? <ObservedHistory view={history} freshness={freshness} basePath={basePath ?? `/players/${profile.identity.provider}/${profile.identity.id}`} /> : null}
+
+      {matchup ? <OpponentMatchup {...matchup} action={`/players/${profile.identity.provider}/${profile.identity.id}`} /> : null}
 
       <section aria-labelledby="profile-coverage" className="mb-6">
         <h2 id="profile-coverage" className="mb-3 text-sm">Season &amp; career coverage</h2>

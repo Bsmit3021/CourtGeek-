@@ -196,8 +196,9 @@ const profile: PlayerProfile = {
 test('the section is added to the profile without displacing it', () => {
   const view = playerHistoryView(artifact({ 'espn:900000001': entry(twelve) }), identity, 5)
   render(<PlayerProfileView profile={profile} history={view} basePath="/players/espn/900000001?game=401900001&team=18" />)
-  // The existing single-game profile is untouched.
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Player profile unavailable')
+  // The record names the player; the game is optional context, still prompted for.
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(view.status === 'observed' ? view.history.identity.display_name : '')
+  expect(screen.queryByText('Player profile unavailable')).not.toBeInTheDocument()
   expect(screen.getByText(/Choose a completed game/)).toBeInTheDocument()
   expect(screen.getAllByText('Unavailable')).toHaveLength(3)
   // And the observed history is beside it, keeping the game context in its links.
