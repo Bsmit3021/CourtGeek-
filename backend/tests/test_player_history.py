@@ -28,6 +28,13 @@ from backend.services.data.warehouse import Warehouse
 ATHLETE = "900000001"
 
 
+@pytest.fixture(autouse=True)
+def _season_2027(monkeypatch):
+    """Every fixture here is season 2027. Pin the publisher's season so these
+    tests do not start failing when the real clock rolls over in July."""
+    monkeypatch.setattr(script, "current_season", lambda: 2027)
+
+
 @pytest.fixture()
 def warehouse(tmp_path) -> Warehouse:
     wh = Warehouse(tmp_path / "test.sqlite")
@@ -857,3 +864,232 @@ class TestRetractionShrink:
         warehouse.conn.commit()
         assert self._publish(warehouse.path, out, monkeypatch, "--allow-shrink") == 0
         assert self._read(out)["observations"] == 2
+
+
+# ---------------------------------------------------------- season isolation
+
+
+def _season_line(wh, game_id, season, date, *, athlete_id=ATHLETE, team_id=1,
+                 opponent_team_id=2, dnp=False, pts=10.0, minutes=30.0):
+    """A completed game and one line in an arbitrary ESPN season."""
+    with wh.transaction() as conn:
+        if not conn.execute("SELECT 1 FROM games WHERE game_id = ?", (game_id,)).fetchone():
+            conn.execute(
+                "INSERT INTO games (game_id, source, competition_id, season, season_type, "
+                "date_utc, home_team_id, away_team_id, home_score, away_score, fetched_at) "
+                "VALUES (?, 'espn', 'nba', ?, 2, ?, ?, ?, 100, 95, ?)",
+                (game_id, season, date, team_id, opponent_team_id, date))
+        conn.execute(
+            "INSERT INTO courtgeek_player_games (game_id, provider, athlete_id, team_id, "
+            "opponent_team_id, date_utc, season, season_type, did_not_play, dnp_reason, "
+            "starter, ejected, minutes, pts, reb, ast, source, source_hash, observed_at, "
+            "fetched_at, source_line_count) VALUES (?, 'espn', ?, ?, ?, ?, ?, 2, ?, ?, 1, 0, "
+            "?, ?, 4, 2, 'espn:summary', ?, ?, ?, 27)",
+            (game_id, athlete_id, team_id, opponent_team_id, date, season, int(dnp),
+             "COACH'S DECISION" if dnp else None, None if dnp else minutes,
+             None if dnp else pts, f"hash-{game_id}-{athlete_id}", date, date))
+
+
+def _history(wh, season=2027):
+    h = read_player_history(wh, "espn", ATHLETE, 10, season=season)
+    return [o.game_id for o in h.observations], h.completed_observations, h.dnp_games
+
+
+class TestSeasonIsolation:
+    """L3/L5/L10 and the played/DNP counts describe the CURRENT season only, so
+    backfilling earlier seasons for other surfaces cannot change them."""
+
+    def _earlier_seasons(self, wh):
+        """Twelve played games and two DNPs in 2025 and 2026, newer in id
+        order and many enough to fill a window on their own."""
+        for i in range(6):
+            _season_line(wh, f"p25{i}", 2025, f"2025-01-{10 + i:02d}T00:00:00+00:00")
+            _season_line(wh, f"p26{i}", 2026, f"2026-03-{10 + i:02d}T00:00:00+00:00")
+        _season_line(wh, "p25dnp", 2025, "2025-02-01T00:00:00+00:00", dnp=True)
+        _season_line(wh, "p26dnp", 2026, "2026-04-01T00:00:00+00:00", dnp=True)
+
+    def test_earlier_seasons_never_enter_the_window_or_the_counts(self, warehouse):
+        _played(warehouse, 3)
+        _completed_game(warehouse, "g90", 20)
+        _line(warehouse, "g90", 20, dnp=True)
+        before = _history(warehouse)
+        self._earlier_seasons(warehouse)
+        # Three played games is an L10 of three, not three topped up with 2026.
+        assert _history(warehouse) == before == (["g01", "g02", "g03"], 3, 1)
+
+    def test_unscoped_reads_still_see_the_whole_corpus(self, warehouse):
+        _played(warehouse, 3)
+        self._earlier_seasons(warehouse)
+        whole = read_player_history(warehouse, "espn", ATHLETE, 10)
+        assert whole.completed_observations == 15 and whole.dnp_games == 2
+
+    def test_zero_and_missing_stay_distinct_within_the_season(self, warehouse):
+        _completed_game(warehouse, "g01", 1)
+        _line(warehouse, "g01", 1, pts=0.0)
+        _completed_game(warehouse, "g02", 2)
+        _line(warehouse, "g02", 2, pts=None)
+        self._earlier_seasons(warehouse)
+        pts = [o.pts for o in read_player_history(warehouse, "espn", ATHLETE, 10, season=2027).observations]
+        assert pts == [0.0, None]
+
+    def test_a_traded_player_keeps_one_identity_and_only_this_seasons_team(self, warehouse):
+        # Last season for team 2 against team 1; this season for team 1.
+        _season_line(warehouse, "t26", 2026, "2026-02-01T00:00:00+00:00",
+                     team_id=2, opponent_team_id=1)
+        _played(warehouse, 2)
+        h = read_player_history(warehouse, "espn", ATHLETE, 10, season=2027)
+        assert h.identity.athlete_id == ATHLETE and h.identity.guid == "g-1"
+        assert {o.team_id for o in h.observations} == {1}
+        assert [o.game_id for o in h.observations] == ["g01", "g02"]
+
+    def test_the_artifact_is_unchanged_by_a_historical_backfill(self, warehouse):
+        _played(warehouse, 12)
+        _completed_game(warehouse, "g90", 20)
+        _line(warehouse, "g90", 20, dnp=True)
+        before = build(warehouse, season=2027, generated_at="t")
+        self._earlier_seasons(warehouse)
+        # An athlete seen only in earlier seasons is not listed either.
+        warehouse.conn.execute(
+            "INSERT INTO courtgeek_athletes (provider, athlete_id, display_name, "
+            "first_seen_utc, last_seen_utc) VALUES ('espn', '77', 'Old Timer', 'x', 'x')")
+        warehouse.conn.commit()
+        _season_line(warehouse, "p26x", 2026, "2026-03-20T00:00:00+00:00", athlete_id="77")
+        assert build(warehouse, season=2027, generated_at="t") == before
+
+    def test_before_the_first_game_athletes_are_listed_with_empty_histories(self, warehouse):
+        _played(warehouse, 4)
+        payload = build(warehouse, season=2028, generated_at="t")
+        entry = payload["players"][f"espn:{ATHLETE}"]
+        assert payload["observations"] == 0 and payload["athletes"] == 1
+        assert entry["observations"] == [] and entry["completed_observations"] == 0
+        assert entry["dnp_games"] == 0 and entry["truncated"] is False
+
+    def test_early_season_lists_only_athletes_who_have_appeared(self, warehouse):
+        _played(warehouse, 4)  # season 2027
+        _season_line(warehouse, "n1", 2028, "2027-10-21T00:00:00+00:00",
+                     athlete_id=ATHLETE)
+        payload = build(warehouse, season=2028, generated_at="t")
+        assert list(payload["players"]) == [f"espn:{ATHLETE}"]
+        assert [o["game_id"] for o in payload["players"][f"espn:{ATHLETE}"]["observations"]] == ["n1"]
+
+    def test_the_current_season_comes_from_espn_numbering_not_the_calendar(self):
+        from datetime import datetime, timezone
+        from backend.services.espn.client import current_season
+        assert current_season(datetime(2026, 11, 4, tzinfo=timezone.utc)) == 2027
+        assert current_season(datetime(2027, 6, 30, tzinfo=timezone.utc)) == 2027
+        assert current_season(datetime(2027, 7, 1, tzinfo=timezone.utc)) == 2028
+
+
+class TestSeasonRolloverGuard:
+    """The shrink guard accepts removals explained by a season change and
+    still refuses everything else."""
+
+    def _publish(self, source, out_dir, monkeypatch, *argv):
+        monkeypatch.setattr(script, "WAREHOUSE_PATH", source)
+        return script.main(["--out-dir", str(out_dir), *argv])
+
+    def _read(self, out_dir):
+        return json.loads((out_dir / script.FILENAME).read_text())
+
+    def _other(self, wh, athlete_id="900000002"):
+        wh.conn.execute(
+            "INSERT INTO courtgeek_athletes (provider, athlete_id, display_name, "
+            "first_seen_utc, last_seen_utc) VALUES ('espn', ?, 'QA Wing', 'x', 'x')",
+            (athlete_id,))
+        wh.conn.commit()
+        return athlete_id
+
+    def test_rollover_publishes_empty_histories_then_the_new_season(
+        self, warehouse, tmp_path, monkeypatch, caplog
+    ):
+        other = self._other(warehouse)
+        _played(warehouse, 12)
+        _completed_game(warehouse, "o1", 3, home=2)
+        _line(warehouse, "o1", 3, athlete_id=other, team_id=2, opponent_team_id=1)
+        out = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out, monkeypatch) == 0
+        assert self._read(out)["observations"] == 11
+
+        # 1 July: season 2028, nothing played. Every 2027 game leaves.
+        assert self._publish(warehouse.path, out, monkeypatch, "--season", "2028") == 0
+        summer = self._read(out)
+        assert summer["athletes"] == 2 and summer["observations"] == 0
+        assert "removals from seasons before 2028" in caplog.text
+
+        # Opening night: only ATHLETE plays. OTHER's empty entry leaves.
+        _season_line(warehouse, "n1", 2028, "2027-10-21T00:00:00+00:00")
+        assert self._publish(warehouse.path, out, monkeypatch, "--season", "2028") == 0
+        night = self._read(out)
+        assert night["athletes"] == 1 and night["observations"] == 1
+
+    def test_a_current_season_loss_is_still_refused(self, warehouse, tmp_path, monkeypatch, caplog):
+        _played(warehouse, 3)
+        out = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out, monkeypatch) == 0
+        published = (out / script.FILENAME).read_bytes()
+        warehouse.conn.execute("DELETE FROM courtgeek_player_games WHERE game_id = 'g02'")
+        warehouse.conn.commit()
+        assert self._publish(warehouse.path, out, monkeypatch) == 1
+        assert (out / script.FILENAME).read_bytes() == published
+        assert "game g02" in caplog.text
+
+    def test_a_season_change_cannot_carry_a_current_season_loss(
+        self, warehouse, tmp_path, monkeypatch, caplog
+    ):
+        """A cross-season artifact (what the unscoped publisher wrote) is
+        cleaned up without --allow-shrink, but only if nothing else is lost."""
+        _played(warehouse, 3)
+        _season_line(warehouse, "p26", 2026, "2026-03-01T00:00:00+00:00")
+        out = tmp_path / "courtgeek"
+        out.mkdir()
+        old = build(warehouse, generated_at="old")  # unscoped: 4 observations
+        assert old["observations"] == 4
+        (out / script.FILENAME).write_text(json.dumps(old))
+        warehouse.conn.execute("DELETE FROM courtgeek_player_games WHERE game_id = 'g02'")
+        warehouse.conn.commit()
+        assert self._publish(warehouse.path, out, monkeypatch) == 1
+        assert json.loads((out / script.FILENAME).read_text()) == old
+        assert "game g02" in caplog.text and "game p26" not in caplog.text.split("season change:")[-1]
+
+    def test_earlier_season_games_in_a_window_are_cleaned_up_without_allow_shrink(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        _played(warehouse, 3)
+        _season_line(warehouse, "p26", 2026, "2026-03-01T00:00:00+00:00")
+        out = tmp_path / "courtgeek"
+        out.mkdir()
+        (out / script.FILENAME).write_text(json.dumps(build(warehouse, generated_at="old")))
+        assert self._publish(warehouse.path, out, monkeypatch) == 0
+        assert [o["game_id"] for o in self._read(out)["players"][f"espn:{ATHLETE}"]["observations"]] == ["g01", "g02", "g03"]
+
+    def test_a_dnp_only_athlete_vanishing_mid_season_is_refused(
+        self, warehouse, tmp_path, monkeypatch, caplog
+    ):
+        other = self._other(warehouse)
+        _played(warehouse, 2)
+        _completed_game(warehouse, "o1", 5, home=2)
+        _line(warehouse, "o1", 5, athlete_id=other, team_id=2, opponent_team_id=1, dnp=True)
+        out = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out, monkeypatch) == 0
+        warehouse.conn.execute("DELETE FROM courtgeek_player_games WHERE game_id = 'o1'")
+        warehouse.conn.commit()
+        assert self._publish(warehouse.path, out, monkeypatch) == 1
+        assert f"espn:{other}: athlete absent" in caplog.text
+
+    def test_a_historical_dnp_only_entry_in_a_cross_season_artifact_is_refused(
+        self, warehouse, tmp_path, monkeypatch, caplog
+    ):
+        """The unscoped artifact does not say which season a DNP count came
+        from, so the guard cannot prove this athlete lost nothing. It refuses
+        rather than guess; the season scope must ship before any backfill."""
+        other = self._other(warehouse)
+        _played(warehouse, 2)
+        _season_line(warehouse, "p26", 2026, "2026-03-01T00:00:00+00:00",
+                     athlete_id=other, dnp=True)
+        out = tmp_path / "courtgeek"
+        out.mkdir()
+        old = build(warehouse, generated_at="old")
+        (out / script.FILENAME).write_text(json.dumps(old))
+        assert self._publish(warehouse.path, out, monkeypatch) == 1
+        assert f"espn:{other}: athlete absent" in caplog.text
+        assert json.loads((out / script.FILENAME).read_text()) == old

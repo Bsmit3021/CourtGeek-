@@ -25,6 +25,12 @@ one is a decision the caller must not be left to make:
 4. **Ordering is `(date_utc, game_id)` ascending**, the same key
    `Warehouse.iter_games` uses. The window is taken off the *newest* end and
    then returned oldest-first, so a caller may index positionally.
+5. **One season at a time, when asked.** `season` (ESPN's end-year number,
+   as stored) scopes the window, both counts and the athlete list together.
+   Without it, games from earlier seasons enter an L10 the moment they are
+   backfilled, and `completed_observations` stops meaning "this season". The
+   publisher always passes one; `None` reads every season, for a caller that
+   genuinely wants the whole corpus.
 
 **Observed, never predicted.** Every field is a statistic a provider
 published, carrying that provider's `source`, `source_hash` and `observed_at`.
@@ -138,7 +144,8 @@ class PlayerHistory:
     window: int
     #: Oldest first.
     observations: List[PlayerObservation] = field(default_factory=list)
-    #: Completed games this player actually played, over the whole corpus.
+    #: Completed games this player actually played, in the season read (or
+    #: over the whole corpus when the read was not scoped to one).
     completed_observations: int = 0
     #: Completed games recorded as a DNP, and therefore not in `observations`.
     dnp_games: int = 0
@@ -183,6 +190,7 @@ SELECT p.game_id, p.date_utc, p.season, p.season_type, p.team_id,
   LEFT JOIN teams t ON t.team_id = p.team_id
   LEFT JOIN teams o ON o.team_id = p.opponent_team_id
  WHERE p.provider = ? AND p.athlete_id = ? AND p.did_not_play = 0
+   AND (? IS NULL OR p.season = ?)
  ORDER BY p.date_utc DESC, p.game_id DESC
  LIMIT ?
 """
@@ -193,6 +201,7 @@ SELECT SUM(CASE WHEN p.did_not_play = 0 THEN 1 ELSE 0 END) AS played,
   FROM courtgeek_player_games p
   JOIN games g ON g.game_id = p.game_id
  WHERE p.provider = ? AND p.athlete_id = ?
+   AND (? IS NULL OR p.season = ?)
 """
 
 
@@ -252,6 +261,7 @@ def read_player_history(
     provider: str,
     athlete_id: str,
     limit: int = MAX_WINDOW,
+    season: Optional[int] = None,
 ) -> Optional[PlayerHistory]:
     """The player's last `limit` completed, played observations, oldest first.
 
@@ -263,16 +273,22 @@ def read_player_history(
     an unbounded one. Nothing here raises for a short history: three games is
     an L10 of three games, reported as such through `truncated` and
     `completed_observations`.
+
+    `season` scopes the window and both counts to one season (rule 5). A
+    known athlete with no completed game in it is an empty history, never a
+    window borrowed from an earlier season.
     """
     identity = read_identity(warehouse, provider, athlete_id)
     if identity is None:
         return None
 
     athlete_id = str(athlete_id)
-    counts = warehouse.conn.execute(_COUNTS, (provider, athlete_id)).fetchone()
+    counts = warehouse.conn.execute(
+        _COUNTS, (provider, athlete_id, season, season)).fetchone()
     window = max(int(limit), 0)
     rows = (
-        warehouse.conn.execute(_SELECT, (provider, athlete_id, window)).fetchall()
+        warehouse.conn.execute(
+            _SELECT, (provider, athlete_id, season, season, window)).fetchall()
         if window
         else []
     )
@@ -288,9 +304,10 @@ def read_player_history(
 
 
 def iter_observed_athletes(
-    warehouse: Warehouse, provider: Optional[str] = None
+    warehouse: Warehouse, provider: Optional[str] = None, season: Optional[int] = None
 ) -> List[Tuple[str, str]]:
-    """Every `(provider, athlete_id)` with at least one completed observation.
+    """Every `(provider, athlete_id)` with at least one completed observation
+    (in `season`, when one is given).
 
     DNP-only athletes are deliberately included: a player whose every
     appearance is a DNP has a real, publishable history of zero played games,
@@ -301,8 +318,8 @@ def iter_observed_athletes(
         "SELECT DISTINCT p.provider, p.athlete_id "
         "FROM courtgeek_player_games p "
         "JOIN games g ON g.game_id = p.game_id "
-        + ("WHERE p.provider = ? " if provider else "")
+        + "WHERE (? IS NULL OR p.provider = ?) AND (? IS NULL OR p.season = ?) "
         + "ORDER BY p.provider, p.athlete_id"
     )
-    params = (provider,) if provider else ()
+    params = (provider, provider, season, season)
     return [(r["provider"], r["athlete_id"]) for r in warehouse.conn.execute(sql, params)]

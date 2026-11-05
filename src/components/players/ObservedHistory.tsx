@@ -132,7 +132,7 @@ const unavailableCopy: Record<
   no_completed_appearances: {
     heading: 'No completed games observed',
     body:
-      'This athlete is in the observation record but has not played a completed game in it. No line is shown, and none is inferred.',
+      'This athlete is in the observation record but has not played a completed game this season. No line is shown, and none is inferred.',
   },
   athlete_unobserved: {
     heading: 'This athlete is not in the observation record',

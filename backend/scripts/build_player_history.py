@@ -20,8 +20,16 @@ an unbounded per-season dump is ~13 MB growing daily, and D-1 §4 Option B
 records why committing that churn is disqualifying. Capped at ten, the file
 is roughly `athletes x 10` rows and stops growing once every player has
 played ten games. Each entry still reports `completed_observations` and
-`dnp_games` over the *whole* corpus, so a truncated window says so instead
+`dnp_games` over the whole *season*, so a truncated window says so instead
 of looking like a complete record.
+
+**One season, the current one.** Every window, count and athlete is scoped to
+`current_season()` — ESPN's end-year number with the July rollover the daily
+ingest uses — so backfilling earlier seasons for other surfaces cannot leak
+last season's games into an L10. Before the new season's first completed game
+the athletes of the previous season are published with EMPTY current-season
+histories: an honest "no completed games yet", rather than a failed run or
+last season's games presented as recent.
 
 **Observed, never predicted.** `basis: "observed"` rides on the artifact and
 on every entry. These are provider statistics with the provider's own
@@ -66,6 +74,7 @@ from backend.services.data.player_history import (
 )
 from backend.services.data.player_ingest import RETRACTED_PREFIX
 from backend.services.data.warehouse import SCHEMA_VERSION, WAREHOUSE_PATH
+from backend.services.espn.client import current_season
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)-7s %(message)s")
 logger = logging.getLogger("build_player_history")
@@ -232,24 +241,61 @@ def retracted_observations(source) -> Set[Tuple[str, str]]:
     return {(f"{provider}:{athlete}", game) for provider, athlete, game in rows}
 
 
-def removals(
-    previous: Dict[str, Any], payload: Dict[str, Any], retracted: Set[Tuple[str, str]]
-) -> Tuple[List[str], List[str]]:
-    """Published observations this run would drop: (retracted, unexplained).
+def _earlier(obs: Dict[str, Any], season: Optional[int]) -> bool:
+    """True for an observation from a season before the one published."""
+    return (
+        season is not None
+        and isinstance(obs.get("season"), int)
+        and obs["season"] < season
+    )
 
-    A drop is expected in two cases only. A game that slid out of a FULL
+
+def removals(
+    previous: Dict[str, Any],
+    payload: Dict[str, Any],
+    retracted: Set[Tuple[str, str]],
+    season: Optional[int] = None,
+) -> Tuple[List[str], List[str], List[str]]:
+    """Published observations this run would drop:
+    (retracted, earlier_season, unexplained).
+
+    A drop is expected in three cases only. A game that slid out of a FULL
     window, older than the window's oldest game, is ordinary daily motion.
-    A game named in an audited retraction was removed on purpose. Anything
-    else — an athlete gone, a game missing from a window with room — is
-    the source losing rows, and is unexplained.
+    A game named in an audited retraction was removed on purpose. A game
+    whose own `season` is earlier than the season this run publishes left
+    because the season turned over. Anything else — a current-season game
+    missing from a window with room — is the source losing rows, and is
+    unexplained.
+
+    An athlete may leave only when his entry carried nothing (no games, no
+    DNPs: the empty pre-season entries), or when every game it carried is
+    from an earlier season. An entry with counts but no observations (a
+    DNP-only player) may leave only on a verified rollover, when the whole
+    previous artifact belongs to an earlier season.
     """
     retracted_out: List[str] = []
+    season_out: List[str] = []
     unexplained: List[str] = []
     window = payload["window_max"]
-    for key, old in (previous.get("players") or {}).items():
+    old_players = previous.get("players") or {}
+    old_seasons = {
+        o.get("season") for p in old_players.values() for o in p.get("observations") or []
+    }
+    rollover = bool(old_seasons) and all(
+        _earlier({"season": s}, season) for s in old_seasons
+    )
+    for key, old in old_players.items():
         new = payload["players"].get(key)
         if new is None:
-            unexplained.append(f"{key}: athlete absent")
+            games = old.get("observations") or []
+            empty = not games and not old.get("completed_observations") and not old.get("dnp_games")
+            if empty:
+                season_out.append(f"{key}: empty entry")
+                continue
+            if (games and all(_earlier(o, season) for o in games)) or (not games and rollover):
+                season_out.append(f"{key}: athlete has no season {season} games")
+            else:
+                unexplained.append(f"{key}: athlete absent")
             continue
         kept = new["observations"]
         ids = {o["game_id"] for o in kept}
@@ -262,9 +308,11 @@ def removals(
                 retracted_out.append(f"{key} game {game}")
             elif len(kept) >= window and (obs["date_utc"], game) < oldest:
                 continue
+            elif _earlier(obs, season):
+                season_out.append(f"{key} game {game} (season {obs['season']})")
             else:
                 unexplained.append(f"{key} game {game}")
-    return retracted_out, unexplained
+    return retracted_out, season_out, unexplained
 
 
 def verify(path: Path, payload: Dict[str, Any]) -> None:
@@ -299,12 +347,33 @@ def build(
     provider: Optional[str] = None,
     generated_at: Optional[str] = None,
     schema_version: Optional[int] = None,
+    season: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """The artifact payload. Pure given the warehouse and the clock."""
+    """The artifact payload. Pure given the warehouse and the clock.
+
+    `season` scopes every window, count and athlete. When that season has no
+    completed game yet, the athletes of the latest earlier season are listed
+    with empty histories for it — never with that season's games.
+    """
     players: Dict[str, Any] = {}
     observations = 0
-    for athlete_provider, athlete_id in iter_observed_athletes(warehouse, provider):
-        history = read_player_history(warehouse, athlete_provider, athlete_id, window)
+    athletes = iter_observed_athletes(warehouse, provider, season)
+    if season is not None and not athletes:
+        earlier = warehouse.conn.execute(
+            "SELECT MAX(p.season) FROM courtgeek_player_games p "
+            "JOIN games g ON g.game_id = p.game_id WHERE p.season < ?",
+            (season,),
+        ).fetchone()[0]
+        if earlier is not None:
+            athletes = iter_observed_athletes(warehouse, provider, earlier)
+            logger.warning(
+                "season %d has no completed games yet: listing %d athletes from "
+                "season %d with empty season-%d histories",
+                season, len(athletes), earlier, season,
+            )
+    for athlete_provider, athlete_id in athletes:
+        history = read_player_history(
+            warehouse, athlete_provider, athlete_id, window, season=season)
         if history is None:
             # Unreachable while the foreign key to `courtgeek_athletes` is
             # enforced, which is why there is no fixture for it. Kept because
@@ -343,6 +412,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--out-dir", default=str(OUT_DIR))
     parser.add_argument("--dry-run", action="store_true",
                         help="report what would be published and write nothing")
+    parser.add_argument("--season", type=int, default=None,
+                        help="ESPN season to publish (default: the current "
+                             "season, July rollover)")
     parser.add_argument("--allow-shrink", action="store_true",
                         help="publish even though this run covers fewer "
                              "athletes or observations than the live artifact")
@@ -350,6 +422,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     if args.window < 1:
         parser.error("--window must be at least 1")
+    season = args.season or current_season()
 
     try:
         warehouse = ReadOnlySource.open()
@@ -361,7 +434,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         payload = build(
             warehouse, window=args.window, provider=args.provider,
-            schema_version=version,
+            schema_version=version, season=season,
         )
         retracted = retracted_observations(warehouse)
     except sqlite3.OperationalError as exc:
@@ -379,8 +452,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         warehouse.close()
 
     logger.info(
-        "%d athletes, %d observations, window %d, source schema v%d",
-        payload["athletes"], payload["observations"], payload["window_max"],
+        "season %d: %d athletes, %d observations, window %d, source schema v%d",
+        season, payload["athletes"], payload["observations"], payload["window_max"],
         payload["schema_version"],
     )
     if not payload["athletes"]:
@@ -398,20 +471,30 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     out = Path(args.out_dir) / FILENAME
     lost = coverage_lost(out, payload)
     if lost and not args.allow_shrink:
-        # The one shrink that is not a loss: every observation that left the
-        # artifact is an audited retraction (or slid out of a full window).
-        # Checked observation by observation against the live file, so a
-        # retraction cannot carry any other missing row through with it.
-        retracted_out, unexplained = removals(_published(out), payload, retracted)
-        if retracted_out and not unexplained:
-            logger.warning(
-                "smaller artifact accepted (%s): every removed observation is "
-                "an audited retraction: %s", lost, "; ".join(retracted_out),
-            )
+        # The shrinks that are not a loss: every observation that left the
+        # artifact is an audited retraction, belongs to an earlier season, or
+        # slid out of a full window. Checked observation by observation against
+        # the live file, so neither can carry another missing row through.
+        retracted_out, season_out, unexplained = removals(
+            _published(out), payload, retracted, season)
+        if (retracted_out or season_out) and not unexplained:
+            if retracted_out:
+                logger.warning(
+                    "smaller artifact accepted (%s): every removed observation is "
+                    "%san audited retraction: %s", lost,
+                    "an earlier-season game or " if season_out else "",
+                    "; ".join(retracted_out),
+                )
+            if season_out:
+                logger.warning(
+                    "smaller artifact accepted (%s): %d removals from seasons "
+                    "before %d, e.g. %s", lost, len(season_out), season,
+                    "; ".join(season_out[:5]),
+                )
             lost = None
         elif unexplained:
-            logger.error("observations missing without a retraction: %s",
-                         "; ".join(unexplained[:20]))
+            logger.error("observations missing without a retraction or a "
+                         "season change: %s", "; ".join(unexplained[:20]))
     if lost and not args.allow_shrink:
         # The live artifact is still correct; this run's is smaller than it.
         # Serving fewer games than yesterday is a data loss somewhere
