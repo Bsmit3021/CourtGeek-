@@ -6,6 +6,7 @@ import { BackLink } from '@/components/primitives/BackLink'
 import { StatTile } from '@/components/primitives/StatTile'
 import { permittedAthleteImage } from '@/lib/athleteIdentity'
 import type { MatchupView, OpponentSelection } from '@/lib/courtgeekMatchups'
+import { selectedGameHref, type SelectedGame } from '@/lib/selectedGame'
 import type { PlayerHistoryFreshness, PlayerHistoryView } from '@/lib/courtgeekPlayerHistory'
 import type { PlayerProfile } from '@/lib/playerProfile'
 
@@ -32,7 +33,7 @@ export function PlayerProfileView({ profile, history, freshness, basePath, match
   history?: PlayerHistoryView | null
   freshness?: PlayerHistoryFreshness | null
   basePath?: string
-  matchup?: { view: MatchupView; selection: OpponentSelection; params: ReadonlyArray<readonly [string, string]> } | null
+  matchup?: { view: MatchupView; selection: OpponentSelection; params: ReadonlyArray<readonly [string, string]>; selectedGame?: SelectedGame | null } | null
 }) {
   const game = profile.game
   const player = profile.status === 'available' ? profile.player : null
@@ -42,11 +43,12 @@ export function PlayerProfileView({ profile, history, freshness, basePath, match
     (matchup?.view.status === 'observed' ? matchup.view.playerName : null)
   const portrait = permittedAthleteImage(profile.identity)
   const extraLabels = profile.status === 'available' ? profile.labels.filter(label => !['PTS', 'REB', 'AST', 'MIN'].includes(label)) : []
-  const parent = game ? `/games/${game.id}#player-box-scores` : '/games'
+  const fromGame = matchup?.selectedGame ?? null
+  const parent = game ? `/games/${game.id}#player-box-scores` : fromGame ? selectedGameHref(fromGame, matchup?.selection.opponent.abbreviation) : '/games'
   return (
     <article>
       <header className="mb-6">
-        <BackLink href={parent} label={game ? 'Game box score' : 'Browse games'} />
+        <BackLink href={parent} label={game ? 'Game box score' : fromGame ? 'Selected game' : 'Browse games'} />
         <p className="eyebrow mt-3">Player · {player ? 'final game line' : name ? 'observed record' : 'coverage unavailable'}</p>
         <div className="card mt-3 flex items-start gap-4 p-4 sm:items-center sm:gap-5 sm:p-6">
           <AthletePortrait identity={profile.identity} name={name} jersey={player?.jersey ?? null} asset={portrait} />

@@ -9,6 +9,7 @@ import {
   type MatchupView,
   type OpponentSelection,
 } from '@/lib/courtgeekMatchups'
+import type { SelectedGame } from '@/lib/selectedGame'
 
 const day = (value: string) =>
   new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' })
@@ -56,7 +57,7 @@ function CoverageNote({ coverage, opponent }: { coverage: MatchupCoverage; oppon
   )
 }
 
-function MeetingRows({ observations, opponent }: { observations: MatchupObservation[]; opponent: string }) {
+function MeetingRows({ observations, opponent, selectedGameId }: { observations: MatchupObservation[]; opponent: string; selectedGameId?: string }) {
   return (
     <div className="card overflow-x-auto" role="region" aria-label={`Latest recorded played meetings against the ${opponent}`} tabIndex={0}>
       <table>
@@ -77,6 +78,7 @@ function MeetingRows({ observations, opponent }: { observations: MatchupObservat
               <td className="whitespace-nowrap">
                 <Link href={`/games/${o.game_id}#player-box-scores`} prefetch={false} className="text-[var(--accent-info)] underline underline-offset-4">{day(o.date_utc)}</Link>
                 {SEASON_TYPE[o.season_type] ? <span className="ml-1.5 font-numeric text-[9px] uppercase tracking-[0.1em] text-[var(--text-tertiary)]">{SEASON_TYPE[o.season_type]}</span> : null}
+                {o.game_id === selectedGameId ? <span className="ml-1.5 font-numeric text-[9px] uppercase tracking-[0.1em] text-[var(--accent-primary)]">Selected game</span> : null}
               </td>
               <td className="whitespace-nowrap font-numeric text-xs">{teamAbbreviationForEspnId(o.team_espn_id) ?? 'Unavailable'}</td>
               <td className="numeric text-right">{stat(o.minutes)}</td>
@@ -95,16 +97,24 @@ function MeetingRows({ observations, opponent }: { observations: MatchupObservat
  * Server-rendered, with a plain GET form, so changing opponents needs no client
  * JavaScript and no artifact data reaches the browser beyond this player's rows.
  */
-export function OpponentMatchup({ view, selection, action, params }: {
+export function OpponentMatchup({ view, selection, action, params, selectedGame }: {
   view: MatchupView
   selection: OpponentSelection
   /** This page's path. */
   action: string
   /** Every other query parameter, carried through an opponent change. */
   params: ReadonlyArray<readonly [string, string]>
+  /** The game this opponent came from, when the reader arrived from one. */
+  selectedGame?: SelectedGame | null
 }) {
   const { opponent } = view
   const seasons = view.status === 'observed' ? [...new Set(view.observations.map(o => o.season))] : []
+  // Only while the opponent shown is one of that game's teams: a manual change
+  // of opponent is no longer about the selected game.
+  const fromGame = selectedGame?.teams.includes(opponent.abbreviation) ? selectedGame : null
+  const gameNote = !fromGame ? null : fromGame.status === 'final'
+    ? `Opponent from the selected game (${fromGame.label}, final). These are the latest recorded meetings overall, so they may include that game or later ones. They are not the three games before it.`
+    : `Opponent from the selected game (${fromGame.label}). Only earlier completed meetings are shown.`
   return (
     <section id="opponent-matchup" aria-labelledby="opponent-matchup-title" className="mb-8 scroll-mt-20">
       <MatchupAnchor id="opponent-matchup" />
@@ -126,6 +136,8 @@ export function OpponentMatchup({ view, selection, action, params }: {
       {selection.rejected ? <p role="alert" className="mb-2 max-w-2xl text-xs text-[var(--accent-warn)]">“{selection.rejected}” is not a known NBA team code, so it was ignored.</p> : null}
       {selection.basis !== 'requested' ? <p className="mb-3 max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)]">{selectionNote(selection)}</p> : null}
 
+      {gameNote ? <p data-selected-game className="mb-3 max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)]">{gameNote}</p> : null}
+
       {view.status === 'artifact_unavailable' ? (
         <div role="status" className="card p-5">
           <h3 className="text-sm">Matchup data unavailable</h3>
@@ -139,7 +151,7 @@ export function OpponentMatchup({ view, selection, action, params }: {
                 {countLabel(view.observations.length, view.meetings)}
                 {seasons.length > 1 ? ` Spans ${seasons.length} seasons: ${[...seasons].reverse().map(seasonLabel).join(', ')}.` : ''}
               </p>
-              <MeetingRows observations={view.observations} opponent={opponent.name} />
+              <MeetingRows observations={view.observations} opponent={opponent.name} selectedGameId={fromGame?.id} />
             </>
           ) : (
             <div role="status" className="card p-5">

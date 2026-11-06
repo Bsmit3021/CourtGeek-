@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { PlayerBoxScores } from '@/components/players/PlayerBoxScores'
+import { TeamRosters } from '@/components/players/TeamRosters'
 import { WinProbabilityChart } from '@/components/charts/WinProbabilityChart'
 import { LiveGameStrip } from '@/components/live/LiveGameStrip'
 import { BackLink } from '@/components/primitives/BackLink'
@@ -374,6 +375,8 @@ function PlayedGame({
 
       </details>
 
+      <TeamRosters gameId={game.id} gameFinal awayAbbreviation={game.away} homeAbbreviation={game.home} />
+
       {box ? (
         <>
           <TeamComparison box={box} />
@@ -679,6 +682,8 @@ function UpcomingGame({
       <GameOutlook game={game}>
         <PredictLinks home={game.home.abbreviation} away={game.away.abbreviation} />
       </GameOutlook>
+
+      <TeamRosters gameId={game.game_id} awayAbbreviation={game.away.abbreviation} homeAbbreviation={game.home.abbreviation} />
 
       <div id="availability" className="scroll-mt-20"><InjuryReport
         injuries={injuries}

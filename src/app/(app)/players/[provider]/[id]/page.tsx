@@ -10,6 +10,8 @@ import {
 } from '@/lib/courtgeekPlayerHistory'
 import { getIngestionHealth } from '@/lib/ingestion'
 import { getPlayerProfile } from '@/lib/playerProfile'
+import { getArchivedGame } from '@/lib/history'
+import { selectedGameContext } from '@/lib/selectedGame'
 
 export const metadata = { title: 'Player game profile', description: 'A verified ESPN single-game player line, with explicit coverage and source labels.' }
 
@@ -48,18 +50,27 @@ export default async function PlayerPage({ params, searchParams }: {
   // An explicit opponent survives an L3/L5/L10 change.
   const asked = opponentByAbbreviation(query.vs)
   if (asked) context.set('vs', asked.abbreviation)
+  // `from` is the game a reader came through. Unlike `game`, it needs no box
+  // score, so a scheduled or live game can be carried.
+  const fromId = typeof query.from === 'string' ? providerId(query.from) : null
+  if (fromId) context.set('from', fromId)
   const suffix = context.toString()
   const basePath = `/players/espn/${id}${suffix ? `?${suffix}` : ''}`
 
   // Oldest first, so the last row of the published window is the latest game.
+  const forecasts = getGameForecasts()
+  const selectedGame = fromId
+    ? selectedGameContext(fromId, getArchivedGame(fromId)?.game ?? null, forecasts?.games.find(g => g.game_id === fromId) ?? null)
+    : null
   const latest = history.artifact?.players[`espn:${id}`]?.observations.at(-1) ?? null
   const selection = selectOpponent(query.vs, {
     latest,
-    schedule: getGameForecasts()?.games ?? null,
+    schedule: forecasts?.games ?? null,
     now: new Date(),
   })
   const matchup = {
     selection,
+    selectedGame,
     view: getMatchupView({ provider: 'espn', id }, selection.opponent),
     params: Object.entries(query).flatMap(([key, value]) =>
       key === 'vs' || value === undefined ? [] : [value].flat().map(item => [key, item] as const)),
