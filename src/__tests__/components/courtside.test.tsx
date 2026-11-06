@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { Courtside } from '@/components/courtside/Courtside'
 import { validateForecasts } from '@/lib/courtside'
 const source = require('../../../backend/data/predictions/game_forecasts.json')
@@ -20,7 +20,7 @@ test('following persists by public franchise abbreviation and filters the slate'
   fireEvent.click(screen.getByRole('button', { name: 'Following' }))
   expect(screen.getByRole('article', { name: 'Selected matchup' })).toBeInTheDocument()
 })
-test('shared matchup resolves to its date and does not modify published probabilities', () => {
+test('shared matchup resolves to its date and does not modify published probabilities', async () => {
   const game = initial.games[25]
   window.history.replaceState(null, '', `/lab?game=${game.game_id}`)
   render(<Courtside initial={initial} />)
@@ -29,7 +29,24 @@ test('shared matchup resolves to its date and does not modify published probabil
   const probability = within(article).getByRole('img', { name: /%/ }).getAttribute('aria-label')
   fireEvent.click(within(article).getByRole('button', { name: `${game.home.abbreviation} wins` }))
   expect(within(article).getByRole('img', { name: /%/ })).toHaveAttribute('aria-label', probability)
-  expect(within(article).getByRole('status')).toHaveTextContent('current record unavailable')
+  await waitFor(() => expect(within(article).getByRole('status')).toHaveTextContent('current record unavailable'))
+})
+test('what-if uses the actual record by abbreviation, and labels a stale one', async () => {
+  const game = initial.games[25]
+  const row = (abbreviation: string, wins: number, losses: number) => ({ espnTeamId: abbreviation === game.home.abbreviation ? '999' : '998', abbreviation, wins, losses })
+  const fetchedAt = '2026-09-18T09:00:00.000Z'
+  global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({
+    status: 'ok', season: 2027, fetchedAt, providerTimestamp: fetchedAt,
+    teams: [row(game.home.abbreviation, 6, 2), row(game.away.abbreviation, 1, 7)],
+  }) }) as any
+  window.history.replaceState(null, '', `/lab?game=${game.game_id}`)
+  render(<Courtside initial={initial} />)
+  const article = screen.getByRole('article', { name: 'Selected matchup' })
+  fireEvent.click(within(article).getByRole('button', { name: `${game.home.abbreviation} wins` }))
+  await waitFor(() => expect(within(article).getByRole('status')).toHaveTextContent(`${game.home.abbreviation}: 7–2 hypothetical record`))
+  expect(within(article).getByRole('status')).toHaveTextContent(`${game.away.abbreviation}: 1–8 hypothetical record`)
+  expect(within(article).getByRole('status')).toHaveTextContent('Stale')
+  expect(global.fetch).toHaveBeenCalledWith('/api/v1/standings', expect.anything())
 })
 test('failed refresh retains existing forecasts and offers retry', async () => {
   global.fetch = jest.fn().mockRejectedValue(new Error('offline'))

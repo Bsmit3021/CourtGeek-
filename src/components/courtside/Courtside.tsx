@@ -5,9 +5,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
 import { ProbabilityBar } from '@/components/forecast/ProbabilityBar'
 import { useFollowing } from '@/hooks/useFollowing'
-import type { GameForecasts, GameSide, TeamProjection } from '@/lib/artifacts'
+import { useStandings } from '@/hooks/useStandings'
+import type { GameForecasts, GameSide } from '@/lib/artifacts'
 import { easternDay, validateForecasts, predictionRange } from '@/lib/courtside'
 import { pct } from '@/lib/format'
+import { standingFor } from '@/lib/standings'
 
 const chip = 'min-h-11 rounded-sm border px-3 py-2 text-xs font-numeric transition-colors'
 const quiet = 'border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]'
@@ -19,8 +21,8 @@ function LinkArrow() {
   return <svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" className="inline-block h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.25"><path d="M4 12 12 4M4 4h8v8" /></svg>
 }
 
-export function Courtside({ initial, projections = [], directory = [], compact = false }: {
-  initial: GameForecasts | null; projections?: TeamProjection[]; directory?: GameSide[]; compact?: boolean
+export function Courtside({ initial, directory = [], compact = false }: {
+  initial: GameForecasts | null; directory?: GameSide[]; compact?: boolean
 }) {
   const [data, setData] = useState(initial)
   const [now, setNow] = useState<number | null>(null)
@@ -34,6 +36,7 @@ export function Courtside({ initial, projections = [], directory = [], compact =
   const [refreshing, setRefreshing] = useState(false)
   const request = useRef<AbortController | null>(null)
   const { following, toggle } = useFollowing()
+  const standings = useStandings({ enabled: scenario !== null })
 
   useEffect(() => {
     setNow(Date.now())
@@ -184,10 +187,10 @@ export function Courtside({ initial, projections = [], directory = [], compact =
                   <p className="mt-2 text-xs text-[var(--text-secondary)]">One game added to today’s record. Season odds stay at their published values.</p>
                   <div className="mt-3 flex flex-wrap gap-2">{(['away', 'home'] as const).map(side => <button key={side} aria-pressed={scenario === side} className={`${chip} ${scenario === side ? active : quiet}`} onClick={() => setScenario(side)}>{game[side].abbreviation} wins</button>)}</div>
                   {scenario ? <div className="mt-3 text-sm" role="status">{[game.away, game.home].map(side => {
-                    const projection = projections.find(p => p.team_id === side.team_id)
+                    const current = standingFor(standings.snapshot, side.abbreviation)
                     const winner = game[scenario].team_id === side.team_id
-                    return <p key={side.team_id} className="mt-1 font-numeric">{side.abbreviation}: {projection ? `${projection.current_wins + (winner ? 1 : 0)}–${projection.current_losses + (winner ? 0 : 1)} hypothetical record` : 'current record unavailable'}</p>
-                  })}</div> : null}
+                    return <p key={side.team_id} className="mt-1 font-numeric">{side.abbreviation}: {current ? `${current.wins + (winner ? 1 : 0)}–${current.losses + (winner ? 0 : 1)} hypothetical record` : standings.loading ? 'loading current record' : 'current record unavailable'}</p>
+                  })}{standings.freshness === 'stale' ? <p className="mt-1 text-xs text-[var(--text-tertiary)]">Stale: based on records last retrieved {tipLabel(standings.snapshot!.fetchedAt)}.</p> : null}</div> : null}
                 </div>}
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Link href={`/games/${game.game_id}`} className={`${chip} ${active}`}>Game breakdown ↗</Link>
