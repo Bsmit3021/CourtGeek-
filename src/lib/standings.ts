@@ -207,6 +207,11 @@ export async function loadStandings(previous: StandingsSnapshot | null, signal?:
  * By ESPN abbreviation. The artifacts' `team_id` is the warehouse's own number
  * (PHX is 24 there, 21 at ESPN), so it must never be matched to `espnTeamId`.
  */
+/** In the reader's own time zone. For browser rendering, after a read. */
+export const retrievedLabel = (iso: string): string => new Date(iso).toLocaleString(undefined, {
+  month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+})
+
 export function standingFor(snapshot: StandingsSnapshot | null, abbreviation: string): TeamStanding | null {
   return snapshot?.teams.find(t => t.abbreviation === abbreviation) ?? null
 }

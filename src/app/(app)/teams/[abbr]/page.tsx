@@ -1,20 +1,17 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
-import { RatingHistoryChart } from '@/components/charts/RatingHistoryChart'
 import { BackLink } from '@/components/primitives/BackLink'
 import { StatTile } from '@/components/primitives/StatTile'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
 import { TeamSchedule } from '@/components/schedule/TeamSchedule'
+import { TeamRecord } from '@/components/teams/TeamRecord'
+import { TeamRoster } from '@/components/teams/TeamRoster'
 import { getGameForecasts, getPowerRatings, getSeasonProjections } from '@/lib/artifacts'
-import { gameDate, pct } from '@/lib/format'
-import {
-  getRatingHistory,
-  getSeason,
-  getSeasonsIndex,
-  teamMetaFromStandings,
-} from '@/lib/history'
-import { teamScheduleGames } from '@/lib/teamSchedule'
+import { getRosterIndex } from '@/lib/courtgeekRosterIndex'
+import { pct } from '@/lib/format'
+import { getSeason } from '@/lib/history'
+import { currentSeason } from '@/lib/standings'
+import { teamSeasonSchedule } from '@/lib/teamSchedule'
 
 export const dynamic = 'force-static'
 
@@ -47,226 +44,62 @@ export default async function TeamPage({
   const team = ratings?.teams.find((t) => t.abbreviation.toUpperCase() === key)
   if (!team || !ratings) notFound()
 
-  const projections = getSeasonProjections()
-  const projection = projections?.teams.find((t) => t.team_id === team.team_id)
+  const projection = getSeasonProjections()?.teams.find((t) => t.team_id === team.team_id)
 
+  // The season the site is on, by the same rule the standings use. Forecasts and
+  // the archive only count when they are for it.
+  const season = currentSeason(new Date())
   const forecasts = getGameForecasts()
-  const upcoming = teamScheduleGames(forecasts?.games ?? [], team.team_id)
+  const meta = new Map(ratings.teams.map((t) => [t.abbreviation, t]))
+  const schedule = teamSeasonSchedule({
+    archive: getSeason(season)?.games ?? [],
+    forecasts: forecasts?.season === season ? forecasts.games : [],
+    teamId: team.team_id,
+    season,
+    opponentMeta: (abbreviation) => meta.get(abbreviation),
+  })
 
-  const history = getRatingHistory()
-  const seasonsIndex = getSeasonsIndex()
-
-  // The league band for the emphasis chart: 10th/90th percentile per season,
-  // computed from the same rating history so it cannot disagree with the line.
-  const band =
-    history?.seasons.map((_, i) => {
-      const column = Object.values(history.teams)
-        .map((series) => series[i])
-        .filter((v): v is number => v != null)
-        .sort((a, b) => a - b)
-      if (column.length < 5) return null
-      const at = (q: number) => column[Math.floor(q * (column.length - 1))]
-      return { low: at(0.1), high: at(0.9) }
-    }) ?? []
-
-  // Last completed season's record for this franchise.
-  const latestSeason = seasonsIndex?.seasons[0]?.season
-  const lastSeasonFile = latestSeason ? getSeason(latestSeason) : null
-  const lastRecord = lastSeasonFile?.standings.find(
-    (s) => s.abbreviation === team.abbreviation,
-  )
-  const playerGames = (lastSeasonFile?.games ?? [])
-    .filter(g => g.home_id === team.team_id || g.away_id === team.team_id)
-    .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
-    .slice(0, 3)
+  const rosterIndex = getRosterIndex()
+  const roster = rosterIndex?.players.filter((player) => player.team === team.abbreviation) ?? []
 
   return (
     <div>
       <header className="mb-6">
-        <BackLink href="/ratings" label="Power ratings" />
+        <BackLink href="/" label="Today" />
         <div className="mt-3 flex items-center gap-4">
-          <TeamLogo
-            logo={team.logo}
-            abbreviation={team.abbreviation}
-            name={team.name}
-            size={56}
-          />
+          <TeamLogo logo={team.logo} abbreviation={team.abbreviation} name={team.name} size={56} />
           <div>
             <h1 className="text-2xl">{team.name}</h1>
-            <p className="mt-1 text-xs text-[var(--text-tertiary)]">
-              {team.conference} · power rating #{team.rank}
-            </p>
-            <p className="mt-2 font-numeric text-xs text-[var(--text-secondary)]">
-              {ratings.season - 1}–{String(ratings.season).slice(2)} regular-season outlook
-            </p>
+            <p className="mt-1 font-numeric text-xs text-[var(--text-tertiary)]">{team.abbreviation} · {team.conference}</p>
           </div>
         </div>
         <nav aria-label="Team sections" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-[var(--border-color)] pt-2 font-numeric text-xs text-[var(--accent-info)]">
           <a href="#team-schedule" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Schedule</a>
-          <a href="#team-season-outlook" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Season</a>
-          <a href="#team-players" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Players</a>
-          {history && history.seasons.length > 2 ? <a href="#team-rating-history" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Ratings</a> : null}
+          <a href="#team-players" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Roster</a>
         </nav>
       </header>
 
-      <section id="team-season-outlook" aria-label="Season projection" className="mb-8 grid scroll-mt-20 grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label="Elo" className="card p-3" valueClassName="mt-1 text-lg">
-          {String(Math.round(team.elo))}
-        </StatTile>
-        {projection ? (
-          <>
-            <StatTile
-              label="Projected"
-              className="card p-3"
-              valueClassName="mt-1 text-lg"
-            >
-              {`${projection.wins.toFixed(1)}–${projection.losses.toFixed(1)}`}
-            </StatTile>
-            <StatTile
-              label="Playoffs"
-              className="card p-3"
-              valueClassName="mt-1 text-lg"
-            >
-              {pct(projection.p_playoffs, 0)}
-            </StatTile>
-            <StatTile
-              label="Title"
-              className="card p-3"
-              valueClassName="mt-1 text-lg"
-            >
-              {pct(projection.p_championship)}
-            </StatTile>
-          </>
-        ) : (
-          <StatTile
-            label="Projection"
-            className="card p-3"
-            valueClassName="mt-1 text-lg"
-          >
-            —
-          </StatTile>
-        )}
-      </section>
+      <TeamRecord abbreviation={team.abbreviation} />
 
-      <TeamSchedule games={upcoming} team={team.abbreviation}
-        season={forecasts?.season ?? null} generatedAt={forecasts?.generated_at ?? null}
+      {projection ? (
+        <section aria-label="Model projections" className="mb-8">
+          <dl className="grid grid-cols-2 gap-3">
+            <StatTile dl label="Playoff chance (model)" className="card p-3" valueClassName="mt-1 text-lg">{pct(projection.p_playoffs, 0)}</StatTile>
+            <StatTile dl label="Title chance (model)" className="card p-3" valueClassName="mt-1 text-lg">{pct(projection.p_championship)}</StatTile>
+          </dl>
+        </section>
+      ) : null}
+
+      <TeamSchedule games={schedule} team={team.abbreviation}
+        season={season} generatedAt={forecasts?.generated_at ?? null}
         trainedThrough={forecasts?.trained_through} />
 
-      {lastRecord ? (
-        <section className="mb-8">
-          <h2 className="mb-3 text-sm">
-            Last season ·{' '}
-            <Link
-              href={`/seasons/${latestSeason}`}
-              className="text-[var(--accent-info)] hover:underline"
-            >
-              {(latestSeason ?? 0) - 1}-{String(latestSeason).slice(2)}
-            </Link>
-          </h2>
-          <div className="card grid grid-cols-2 gap-4 p-4 sm:grid-cols-5">
-            <StatTile label="Record">{`${lastRecord.wins}–${lastRecord.losses}`}</StatTile>
-            <StatTile label="Home">{`${lastRecord.home_wins}–${lastRecord.home_losses}`}</StatTile>
-            <StatTile label="Away">{`${lastRecord.away_wins}–${lastRecord.away_losses}`}</StatTile>
-            <StatTile label="Net rating">
-              {`${lastRecord.net_rating > 0 ? '+' : ''}${lastRecord.net_rating.toFixed(1)}`}
-            </StatTile>
-            <StatTile label="Conference">
-              {`#${lastRecord.conference_rank ?? '—'}`}
-            </StatTile>
-          </div>
-        </section>
-      ) : null}
-
-      <section aria-labelledby="team-players" className="mb-8">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="team-players" className="scroll-mt-20 text-sm">Explore players</h2>
-          <p className="font-numeric text-[11px] text-[var(--text-tertiary)]">Current roster unavailable</p>
-        </div>
-        <p className="mb-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">Open a completed game, then select a player in its ESPN box score. These are game-specific team assignments, rather than a current roster.</p>
-        {playerGames.length ? <div className="grid gap-3 sm:grid-cols-3">{playerGames.map(game => (
-          <Link key={game.id} href={`/games/${game.id}#player-box-scores`} prefetch={false} className="card flex flex-col gap-3 p-4">
-            <span className="font-numeric text-[11px] text-[var(--text-tertiary)]">{gameDate(game.date)} · final</span>
-            <span className="font-numeric text-sm">{game.away} {game.away_score} – {game.home_score} {game.home}</span>
-            <span className="mt-auto text-xs text-[var(--accent-info)]">Player box score →</span>
-          </Link>
-        ))}</div> : <p className="card p-4 text-sm text-[var(--text-secondary)]">No completed games are published for this team.</p>}
-      </section>
-
-      {history && history.seasons.length > 2 ? (
-        <section id="team-rating-history" className="mb-8 scroll-mt-20">
-          <h2 className="mb-3 text-sm">Rating history</h2>
-          <div className="card p-4">
-            <RatingHistoryChart
-              seasons={history.seasons}
-              values={history.teams[team.abbreviation] ?? []}
-              band={band}
-              label={team.name}
-            />
-          </div>
-        </section>
-      ) : null}
-
-      {projection && Object.keys(projection.seed_distribution).length ? (
-        <section className="mb-8">
-          <h2 className="mb-3 text-sm">Where they finish</h2>
-          <div className="card p-4">
-            <SeedDistribution distribution={projection.seed_distribution} />
-          </div>
-        </section>
-      ) : null}
-
+      <TeamRoster
+        team={team.abbreviation}
+        players={roster}
+        snapshot={rosterIndex && { season: rosterIndex.season, retrievedAt: rosterIndex.retrievedAt }}
+        games={schedule}
+      />
     </div>
   )
-}
-
-/**
- * Seed likelihood as a sequential ramp — one hue, more-is-darker, never a
- * rainbow. The number is printed beside every bar because colour alone
- * never carries a value on this site.
- */
-function SeedDistribution({
-  distribution,
-}: {
-  distribution: Record<string, number>
-}) {
-  const entries = Object.entries(distribution)
-    .map(([seed, p]) => ({ seed: Number(seed), p }))
-    .sort((a, b) => a.seed - b.seed)
-  const max = Math.max(...entries.map((e) => e.p), 0.01)
-
-  return (
-    <div className="space-y-1.5">
-      {entries.map(({ seed, p }) => (
-        <div key={seed} className="flex items-center gap-3">
-          <span className="w-8 shrink-0 font-numeric text-[11px] text-[var(--text-tertiary)]">
-            #{seed}
-          </span>
-          <div className="prob-track flex-1">
-            <div
-              className="h-full"
-              style={{
-                width: `${(p / max) * 100}%`,
-                background: rampStep(p / max),
-              }}
-            />
-          </div>
-          <span className="w-12 shrink-0 text-right font-numeric text-[11px] text-[var(--text-secondary)]">
-            {pct(p, 1)}
-          </span>
-        </div>
-      ))}
-      <p className="pt-2 text-[11px] text-[var(--text-tertiary)]">
-        Conference seed at the end of the regular season. Seeds 1–6 qualify
-        directly; 7–10 enter the play-in.
-      </p>
-    </div>
-  )
-}
-
-function rampStep(t: number): string {
-  if (t > 0.8) return 'var(--viz-seq-5)'
-  if (t > 0.6) return 'var(--viz-seq-4)'
-  if (t > 0.4) return 'var(--viz-seq-3)'
-  if (t > 0.2) return 'var(--viz-seq-2)'
-  return 'var(--viz-seq-1)'
 }

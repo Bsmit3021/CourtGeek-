@@ -10,14 +10,16 @@ const props = { games: rows, team: 'BOS', season: 2027, generatedAt: '2026-10-02
 beforeEach(() => window.history.replaceState(null, '', '/teams/BOS'))
 
 test('names the season and snapshot times, and labels published estimates separately from scheduled status', () => {
+  const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-10-02T18:00:00Z'))
   render(<TeamSchedule {...props} />)
-  expect(screen.getByText('2026–27 · regular-season forecasts')).toBeInTheDocument()
+  expect(screen.getByText('2026–27 season')).toBeInTheDocument()
   expect(screen.getByText(/Oct 2, 2026/)).toBeInTheDocument()
   expect(screen.getByText(/Jun 14, 2026/)).toBeInTheDocument()
   expect(screen.getByText('Away · scheduled')).toBeInTheDocument()
   expect(screen.getByText('BOS win probability')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Open BOS at Detroit Pistons matchup' })).toHaveAttribute('href', '/games/401909088')
   expect(screen.getByRole('link', { name: 'View this day’s slate →' })).toHaveAttribute('href', '/games?date=2026-10-20&team=BOS')
+  clock.mockRestore()
 })
 
 test('restores a shared empty filter and offers reset without making up results', () => {
@@ -47,7 +49,7 @@ test('popstate and same-path Next navigation restore the visible filter state', 
 
 test('missing publication stays unavailable with no probability or fabricated record', () => {
   render(<TeamSchedule games={[]} team="BOS" season={null} generatedAt={null} />)
-  expect(screen.getByRole('heading', { name: 'Schedule forecast unavailable' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Schedule unavailable' })).toBeInTheDocument()
   expect(screen.queryByText(/win probability/)).not.toBeInTheDocument()
   expect(screen.queryByLabelText('Schedule month')).not.toBeInTheDocument()
   expect(screen.getAllByText('Unavailable')).toHaveLength(2)

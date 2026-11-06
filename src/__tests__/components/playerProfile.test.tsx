@@ -130,14 +130,15 @@ describe('roster-backed identity', () => {
     page({ roster: null })
     expect(screen.getByRole('heading', { level: 1, name: 'Player profile unavailable' })).toBeInTheDocument()
   })
-  test('published history keeps its page, with no roster block', () => {
+  test('published history keeps its name and also shows the labelled roster listing', () => {
     const history = { status: 'no_completed_appearances', window: 10, artifact: { generated_at: '2026-11-05T00:00:00Z' }, history: {
       identity: { provider: 'espn', athlete_id: '3102531', display_name: 'History Name', short_name: null, guid: null },
       window: 10, basis: 'observed', completed_observations: 0, dnp_games: 0, truncated: false, observations: [],
     } } as any
     page({ roster, history })
     expect(screen.getByRole('heading', { level: 1, name: 'History Name' })).toBeInTheDocument()
-    expect(screen.queryByText(/Roster-listed team/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Roster-listed team/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Golden State Warriors' })).toHaveAttribute('href', '/teams/GS')
   })
   test('matchup history without recent history still names by roster and shows its rows', () => {
     const view = { status: 'observed', opponent: { abbreviation: 'BOS', espnId: '2', name: 'Boston Celtics' }, playerName: 'Matchup Name', meetings: 1,

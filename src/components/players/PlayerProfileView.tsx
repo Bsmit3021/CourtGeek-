@@ -41,10 +41,10 @@ export function PlayerProfileView({ profile, history, freshness, basePath, match
   const player = profile.status === 'available' ? profile.player : null
   // The single-game line is optional context. Without it, the name comes from
   // the published records on this page; only with none is the player unknown.
-  // The roster index comes third, and only then speaks for the page: a player
-  // with published history keeps that page, last-game team and all.
+  // The roster index is third for the name. Its team and position show on every
+  // profile that has them, labelled as a listing; game rows keep their own team.
   const rosterBacked = !player && !history?.history && roster ? roster : null
-  const listing = rosterBacked?.listing ?? null
+  const listing = roster?.listing ?? null
   const name = player?.name ?? history?.history?.identity.display_name ?? rosterBacked?.name ??
     (matchup?.view.status === 'observed' ? matchup.view.playerName : null)
   const portrait = permittedAthleteImage(profile.identity)
@@ -76,19 +76,19 @@ export function PlayerProfileView({ profile, history, freshness, basePath, match
                 {player.didNotPlay ? 'Did not play' : player.starter ? 'Starter' : 'Bench'}
               </p>
             ) : null}
-            {rosterBacked ? (
+            {rosterBacked || listing ? (
               <div className="mt-2 space-y-1 text-sm text-[var(--text-secondary)]">
                 {listing ? <>
                   <p>Roster-listed team · <Link href={`/teams/${listing.abbreviation}`} className="text-[var(--accent-info)] underline underline-offset-4">{listing.teamName}</Link></p>
-                  {listing.position ? <p className="font-numeric text-xs">Position {listing.position}</p> : null}
+                  {listing.position && !player ? <p className="font-numeric text-xs">Position {listing.position}</p> : null}
                 </> : <p>Current team unavailable: the roster snapshot is from another season.</p>}
               </div>
             ) : null}
             <p className="mt-3 font-numeric text-[11px] text-[var(--text-tertiary)]">ESPN athlete ID {profile.identity.id}</p>
             {!portrait ? <p className="mt-1 text-xs text-[var(--text-tertiary)]">Portrait unavailable</p> : null}
-            {rosterBacked ? (
+            {roster && (rosterBacked || listing) ? (
               <p className="mt-2 text-xs leading-relaxed text-[var(--text-tertiary)]">
-                Source: ESPN team roster, snapshot last changed {date(rosterBacked.retrievedAt)}.{listing?.stale ? ' The team may be out of date.' : ''} A roster listing does not show who is active, starts or has played.
+                Source: ESPN team roster, snapshot last changed {date(roster.retrievedAt)}.{listing?.stale ? ' The team may be out of date.' : ''} A roster listing does not show who is active, starts or has played.
               </p>
             ) : null}
           </div>

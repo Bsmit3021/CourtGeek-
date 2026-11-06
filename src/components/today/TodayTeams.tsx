@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
 import { useStandings } from '@/hooks/useStandings'
 import { pct } from '@/lib/format'
-import { standingFor, type Conference, type TeamStanding } from '@/lib/standings'
+import { retrievedLabel, standingFor, type Conference, type TeamStanding } from '@/lib/standings'
 
 export interface TodayTeam {
   abbreviation: string
@@ -15,11 +15,6 @@ export interface TodayTeam {
   pPlayoffs: number | null
   pTitle: number | null
 }
-
-/** In the reader's own time zone. Only rendered in the browser, after a read. */
-const retrievedLabel = (iso: string) => new Date(iso).toLocaleString(undefined, {
-  month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
-})
 
 const CONFERENCES: Array<[Conference, string]> = [['East', 'Eastern Conference'], ['West', 'Western Conference']]
 
