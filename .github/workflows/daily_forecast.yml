@@ -371,6 +371,40 @@ jobs:
             git push
           fi
 
+      - name: Publish the MVP watchlist
+        id: mvp_watchlist
+        if: steps.player_ingest.outcome == 'success'
+        # Five players from every observed game this season, read-only from the
+        # same refreshed warehouse. It refuses a game with no player rows and
+        # keeps the published list. `continue-on-error`: nothing here feeds a
+        # probability; the warning below keeps a refusal visible.
+        continue-on-error: true
+        run: python -m backend.scripts.build_mvp_watchlist
+
+      - name: Commit the MVP watchlist
+        if: steps.mvp_watchlist.outcome == 'success'
+        # Its own commit: the player commit stages exactly its two artifacts.
+        # The publisher skips timestamp-only changes, so any diff here is real.
+        # Both the check and the commit name the path: earlier steps can leave
+        # timestamp-only forecast files staged, and those must not ride along.
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add backend/data/courtgeek/mvp_watchlist.json
+          if git diff --cached --quiet -- backend/data/courtgeek/mvp_watchlist.json; then
+            echo "MVP watchlist unchanged"
+          else
+            git commit -m "chore: refresh MVP watchlist [automated]" -- backend/data/courtgeek/mvp_watchlist.json
+            git pull --rebase --autostash origin main || true
+            git push
+          fi
+
+      - name: Report a refused MVP watchlist
+        if: steps.mvp_watchlist.outcome == 'failure'
+        run: |
+          echo "::warning::MVP watchlist refused; the last committed list is still served and dated."
+
       - name: Report a skipped player-history publication
         # `continue-on-error` keeps the job green, so without this a failed
         # ingest and its skipped publication leave no trace anyone reads.
@@ -404,15 +438,17 @@ jobs:
         if: steps.roster_index.outcome == 'success'
         # Its own commit, independent of the player-box ingest. The publisher
         # already skips timestamp-only changes, so any diff here is real.
+        # Both the check and the commit name the path: earlier steps can leave
+        # timestamp-only forecast files staged, and those must not ride along.
         continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add backend/data/courtgeek/roster_index.json
-          if git diff --cached --quiet; then
+          if git diff --cached --quiet -- backend/data/courtgeek/roster_index.json; then
             echo "roster index unchanged"
           else
-            git commit -m "chore: refresh roster index [automated]"
+            git commit -m "chore: refresh roster index [automated]" -- backend/data/courtgeek/roster_index.json
             git pull --rebase --autostash origin main || true
             git push
           fi

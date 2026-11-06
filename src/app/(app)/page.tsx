@@ -4,6 +4,7 @@ import { BarLadder, type BarLadderRow } from '@/components/charts/BarLadder'
 import { EvidencePanel } from '@/components/evidence/EvidencePanel'
 import { LiveSlate } from '@/components/live/LiveSlate'
 import { StatTile } from '@/components/primitives/StatTile'
+import { MvpWatchlist } from '@/components/today/MvpWatchlist'
 import { TodaySearch } from '@/components/today/TodaySearch'
 import { TodayTeams, type TodayTeam } from '@/components/today/TodayTeams'
 import {
@@ -14,6 +15,7 @@ import {
   groupByDay,
 } from '@/lib/artifacts'
 import { dayLabel, pct, stamp } from '@/lib/format'
+import { getMvpWatchlist } from '@/lib/courtgeekMvpWatchlist'
 import { getPlayerHistoryArtifact } from '@/lib/courtgeekPlayerHistory'
 import { getRosterIndex, mergeSearchPlayers } from '@/lib/courtgeekRosterIndex'
 import { DIVISIONS, DIVISION_ORDER } from '@/lib/divisions'
@@ -148,6 +150,8 @@ export default function HomePage() {
             {' '}Published regular-season coverage only; confirmed live/final scores use the existing score feed. An unavailable score is never a zero. <Link href="/accuracy" className="text-[var(--accent-info)] underline underline-offset-4">Model record</Link>.</p>
         </details>
       </section> : <EmptyState />}
+
+      <MvpWatchlist watchlist={getMvpWatchlist()} />
 
       <TodayTeams teams={todayTeams} />
 
