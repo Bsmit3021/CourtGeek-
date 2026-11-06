@@ -192,7 +192,9 @@ export function viewStandings(snapshot: StandingsSnapshot | null, now: Date): St
 /** Read the route. On any failure the previous snapshot stands, and ageing labels it. */
 export async function loadStandings(previous: StandingsSnapshot | null, signal?: AbortSignal): Promise<StandingsSnapshot | null> {
   try {
-    const response = await fetch('/api/v1/standings', { headers: { Accept: 'application/json' }, signal })
+    /* `no-cache` revalidates with the route's cache, so a recheck cannot be
+       answered from the browser's own copy. It costs ESPN nothing. */
+    const response = await fetch('/api/v1/standings', { cache: 'no-cache', headers: { Accept: 'application/json' }, signal })
     if (!response.ok) return previous
     const body = await response.json()
     return record(body)?.status === 'ok' && Array.isArray(body.teams) ? body as StandingsSnapshot : previous

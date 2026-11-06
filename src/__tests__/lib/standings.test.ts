@@ -198,6 +198,7 @@ describe('network readers', () => {
     expect(await loadStandings(previous)).toBe(previous)
     respond(previous)
     expect(await loadStandings(null)).toEqual(previous)
+    expect((global.fetch as jest.Mock).mock.calls[0][1]).toMatchObject({ cache: 'no-cache' })
   })
 })
 

@@ -3,9 +3,9 @@ import Link from 'next/link'
 import { BarLadder, type BarLadderRow } from '@/components/charts/BarLadder'
 import { EvidencePanel } from '@/components/evidence/EvidencePanel'
 import { LiveSlate } from '@/components/live/LiveSlate'
-import { RecentGames } from '@/components/players/RecentGames'
 import { StatTile } from '@/components/primitives/StatTile'
-import { TeamExplorer, type ExplorerRow } from '@/components/teams/TeamExplorer'
+import { TodaySearch } from '@/components/today/TodaySearch'
+import { TodayTeams, type TodayTeam } from '@/components/today/TodayTeams'
 import {
   getGameForecasts,
   getLiveRecord,
@@ -14,7 +14,11 @@ import {
   groupByDay,
 } from '@/lib/artifacts'
 import { dayLabel, pct, stamp } from '@/lib/format'
-import { getGameContext } from '@/lib/history'
+import { getPlayerHistoryArtifact } from '@/lib/courtgeekPlayerHistory'
+import { DIVISIONS, DIVISION_ORDER } from '@/lib/divisions'
+import { MATCHUP_OPPONENTS } from '@/lib/matchupOpponents'
+import type { Conference } from '@/lib/standings'
+import type { SearchPlayer } from '@/lib/todaySearch'
 
 export const metadata = { title: 'Today' }
 export const dynamic = 'force-static'
@@ -79,18 +83,31 @@ export default function HomePage() {
     rank: team.rank,
   }))
 
-  // The explorer: every franchise, captioned with its projected record when
-  // the projection exists and its rating otherwise. The heading says which.
+  // All thirty come from the franchise table, so a missing artifact leaves a
+  // card saying "unavailable" rather than a gap. The artifact's `team_id` is its
+  // own numbering: the mark joins projections to franchises.
   const projectionById = new Map((projections?.teams ?? []).map((t) => [t.team_id, t]))
-  const explorer: ExplorerRow[] = rated.map((team) => {
-    const projection = projectionById.get(team.team_id)
+  const markByAbbreviation = new Map(rated.map((t) => [t.abbreviation, t]))
+  const todayTeams: TodayTeam[] = MATCHUP_OPPONENTS.map((team) => {
+    const mark = markByAbbreviation.get(team.abbreviation)
+    const projection = mark ? projectionById.get(mark.team_id) : undefined
+    const division = DIVISIONS[team.abbreviation]
     return {
-      team,
-      caption: projection
-        ? `${projection.wins.toFixed(0)}–${projection.losses.toFixed(0)}`
-        : String(Math.round(team.elo)),
+      abbreviation: team.abbreviation,
+      name: team.name,
+      conference: DIVISION_ORDER.find((c) => c.divisions.includes(division))!.short as Conference,
+      logo: mark?.logo,
+      pPlayoffs: projection?.p_playoffs ?? null,
+      pTitle: projection?.p_championship ?? null,
     }
   })
+
+  const searchPlayers: SearchPlayer[] = Object.values(getPlayerHistoryArtifact()?.players ?? {}).map((player) => ({
+    id: player.identity.athlete_id,
+    name: player.identity.display_name,
+    shortName: player.identity.short_name,
+    lastTeam: player.observations.at(-1)?.team_abbreviation ?? null,
+  }))
 
   return (
     <div>
@@ -98,10 +115,9 @@ export default function HomePage() {
         <p className="eyebrow">{forecasts ? `${forecasts.season - 1}–${String(forecasts.season).slice(2)} regular season` : 'CourtGeek'}</p>
         <h1 className="mt-1 text-2xl">NBA games &amp; scores</h1>
         <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">Explore the matchups, find your team, and get closer to the game.</p>
-        <nav aria-label="Explore CourtGeek" className="mt-4 grid grid-cols-3 gap-2 sm:flex">
-          {[['#home-games', 'Games'], [explorer.length ? '#home-teams' : '/season', 'Teams'], ['#home-players', 'Players']].map(([href, label]) => <Link key={href} href={href} prefetch={false} className="inline-flex min-h-[44px] items-center justify-center rounded-sm border border-[var(--border-color)] bg-[var(--card-bg)] px-5 font-numeric text-xs text-[var(--text-primary)] transition-colors hover:border-[var(--border-hover)]">{label}</Link>)}
-        </nav>
       </header>
+
+      <TodaySearch players={searchPlayers} />
 
       {nextDay ? <section id="home-games" aria-labelledby="home-games-title" className="mb-6 scroll-mt-20">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
@@ -130,19 +146,7 @@ export default function HomePage() {
         </details>
       </section> : <EmptyState />}
 
-      <RecentGames context={getGameContext()} teams={rated} />
-
-      {explorer.length ? (
-        <section id="home-teams" className="mb-8 scroll-mt-20">
-          <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="text-sm">Teams</h2>
-            <span className="font-numeric text-[11px] uppercase tracking-[0.12em] text-[var(--text-tertiary)]">
-              {projections ? 'projected record' : 'elo'}
-            </span>
-          </div>
-          <TeamExplorer rows={explorer} />
-        </section>
-      ) : null}
+      <TodayTeams teams={todayTeams} />
 
       <details id="home-season-outlook" className="border-t border-[var(--border-color)]">
         <summary className="min-h-[44px] cursor-pointer py-3 font-numeric text-sm text-[var(--text-secondary)]">Season outlook &amp; model evidence</summary>

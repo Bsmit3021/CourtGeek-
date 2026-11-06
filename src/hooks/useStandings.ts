@@ -3,17 +3,21 @@
 import { useEffect, useState } from 'react'
 import { loadStandings, STANDINGS_REVALIDATE_SECONDS, viewStandings, type StandingsSnapshot, type StandingsView } from '@/lib/standings'
 
+const REFRESH_MS = STANDINGS_REVALIDATE_SECONDS * 1000
 /** Long enough for the regeneration a stale read triggers. */
 const STALE_REREAD_MS = 15_000
 const AGE_TICK_MS = 60_000
 
 /**
- * Reads once when enabled. A stale answer gets one follow-up read, because ISR
- * serves the old copy to the request that triggers its refresh. Reads repeat
- * only while the caller says games are underway. The label is re-derived every
- * minute without a request, so an open page cannot stay "current".
+ * Reads once when enabled. With `refreshWhileVisible` it reads again five
+ * minutes after the last read, only while the tab is visible, and catches up
+ * when an overdue tab returns. All of it hits the route's cache, not ESPN.
+ *
+ * A stale answer gets one follow-up per snapshot, because ISR serves the old
+ * copy to the request that triggers its refresh. A failed read keeps the current
+ * snapshot. The label is re-derived every minute without a request.
  */
-export function useStandings({ enabled = true, gamesUnderway = false }: { enabled?: boolean; gamesUnderway?: boolean } = {}): StandingsView & { loading: boolean } {
+export function useStandings({ enabled = true, refreshWhileVisible = false }: { enabled?: boolean; refreshWhileVisible?: boolean } = {}): StandingsView & { loading: boolean } {
   const [snapshot, setSnapshot] = useState<StandingsSnapshot | null>(null)
   const [loading, setLoading] = useState(enabled)
   const [now, setNow] = useState(() => Date.now())
@@ -22,27 +26,56 @@ export function useStandings({ enabled = true, gamesUnderway = false }: { enable
     if (!enabled) return
     const controller = new AbortController()
     setLoading(true)
-    let reread: ReturnType<typeof setTimeout> | null = null
-    const read = async (followUp: boolean) => {
+    const visible = () => document.visibilityState === 'visible'
+    let inFlight = false
+    let lastRead: number | null = null
+    let followedUp: string | null = null
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined
+    let followTimer: ReturnType<typeof setTimeout> | undefined
+
+    const schedule = () => {
+      clearTimeout(refreshTimer)
+      if (!refreshWhileVisible || !visible()) return
+      const wait = lastRead === null ? 0 : Math.max(0, lastRead + REFRESH_MS - Date.now())
+      refreshTimer = setTimeout(() => void read(), wait)
+    }
+    const read = async () => {
+      if (inFlight) return
+      inFlight = true
+      clearTimeout(followTimer)
       const next = await loadStandings(null, controller.signal)
       if (controller.signal.aborted) return
+      inFlight = false
+      lastRead = Date.now()
       if (next) setSnapshot(next)
       setLoading(false)
+      setNow(lastRead)
+      if (next && next.fetchedAt !== followedUp && viewStandings(next, new Date()).freshness === 'stale') {
+        followedUp = next.fetchedAt
+        followTimer = setTimeout(() => { if (visible()) void read() }, STALE_REREAD_MS)
+      }
+      schedule()
+    }
+    const onVisibility = () => {
       setNow(Date.now())
-      if (followUp && next && viewStandings(next, new Date()).freshness === 'stale') {
-        reread = setTimeout(() => void read(false), STALE_REREAD_MS)
+      if (visible()) schedule()
+      else {
+        clearTimeout(refreshTimer)
+        clearTimeout(followTimer)
       }
     }
-    void read(true)
-    const poll = gamesUnderway ? setInterval(() => void read(false), STANDINGS_REVALIDATE_SECONDS * 1000) : null
+
+    if (!refreshWhileVisible || visible()) void read()
+    if (refreshWhileVisible) document.addEventListener('visibilitychange', onVisibility)
     const age = setInterval(() => setNow(Date.now()), AGE_TICK_MS)
     return () => {
       controller.abort()
-      if (reread) clearTimeout(reread)
-      if (poll) clearInterval(poll)
+      clearTimeout(refreshTimer)
+      clearTimeout(followTimer)
       clearInterval(age)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [enabled, gamesUnderway])
+  }, [enabled, refreshWhileVisible])
 
   return { ...viewStandings(snapshot, new Date(now)), loading }
 }

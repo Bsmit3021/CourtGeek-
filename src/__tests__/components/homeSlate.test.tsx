@@ -1,13 +1,15 @@
 import { render, screen, within } from '@testing-library/react'
 import HomePage from '@/app/(app)/page'
 import openingSlate from '@/components/schedule/__tests__/fixtures/opening-slate.json'
-import { getGameForecasts, getLiveRecord } from '@/lib/artifacts'
+import { getGameForecasts, getLiveRecord, getPowerRatings, getSeasonProjections } from '@/lib/artifacts'
+import { pct } from '@/lib/format'
 import type { GameForecasts, LiveRecord } from '@/lib/artifacts'
 
 jest.mock('@/components/live/LiveScores', () => ({ useLiveScores: () => ({}) }))
-jest.mock('@/lib/history', () => ({ getGameContext: () => null }))
+jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn() }) }))
 jest.mock('@/lib/artifacts', () => ({ ...jest.requireActual('@/lib/artifacts'),
-  getGameForecasts: jest.fn(), getLiveRecord: jest.fn() }))
+  getGameForecasts: jest.fn(), getLiveRecord: jest.fn(),
+  getSeasonProjections: jest.fn(jest.requireActual('@/lib/artifacts').getSeasonProjections) }))
 const forecast = { season: 2027, season_start: '2026-10-20T19:00:00Z', generated_at: '2026-10-11T16:32:23Z',
   trained_through: '2026-06-14T00:30:00Z', games: openingSlate, n_games: 3, n_priced: 0, n_flagged: 0 } as GameForecasts
 beforeEach(() => {
@@ -21,8 +23,8 @@ test('preseason publication and zero settled regular-season forecasts are honest
   expect(screen.getByText(/Preseason exhibition forecasts are unavailable/)).toBeInTheDocument()
   expect(view.container.querySelectorAll('#home-games article')).toHaveLength(3)
   expect(view.container.querySelector('#home-season-outlook')).not.toHaveAttribute('open')
-  expect(screen.getByRole('navigation', { name: 'Explore CourtGeek' })).toHaveTextContent('GamesTeamsPlayers')
-  expect(screen.getByRole('heading', { name: 'Players & box scores' })).toBeInTheDocument()
+  expect(screen.queryByRole('navigation', { name: 'Explore CourtGeek' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: /Players & box scores/i })).not.toBeInTheDocument()
   expect(screen.getByText(/preseason publication/).closest('details')).not.toHaveAttribute('open')
   expect(screen.queryByRole('article', { name: 'Selected matchup' })).not.toBeInTheDocument()
 })
@@ -55,4 +57,38 @@ test('a different season or absent live record does not invent a zero settled co
   jest.mocked(getLiveRecord).mockReturnValue(null)
   view.rerender(<HomePage />)
   expect(screen.queryByText(/No settled regular-season forecasts yet/)).not.toBeInTheDocument()
+})
+
+test('section order is search, games, teams', () => {
+  const view = render(<HomePage />)
+  const search = screen.getByRole('combobox')
+  const games = view.container.querySelector('#home-games')!
+  const teams = view.container.querySelector('#home-teams')!
+  expect(search.compareDocumentPosition(games) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(games.compareDocumentPosition(teams) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+test('all 30 team cards render with published projections and no Elo or projected record', () => {
+  const view = render(<HomePage />)
+  const cards = view.container.querySelectorAll('[data-team-card]')
+  expect(cards).toHaveLength(30)
+  const projections = getSeasonProjections()!
+  const ratings = getPowerRatings()!
+  const boston = ratings.teams.find(t => t.abbreviation === 'BOS')!
+  const projection = projections.teams.find(t => t.team_id === boston.team_id)!
+  const card = view.container.querySelector('[data-team-card="BOS"]')!
+  expect(card).toHaveTextContent(pct(projection.p_playoffs, 0))
+  expect(card).toHaveTextContent(pct(projection.p_championship))
+  expect(card).toHaveAttribute('href', '/teams/BOS')
+  expect(card).not.toHaveTextContent(String(Math.round(boston.elo)))
+  expect(card.textContent).not.toMatch(/elo|projected/i)
+})
+
+test('unpublished projections say unavailable on every card, never zero', () => {
+  jest.mocked(getSeasonProjections).mockReturnValueOnce(null)
+  const view = render(<HomePage />)
+  const cards = view.container.querySelectorAll('[data-team-card]')
+  expect(cards).toHaveLength(30)
+  expect(cards[0]).toHaveTextContent('Playoffs Unavailable')
+  expect(cards[0]).toHaveTextContent('Title Unavailable')
 })
