@@ -15,6 +15,7 @@ import {
 } from '@/lib/artifacts'
 import { dayLabel, pct, stamp } from '@/lib/format'
 import { getPlayerHistoryArtifact } from '@/lib/courtgeekPlayerHistory'
+import { getRosterIndex, mergeSearchPlayers } from '@/lib/courtgeekRosterIndex'
 import { DIVISIONS, DIVISION_ORDER } from '@/lib/divisions'
 import { MATCHUP_OPPONENTS } from '@/lib/matchupOpponents'
 import type { Conference } from '@/lib/standings'
@@ -102,12 +103,14 @@ export default function HomePage() {
     }
   })
 
-  const searchPlayers: SearchPlayer[] = Object.values(getPlayerHistoryArtifact()?.players ?? {}).map((player) => ({
+  const historyPlayers: SearchPlayer[] = Object.values(getPlayerHistoryArtifact()?.players ?? {}).map((player) => ({
     id: player.identity.athlete_id,
     name: player.identity.display_name,
     shortName: player.identity.short_name,
     lastTeam: player.observations.at(-1)?.team_abbreviation ?? null,
   }))
+  const roster = getRosterIndex()
+  const searchPlayers = mergeSearchPlayers(historyPlayers, roster)
 
   return (
     <div>
@@ -117,7 +120,7 @@ export default function HomePage() {
         <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">Explore the matchups, find your team, and get closer to the game.</p>
       </header>
 
-      <TodaySearch players={searchPlayers} />
+      <TodaySearch players={searchPlayers} roster={roster && { season: roster.season, retrievedAt: roster.retrievedAt }} />
 
       {nextDay ? <section id="home-games" aria-labelledby="home-games-title" className="mb-6 scroll-mt-20">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">

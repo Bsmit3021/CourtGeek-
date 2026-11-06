@@ -10,6 +10,7 @@ import {
 } from '@/lib/courtgeekPlayerHistory'
 import { getIngestionHealth } from '@/lib/ingestion'
 import { getPlayerProfile } from '@/lib/playerProfile'
+import { getRosterIndex, rosterIdentity } from '@/lib/courtgeekRosterIndex'
 import { getArchivedGame } from '@/lib/history'
 import { selectedGameContext } from '@/lib/selectedGame'
 
@@ -76,5 +77,5 @@ export default async function PlayerPage({ params, searchParams }: {
       key === 'vs' || value === undefined ? [] : [value].flat().map(item => [key, item] as const)),
   }
 
-  return <PlayerProfileView profile={profile} history={history} freshness={freshness} basePath={basePath} matchup={matchup} />
+  return <PlayerProfileView profile={profile} roster={rosterIdentity(getRosterIndex(), id, new Date())} history={history} freshness={freshness} basePath={basePath} matchup={matchup} />
 }

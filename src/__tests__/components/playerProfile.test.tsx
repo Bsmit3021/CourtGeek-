@@ -1,3 +1,4 @@
+import { rosterIdentity } from '@/lib/courtgeekRosterIndex'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { AthletePortrait } from '@/components/players/AthletePortrait'
 import { PlayerName } from '@/components/players/PlayerName'
@@ -90,4 +91,67 @@ test('an unavailable game name stays unavailable beside a labeled modern franchi
   expect(screen.getByText('Game-reported team · Unavailable')).toBeInTheDocument()
   expect(screen.getByText(/^Game-reported team/)).not.toHaveTextContent('Oklahoma City Thunder')
   expect(screen.getByText(/^Franchise reference ·/)).toHaveTextContent('Oklahoma City Thunder')
+})
+
+describe('roster-backed identity', () => {
+  const NOW = new Date('2026-11-06T12:00:00Z')
+  const index = { season: 2027, retrievedAt: '2026-11-06T05:00:00Z', players: [{ id: '3102531', name: 'Kristaps Porzingis', team: 'GS', position: 'C' }] }
+  const identity = { provider: 'espn', id: '3102531' } as const
+  const profile = { identity, status: 'unavailable', reason: 'context_required', game: null } as any
+  const roster = rosterIdentity(index, '3102531', NOW)
+  const unobserved = { status: 'athlete_unobserved', window: 10, artifact: {}, history: null } as any
+  const page = (props: object) => render(<PlayerProfileView profile={profile} history={unobserved} {...props} />)
+
+  test('shows name, team, position, ID and source, with no invented stats or participation', () => {
+    page({ roster })
+    expect(screen.getByRole('heading', { level: 1, name: 'Kristaps Porzingis' })).toBeInTheDocument()
+    expect(screen.queryByText('Player profile unavailable')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Golden State Warriors' })).toHaveAttribute('href', '/teams/GS')
+    expect(screen.getByText('Position C')).toBeInTheDocument()
+    expect(screen.getByText(/ESPN athlete ID 3102531/)).toBeInTheDocument()
+    expect(screen.getByText(/ESPN team roster, snapshot last changed Nov 6, 2026/)).toHaveTextContent('does not show who is active, starts or has played')
+    expect(screen.getByText('GS (roster-listed)')).toBeInTheDocument()
+    expect(screen.queryByText(/Starter|Bench/)).not.toBeInTheDocument()
+    expect(screen.queryByText('0')).not.toBeInTheDocument()
+  })
+  test('an old-season snapshot keeps the name but not a current team', () => {
+    page({ roster: rosterIdentity(index, '3102531', new Date('2027-07-02T00:00:00Z')) })
+    expect(screen.getByRole('heading', { level: 1, name: 'Kristaps Porzingis' })).toBeInTheDocument()
+    expect(screen.getByText(/roster snapshot is from another season/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Golden State Warriors' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Position C')).not.toBeInTheDocument()
+  })
+  test('an old snapshot in the same season is disclosed', () => {
+    page({ roster: rosterIdentity(index, '3102531', new Date('2026-11-20T00:00:00Z')) })
+    expect(screen.getByText(/The team may be out of date/)).toBeInTheDocument()
+  })
+  test('a genuinely unknown athlete stays unavailable', () => {
+    expect(rosterIdentity(index, '1', NOW)).toBeNull()
+    page({ roster: null })
+    expect(screen.getByRole('heading', { level: 1, name: 'Player profile unavailable' })).toBeInTheDocument()
+  })
+  test('published history keeps its page, with no roster block', () => {
+    const history = { status: 'no_completed_appearances', window: 10, artifact: { generated_at: '2026-11-05T00:00:00Z' }, history: {
+      identity: { provider: 'espn', athlete_id: '3102531', display_name: 'History Name', short_name: null, guid: null },
+      window: 10, basis: 'observed', completed_observations: 0, dnp_games: 0, truncated: false, observations: [],
+    } } as any
+    page({ roster, history })
+    expect(screen.getByRole('heading', { level: 1, name: 'History Name' })).toBeInTheDocument()
+    expect(screen.queryByText(/Roster-listed team/)).not.toBeInTheDocument()
+  })
+  test('matchup history without recent history still names by roster and shows its rows', () => {
+    const view = { status: 'observed', opponent: { abbreviation: 'BOS', espnId: '2', name: 'Boston Celtics' }, playerName: 'Matchup Name', meetings: 1,
+      observations: [{ game_id: '401', date_utc: '2026-03-01T20:00:00Z', season: 2026, season_type: 2, team_espn_id: '9', minutes: 30, pts: 21, reb: 5, ast: 4, source_hash: 'h' }],
+      coverage: { seasons: [2026], currentSeason: 2027, currentSeasonInProgress: true, unavailableGames: 0, identityOmissions: 0, pendingGames: 0 }, generatedAt: '2026-11-05T00:00:00Z' }
+    page({ roster, matchup: { view, selection: { opponent: view.opponent, basis: 'requested', team: null, rejected: null }, params: [] } })
+    expect(screen.getByRole('heading', { level: 1, name: 'Kristaps Porzingis' })).toBeInTheDocument()
+    expect(screen.getByText('21')).toBeInTheDocument()
+  })
+  test('matchup name still serves an athlete on no roster', () => {
+    const view = { status: 'observed', opponent: { abbreviation: 'BOS', espnId: '2', name: 'Boston Celtics' }, playerName: 'Former Player', meetings: 1,
+      observations: [{ game_id: '401', date_utc: '2026-03-01T20:00:00Z', season: 2026, season_type: 2, team_espn_id: '9', minutes: 30, pts: 21, reb: 5, ast: 4, source_hash: 'h' }],
+      coverage: { seasons: [2026], currentSeason: 2027, currentSeasonInProgress: true, unavailableGames: 0, identityOmissions: 0, pendingGames: 0 }, generatedAt: '2026-11-05T00:00:00Z' }
+    page({ roster: null, matchup: { view, selection: { opponent: view.opponent, basis: 'requested', team: null, rejected: null }, params: [] } })
+    expect(screen.getByRole('heading', { level: 1, name: 'Former Player' })).toBeInTheDocument()
+  })
 })

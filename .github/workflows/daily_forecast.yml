@@ -391,6 +391,37 @@ jobs:
               --notes 'Derived NBA game warehouse. Rebuilt daily.'
           gh release upload warehouse-latest /tmp/warehouse.sqlite.gz --clobber
 
+      - name: Publish the roster index
+        id: roster_index
+        # Thirty ESPN roster requests, once a day, so Today's search needs none.
+        # All or nothing: any bad roster leaves the committed file untouched,
+        # and an unchanged snapshot is not rewritten. `continue-on-error` because
+        # nothing here feeds a probability; the warning below keeps it visible.
+        continue-on-error: true
+        run: python -m backend.scripts.build_roster_index
+
+      - name: Commit the roster index
+        if: steps.roster_index.outcome == 'success'
+        # Its own commit, independent of the player-box ingest. The publisher
+        # already skips timestamp-only changes, so any diff here is real.
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add backend/data/courtgeek/roster_index.json
+          if git diff --cached --quiet; then
+            echo "roster index unchanged"
+          else
+            git commit -m "chore: refresh roster index [automated]"
+            git pull --rebase --autostash origin main || true
+            git push
+          fi
+
+      - name: Report a refused roster index
+        if: steps.roster_index.outcome == 'failure'
+        run: |
+          echo "::warning::Roster index refused; the last committed index is still served and dated. The next run retries."
+
       - name: Fail the run if matchup publication failed
         # After the republish, so the ingested rows are safe, and before the
         # issue step, whose failure() this trips. A failed publication stays

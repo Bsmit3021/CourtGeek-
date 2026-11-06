@@ -1,7 +1,7 @@
 /**
  * Today's search over data already published with the site: the thirty
- * franchises and the players in the player-history artifact. It never calls
- * ESPN. A player with no published recent game is not in the index.
+ * franchises, the daily roster index and the player-history artifact. It never
+ * calls ESPN.
  */
 
 import { MATCHUP_OPPONENTS, OPPONENT_ALIASES } from './matchupOpponents'
@@ -12,6 +12,9 @@ export interface SearchPlayer {
   shortName: string | null
   /** Team in the player's latest published game, which may predate a move. */
   lastTeam: string | null
+  /** From the roster index only. The sole source of a "current" team. */
+  currentTeam?: string | null
+  position?: string | null
 }
 
 export type SearchResult =
@@ -40,7 +43,16 @@ const best = (query: string, texts: Array<string | null>): number | null => {
   return scores.length ? Math.min(...scores) : null
 }
 
-export function searchTodayIndex(rawQuery: string, players: SearchPlayer[]): SearchResult[] {
+/** A roster from another season says nothing about now, so its team is withheld. */
+function playerDetail(player: SearchPlayer, rosterSeasonCurrent: boolean): string {
+  if (player.currentTeam && rosterSeasonCurrent) return `Roster: ${player.currentTeam}${player.position ? ` · ${player.position}` : ''}`
+  return player.lastTeam ? `Last game: ${player.lastTeam}` : 'Team unavailable'
+}
+
+/** Age past which the index is disclosed as possibly out of date. */
+export const ROSTER_STALE_AFTER_MS = 7 * 24 * 3_600_000
+
+export function searchTodayIndex(rawQuery: string, players: SearchPlayer[], rosterSeasonCurrent = true): SearchResult[] {
   const query = fold(rawQuery)
   if (!query) return []
   const ranked: Array<{ rank: number; result: SearchResult }> = []
@@ -60,7 +72,7 @@ export function searchTodayIndex(rawQuery: string, players: SearchPlayer[]): Sea
     const rank = best(query, [player.name, player.shortName])
     if (rank !== null) ranked.push({ rank, result: {
       kind: 'player', key: `player:${player.id}`, label: player.name,
-      detail: player.lastTeam ? `Last game: ${player.lastTeam}` : 'Team unavailable',
+      detail: playerDetail(player, rosterSeasonCurrent),
       href: `/players/espn/${encodeURIComponent(player.id)}`,
     } })
   }

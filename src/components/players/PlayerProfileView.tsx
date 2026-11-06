@@ -6,6 +6,7 @@ import { BackLink } from '@/components/primitives/BackLink'
 import { StatTile } from '@/components/primitives/StatTile'
 import { permittedAthleteImage } from '@/lib/athleteIdentity'
 import type { MatchupView, OpponentSelection } from '@/lib/courtgeekMatchups'
+import type { RosterIdentity } from '@/lib/courtgeekRosterIndex'
 import { selectedGameHref, type SelectedGame } from '@/lib/selectedGame'
 import type { PlayerHistoryFreshness, PlayerHistoryView } from '@/lib/courtgeekPlayerHistory'
 import type { PlayerProfile } from '@/lib/playerProfile'
@@ -28,8 +29,9 @@ const date = (value: string) => new Date(value).toLocaleDateString('en-US', { mo
  * renders no observed-history section, rather than an empty one implying the
  * player has no games.
  */
-export function PlayerProfileView({ profile, history, freshness, basePath, matchup }: {
+export function PlayerProfileView({ profile, history, freshness, basePath, matchup, roster }: {
   profile: PlayerProfile
+  roster?: RosterIdentity | null
   history?: PlayerHistoryView | null
   freshness?: PlayerHistoryFreshness | null
   basePath?: string
@@ -39,7 +41,11 @@ export function PlayerProfileView({ profile, history, freshness, basePath, match
   const player = profile.status === 'available' ? profile.player : null
   // The single-game line is optional context. Without it, the name comes from
   // the published records on this page; only with none is the player unknown.
-  const name = player?.name ?? history?.history?.identity.display_name ??
+  // The roster index comes third, and only then speaks for the page: a player
+  // with published history keeps that page, last-game team and all.
+  const rosterBacked = !player && !history?.history && roster ? roster : null
+  const listing = rosterBacked?.listing ?? null
+  const name = player?.name ?? history?.history?.identity.display_name ?? rosterBacked?.name ??
     (matchup?.view.status === 'observed' ? matchup.view.playerName : null)
   const portrait = permittedAthleteImage(profile.identity)
   const extraLabels = profile.status === 'available' ? profile.labels.filter(label => !['PTS', 'REB', 'AST', 'MIN'].includes(label)) : []
@@ -49,7 +55,7 @@ export function PlayerProfileView({ profile, history, freshness, basePath, match
     <article>
       <header className="mb-6">
         <BackLink href={parent} label={game ? 'Game box score' : fromGame ? 'Selected game' : 'Browse games'} />
-        <p className="eyebrow mt-3">Player · {player ? 'final game line' : name ? 'observed record' : 'coverage unavailable'}</p>
+        <p className="eyebrow mt-3">Player · {player ? 'final game line' : rosterBacked ? 'roster listing' : name ? 'observed record' : 'coverage unavailable'}</p>
         <div className="card mt-3 flex items-start gap-4 p-4 sm:items-center sm:gap-5 sm:p-6">
           <AthletePortrait identity={profile.identity} name={name} jersey={player?.jersey ?? null} asset={portrait} />
           <div className="min-w-0 flex-1">
@@ -70,8 +76,21 @@ export function PlayerProfileView({ profile, history, freshness, basePath, match
                 {player.didNotPlay ? 'Did not play' : player.starter ? 'Starter' : 'Bench'}
               </p>
             ) : null}
+            {rosterBacked ? (
+              <div className="mt-2 space-y-1 text-sm text-[var(--text-secondary)]">
+                {listing ? <>
+                  <p>Roster-listed team · <Link href={`/teams/${listing.abbreviation}`} className="text-[var(--accent-info)] underline underline-offset-4">{listing.teamName}</Link></p>
+                  {listing.position ? <p className="font-numeric text-xs">Position {listing.position}</p> : null}
+                </> : <p>Current team unavailable: the roster snapshot is from another season.</p>}
+              </div>
+            ) : null}
             <p className="mt-3 font-numeric text-[11px] text-[var(--text-tertiary)]">ESPN athlete ID {profile.identity.id}</p>
             {!portrait ? <p className="mt-1 text-xs text-[var(--text-tertiary)]">Portrait unavailable</p> : null}
+            {rosterBacked ? (
+              <p className="mt-2 text-xs leading-relaxed text-[var(--text-tertiary)]">
+                Source: ESPN team roster, snapshot last changed {date(rosterBacked.retrievedAt)}.{listing?.stale ? ' The team may be out of date.' : ''} A roster listing does not show who is active, starts or has played.
+              </p>
+            ) : null}
           </div>
         </div>
       </header>
@@ -140,11 +159,11 @@ export function PlayerProfileView({ profile, history, freshness, basePath, match
           {['Current roster', 'Season totals & averages', 'Career statistics'].map(label => (
             <div key={label} className="flex flex-wrap justify-between gap-2 py-4">
               <dt className="text-sm text-[var(--text-secondary)]">{label}</dt>
-              <dd className="font-numeric text-xs">Unavailable</dd>
+              <dd className="font-numeric text-xs">{label === 'Current roster' && listing ? `${listing.abbreviation} (roster-listed)` : 'Unavailable'}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-3 max-w-2xl text-xs leading-relaxed text-[var(--text-tertiary)]">Franchise references use normalized names, which may be modern names for historical games. The published archive has no verified roster or career dataset. A game’s team and position do not establish current membership; partial game coverage does not establish season averages.</p>
+        <p className="mt-3 max-w-2xl text-xs leading-relaxed text-[var(--text-tertiary)]">Franchise references use normalized names, which may be modern names for historical games. The published archive has no {listing ? '' : 'verified roster or '}career dataset. A game’s team and position do not establish current membership; partial game coverage does not establish season averages.</p>
       </section>
       {game ? <p className="text-xs text-[var(--text-tertiary)]">Results archive published {game.archivePublishedAt ? date(game.archivePublishedAt) : 'at an unavailable time'}. Player lines are read separately from ESPN.</p> : null}
     </article>

@@ -53,3 +53,36 @@ test('no results explains itself and Enter does nothing', () => {
   fireEvent.keyDown(input, { key: 'Enter' })
   expect(push).not.toHaveBeenCalled()
 })
+
+describe('roster index disclosure', () => {
+  const NOW = Date.parse('2026-11-06T12:00:00Z')
+  const rostered = [{ id: '9', name: 'Drew Timme', shortName: null, lastTeam: null, currentTeam: 'PHX', position: 'F' }]
+  const note = (view: ReturnType<typeof render>) => view.container.querySelector('[data-roster-note]')
+  beforeEach(() => { jest.useFakeTimers().setSystemTime(NOW) })
+  afterEach(() => jest.useRealTimers())
+
+  test('a recent snapshot shows the roster team and no note', () => {
+    const view = render(<TodaySearch players={rostered} roster={{ season: 2027, retrievedAt: '2026-11-05T11:00:00Z' }} />)
+    expect(note(view)).toBeNull()
+    const input = screen.getByRole('combobox')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'timme' } })
+    expect(screen.getByRole('option')).toHaveTextContent('Roster: PHX · F')
+  })
+  test('an old snapshot is disclosed but keeps its team', () => {
+    const view = render(<TodaySearch players={rostered} roster={{ season: 2027, retrievedAt: '2026-10-20T11:00:00Z' }} />)
+    expect(note(view)).toHaveTextContent(/last changed Oct 20, 2026\. Player teams may be out of date/)
+    const input = screen.getByRole('combobox')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'timme' } })
+    expect(screen.getByRole('option')).toHaveTextContent('Roster: PHX')
+  })
+  test('another season withholds the team and says why', () => {
+    const view = render(<TodaySearch players={rostered} roster={{ season: 2026, retrievedAt: '2026-06-01T11:00:00Z' }} />)
+    expect(note(view)).toHaveTextContent('from another season')
+    const input = screen.getByRole('combobox')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'timme' } })
+    expect(screen.getByRole('option')).toHaveTextContent('Team unavailable')
+  })
+})

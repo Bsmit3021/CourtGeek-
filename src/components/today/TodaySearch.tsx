@@ -1,17 +1,33 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useId, useMemo, useState } from 'react'
-import { searchTodayIndex, type SearchPlayer } from '@/lib/todaySearch'
+import { useEffect, useId, useMemo, useState } from 'react'
+import { currentSeason } from '@/lib/standings'
+import { ROSTER_STALE_AFTER_MS, searchTodayIndex, type SearchPlayer } from '@/lib/todaySearch'
+
+export interface RosterMeta {
+  season: number
+  retrievedAt: string
+}
 
 /** An ARIA combobox: focus stays in the field and arrows move the active result. */
-export function TodaySearch({ players }: { players: SearchPlayer[] }) {
+export function TodaySearch({ players, roster = null }: { players: SearchPlayer[]; roster?: RosterMeta | null }) {
   const router = useRouter()
   const id = useId()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
-  const results = useMemo(() => searchTodayIndex(query, players), [query, players])
+  /* The page is static, so age and season are judged in the browser, after
+     hydration. Until then the note stays out and teams are not shown as current. */
+  const [rosterState, setRosterState] = useState<'pending' | 'fresh' | 'stale' | 'other-season'>('pending')
+  useEffect(() => {
+    if (!roster) return
+    const now = new Date()
+    setRosterState(roster.season !== currentSeason(now) ? 'other-season'
+      : now.getTime() - Date.parse(roster.retrievedAt) > ROSTER_STALE_AFTER_MS ? 'stale' : 'fresh')
+  }, [roster])
+  const rosterCurrent = rosterState === 'fresh' || rosterState === 'stale'
+  const results = useMemo(() => searchTodayIndex(query, players, rosterCurrent), [query, players, rosterCurrent])
   const hasQuery = query.trim().length > 0
   const showing = open && hasQuery
   const listId = `${id}-results`
@@ -59,7 +75,12 @@ export function TodaySearch({ players }: { players: SearchPlayer[] }) {
     <p role="status" className={showing && !results.length ? 'card absolute inset-x-0 z-20 mt-1 p-3 text-sm text-[var(--text-secondary)]' : 'sr-only'}>
       {!hasQuery || !showing ? '' : results.length
         ? `${results.length} result${results.length === 1 ? '' : 's'}`
-        : `No teams or players match “${query.trim()}”. Check the spelling. Players appear here once they have a recent published game.`}
+        : `No teams or players match “${query.trim()}”. Check the spelling. Players appear here once they are on a current roster or have a recent published game.`}
     </p>
+    {roster && (rosterState === 'stale' || rosterState === 'other-season') ? <p data-roster-note className="mt-1 text-xs text-[var(--text-secondary)]">
+      {rosterState === 'stale'
+        ? `Roster snapshot last changed ${new Date(roster.retrievedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}. Player teams may be out of date.`
+        : 'The roster snapshot is from another season, so current teams are not shown.'}
+    </p> : null}
   </section>
 }
