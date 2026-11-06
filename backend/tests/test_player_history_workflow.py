@@ -342,7 +342,7 @@ class TestScheduledRunIsSelfContained:
         return document.get("on", document.get(True))
 
     def test_the_daily_schedule_is_enabled(self, triggers):
-        assert {"cron": "0 11 * * *"} in triggers["schedule"]
+        assert {"cron": "30 4 * * *", "timezone": "America/New_York"} in triggers["schedule"]
 
     def test_manual_dispatch_is_still_available(self, triggers):
         assert "full_rebuild" in triggers["workflow_dispatch"]["inputs"]

@@ -13,22 +13,28 @@ export interface MvpContender {
   rank: number
   athleteId: string
   name: string
-  team: string
-  teamName: string
+  expertPoints: number
+  team: string | null
+  teamName: string | null
   gamesPlayed: number
-  pts: number
-  reb: number
-  ast: number
-  teamWins: number
-  teamLosses: number
+  /** Null only when no qualifying game exists. Never zero in its place. */
+  pts: number | null
+  reb: number | null
+  ast: number | null
+  teamWins: number | null
+  teamLosses: number | null
+}
+export interface MvpRankingSource {
+  publisher: string
+  url: string
+  publishedOn: string
+  pointsLabel: string
 }
 export interface MvpWatchlist {
-  status: 'ok' | 'insufficient_data'
   season: number
-  source: string
+  rankingSource: MvpRankingSource
+  statisticsSource: string
   asOf: string | null
-  minGames: number
-  minTeamShare: number
   contenders: MvpContender[]
 }
 
@@ -38,24 +44,35 @@ const stat = (value: unknown) => typeof value === 'number' && Number.isFinite(va
 /** Pure. Carries no image: portraits go through `permittedAthleteImage`. */
 export function parseMvpWatchlist(raw: unknown): MvpWatchlist | null {
   const root = raw as Record<string, any> | null
-  if (!root || typeof root !== 'object' || root.schema_version !== 1 || !Number.isInteger(root.season) || typeof root.source !== 'string' ||
-      !count(root.min_games) || !stat(root.min_team_share) || !Array.isArray(root.contenders)) return null
-  const base = { season: root.season as number, source: root.source as string, asOf: typeof root.as_of === 'string' ? root.as_of : null, minGames: root.min_games as number, minTeamShare: root.min_team_share as number }
-  if (root.status === 'insufficient_data') return root.contenders.length ? null : { ...base, status: 'insufficient_data', contenders: [] }
-  if (root.status !== 'ok' || root.contenders.length !== 5 || !base.asOf || !Number.isFinite(Date.parse(base.asOf))) return null
+  if (!root || typeof root !== 'object' || root.schema_version !== 2 || !Number.isInteger(root.season) || typeof root.statistics_source !== 'string' || !Array.isArray(root.contenders) || root.contenders.length !== 5) return null
+  const source = root.ranking_source
+  if (!source || typeof source.publisher !== 'string' || typeof source.url !== 'string' || !source.url.startsWith('https://www.espn.com/') ||
+      typeof source.published_on !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(source.published_on) || typeof source.points_label !== 'string') return null
+  const asOf = typeof root.as_of === 'string' && Number.isFinite(Date.parse(root.as_of)) ? root.as_of : null
   const seen = new Set<string>()
   const contenders: MvpContender[] = []
   for (const [index, c] of root.contenders.entries()) {
-    const team = opponentByAbbreviation(c?.team_abbreviation)
-    if (!team || c.team_abbreviation !== team.abbreviation || c.rank !== index + 1 || typeof c.athlete_id !== 'string' || !/^\d+$/.test(c.athlete_id) || seen.has(c.athlete_id) ||
-        typeof c.name !== 'string' || !c.name || !count(c.games_played) || c.games_played < base.minGames || ![c.pts, c.reb, c.ast].every(stat) || !count(c.team_wins) || !count(c.team_losses)) return null
+    if (c?.rank !== index + 1 || typeof c.athlete_id !== 'string' || !/^\d+$/.test(c.athlete_id) || seen.has(c.athlete_id) ||
+        typeof c.name !== 'string' || !c.name || !count(c.expert_points) || !count(c.games_played)) return null
+    const stats = [c.pts, c.reb, c.ast]
+    if (c.games_played > 0 ? !stats.every(stat) : !stats.every(v => v === null)) return null
+    let team = null
+    if (c.team_abbreviation !== null) {
+      team = opponentByAbbreviation(c.team_abbreviation)
+      if (!team || c.team_abbreviation !== team.abbreviation || !count(c.team_wins) || !count(c.team_losses)) return null
+    }
     seen.add(c.athlete_id)
     contenders.push({
-      rank: c.rank, athleteId: c.athlete_id, name: c.name, team: team.abbreviation, teamName: team.name, gamesPlayed: c.games_played,
-      pts: c.pts, reb: c.reb, ast: c.ast, teamWins: c.team_wins, teamLosses: c.team_losses,
+      rank: c.rank, athleteId: c.athlete_id, name: c.name, expertPoints: c.expert_points,
+      team: team?.abbreviation ?? null, teamName: team?.name ?? null, gamesPlayed: c.games_played,
+      pts: c.pts, reb: c.reb, ast: c.ast, teamWins: team ? c.team_wins : null, teamLosses: team ? c.team_losses : null,
     })
   }
-  return { ...base, status: 'ok', contenders }
+  if (contenders.some(c => c.gamesPlayed > 0) && !asOf) return null
+  return {
+    season: root.season, statisticsSource: root.statistics_source, asOf, contenders,
+    rankingSource: { publisher: source.publisher, url: source.url, publishedOn: source.published_on, pointsLabel: source.points_label },
+  }
 }
 
 export function getMvpWatchlist(file = FILE): MvpWatchlist | null {

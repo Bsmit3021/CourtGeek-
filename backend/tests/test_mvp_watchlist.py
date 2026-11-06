@@ -9,16 +9,32 @@ import subprocess
 import pytest
 
 from backend.scripts import build_mvp_watchlist as script
-from backend.scripts.build_mvp_watchlist import PublicationRefused, build, publish, validate
+from backend.scripts.build_mvp_watchlist import PublicationRefused, build, load_ranking, publish, validate
 
 SEASON = 2027
 TEAMS = {str(i): f"T{i}" for i in range(1, 7)}
 
 
 def roster(players):
-    """Every fixture franchise is rostered, by a filler who never plays."""
-    fillers = {f"90{t}": t for t in TEAMS}
-    return {a: {"athlete_id": a, "name": f"P{a}", "team_espn_id": t, "team_abbreviation": TEAMS[t], "position": "G"} for a, t in {**fillers, **players}.items()}
+    return {"retrieved_at": "2026-11-06T00:00:00Z", "players": {
+        a: {"athlete_id": a, "name": f"P{a}", "team_espn_id": t, "team_abbreviation": f"T{t}"} for a, t in players.items()}}
+
+
+RANKED = ["5", "3", "1", "2", "4"]
+RANKING = {
+    "season": SEASON, "publisher": "ESPN", "title": "t", "url": "https://www.espn.com/x", "published_on": "2026-08-26",
+    "points_label": "ESPN expert panel points",
+    "candidates": [{"rank": i + 1, "athlete_id": a, "name": f"P{a}", "expert_points": 100 - i} for i, a in enumerate(RANKED)],
+}
+FIVE = {"1": "1", "2": "2", "3": "3", "4": "4", "5": "5"}
+
+
+def make(c, players=FIVE, retracted=frozenset()):
+    return build(c, roster(players), RANKING, SEASON, retracted)
+
+
+def by_id(payload, athlete):
+    return next(x for x in payload["contenders"] if x["athlete_id"] == athlete)
 
 
 @pytest.fixture()
@@ -42,134 +58,162 @@ def line(c, a, gid, pts=20.0, reb=5.0, ast=5.0, dnp=0, minutes=30.0, season=SEAS
     c.execute("INSERT INTO courtgeek_player_games VALUES ('espn',?,?,?,?,?,?,?,?,?)", (a, gid, season, kind, dnp, minutes, pts, reb, ast))
 
 
-def slate(c, players, games=6):
-    """Teams 1, 3, 5 beat 2, 4, 6. Every listed player plays every game."""
-    for i in range(games):
-        for j, (h, a) in enumerate((("1", "2"), ("3", "4"), ("5", "6"))):
-            gid = f"g{j}{i:02d}"
-            game(c, gid, h, a)
-            for athlete, team in players.items():
-                if team in (h, a):
-                    line(c, athlete, gid, pts=20 + int(athlete))
+def test_order_is_the_experts_even_when_statistics_disagree(conn):
+    game(conn, "g001", "1", "2")
+    for a, t, pts in (("1", "1", 60.0), ("2", "2", 50.0)):
+        line(conn, a, "g001", pts=pts)
+    p = make(conn)
+    assert [x["athlete_id"] for x in p["contenders"]] == RANKED
+    assert [x["expert_points"] for x in p["contenders"]] == [100, 99, 98, 97, 96]
+    assert "score" not in p["contenders"][0]
 
 
-FIVE = {"1": "1", "2": "2", "3": "3", "4": "4", "5": "5"}
+def test_averages_record_and_cutoff(conn):
+    game(conn, "g001", "1", "2")
+    game(conn, "g002", "2", "1", hs=100, aw=90)
+    line(conn, "1", "g001", pts=10.0, reb=4.0, ast=1.0)
+    line(conn, "1", "g002", pts=21.0, reb=5.0, ast=2.0)
+    c = by_id(make(conn), "1")
+    assert (c["games_played"], c["pts"], c["reb"], c["ast"]) == (2, 15.5, 4.5, 1.5)
+    assert (c["team_wins"], c["team_losses"]) == (1, 1)
+    assert c["last_game"] == "2026-11-03T00:00:00Z"
 
 
-def test_averages_rank_and_team_record(conn):
-    slate(conn, FIVE)
-    p = build(conn, roster(FIVE), SEASON)
-    validate(p)
-    assert p["status"] == "ok" and len(p["contenders"]) == 5
-    assert p["contenders"][0]["athlete_id"] == "5"  # best line on a 6-0 team
-    top = p["contenders"][0]
-    assert (top["pts"], top["reb"], top["ast"], top["games_played"]) == (25.0, 5.0, 5.0, 6)
-    assert (top["team_wins"], top["team_losses"]) == (6, 0)
-    assert top["score"] == pytest.approx(35 * 1.25)
-    assert "headshot_url" not in top
-    assert top["name"] == "P5" and top["team_abbreviation"] == "T5"
+def test_averages_round_half_up_like_espn():
+    assert script.one_decimal(34 / 8) == 4.3
 
 
-def test_win_percentage_changes_order(conn):
-    players = {"10": "2", "9": "1", "1": "3", "2": "5", "3": "3"}
-    slate(conn, players)
-    p = build(conn, roster(players), SEASON)
-    assert p["contenders"][0]["athlete_id"] == "9"  # lower line, winning team
+def test_no_qualifying_games_keeps_the_candidate_with_nulls_not_zeros(conn):
+    game(conn, "g001", "1", "2")
+    line(conn, "1", "g001", dnp=1, minutes=None, pts=None, reb=None, ast=None)
+    line(conn, "2", "g001")
+    p = make(conn)
+    validate(p, RANKING)
+    c = by_id(p, "1")
+    assert [x["athlete_id"] for x in p["contenders"]] == RANKED
+    assert (c["games_played"], c["pts"], c["reb"], c["ast"]) == (0, None, None, None)
 
 
-def test_dnp_and_zero_minutes_and_missing_stats_are_not_appearances(conn):
-    slate(conn, FIVE)
-    game(conn, "x99", "1", "3")
-    line(conn, "1", "x99", pts=99, dnp=1, minutes=None)
-    line(conn, "3", "x99", pts=99, minutes=0)
-    p = build(conn, roster(FIVE), SEASON)
-    one = next(c for c in p["contenders"] if c["athlete_id"] == "1")
-    assert one["pts"] == 21.0 and one["games_played"] == 6
-    conn.execute("UPDATE courtgeek_player_games SET pts = NULL WHERE athlete_id = '2' AND game_id = 'g000'")
-    two = next(c for c in build(conn, roster(FIVE), SEASON)["contenders"] if c["athlete_id"] == "2")
-    assert two["games_played"] == 5
+def test_dnp_zero_minutes_and_missing_stats_are_not_appearances(conn):
+    for i, kw in enumerate(({"dnp": 1}, {"minutes": 0.0}, {"pts": None}, {})):
+        game(conn, f"g0{i:02d}", "1", "2")
+        line(conn, "1", f"g0{i:02d}", **kw)
+    assert by_id(make(conn), "1")["games_played"] == 1
 
 
 def test_other_seasons_and_preseason_are_isolated(conn):
-    slate(conn, FIVE)
-    game(conn, "o01", "1", "2", season=2026)
-    line(conn, "1", "o01", pts=99, season=2026)
-    game(conn, "p01", "1", "2", kind=1)
-    line(conn, "1", "p01", pts=99, kind=1)
-    one = next(c for c in build(conn, roster(FIVE), SEASON)["contenders"] if c["athlete_id"] == "1")
-    assert one["pts"] == 21.0 and one["games_played"] == 6
-
-
-def test_one_big_night_is_not_eligible(conn):
-    slate(conn, FIVE)
-    line(conn, "6", "g000", pts=99)
-    assert "6" not in [c["athlete_id"] for c in build(conn, roster({**FIVE, "6": "1"}), SEASON)["contenders"]]
-
-
-def test_team_share_rule(conn):
-    slate(conn, FIVE, games=10)
-    for i in range(5):
-        line(conn, "7", f"g00{i}" if i < 10 else "", pts=90)
-    assert "7" not in [c["athlete_id"] for c in build(conn, roster({**FIVE, "7": "1"}), SEASON)["contenders"]]
-
-
-def test_player_off_roster_is_excluded(conn):
-    slate(conn, {**FIVE, "8": "1"})
-    assert "8" not in [c["athlete_id"] for c in build(conn, roster(FIVE), SEASON)["contenders"]]
+    game(conn, "g001", "1", "2")
+    line(conn, "1", "g001", pts=20.0)
+    game(conn, "g002", "1", "2", season=SEASON - 1)
+    line(conn, "1", "g002", pts=99.0, season=SEASON - 1)
+    game(conn, "g003", "1", "2", kind=1)
+    line(conn, "1", "g003", pts=99.0, kind=1)
+    c = by_id(make(conn), "1")
+    assert (c["games_played"], c["pts"], c["team_wins"]) == (1, 20.0, 1)
 
 
 def test_a_row_for_a_game_without_a_result_is_not_counted(conn):
-    slate(conn, FIVE)
-    line(conn, "1", "unfinished", pts=99)
-    one = next(c for c in build(conn, roster(FIVE), SEASON)["contenders"] if c["athlete_id"] == "1")
-    assert one["pts"] == 21.0 and one["games_played"] == 6
+    game(conn, "g001", "1", "2")
+    line(conn, "1", "g001")
+    game(conn, "g002", "1", "2", hs=None, aw=None)
+    line(conn, "1", "g002", pts=99.0)
+    assert by_id(make(conn), "1")["games_played"] == 1
 
 
 def test_retraction_is_excluded(conn):
-    slate(conn, FIVE)
-    one = next(c for c in build(conn, roster(FIVE), SEASON, {("espn:1", "g000")})["contenders"] if c["athlete_id"] == "1")
-    assert one["games_played"] == 5
+    game(conn, "g001", "1", "2")
+    line(conn, "1", "g001")
+    game(conn, "g002", "1", "2")
+    line(conn, "1", "g002", pts=99.0)
+    c = by_id(make(conn, retracted={("espn:1", "g002")}), "1")
+    assert (c["games_played"], c["pts"]) == (1, 20.0)
+
+
+def test_trade_keeps_the_season_and_uses_the_new_team(conn):
+    game(conn, "g001", "1", "2")
+    line(conn, "1", "g001")
+    game(conn, "g002", "3", "4")
+    line(conn, "1", "g002")
+    c = by_id(make(conn, {**FIVE, "1": "3", "9": "1"}), "1")
+    assert (c["games_played"], c["team_abbreviation"], c["team_wins"], c["team_losses"]) == (2, "T3", 1, 0)
+
+
+def test_candidate_off_the_roster_stays_with_no_team(conn):
+    game(conn, "g001", "1", "2")
+    line(conn, "1", "g001")
+    players = {k: v for k, v in FIVE.items() if k != "4"}
+    c = by_id(make(conn, players), "4")
+    assert (c["team_abbreviation"], c["team_wins"], c["games_played"]) == (None, None, 0)
+
+
+def test_id_that_names_someone_else_refuses(conn):
+    r = roster(FIVE)
+    r["players"]["1"]["name"] = "Somebody Else"
+    with pytest.raises(PublicationRefused):
+        build(conn, r, RANKING, SEASON)
 
 
 def test_game_without_rows_refuses(conn):
-    slate(conn, FIVE)
-    game(conn, "z99", "1", "2")
+    game(conn, "g001", "1", "2")
     with pytest.raises(PublicationRefused):
-        build(conn, roster(FIVE), SEASON)
+        make(conn)
 
 
-def test_too_few_is_an_empty_honest_list(conn):
-    slate(conn, FIVE, games=3)  # nobody has reached the minimum
-    p = build(conn, roster(FIVE), SEASON)
-    assert p["status"] == "insufficient_data" and p["contenders"] == []
-    validate(p)
+def test_ranking_for_another_season_refuses(tmp_path):
+    path = tmp_path / "r.json"
+    path.write_text(json.dumps(RANKING))
+    assert load_ranking(path, SEASON)["season"] == SEASON
+    with pytest.raises(PublicationRefused):
+        load_ranking(path, SEASON + 1)
 
 
-def test_publish_keeps_previous_on_insufficient_and_skips_timestamp_only(conn, tmp_path):
+def test_ranking_source_and_statistics_source_stay_separate(conn):
+    p = make(conn)
+    assert p["ranking_source"]["published_on"] == "2026-08-26"
+    assert p["ranking_source"]["url"].startswith("https://www.espn.com/")
+    assert "warehouse" in p["statistics_source"] and p["statistics_source"] != p["ranking_source"]["publisher"]
+
+
+def test_publish_skips_timestamp_only_and_refuses_fewer_games(conn, tmp_path):
+    game(conn, "g001", "1", "2")
+    line(conn, "1", "g001")
     out = tmp_path / "w.json"
-    slate(conn, FIVE)
-    good = build(conn, roster(FIVE), SEASON)
-    assert publish(out, good) is True
-    before = out.read_bytes()
-    assert publish(out, {**good, "generated_at": "later"}) is False
-    assert out.read_bytes() == before
+    p = make(conn)
+    assert publish(out, p)
+    before = out.read_text()
+    assert not publish(out, {**p, "generated_at": "x", "roster_retrieved_at": "y"})
     with pytest.raises(PublicationRefused):
-        publish(out, {**good, "status": "insufficient_data", "contenders": []})
-    assert out.read_bytes() == before
-    assert publish(out, {**good, "season": 2028, "status": "insufficient_data", "contenders": []}) is True
+        publish(out, {**p, "completed_games": 0, "as_of": None})
+    assert out.read_text() == before
 
 
-def test_validation_rejects_duplicates_and_any_image_url(conn):
-    slate(conn, FIVE)
-    good = build(conn, roster(FIVE), SEASON)
-    dup = json.loads(json.dumps(good))
-    dup["contenders"][1]["athlete_id"] = dup["contenders"][0]["athlete_id"]
+def test_validation_rejects_changed_candidates_and_any_image_url(conn):
+    p = make(conn)
+    swapped = {**p, "contenders": list(reversed(p["contenders"]))}
     with pytest.raises(PublicationRefused):
-        validate(dup)
-    image = json.loads(json.dumps(good))
-    image["contenders"][0]["headshot_url"] = "https://a.espncdn.com/x.png"
+        validate(swapped, RANKING)
+    with_image = json.loads(json.dumps(p))
+    with_image["contenders"][0]["headshot_url"] = "x"
     with pytest.raises(PublicationRefused):
-        validate(image)
+        validate(with_image)
+    zeroed = json.loads(json.dumps(p))
+    zeroed["contenders"][0]["pts"] = 0.0
+    with pytest.raises(PublicationRefused):
+        validate(zeroed)
+
+
+def test_committed_ranking_is_espns_forecast():
+    ranking = load_ranking(script.RANKING, SEASON)
+    assert [(c["athlete_id"], c["name"], c["expert_points"]) for c in ranking["candidates"]] == [
+        ("5104157", "Victor Wembanyama", 102), ("3112335", "Nikola Jokic", 31), ("3945274", "Luka Doncic", 28),
+        ("4278073", "Shai Gilgeous-Alexander", 26), ("3032977", "Giannis Antetokounmpo", 8)]
+    assert ranking["published_on"] == "2026-08-26" and "49643160" in ranking["url"]
+
+
+def test_publisher_never_fetches_the_article():
+    source = script.__file__
+    text = open(source).read()
+    assert "requests" not in text and "urllib" not in text and "espn.com" not in text
 
 
 def _commit_step() -> str:

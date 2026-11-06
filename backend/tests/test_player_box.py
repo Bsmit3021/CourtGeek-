@@ -382,12 +382,30 @@ class TestParticipationEvidence:
         assert line.participation_unconfirmed is False
         assert (line.minutes, line.pts, line.reb, line.ast) == (3.0, 0.0, 0.0, 0.0)
 
-    def test_zero_minutes_published_is_a_sub_minute_appearance(self):
-        """ESPN writes "0" for players who entered for seconds; all nine
-        such 2026-27 lines appear in their game's play-by-play."""
-        line = _line(ALL_ZERO)
+    def test_zero_minutes_named_by_a_play_is_a_sub_minute_appearance(self):
+        """ESPN writes "0" for players who entered for seconds."""
+        line = parse_box_score(synthetic(
+            athlete_over={"stats": ALL_ZERO},
+            plays=[{"participants": [{"athlete": {"id": "1001"}}]}],
+        )).lines[0]
         assert line.participation_unconfirmed is False
         assert line.minutes == 0.0
+
+    def test_zero_minutes_absent_from_the_plays_is_unconfirmed(self):
+        line = parse_box_score(synthetic(
+            athlete_over={"stats": ALL_ZERO},
+            plays=[{"participants": [{"athlete": {"id": "2002"}}]}],
+        )).lines[0]
+        assert line.participation_unconfirmed is True
+
+    def test_zero_minutes_with_no_plays_published_is_unconfirmed(self):
+        assert _line(ALL_ZERO).participation_unconfirmed is True
+
+    def test_zero_minutes_with_a_plus_minus_is_played_without_plays(self):
+        """Kevon Looney, 401909934: "0" minutes, +3, reason COACH'S DECISION."""
+        line = _line([*ALL_ZERO[:-1], "+3"], reason="COACH'S DECISION", active=False)
+        assert line.participation_unconfirmed is False
+        assert line.did_not_play is False
 
     @pytest.mark.parametrize("index,value", [
         (1, "2"),       # points

@@ -13,9 +13,10 @@ on:
   # reads the upstream Hardwood repository; the schedule was disabled only
   # until this repository published that asset itself, which it now does.
   schedule:
-    # 11:00 UTC = 06:00 ET, after every North American game has finished and
-    # ESPN has settled the previous night's results.
-    - cron: '0 11 * * *'
+    # 04:30 Eastern year-round, late enough for the previous night's games to
+    # finish, overtime included. An unfinished game is picked up the next day.
+    - cron: '30 4 * * *'
+      timezone: 'America/New_York'
   workflow_dispatch:
     inputs:
       sims:
@@ -374,9 +375,9 @@ jobs:
       - name: Publish the MVP watchlist
         id: mvp_watchlist
         if: steps.player_ingest.outcome == 'success'
-        # Five players from every observed game this season, read-only from the
-        # same refreshed warehouse. It refuses a game with no player rows and
-        # keeps the published list. `continue-on-error`: nothing here feeds a
+        # ESPN's dated expert picks (a checked-in config, never fetched here) with
+        # every observed game this season, read-only from the same refreshed
+        # warehouse. It refuses a game with no player rows and keeps the list. `continue-on-error`: nothing here feeds a
         # probability; the warning below keeps a refusal visible.
         continue-on-error: true
         run: python -m backend.scripts.build_mvp_watchlist

@@ -1,0 +1,17 @@
+{
+ "schema_version": 1,
+ "season": 2027,
+ "publisher": "ESPN",
+ "title": "NBA Summer Forecast: 2026-27 expert picks",
+ "url": "https://www.espn.com/nba/story/_/id/49643160/nba-predictions-2026-2027-expert-picks-mvp-roy-dpoy",
+ "published_on": "2026-08-26",
+ "points_label": "ESPN expert panel points",
+ "verification": "Order and points read from the article by hand on 2026-11-06. Edit only after re-reading the source. The daily workflow never fetches it.",
+ "candidates": [
+  {"rank": 1, "athlete_id": "5104157", "name": "Victor Wembanyama", "expert_points": 102},
+  {"rank": 2, "athlete_id": "3112335", "name": "Nikola Jokic", "expert_points": 31},
+  {"rank": 3, "athlete_id": "3945274", "name": "Luka Doncic", "expert_points": 28},
+  {"rank": 4, "athlete_id": "4278073", "name": "Shai Gilgeous-Alexander", "expert_points": 26},
+  {"rank": 5, "athlete_id": "3032977", "name": "Giannis Antetokounmpo", "expert_points": 8}
+ ]
+}

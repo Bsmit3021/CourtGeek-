@@ -17,29 +17,29 @@ const realFetch = global.fetch
 beforeEach(() => { jest.spyOn(Date, 'now').mockReturnValue(NOW); jest.useFakeTimers({ doNotFake: ['setTimeout', 'setInterval', 'nextTick', 'queueMicrotask', 'clearTimeout', 'clearInterval'] }).setSystemTime(NOW) })
 afterEach(() => { global.fetch = realFetch; jest.useRealTimers(); jest.restoreAllMocks() })
 
+const EXPERT = [
+  ['5104157', 'Victor Wembanyama', 102], ['3112335', 'Nikola Jokic', 31], ['3945274', 'Luka Doncic', 28],
+  ['4278073', 'Shai Gilgeous-Alexander', 26], ['3032977', 'Giannis Antetokounmpo', 8],
+]
+const withEmpty = (): List => ({ ...list, contenders: list.contenders.map((c, i) => i === 1 ? { ...c, gamesPlayed: 0, pts: null, reb: null, ast: null } : c) })
+
 describe('the committed artifact', () => {
-  test('five unique contenders, with valid IDs and no image URL', () => {
-    expect(list.contenders).toHaveLength(5)
-    expect(new Set(list.contenders.map(c => c.athleteId)).size).toBe(5)
-    for (const c of list.contenders) expect(c.athleteId).toMatch(/^\d+$/)
-    expect(JSON.stringify(raw())).not.toMatch(/espncdn|headshot|nba\.com|https?:/)
+  test('exactly ESPN’s five, in order, with the expert points', () => {
+    expect(list.contenders.map(c => [c.athleteId, c.name, c.expertPoints])).toEqual(EXPERT)
+    expect(list.contenders.map(c => c.rank)).toEqual([1, 2, 3, 4, 5])
   })
-  test('the ranking and statistics are unchanged', () => {
-    expect(list.contenders.map(c => [c.rank, c.athleteId, c.name, c.team, c.gamesPlayed, c.pts, c.reb, c.ast, c.teamWins, c.teamLosses])).toEqual([
-      [1, '3945274', 'Luka Doncic', 'LAL', 8, 38.5, 8.1, 8, 7, 2],
-      [2, '5104157', 'Victor Wembanyama', 'SA', 8, 29, 12.4, 3.1, 6, 2],
-      [3, '4065648', 'Jayson Tatum', 'BOS', 7, 27, 6, 7.9, 6, 2],
-      [4, '4871144', 'Alperen Sengun', 'HOU', 7, 22.4, 9.1, 8.1, 7, 2],
-      [5, '4431678', 'Tyrese Maxey', 'PHI', 9, 28, 3.8, 5.4, 8, 1],
-    ])
+  test('ranking source and statistics source stay distinct and dated', () => {
+    expect(list.rankingSource.publishedOn).toBe('2026-08-26')
+    expect(list.rankingSource.url).toContain('49643160')
+    expect(list.statisticsSource).toContain('warehouse')
+    expect(JSON.stringify(raw())).not.toMatch(/espncdn|headshot|"score"/)
   })
-  test('names and teams match the roster index, and every player meets the minimum', () => {
+  test('names and teams match the roster index', () => {
     const roster = getRosterIndex()!
     for (const c of list.contenders) {
       const row = roster.players.find(p => p.id === c.athleteId)!
       expect(row.name).toBe(c.name)
       expect(row.team).toBe(c.team)
-      expect(c.gamesPlayed).toBeGreaterThanOrEqual(list.minGames)
     }
   })
 })
@@ -50,13 +50,19 @@ describe('parseMvpWatchlist', () => {
     ['duplicate', (r: any) => { r.contenders[1].athlete_id = r.contenders[0].athlete_id }],
     ['bad id', (r: any) => { r.contenders[0].athlete_id = 'x' }],
     ['unknown team', (r: any) => { r.contenders[0].team_abbreviation = 'XXX' }],
-    ['alias team', (r: any) => { r.contenders[0].team_abbreviation = 'NYK' }],
-    ['missing stat', (r: any) => { r.contenders[0].pts = null }],
-    ['below minimum', (r: any) => { r.contenders[0].games_played = 1 }],
+    ['missing stat with games', (r: any) => { r.contenders[0].pts = null }],
+    ['stats with no games', (r: any) => { r.contenders[0].games_played = 0 }],
     ['broken rank', (r: any) => { r.contenders[0].rank = 3 }],
+    ['no source', (r: any) => { delete r.ranking_source }],
+    ['old contract', (r: any) => { r.schema_version = 1 }],
   ])('rejects %s', (_, change) => {
     const r = raw(); change(r)
     expect(parseMvpWatchlist(r)).toBeNull()
+  })
+  test('no qualifying games and no team are accepted, as nulls', () => {
+    const r = raw()
+    Object.assign(r.contenders[0], { games_played: 0, pts: null, reb: null, ast: null, team_abbreviation: null, team_espn_id: null, team_wins: null, team_losses: null })
+    expect(parseMvpWatchlist(r)!.contenders[0]).toMatchObject({ pts: null, team: null, gamesPlayed: 0 })
   })
   test('an image URL in the data is ignored, never carried', () => {
     const r = raw(); r.contenders[0].headshot_url = 'https://a.espncdn.com/i/headshots/nba/players/full/1.png'
@@ -65,27 +71,35 @@ describe('parseMvpWatchlist', () => {
 })
 
 describe('MvpWatchlist', () => {
-  test('cards link to profiles, with stats, team, rank, alt text and labels', () => {
+  test('cards link to profiles, with stats, team, rank, points and labels', () => {
     const view = render(<MvpWatchlist watchlist={list} />)
     expect(screen.getByRole('heading', { name: 'Top 5 MVP Contenders' })).toBeInTheDocument()
-    expect(screen.getByText(/CourtGeek's current-season MVP watchlist, based on observed/)).toBeInTheDocument()
+    expect(screen.getByText(/come from ESPN's August 26, 2026 expert forecast/)).toBeInTheDocument()
     const links = within(view.container.querySelector('ol')!).getAllByRole('link')
     expect(links).toHaveLength(5)
     list.contenders.forEach((c, i) => {
       expect(links[i]).toHaveAttribute('href', `/players/espn/${c.athleteId}`)
-      expect(links[i]).toHaveTextContent(`#${c.rank} on watchlist`)
+      expect(links[i]).toHaveTextContent(`#${c.rank} in ESPN forecast`)
+      expect(links[i]).toHaveTextContent(`${c.expertPoints} ESPN expert panel points`)
       expect(links[i]).toHaveTextContent(c.name)
       expect(links[i]).toHaveTextContent(`${c.teamName} · ${c.teamWins}–${c.teamLosses}`)
-      expect(links[i]).toHaveTextContent(`${c.pts.toFixed(1)}`)
+      expect(links[i]).toHaveTextContent(c.pts!.toFixed(1))
       expect(links[i]).toHaveTextContent(`${c.gamesPlayed} games played`)
-      expect(links[i].querySelector('.aspect-\\[4\\/3\\]')).toHaveTextContent(c.name.split(' ').map(p => p[0]).join(''))
     })
-    expect(view.container).toHaveTextContent('Not an official NBA MVP vote')
+    expect(view.container).toHaveTextContent('not official MVP voting or a real-time NBA ranking')
     expect(view.container).toHaveTextContent('2026–27 regular season')
-    expect(view.container.textContent).not.toMatch(/\d% (chance|to win)|win probability/i)
+    expect(view.container.textContent).not.toMatch(/watchlist score|win percentage|multiplied|\d% (chance|to win)/i)
+    expect(screen.getByRole('link', { name: 'ESPN expert forecast' })).toHaveAttribute('href', list.rankingSource.url)
     expect(screen.getByText('How the watchlist works').closest('details')).not.toHaveAttribute('open')
   })
-  test('no athlete image renders, and permission is the only way one could', () => {
+  test('a candidate without qualifying games stays, with no invented zeros', () => {
+    const view = render(<MvpWatchlist watchlist={withEmpty()} />)
+    const card = view.container.querySelector(`[data-mvp-card="${list.contenders[1].athleteId}"]`)!
+    expect(view.container.querySelectorAll('[data-mvp-card]')).toHaveLength(5)
+    expect(card).toHaveTextContent('Statistics unavailable')
+    expect(card).not.toHaveTextContent('0.0')
+  })
+  test('no athlete image renders or is requested', () => {
     const view = render(<MvpWatchlist watchlist={list} />)
     expect(view.container.querySelectorAll('img')).toHaveLength(0)
     for (const c of list.contenders) expect(permittedAthleteImage({ provider: 'espn', id: c.athleteId })).toBeNull()
@@ -95,16 +109,15 @@ describe('MvpWatchlist', () => {
     expect(fresh.container).not.toHaveTextContent('Stale')
     fresh.unmount()
     const old = render(<MvpWatchlist watchlist={{ ...list, asOf: '2026-10-25T03:30:00Z' }} />)
-    expect(old.container).toHaveTextContent('Stale: this list may be out of date')
+    expect(old.container).toHaveTextContent('Stale: these statistics may be out of date')
     expect(old.container.querySelectorAll('[data-mvp-card]')).toHaveLength(5)
   })
   test.each([
-    ['missing', null, 'unavailable right now'],
-    ['another season', { ...list, season: 2026 }, 'unavailable right now'],
-    ['insufficient', { ...list, status: 'insufficient_data', contenders: [] }, 'Not enough games'],
-  ])('%s shows an honest state with no names', (_, value, text) => {
-    const view = render(<MvpWatchlist watchlist={value as List} />)
-    expect(screen.getByRole('status')).toHaveTextContent(text as string)
+    ['missing', null],
+    ['another season', { ...list, season: 2026 }],
+  ])('%s shows an honest state with no names', (_, value) => {
+    const view = render(<MvpWatchlist watchlist={value as List | null} />)
+    expect(screen.getByRole('status')).toHaveTextContent('unavailable right now')
     expect(view.container.querySelector('[data-mvp-card]')).toBeNull()
   })
 })

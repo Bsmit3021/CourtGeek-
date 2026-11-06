@@ -35,7 +35,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass, field, replace
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from backend.services.forecast.history import utc
 
@@ -184,8 +184,9 @@ class PlayerGameRecord:
     ast: Optional[float]
     source: str
     source_hash: str
-    #: Not flagged a DNP, no minutes published (`--`), and every published
-    #: cell a zero: nothing in the line shows the player took the floor.
+    #: Not flagged a DNP, every published cell a zero, and either no minutes
+    #: published (`--`) or "0" minutes with no play naming the player: nothing
+    #: shows he took the floor.
     #: Not persisted and not hashed — such a line is never stored.
     participation_unconfirmed: bool = False
 
@@ -429,6 +430,7 @@ def parse_box_score(payload: Any, *, source: str = SOURCE) -> ParsedBoxScore:
     lines: List[PlayerGameRecord] = []
     unidentified: List[UnidentifiedLine] = []
     seen: set[Tuple[str, str]] = set()
+    on_court = _play_participants(payload)
 
     for block in blocks:
         if not isinstance(block, dict):
@@ -462,6 +464,7 @@ def parse_box_score(payload: Any, *, source: str = SOURCE) -> ParsedBoxScore:
                     season=season,
                     season_type=season_type,
                     source=source,
+                    on_court=on_court,
                 )
                 key = (line.provider, line.athlete_id)
                 if key in seen:
@@ -483,6 +486,19 @@ def parse_box_score(payload: Any, *, source: str = SOURCE) -> ParsedBoxScore:
         lines=lines,
         unidentified=unidentified,
     )
+
+
+def _play_participants(payload: Dict[str, Any]) -> Set[str]:
+    """Athlete ids named by any play. Empty when ESPN published no plays."""
+    found: Set[str] = set()
+    plays = payload.get("plays")
+    for play in plays if isinstance(plays, list) else []:
+        for person in (play.get("participants") or []) if isinstance(play, dict) else []:
+            athlete = person.get("athlete") if isinstance(person, dict) else None
+            athlete_id = provider_id(athlete.get("id")) if isinstance(athlete, dict) else None
+            if athlete_id:
+                found.add(athlete_id)
+    return found
 
 
 def _unidentified(
@@ -532,6 +548,7 @@ def _athlete(
     season: int,
     season_type: int,
     source: str,
+    on_court: Set[str],
 ) -> Tuple[AthleteRecord, PlayerGameRecord]:
     athlete = entry.get("athlete")
     if not isinstance(athlete, dict):
@@ -546,7 +563,8 @@ def _athlete(
         raise BoxScoreError(f"game {game_id} athlete {athlete_id} has no display name")
 
     did_not_play, stats, values, participation_unconfirmed = _evidence(
-        entry, columns=columns, game_id=game_id, who=f"athlete {athlete_id}")
+        entry, columns=columns, game_id=game_id, who=f"athlete {athlete_id}",
+        named_in_plays=athlete_id in on_court)
 
     reason = entry.get("reason")
     record = AthleteRecord(
@@ -590,6 +608,7 @@ def _evidence(
     columns: Dict[int, str],
     game_id: str,
     who: str,
+    named_in_plays: Optional[bool] = None,
 ) -> Tuple[bool, Dict[str, Optional[float]], List[Any], bool]:
     """(did_not_play, stats, raw values, participation_unconfirmed).
 
@@ -657,10 +676,16 @@ def _evidence(
     # above). The line is unconfirmed: neither a DNP nor a played game. A
     # non-zero cell in ANY column — a foul, an attempt, a plus-minus —
     # confirms participation even when minutes are missing.
-    participation_unconfirmed = (
-        not did_not_play
-        and stats["minutes"] is None
-        and not any(_records_activity(v) for v in values)
+    #
+    # "0" minutes with every cell zero is a sub-minute appearance only if the
+    # play-by-play names the player. Measured on all 227 stored zero-minute
+    # lines of 2024-25 to 2026-27: every one has a non-zero cell or is named by
+    # a play. Absent from the plays, or with no plays to read, it is unconfirmed.
+    # `named_in_plays` is None for an unidentified line: no id to look for.
+    silent = not any(_records_activity(v) for v in values)
+    participation_unconfirmed = not did_not_play and silent and (
+        stats["minutes"] is None
+        or (stats["minutes"] == 0 and named_in_plays is False)
     )
 
     return did_not_play, stats, values, participation_unconfirmed

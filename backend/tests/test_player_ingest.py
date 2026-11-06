@@ -185,6 +185,7 @@ class TestObservationPolicy:
     def test_authentic_zero_is_stored_as_zero(self, warehouse):
         register(warehouse, "7", "9")
         payload = synthetic([athlete(stats=["0", "0", "0", "0"])])
+        payload["plays"] = [{"participants": [{"athlete": {"id": "1001"}}]}]
         ingest_box_score(warehouse, parse_box_score(payload), fetched_at=FETCHED)
         row = rows(warehouse)[0]
         assert row["did_not_play"] == 0
@@ -813,6 +814,7 @@ class TestUnidentifiedAthlete:
     # 5. identified zero-stat appearance (sub-minute) is still a played line
     def test_an_identified_zero_line_with_zero_minutes_is_stored_as_played(self, seeded):
         payload = synthetic([athlete(aid="1001", stats=("0", "0", "0", "0"))])
+        payload["plays"] = [{"participants": [{"athlete": {"id": "1001"}}]}]
         result = ingest_box_score(seeded, parse_box_score(payload), fetched_at=FETCHED)
         row = rows(seeded)[0]
         assert result.identity_omissions == []
@@ -859,3 +861,40 @@ class TestUnidentifiedAthlete:
         assert [tuple(r) for r in rows(teams)] == before
         assert teams.conn.execute(
             "SELECT COUNT(*) FROM courtgeek_player_game_corrections").fetchone()[0] == 0
+
+
+class TestZeroMinuteParticipation:
+    """Stored only with evidence, unchanged on re-ingest, and never a zero DNP."""
+
+    @pytest.mark.parametrize("reason", ["COACH'S DECISION", "INJURY", "DID NOT DRESS"])
+    def test_flagged_dnp_reasons_store_a_dnp_with_no_statistics(self, warehouse, reason):
+        register(warehouse, "7", "9")
+        payload = synthetic([athlete(stats=[], didNotPlay=True, reason=reason)])
+        ingest_box_score(warehouse, parse_box_score(payload), fetched_at=FETCHED)
+        row = rows(warehouse)[0]
+        assert (row["did_not_play"], row["dnp_reason"]) == (1, reason)
+        assert (row["minutes"], row["pts"], row["reb"], row["ast"]) == (None,) * 4
+
+    def test_a_silent_zero_minute_line_is_a_gap_not_a_row(self, warehouse):
+        register(warehouse, "7", "9")
+        payload = synthetic([athlete(aid="1001"), athlete(aid="1002", stats=["0", "0", "0", "0"])])
+        payload["plays"] = [{"participants": [{"athlete": {"id": "1001"}}]}]
+        result = ingest_box_score(warehouse, parse_box_score(payload), fetched_at=FETCHED)
+        assert result.coverage_gaps == ["1002"]
+        assert [r["athlete_id"] for r in rows(warehouse)] == ["1001"]
+
+    def test_reingesting_a_confirmed_appearance_changes_nothing(self, warehouse):
+        register(warehouse, "7", "9")
+        payload = synthetic([athlete(stats=["0", "0", "0", "0"])])
+        payload["plays"] = [{"participants": [{"athlete": {"id": "1001"}}]}]
+        first = ingest_box_score(warehouse, parse_box_score(payload), fetched_at=FETCHED)
+        before = [dict(r) for r in rows(warehouse)]
+        second = ingest_box_score(warehouse, parse_box_score(payload), fetched_at=FETCHED)
+        assert (first.inserted, second.unchanged, second.corrections_archived) == (1, 1, 0)
+        assert [dict(r) for r in rows(warehouse)] == before
+
+    def test_the_new_rule_leaves_the_hash_of_a_stored_appearance_alone(self):
+        """No stored row is re-stamped or archived by this rule."""
+        bare = synthetic([athlete(stats=["0", "0", "0", "0"])])
+        with_plays = {**bare, "plays": [{"participants": [{"athlete": {"id": "1001"}}]}]}
+        assert parse_box_score(bare).lines[0].source_hash == parse_box_score(with_plays).lines[0].source_hash
