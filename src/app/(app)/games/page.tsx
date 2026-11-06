@@ -23,9 +23,8 @@ export default function GamesPage() {
       <div className="card p-6">
         <h1 className="text-sm">No forecasts published</h1>
         <p className="mt-2 text-xs leading-relaxed text-[var(--text-tertiary)]">
-          Game probabilities are unavailable in this snapshot. Explore the season archive or check back after the next published forecast.
+          Game probabilities are unavailable in this snapshot. Check back after the next published forecast.
         </p>
-        <Link href="/seasons" className="mt-3 inline-flex min-h-[44px] items-center text-sm text-[var(--accent-info)] hover:underline">Browse past seasons →</Link>
       </div>
     )
   }

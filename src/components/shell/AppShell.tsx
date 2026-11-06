@@ -18,36 +18,21 @@ import { cn } from '@/lib/utils'
  * one. The sibling soccer project removed its command palette for exactly
  * this reason.
  *
- * **The mobile bar is four destinations plus More.** Twelve routes cannot
+ * **The mobile bar is four destinations plus More.** Nine routes cannot
  * ride a five-slot bar, and the previous bar simply dropped seven of them —
  * on a phone, five pages of this site were reachable only by URL. The sheet
  * behind More lists everything. The record keeps a permanent slot
  * deliberately: the central claim of this product is that its probabilities
  * are calibrated, and the page that shows whether that is true should not be
  * two taps down.
- *
- * **"Seasons" is a destination AND a menu** (desktop). The row links to the
- * archive index; the chevron beside it opens the list of 23 seasons. Both
- * affordances, separately labelled.
  */
-
-export interface SeasonLink {
-  season: number
-  label: string
-  champion: string | null
-}
 
 const NAV = [
   { href: '/', label: 'Today', short: 'Today' },
   { href: '/lab', label: 'Forecast Lab', short: 'Lab' },
-  { href: '/preview', label: 'Season preview', short: 'Preview' },
   { href: '/season', label: 'Current season', short: 'Season' },
   { href: '/games', label: 'Games', short: 'Games' },
-  { href: '/seasons', label: 'Seasons', short: 'Seasons', menu: true },
   { href: '/bracket', label: 'Bracket', short: 'Bracket' },
-  { href: '/playoffs', label: 'Playoff picture', short: 'Playoffs' },
-  { href: '/allstar', label: 'All-Star', short: 'All-Star' },
-  { href: '/upsets', label: 'Upsets', short: 'Upsets' },
   { href: '/predict', label: 'Head to head', short: 'H2H' },
   { href: '/ratings', label: 'Ratings', short: 'Ratings' },
   { href: '/accuracy', label: 'Accuracy', short: 'Record' },
@@ -63,13 +48,7 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
-export function AppShell({
-  children,
-  seasons = [],
-}: {
-  children: React.ReactNode
-  seasons?: SeasonLink[]
-}) {
+export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || '/'
   const reduced = useReducedMotion()
   const [moreState, setMoreState] = useState({ id: 0, open: false })
@@ -114,30 +93,21 @@ export function AppShell({
           </span>
         </Link>
         <nav className="flex flex-1 flex-col gap-px overflow-y-auto p-3">
-          {NAV.map((item) =>
-            item.menu ? (
-              <SeasonsMenu
-                key={item.href}
-                item={item}
-                seasons={seasons}
-                pathname={pathname}
-              />
-            ) : (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-                className={cn(
-                  'px-3 py-2.5 text-xs uppercase tracking-[0.12em] transition-colors',
-                  isActive(pathname, item.href)
-                    ? 'border-l-2 border-[var(--accent-brand)] bg-[var(--card-hover)] pl-[10px] text-[var(--text-primary)]'
-                    : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]',
-                )}
-              >
-                {item.label}
-              </Link>
-            ),
-          )}
+          {NAV.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive(pathname, item.href) ? 'page' : undefined}
+              className={cn(
+                'px-3 py-2.5 text-xs uppercase tracking-[0.12em] transition-colors',
+                isActive(pathname, item.href)
+                  ? 'border-l-2 border-[var(--accent-brand)] bg-[var(--card-hover)] pl-[10px] text-[var(--text-primary)]'
+                  : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]',
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
       </aside>
 
@@ -345,142 +315,6 @@ function MoreSheet({
           ))}
         </nav>
       </motion.div>
-    </div>
-  )
-}
-
-/**
- * Seasons: a link to the archive plus a disclosure listing every season.
- *
- * It opens automatically when the reader is already inside the archive, so
- * arriving on a season page does not hide the other 22 behind a click. The
- * list is scrollable rather than paged — 23 rows is a short list, and paging
- * it would be chrome around chrome.
- */
-function SeasonsMenu({
-  item,
-  seasons,
-  pathname,
-}: {
-  item: { href: string; label: string }
-  seasons: SeasonLink[]
-  pathname: string
-}) {
-  const inside = isActive(pathname, item.href)
-  const [open, setOpen] = useState(inside)
-
-  // Follow the route: navigating into the archive opens the list, and
-  // navigating away closes it rather than leaving it hanging open over an
-  // unrelated page.
-  useEffect(() => {
-    setOpen(inside)
-  }, [inside])
-
-  // Escape closes it, which is the one keyboard convention every disclosure
-  // shares and the one readers try first.
-  useEffect(() => {
-    if (!open) return
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open])
-
-  if (!seasons.length) {
-    return (
-      <Link
-        href={item.href}
-        aria-current={inside ? 'page' : undefined}
-        className={cn(
-          'px-3 py-2.5 text-xs uppercase tracking-[0.12em] transition-colors',
-          inside
-            ? 'bg-[var(--card-hover)] text-[var(--text-primary)]'
-            : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]',
-        )}
-      >
-        {item.label}
-      </Link>
-    )
-  }
-
-  return (
-    <div>
-      <div
-        className={cn(
-          'flex items-center transition-colors',
-          inside ? 'border-l-2 border-[var(--accent-brand)] bg-[var(--card-hover)]' : '',
-        )}
-      >
-        <Link
-          href={item.href}
-          aria-current={inside ? 'page' : undefined}
-          className={cn(
-            'flex-1 px-3 py-2.5 text-xs uppercase tracking-[0.12em] transition-colors',
-            inside
-              ? 'pl-[10px] text-[var(--text-primary)]'
-              : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]',
-          )}
-        >
-          {item.label}
-        </Link>
-        <button
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-expanded={open}
-          aria-controls="seasons-menu"
-          className="flex h-9 w-9 items-center justify-center text-[var(--text-tertiary)] transition-colors hover:text-[var(--text-primary)]"
-        >
-          <span className="sr-only">
-            {open ? 'Hide the season list' : 'Show the season list'}
-          </span>
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden="true"
-            className={cn('transition-transform', open && 'rotate-180')}
-          >
-            <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-      </div>
-
-      {open ? (
-        <ul
-          id="seasons-menu"
-          className="mb-1 max-h-[42vh] overflow-y-auto border-l border-[var(--border-color)] pl-2 ml-3"
-        >
-          {seasons.map((season) => {
-            const href = `/seasons/${season.season}`
-            const current = pathname === href || pathname.startsWith(`${href}/`)
-            return (
-              <li key={season.season}>
-                <Link
-                  href={href}
-                  aria-current={current ? 'page' : undefined}
-                  className={cn(
-                    'flex items-baseline justify-between gap-2 px-2 py-1.5 font-numeric text-[11px] transition-colors',
-                    current
-                      ? 'text-[var(--text-primary)]'
-                      : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]',
-                  )}
-                >
-                  <span>{season.label}</span>
-                  {season.champion ? (
-                    <span className="text-[10px] text-[var(--accent-warn)]">
-                      {season.champion}
-                    </span>
-                  ) : null}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      ) : null}
     </div>
   )
 }

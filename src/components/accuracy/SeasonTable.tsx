@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useMemo, useState } from 'react'
 
 import { num } from '@/lib/format'
@@ -179,12 +178,7 @@ export function SeasonTable({ rows }: { rows: SeasonRow[] }) {
           {sorted.map((row) => (
             <tr key={row.season}>
               <td className="numeric whitespace-nowrap">
-                <Link
-                  href={`/seasons/${row.season}`}
-                  className="text-[var(--text-primary)] hover:underline"
-                >
-                  {row.season - 1}&ndash;{String(row.season).slice(2)}
-                </Link>
+                {row.season - 1}&ndash;{String(row.season).slice(2)}
               </td>
               <td className="numeric text-right">{row.n?.toLocaleString()}</td>
               <td className="numeric text-right">{num(row.modelBrier, 4)}</td>

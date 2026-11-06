@@ -11,7 +11,7 @@ const BASE = process.env.QA_BASE || 'http://127.0.0.1:3120'
 const OUT = process.env.OUT || 'screenshots'
 const ROUTES = process.env.ROUTES
   ? process.env.ROUTES.split(',')
-  : ['/', '/season', '/games', '/seasons', '/seasons/2026', '/predict',
+  : ['/', '/season', '/games', '/predict',
      '/ratings', '/teams/NY', '/accuracy', '/about']
 
 mkdirSync(OUT, { recursive: true })

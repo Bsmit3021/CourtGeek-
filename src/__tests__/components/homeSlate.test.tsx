@@ -33,7 +33,7 @@ test('missing and empty publications show useful browsing links without manufact
   jest.mocked(getGameForecasts).mockReturnValue(null)
   const view = render(<HomePage />)
   expect(screen.getByRole('heading', { name: 'Published schedule unavailable' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Completed seasons →' })).toHaveAttribute('href', '/seasons')
+  expect(screen.queryByRole('link', { name: 'Completed seasons →' })).not.toBeInTheDocument()
   expect(view.container.querySelector('[data-game-id]')).toBeNull()
   jest.mocked(getGameForecasts).mockReturnValue({ ...forecast, games: [] })
   view.rerender(<HomePage />)

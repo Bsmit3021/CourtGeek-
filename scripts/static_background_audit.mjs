@@ -42,8 +42,7 @@ async function visit(page, route) {
   const headings = { '/': 'NBA games & scores', '/teams/BOS': 'Boston Celtics',
     '/games': 'Games, one night at a time.', '/games/401909088': 'Boston Celtics at Detroit Pistons',
     '/games/401859967': 'Scoring by period', '/players/espn/900000001': 'Player profile unavailable',
-    '/bracket': 'The road to the title', '/predict': 'Any two teams', '/accuracy': 'How right has it been',
-    '/seasons/2026': '2025-26 season' }
+    '/bracket': 'The road to the title', '/predict': 'Any two teams', '/accuracy': 'How right has it been' }
   await page.getByRole('heading', { name: headings[new URL(route, base).pathname], exact: true }).waitFor()
   await page.waitForFunction(() => JSON.parse(sessionStorage.getItem('hardwood.navstack') || '[]').at(-1) === location.pathname)
 }
@@ -151,10 +150,6 @@ try {
       assert.equal(await page.getByLabel('Home team', { exact: true }).inputValue(), away)
       assert.equal(await page.getByLabel('Away team', { exact: true }).inputValue(), home)
       await scan(page, journey, 'predictor-swap')
-      await visit(page, '/seasons/2026')
-      const series = page.locator('#main a[href^="/seasons/2026/series/"]').first(), destination = await series.getAttribute('href')
-      await series.click(); await page.waitForURL(base + destination); await page.getByRole('heading', { name: 'Every game', exact: true }).waitFor()
-      await scan(page, journey, 'archive-bracket-navigation')
     }
     if (width < 768) await auditMoreMenu(page, journey)
     const diagnostics = await collector.finish(); assert.deepEqual(diagnostics.unexpected, [])

@@ -53,8 +53,8 @@ try {
           await page.keyboard.press('Escape')
           if (scenario.injection === 'at-ready') await injectAxe(page)
           await page.getByRole('button', { name: 'More', exact: true }).click()
-          await page.locator('#mobile-more-sheet a[href="/playoffs"]').click()
-          await destination(page, build.base, '/playoffs', 'Playoff picture')
+          await page.locator('#mobile-more-sheet a[href="/bracket"]').click()
+          await destination(page, build.base, '/bracket', 'The road to the title')
           if (scenario.injection === 'at-ready') await injectAxe(page)
           await diagnostics.checkpoint('before-hard-profile-navigation')
         }

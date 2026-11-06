@@ -9,8 +9,8 @@ export default function NotFound() {
     <div className="card mx-auto mt-12 max-w-md p-6 text-center">
       <p className="eyebrow">Not found</p>
       <p className="mt-2 text-sm text-[var(--text-secondary)]">
-        Nothing lives at this address. The schedule and the archive hold
-        every game this site knows about.
+        Nothing lives at this address. The schedule holds the games this site
+        has published.
       </p>
       <div className="mt-5 flex items-center justify-center gap-4">
         <Link
@@ -18,12 +18,6 @@ export default function NotFound() {
           className="font-numeric text-[11px] uppercase tracking-[0.1em] text-[var(--accent-info)] hover:underline"
         >
           Schedule
-        </Link>
-        <Link
-          href="/seasons"
-          className="font-numeric text-[11px] uppercase tracking-[0.1em] text-[var(--accent-info)] hover:underline"
-        >
-          Season archive
         </Link>
       </div>
     </div>

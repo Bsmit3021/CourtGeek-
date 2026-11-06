@@ -160,7 +160,7 @@ function AllStarGame({
   return (
     <div>
       <header className="mb-6">
-        <BackLink href="/allstar" label="All-Star weekend" />
+        <BackLink href="/games" label="Games" />
         <p className="eyebrow mt-3">
           {event.label} · {event.season - 1}-{String(event.season).slice(2)}
         </p>
@@ -267,10 +267,7 @@ function PlayedGame({
     <div>
       <header className="mb-6">
         <h1 className="sr-only">{teams[game.away]?.name ?? game.away} at {teams[game.home]?.name ?? game.home} · final</h1>
-        <BackLink
-          href={`/seasons/${game.season}`}
-          label={`${game.season - 1}-${String(game.season).slice(2)} season`}
-        />
+        <BackLink href="/games" label="Games" />
         <p className="eyebrow mt-3">
           {SEASON_TYPE_LABEL[game.type] ?? ''}
           {game.phase ? ` · ${game.phase}` : ''}

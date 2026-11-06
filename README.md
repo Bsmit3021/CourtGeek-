@@ -35,16 +35,8 @@ failed pages offer a retry that refreshes the server response. Completed playoff
 series get their own pages, reachable from any card
 on the bracket.
 
-Plus **All-Star weekend**: 31 games over 23 seasons, through every format the
-league has tried. Nothing there is forecast, and the page says why.
-
-Plus **`/upsets`**: twenty-three seasons ranked four ways — the lowest
-probability given to a team that won, the widest disagreements with the
-closing line, the largest comebacks, and the largest margin misses.
-
-Plus a **23-season archive**: final standings, every game with quarters, the
-team and player box scores, the playoff bracket, the title race replayed at
-ten-day checkpoints, and what the model would have said — labelled a backtest
+Plus a **23-season game archive**: every game with quarters, the team and
+player box scores, and what the model would have said — labelled a backtest
 everywhere it appears, because a reconstructed forecast is not a published
 one.
 

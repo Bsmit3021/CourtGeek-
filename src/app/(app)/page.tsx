@@ -209,7 +209,6 @@ function EmptyState() {
     <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">No games are available in this publication. This does not mean a zero win chance or a completed game.</p>
     <div className="mt-3 flex flex-wrap gap-4 text-xs text-[var(--accent-info)]">
       <Link href="/games" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Browse daily slates →</Link>
-      <Link href="/seasons" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Completed seasons →</Link>
     </div>
   </section>
 }

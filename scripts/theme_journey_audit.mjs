@@ -37,12 +37,8 @@ const content = {
   '/players/espn/900000001': { heading: 'Player profile unavailable' },
   '/predict': { heading: 'Any two teams' }, '/lab': { heading: 'The game, before the game.' },
   '/ratings': { heading: 'Power ratings' }, '/about': { heading: 'How it works' },
-  '/accuracy': { heading: 'How right has it been' }, '/seasons': { heading: 'Every season since 2004' },
-  '/seasons/2026': { heading: '2025-26 season' }, '/seasons/2026/games': { heading: '2025-26 results' },
-  '/seasons/2026/series/18v24': { heading: 'Every game', selector: '#main header a[href="/teams/NY"]' },
+  '/accuracy': { heading: 'How right has it been' },
   '/season': { heading: 'Projected standings' }, '/bracket': { heading: 'The road to the title' },
-  '/allstar': { heading: 'All-Star weekend' }, '/upsets': { heading: 'The games nobody saw coming' },
-  '/preview': { heading: '2026-27, before it starts' }, '/playoffs': { heading: 'Playoff picture' },
   '/games/unknown-theme': { selector: '#main p.eyebrow', text: 'Not found' },
 }
 const destinations = {
@@ -52,9 +48,7 @@ const destinations = {
   team: '/teams/NY', 'archived-comparison': '/games/401859967',
   player: '/players/espn/900000003?game=401859967&team=24', 'comparison-return': '/games/401859967',
   'head-to-head': '/predict', lab: '/lab', ratings: '/ratings', methodology: '/about#regression', evidence: '/accuracy',
-  'season-list': '/seasons', 'archive-season': '/seasons/2026', 'archive-series': '/seasons/2026/series/18v24',
-  'archive-games': '/seasons/2026/games', 'current-season': '/season', bracket: '/bracket', allstar: '/allstar',
-  upsets: '/upsets', 'season-preview': '/preview', 'playoff-picture': '/playoffs',
+  'current-season': '/season', bracket: '/bracket',
   'empty-profile': '/players/espn/900000001', 'not-found': '/games/unknown-theme', 'not-found-recovery': '/games',
   loading: '/qa-theme', error: '/qa-theme', 'retry-recovery': '/qa-theme', 'provider-unavailable': '/games/401859967',
 }
@@ -189,36 +183,8 @@ try {
     assert.equal(await comparisonTable.evaluate(element => element === document.activeElement), true)
     if (beforeScroll.scrollWidth > beforeScroll.width) await page.waitForFunction(() => document.querySelector('[aria-label="Closing-line forecast comparison"]').scrollLeft > 0)
     journey.tableScroll = { ...beforeScroll, after: await comparisonTable.evaluate(element => element.scrollLeft), movementRequired: beforeScroll.scrollWidth > beforeScroll.width }
-    await nav(page, '/seasons', width); await snapshot(page, 'season-list', journey.steps)
-    await page.locator('#main a[href="/seasons/2026"]').first().click(); await ready(page, '/seasons/2026')
-    await snapshot(page, 'archive-season', journey.steps, true)
-    await page.locator('#main a[href="/seasons/2026/series/18v24"]').first().click(); await ready(page, '/seasons/2026/series/18v24')
-    await snapshot(page, 'archive-series', journey.steps)
-    // Document overflow misses text that collides inside a shrinking score row.
-    journey.seriesTextLayout = await page.locator('#main section').first().locator('a[href^="/games/"]').evaluateAll(links => ({
-      checkedRows: links.length,
-      overlaps: links.flatMap(link => {
-        const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT), fragments = []
-        while (walker.nextNode()) if (walker.currentNode.textContent.trim()) {
-          const range = document.createRange(); range.selectNode(walker.currentNode)
-          for (const rect of range.getClientRects()) if (rect.width && rect.height) fragments.push({ text: walker.currentNode.textContent.trim(), x: rect.x, y: rect.y, right: rect.right, bottom: rect.bottom })
-        }
-        return fragments.flatMap((a, index) => fragments.slice(index + 1)
-          .filter(b => Math.min(a.right, b.right) - Math.max(a.x, b.x) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y) > 2)
-          .map(b => ({ game: link.getAttribute('href'), a, b })))
-      }),
-    }))
-    assert(journey.seriesTextLayout.checkedRows > 0)
-    assert.deepEqual(journey.seriesTextLayout.overlaps, [])
-    await page.getByRole('button', { name: 'Back', exact: true }).click(); await ready(page, '/seasons/2026')
-    await page.locator('#main a[href="/seasons/2026/games"]').first().click(); await ready(page, '/seasons/2026/games')
-    await snapshot(page, 'archive-games', journey.steps)
     await nav(page, '/season', width); await snapshot(page, 'current-season', journey.steps)
     await nav(page, '/bracket', width); await snapshot(page, 'bracket', journey.steps)
-    await nav(page, '/allstar', width); await snapshot(page, 'allstar', journey.steps)
-    await nav(page, '/upsets', width); await snapshot(page, 'upsets', journey.steps)
-    await nav(page, '/preview', width); await snapshot(page, 'season-preview', journey.steps)
-    await nav(page, '/playoffs', width); await snapshot(page, 'playoff-picture', journey.steps)
     collector.mark('hard-load-empty-profile')
     await page.goto(`${base}/players/espn/900000001`); await ready(page, '/players/espn/900000001')
     await snapshot(page, 'empty-profile', journey.steps)

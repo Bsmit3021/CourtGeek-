@@ -152,16 +152,6 @@ export default function SeasonPage() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-[11px] text-[var(--text-tertiary)]">
-            <Link
-              href={`/seasons/${replayable.season}`}
-              className="text-[var(--accent-info)] hover:underline"
-            >
-              The full {replayable.season - 1}-
-              {String(replayable.season).slice(2)} season
-            </Link>{' '}
-            — standings, bracket and every result.
-          </p>
         </section>
       ) : null}
 

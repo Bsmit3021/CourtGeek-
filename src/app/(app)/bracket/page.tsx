@@ -9,7 +9,6 @@ import {
   type ProjectedSeries,
 } from '@/lib/artifacts'
 import { num, pct, stamp } from '@/lib/format'
-import { getSeasonsIndex } from '@/lib/history'
 
 export const metadata = { title: 'Playoff bracket' }
 export const dynamic = 'force-static'
@@ -19,10 +18,6 @@ const CONFERENCES = ['Eastern Conference', 'Western Conference'] as const
 export default function BracketPage() {
   const bracket = getProjectedBracket()
   const projections = getSeasonProjections()
-  const archive = (getSeasonsIndex()?.seasons ?? [])
-    .filter((s) => s.champion)
-    .sort((a, b) => b.season - a.season)
-    .slice(0, 6)
 
   if (!bracket) {
     return (
@@ -149,34 +144,6 @@ export default function BracketPage() {
           in the season projection, and the two totals will not match this
           view by design.
         </p>
-      </section>
-
-      <section className="mb-8">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-sm">Brackets that actually happened</h2>
-          <Link
-            href="/seasons"
-            className="font-numeric text-[11px] uppercase tracking-[0.12em] text-[var(--accent-info)]"
-          >
-            All seasons
-          </Link>
-        </div>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {archive.map((season) => (
-            <Link
-              key={season.season}
-              href={`/seasons/${season.season}`}
-              className="card flex items-baseline justify-between p-3 transition-colors hover:bg-[var(--card-hover)]"
-            >
-              <span className="font-numeric text-xs text-[var(--text-secondary)]">
-                {season.label}
-              </span>
-              <span className="font-numeric text-xs text-[var(--accent-warn)]">
-                {season.champion}
-              </span>
-            </Link>
-          ))}
-        </div>
       </section>
 
       <div className="card mb-8 p-4">
