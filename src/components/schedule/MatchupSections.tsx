@@ -41,7 +41,7 @@ export function MatchupSections({ mode = 'upcoming' }: { mode?: 'upcoming' | 'pl
       if (!revealSection(id)) return
       event.preventDefault()
       window.history.replaceState(window.history.state, '', `#${id}`)
-    }} className="inline-flex min-h-[44px] items-center rounded-sm border border-[var(--border-color)] px-3 font-numeric text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)]">{label}</a>)}
-    <Link href="/accuracy" className="inline-flex min-h-[44px] items-center px-3 font-numeric text-[11px] text-[var(--accent-info)] underline underline-offset-4">Model record →</Link>
+    }} className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--border-color)] px-4 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)]">{label}</a>)}
+    <Link href="/accuracy" className="inline-flex min-h-[44px] items-center px-3 text-xs text-[var(--accent-info)] underline underline-offset-4">Model record →</Link>
   </nav>
 }

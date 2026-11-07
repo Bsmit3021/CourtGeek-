@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Hardwood** is an NBA prediction dashboard: Next.js 15 frontend, Python/FastAPI backend, statistical forecasting engine. Deployed on Vercel.
 
-It is a deliberate port of the sibling soccer project (`../soccer_predictor`, "Pitchverse") to basketball. **The architecture, the evidence discipline and the design language are the same on purpose. Several of the measured conclusions are the opposite, also on purpose** — see *Where basketball diverges* below, and do not port a number across sports.
+It is a deliberate port of the sibling soccer project (`../soccer_predictor`, "Pitchverse") to basketball. **The architecture and the evidence discipline are the same on purpose; the visual design language is now CourtGeek's own (see *Frontend*). Several of the measured conclusions are the opposite, also on purpose** — see *Where basketball diverges* below, and do not port a number across sports.
 
 It does **four things**, and nothing else:
 
@@ -553,9 +553,9 @@ would compare our 200th state to ESPN's 240th play and look perfectly fine.
 
 Next.js 15 App Router, 6 pages, 5 API routes. **The frontend never computes a probability** — it reads published JSON. A component that recomputes something is a second model nobody benchmarked.
 
-Design language is **Bugatti, Arena variant** (owner-directed re-theme 2026-08-25): warm hardwood dark instead of neutral black — canvas `#0c0705`, surfaces `#17100a`/`#211711`, warm hairlines `#362718`, warm-white uppercase letterspaced display, monospace for nav/buttons/tables, and `--accent-brand` basketball orange `#e2682a` on CHROME ONLY (wordmark, active nav, tab underline, focus ring — never on data). **No gradients, no shadows, no glassmorphism on components.** Colour on content carries meaning only. **Static backgrounds only (owner instruction 2026-10-12).** The animated court, ember glows, floor decoration, preference script and Court dial are removed. Do not reintroduce decorative background loops, particles, canvas/SVG scenes or animated gradients. Preserve useful chart/bracket interactions, focus/hover feedback and loading indicators. See docs/DESIGN.md §6/§6a.
+Design language is **CourtGeek teal** (owner-approved 2026-11-06, superseding the walnut Bugatti/Arena theme). Deep teal canvas `#0b1d1d` under a restrained static gradient, opaque teal cards `#12302f`, soft mint featured surfaces (`.surface-light`), mint/aqua chrome (`--accent-brand` `#7de3db`), and a radius hierarchy of 26px panels, 22px cards, 14px/12px inner elements and pill controls. Soft shadows and card gradients are allowed through the tokens; translucency is selective (the shell chrome), and backdrop blur is limited to the sticky mobile top bar. Brand colour is CHROME ONLY (wordmark, active nav, selected controls, focus ring) and never colours data. Colour on content carries meaning only. Sans for headings, prose, nav, controls and link or disclosure labels; monospace for numbers, timestamps, identifiers, code and compact data tags. **Static backgrounds only (owner instruction 2026-10-12, still in force).** Do not reintroduce decorative background loops, particles, canvas/SVG scenes or animated gradients. Preserve useful chart/bracket interactions, focus/hover feedback and loading indicators. See docs/DESIGN.md §2, §3 and §6a.
 
-**Dark-only.** `<html class="dark">` is hardcoded, `:root` is the single source of truth, `.dark` is intentionally empty.
+**Dark-only.** `<html class="dark">` is hardcoded, `:root` is the single source of truth, `.dark` is intentionally empty. `.surface-light` is a scoped token override for individual surfaces, not a light theme.
 
 ### Conventions
 

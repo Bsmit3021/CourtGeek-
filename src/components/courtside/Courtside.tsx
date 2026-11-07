@@ -11,9 +11,9 @@ import { easternDay, validateForecasts, predictionRange } from '@/lib/courtside'
 import { pct } from '@/lib/format'
 import { standingFor } from '@/lib/standings'
 
-const chip = 'min-h-11 rounded-sm border px-3 py-2 text-xs font-numeric transition-colors'
+const chip = 'inline-flex min-h-11 items-center justify-center rounded-full border px-4 py-2 text-xs transition-colors'
 const quiet = 'border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]'
-const active = 'border-[var(--accent-brand)] bg-[var(--muted-bg)] text-[var(--text-primary)]'
+const active = 'is-selected'
 const dateLabel = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 const tipLabel = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })
 
@@ -139,7 +139,7 @@ export function Courtside({ initial, directory = [], compact = false }: {
       {!data ? <div className="card p-5"><p>No forecast published yet.</p><p className="mt-2 text-sm text-[var(--text-secondary)]">Refresh to try again when the next forecast is available.</p></div> : <>
         <div className="mb-4 flex flex-wrap items-end gap-3">
           <label className="w-full min-w-0 text-xs text-[var(--text-secondary)] sm:w-auto sm:min-w-[180px] sm:flex-1">Team
-            <select aria-label="Filter by team" value={team} onChange={e => navigate({ team: e.target.value, day: '', game: '' })} className="mt-1 block min-h-11 w-full rounded-sm border border-[var(--border-color)] bg-[var(--input-bg)] px-3 text-sm">
+            <select aria-label="Filter by team" value={team} onChange={e => navigate({ team: e.target.value, day: '', game: '' })} className="mt-1 block min-h-11 w-full rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-3 text-sm">
               <option value="">All teams</option>{teams.map(t => <option key={t.team_id} value={t.abbreviation}>{t.name}</option>)}
             </select>
           </label>
@@ -153,7 +153,7 @@ export function Courtside({ initial, directory = [], compact = false }: {
           {dates.slice(0, compact ? 7 : 21).map(d => <button key={d} aria-pressed={selectedDay === d} onClick={() => navigate({ day: d, game: '' })} className={`${chip} shrink-0 ${selectedDay === d ? active : quiet}`}>{dateLabel(d)}</button>)}
           {!compact && dates.length > 21 ? <label className="sr-only" htmlFor="later-date">All slate dates</label> : null}
         </div>
-        {!compact && dates.length > 21 ? <select id="later-date" aria-label="All slate dates" value={dates.includes(selectedDay) ? selectedDay : ''} onChange={e => navigate({ day: e.target.value, game: '' })} className="mb-4 min-h-11 max-w-full border border-[var(--border-color)] bg-[var(--input-bg)] px-3 text-sm"><option value="">Choose a slate</option>{dates.map(d => <option key={d} value={d}>{dateLabel(d)}</option>)}</select> : null}
+        {!compact && dates.length > 21 ? <select id="later-date" aria-label="All slate dates" value={dates.includes(selectedDay) ? selectedDay : ''} onChange={e => navigate({ day: e.target.value, game: '' })} className="mb-4 min-h-11 max-w-full rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-4 text-sm"><option value="">Choose a slate</option>{dates.map(d => <option key={d} value={d}>{dateLabel(d)}</option>)}</select> : null}
         {sharedMissing ? <p role="status" className="mb-3 text-sm text-[var(--accent-warn)]">That shared game is no longer in the upcoming forecast. Browse another matchup below.</p> : null}
         {!game ? <div className="card p-6"><p>{mode === 'following' && !following.length ? 'Your courtside starts with a team.' : 'No upcoming games match these filters.'}</p><p className="mt-2 text-sm text-[var(--text-secondary)]">{mode === 'following' && !following.length ? 'Open Your teams above to follow any franchise.' : 'Try another team, slate date, or All games.'}</p><button className={`${chip} ${quiet} mt-4`} onClick={() => navigate({ mode: 'all', team: '', day: '', game: '' })}>Reset filters</button></div> :
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(250px,1fr)]">

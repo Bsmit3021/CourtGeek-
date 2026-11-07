@@ -9,7 +9,7 @@ import { easternDay } from '@/lib/courtside'
 import { dayLabel } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-const control = 'min-h-[44px] rounded-sm border border-[var(--border-color)] bg-[var(--card-bg)] px-3 font-numeric text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)] disabled:cursor-not-allowed disabled:opacity-40'
+const control = 'min-h-[44px] rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-4 text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)] disabled:cursor-not-allowed disabled:opacity-40'
 
 export function validSlateDay(value: string | null): value is string {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
@@ -108,8 +108,8 @@ export function DailySlate({ games, initialDay }: { games: GameForecast[]; initi
             const date = new Date(`${day}T12:00:00Z`)
             return <button key={day} type="button" aria-pressed={day === selection.day}
               aria-label={`${dayLabel(day)}, ${count} published ${count === 1 ? 'game' : 'games'}`}
-              onClick={() => select(day)} className={cn('min-h-[76px] rounded-sm border px-1 py-2 font-numeric transition-colors',
-                day === selection.day ? 'border-[var(--accent-brand)] bg-[var(--card-hover)] text-[var(--text-primary)]'
+              onClick={() => select(day)} className={cn('min-h-[76px] rounded-md border px-1 py-2 font-numeric transition-colors',
+                day === selection.day ? 'is-selected'
                   : 'border-transparent text-[var(--text-secondary)] hover:border-[var(--border-hover)]')}>
               <span className="block text-[10px]">{date.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })}</span>
               <span className="numeric my-1 block text-lg">{date.getUTCDate()}</span>

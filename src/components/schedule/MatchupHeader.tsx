@@ -17,7 +17,7 @@ export function MatchupHeader({ game, generatedAt, trainedThrough, records }: {
 }) {
   const day = easternDay(game.date_utc)
   return <header className="mb-6">
-    <BackLink href={`/games?date=${day}`} label="Daily slate" className="inline-flex min-h-[44px] items-center gap-2 font-numeric text-xs text-[var(--accent-info)] hover:underline" />
+    <BackLink href={`/games?date=${day}`} label="Daily slate" className="inline-flex min-h-[44px] items-center gap-2 text-xs text-[var(--accent-info)] hover:underline" />
     <div className="card mt-2 p-4 sm:p-6">
       <p className="eyebrow">Matchup preview · {dayLabel(day)} · {gameTime(game.date_utc)}</p>
       <h1 className="mt-3 text-lg leading-relaxed sm:text-2xl">{game.away.name} <span className="text-[var(--text-tertiary)]">at</span> {game.home.name}</h1>
@@ -34,7 +34,7 @@ export function MatchupHeader({ game, generatedAt, trainedThrough, records }: {
       </div>
       <p className="mt-4 text-xs text-[var(--text-secondary)]">{game.venue ?? 'Venue unavailable'}</p>
       <details className="mt-4 border-t border-[var(--border-color)]">
-        <summary className="min-h-[44px] cursor-pointer py-3 font-numeric text-xs text-[var(--accent-info)]">Win chances &amp; forecast timing</summary>
+        <summary className="min-h-[44px] cursor-pointer py-3 text-xs text-[var(--accent-info)]">Win chances &amp; forecast timing</summary>
       <div className="pt-2">
         <p className="eyebrow mb-3">Published win probability</p>
         <ProbabilityBar homeLabel={game.home.abbreviation} awayLabel={game.away.abbreviation} pHome={game.p_home} />

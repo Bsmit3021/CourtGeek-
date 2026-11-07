@@ -1,25 +1,22 @@
-# DESIGN.md — Hardwood
+# DESIGN.md — CourtGeek
 
 A reusable design reference for this codebase: the tokens, the type, the
 spacing, the components, and **the reasoning behind them**. Written in the
 [getdesign.md](https://getdesign.md/) format so an agent picking up a new
 page produces something that belongs here rather than a generic layout.
 
-The visual language is **Bugatti, Arena variant** — structure ported from
-the sibling Pitchverse (football) and RaceIQ (Formula 1) projects, material
-this sport's own. On 2026-08-25 the owner directed the canvas away from
-neutral black: the ground is a warm hardwood dark — walnut canvas, plank
-seams, a visible court — an arena at night, not a void. Hairline
-structure, monospace numerics, and colour ON DATA that only ever carries
-meaning are unchanged.
+The visual language is **CourtGeek teal**, approved by the owner on 2026-11-06.
+It supersedes the walnut Bugatti/Arena theme: deep teal atmosphere, mint and
+aqua chrome, soft mint featured surfaces, large radii and pill controls.
+Monospace numerics and colour ON DATA that only ever carries meaning are
+unchanged. Dated QA notes in `docs/` describe the theme of their own date.
 
 ---
 
 ## 1. The one-sentence brief
 
-> A precision instrument on an arena floor: walnut-dark, quiet,
-> hairline-ruled, where every number is monospaced and every colour on
-> data means something.
+> A precision instrument in deep teal: calm, layered and rounded, where every
+> number is monospaced and every colour on data means something.
 
 If a change makes the page louder without making a number clearer, it is
 wrong.
@@ -32,49 +29,83 @@ wrong.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--background` | `#0c0705` | the page — deep walnut, not neutral black |
-| `--card-bg` | `#17100a` | every card and table surface |
-| `--card-hover` | `#211711` | row and card hover |
-| `--muted-bg` | `#2c2015` | bar tracks, inert fills |
-| `--border-color` | `#362718` | **the warm hairline — this carries all structure** |
-| `--border-hover` | `#4d3a25` | hover only |
+| `--background` | `#0b1d1d` | the page base and solid fallback |
+| `--background-atmosphere` | teal radial and linear gradients | the static page atmosphere, on one fixed layer |
+| `--card-bg` | `#12302f` | opaque card colour; chart rings and solid controls use it |
+| `--card-surface` | `#153836` → `#102c2b` | the `.card` fill |
+| `--card-hover` | `#183e3c` | row and nav hover |
+| `--input-bg` | `#0f2a29` | inputs and pill controls |
+| `--muted-bg` | `#1e4744` | bar tracks, inert fills |
+| `--nav-bg` | `rgba(11, 29, 29, 0.62)` | translucent shell chrome |
+| `--sheet-bg` | `#102c2b` | the opaque mobile More sheet |
+| `--border-color` | `rgba(255, 255, 255, 0.12)` | hairlines and dividers |
+| `--border-hover` | `rgba(125, 227, 219, 0.45)` | hover only |
+| `--skeleton-highlight` | `rgba(125, 227, 219, 0.14)` | the loading shimmer sweep |
+| `--shadow-sm/md/lg` | soft teal-black | elevation for cards and floating chrome |
 
-**Depth comes from hairlines, never from shadow.** `--shadow-*` are all
-`none` and that is deliberate. No gradients, no glassmorphism, no glow.
+**Depth is restrained.** Gradients stay low-contrast and are defined as tokens.
+Shadows are soft, with no glow or neon. Card surfaces stay opaque so that
+dropdowns and dense tables keep predictable contrast. Translucency belongs to
+the shell chrome, and backdrop blur only to the sticky mobile top bar, where
+content actually scrolls beneath it. Do not add blur to cards.
+
+### Shape
+
+| Token | Value | Used for |
+|---|---|---|
+| `--radius-panel` | `26px` | large panels and the More sheet (Tailwind `rounded-lg`) |
+| `--radius-card` | `22px` | `.card` |
+| `--radius-inner` | `14px` | a card inside a card, date tiles (`rounded-md`) |
+| `--radius-small` | `12px` | small elements, logo plates, tooltips (`rounded`, `rounded-sm`) |
+| `--radius-pill` | `999px` | buttons, filters, inputs, nav items, status pills (`rounded-full`) |
 
 ### Ink
 
 | Token | Value | Used for |
 |---|---|---|
-| `--text-primary` | `#fdf6ee` | headings, the number that matters |
-| `--text-secondary` | `#d9cec2` | body copy |
-| `--text-tertiary` | `#a2937f` | captions, labels, absent values |
+| `--text-primary` | `#f7faf9` | headings, the number that matters |
+| `--text-secondary` | `#d3e0dd` | body copy |
+| `--text-tertiary` | `#a8bcb8` | captions, labels, absent values |
+
+### Light surfaces and selected controls
+
+`.surface-light` (and `.team-schedule`) is a **scoped token override**, not a
+second theme. It re-points every surface, ink, control and accent token at once,
+so anything placed on it stays legible without knowing it is on a light card:
+mint surface `#e6f1ee`/`#d9e9e4`, ink `#112322`/`#2c4441`/`#46605c`, and darker
+accent steps. Today's game cards, the team schedule and the mobile bottom bar
+use it. Reserve it for featured surfaces.
+
+`.is-selected` is the selected state: `--selected-bg` fill with `--selected-text`
+ink (mint with dark text on dark surfaces, deep teal with light text on light
+surfaces). It re-scopes nested ink so muted text inside stays readable.
 
 ### Accents — four signals, one brand hue, and nothing else
 
-`--accent-brand` (`#e2682a`, the favicon's basketball orange) is **chrome
-only**: the wordmark, the active-nav rail, the mobile tab underline, the
-focus ring. It never colours a probability, a result, or a chart series —
-the four semantic signals below own the data.
+`--accent-brand` (`#7de3db`) is **chrome only**: the wordmark, active nav,
+selected controls and the focus ring. It never colours a probability, a result,
+or a chart series — the four semantic signals below own the data.
+`--accent-brand-soft` (`#53c7be`) and `--accent-brand-deep` (`#1f8f88`) are
+further brand steps under the same rule.
 
 | Token | Value | Means |
 |---|---|---|
-| `--accent-primary` | `#5fa657` | positive, favoured, model edge, playoff berth |
-| `--accent-warn` | `#d4a017` | uncertainty, play-in band, champion, backtest label |
-| `--accent-loss` | `#c1443c` | negative, eliminated, a miss |
-| `--accent-info` | `#c3d9f3` | links and informational text **only** |
+| `--accent-primary` | `#6fd08c` | positive, favoured, model edge, playoff berth |
+| `--accent-warn` | `#e6b84f` | uncertainty, play-in band, champion, backtest label |
+| `--accent-loss` | `#ef8a80` | negative, eliminated, a miss |
+| `--accent-info` | `#a9dcf5` | links and informational text **only** |
 
-For small negative text use the existing `--accent-loss-soft` (`#d4655e`).
-The darker loss token remains the fill/large-number signal: on a walnut card,
-its contrast is below the 4.5:1 requirement for small text. Inline links in
-prose and section headings keep a visible underline, including footers.
+All four, and the live text `#f19088`, clear 4.5:1 on the opaque card colour
+`#12302f` and on the hover step `#183e3c`. `.surface-light` carries its own
+darker steps. Inline links in prose and section headings keep a visible
+underline, including footers.
 
 The root declares `color-scheme: dark` so native date/select controls inherit
 the same theme on every page under either system preference. Wide evidence
 tables use labeled focusable scroll regions for keyboard readers on phones.
 
 **Colour carries meaning only, never decoration.** A hue that is not one of
-these four is not saying anything, and should be a shade of grey. If a new
+these four is not saying anything, and should be a neutral teal-grey. If a new
 state needs a colour, first ask whether it is really one of these four.
 
 ### Chart colour is VALIDATED, not chosen
@@ -86,18 +117,19 @@ from a link or a caption:
 |---|---|---|
 | `--viz-model` | `#5fa657` | categorical 1 — this model |
 | `--viz-market` | `#3987e5` | categorical 2 — the closing line |
-| `--viz-reference` | `#4d4d4d` | de-emphasis: baselines, the ideal diagonal |
-| `--viz-seq-1..5` | `#2c1a0e` → `#e2882f` | sequential, one hue, light→dark |
+| `--viz-reference` | `#6f8c88` | de-emphasis: baselines, the ideal diagonal |
+| `--viz-grid` / `--viz-axis` | `#204543` / `#33605c` | recessive gridlines and axes |
+| `--viz-seq-1..5` | `#123f3d` → `#7de3db` | sequential, one hue; reserved, no component reads it today |
 | `--viz-cat-1..3` | `#5fa657`, `#3987e5`, `#c25ba6` | categorical, for team identity |
-| `--viz-cat-field` | `#57575a` | the aggregated tail, deliberately recessive |
+| `--viz-cat-field` | `#6b8783` | the aggregated tail, deliberately recessive |
 
-These passed all six checks of the dataviz validator against the then
-`#0d0d0d` chart surface. The Arena re-theme moved that surface to
-`#17100a` — a warmer hue at near-identical lightness, so the contrast and
-lightness-band conclusions carry; re-run the validator before changing any
-series hex. **The first attempt used `--accent-info` for the market
-series and failed two of them** — L 0.877 is far outside the 0.48–0.67 band
-and chroma 0.043 reads as grey.
+The series hexes are unchanged by the teal theme. On 2026-11-06 the dataviz
+validator was re-run against the card colour `#12302f`, and both the model/market
+pair and the three-team set passed every check. Re-run it before changing any
+series hex. **The first attempt used `--accent-info` for the market series and
+failed two checks** — L 0.877 is far outside the 0.48–0.67 band and chroma 0.043
+reads as grey. Data text colours are not chart marks: `--viz-model` stays
+`#5fa657` while `--accent-primary` is a lighter step for small text.
 
 Tritan separation for the green/blue pair is ΔE 5.7, which is only legal
 **with secondary encoding**, so both series are always direct-labelled as
@@ -118,8 +150,8 @@ Every four-hue set attempted failed:
 So a fourth contender is never given a fourth hue. It folds into an explicit
 "field" line — and because conference-title probabilities sum to one, three
 named contenders plus the field is the entire distribution rather than a
-truncation. Tritan separation for the trio is 4.6, below the floor, so a team
-is ALWAYS direct-labelled at its line's right edge, with the labels nudged
+truncation. Tritan separation for the trio is below the floor (the 2026-11-06
+run reported 5.7; earlier runs 4.6), so a team is ALWAYS direct-labelled at its line's right edge, with the labels nudged
 apart so two never land on one row.
 
 Rules that do not bend:
@@ -139,17 +171,20 @@ Two families, and the split is functional:
 
 | Family | Variable | Used for |
 |---|---|---|
-| Native sans stack | `--font-sans` / `--font-display` | headings and prose |
-| Native monospace stack | `--font-mono-numeric` | **every number**, nav, buttons, captions, table headers |
+| Native sans stack | `--font-sans` / `--font-display` | headings, prose, nav, buttons, controls, link and disclosure labels, table headers |
+| Native monospace stack | `--font-mono-numeric` | **every number**, timestamps, identifiers, code, compact data tags |
 
-- `h1`–`h3`: uppercase, `letter-spacing: 0.08em`, weight 600, `--text-primary`.
-  **Positive tracking** — it is what makes the restraint elsewhere read as
-  deliberate rather than unfinished.
-- `.eyebrow`: monospace, uppercase, `0.14em`, 11px, `--text-tertiary`. The
-  label above every stat.
+- `h1`–`h3`: sentence case as written, `letter-spacing: -0.01em`, weight 600,
+  `--text-primary`. Contrast and size carry the hierarchy.
+- `.eyebrow`: sans, uppercase, `0.08em`, 11px, `--text-tertiary`. The label above
+  every stat.
+- `th`: sans, uppercase, `0.06em`, 11px. A `.numeric` column header stays
+  monospace.
 - `.numeric`: monospace with `font-variant-numeric: tabular-nums`. **Every
   number in a table gets it** — a win column that jitters as digits change
   reads as a broken table, not a live one.
+- Words stay sans. Use `font-numeric` for values and compact data tags, not for
+  link, button or `<summary>` labels.
 
 ---
 
@@ -175,9 +210,9 @@ Two families, and the split is functional:
 | `CalibrationChart` | Dot area = sample size. Ships a `<details>` table view. |
 | `PlayoffBracket` | Geometry is computed in `bracketLayout.ts` and asserted by tests. Never nested flexbox. Pans; never scaled down. |
 
-Team-mark plates use warm cream (`--logo-plate: #fdf6ee`), aligned with Hardwood's
-primary ink, rather than pure white. This keeps dark marks readable without
-introducing a light theme or changing the semantic data colours.
+Team-mark plates use a soft mint white (`--logo-plate: #eef6f3`), with
+`--logo-plate-ink` for the placeholder, rather than pure white. This keeps dark
+marks readable without changing the semantic data colours.
 
 ---
 
@@ -190,7 +225,7 @@ ease-out curve, two springs) and the full inventory is:
 - **Route transition** (`<PageTransition>`, mounted once in the shell):
   enter-only CSS fade-and-rise, 150ms, with a reduced-motion media query. No exit animation — an exit blocks the
   navigation the reader just asked for.
-- **The mobile tab underline** slides between tabs via a shared
+- **The mobile active-tab pill** slides between tabs via a shared
   framer-motion `layoutId`.
 - **Probability bars glide** (`.prob-fill` / `.prob-segment`, 800ms) when a
   value changes — the predictor's Swap, a refreshed number.
@@ -216,10 +251,11 @@ the reader did (navigated, swapped, loaded) — it never happens by itself.
 
 ## 6a. Static sports backgrounds
 
-**Owner instruction, 2026-10-12: remove animated backgrounds entirely.**
-The global shell now paints the same solid walnut background as the body.
-Cream logo plates, the cream team schedule, warm-white text and the existing
-sports palette remain. Every page uses this shell under either system color
+**Owner instruction, 2026-10-12: remove animated backgrounds entirely. It still
+applies under the teal theme.** The page atmosphere (`--background-atmosphere`)
+is a static gradient painted once on a fixed `body::before` layer. It has no
+keyframes, listeners or animation frames, it never repaints on scroll, and it
+cannot add overflow. Every page uses this shell under either system color
 preference; the app still has one deliberate dark theme.
 
 The former chalk court canvas, perpetual game simulation, drifting ember
@@ -258,17 +294,13 @@ These are not editorial preferences — they change what components render:
 
 - **A global search or command palette.** Every destination is one tap from
   the chrome; a shortcut chip advertises a bigger product than this is.
-- **Gradients, shadows, glass, glow — on COMPONENTS.** Buttons, cards,
-  text and charts stay flat; colour on them carries meaning only. The
-  standing exceptions live at the page's edges, not in its content: the
-  loading shimmer, and the ambient layer — the hardwood wash (§6) and the
-  chalk court (§6a) — which is capped at chalk-dust alphas and can never
-  sit over content. **One layer, defined once, consumed once** — the same
-  clause the Pitchverse and Gridiron siblings carry for their pitch and
-  chalkboard layers. Its existence licenses nothing else to pick up a
-  gradient. Do not add another.
+- **Animated or decorative backgrounds, glow, neon, or per-component blur.**
+  Gradients, shadows and translucency are allowed only as the restrained tokens
+  in §2. Charts stay flat, and a gradient never stands in for meaning. The
+  loading shimmer remains the one moving gradient in the product.
 - **A light theme.** `<html class="dark">` is hardcoded, `:root` is the only
-  source of truth, `.dark` is intentionally empty.
+  source of truth, `.dark` is intentionally empty. `.surface-light` is a scoped
+  surface, not a theme toggle.
 - **Tailwind palette colours.** `text-gray-400` bypasses the token layer.
   Always `text-[var(--text-tertiary)]`.
 - **A second place a probability is computed.** The frontend renders

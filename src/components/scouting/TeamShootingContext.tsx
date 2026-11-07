@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useId, useState } from 'react'
 import { seasonLabel, shootingMetrics, shootingSelection, type ShootingContext, type ShootingRate, type ShootingSample, type ShootingTeam } from '@/lib/shootingContext'
 
-const control = 'min-h-[44px] w-full min-w-0 rounded-sm border border-[var(--border-color)] bg-[var(--card-bg)] px-3 font-numeric text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)]'
+const control = 'min-h-[44px] w-full min-w-0 rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-4 text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)]'
 const date = (value: string) => new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' })
 
 function QuerySync({ restore }: { restore: () => void }) {
@@ -63,7 +63,7 @@ export function TeamShootingContext({ data }: { data: ShootingContext }) {
       {!prior && data.scopes[1]?.available ? <button type="button" className={`${control} mt-3 sm:w-auto`} onClick={() => choose({ ...selection, season: data.scopes[1].season })}>View prior-season reference</button> : null}
     </div> : <div className="grid md:grid-cols-2">{scope.teams.map(team => <TeamSample key={team.id} team={team} sample={team.samples[selection.window]} />)}</div>}
     <details className="border-t border-[var(--border-color)] p-4 sm:p-5">
-      <summary className="min-h-[32px] cursor-pointer font-numeric text-xs text-[var(--accent-info)]">How to read these numbers</summary>
+      <summary className="min-h-[32px] cursor-pointer text-xs text-[var(--accent-info)]">How to read these numbers</summary>
       <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">{shootingMetrics.map(metric => <li key={metric.key}><strong>{metric.label}:</strong> {metric.formula}{metric.key !== 'freeThrows' ? ', shown as a percentage.' : '.'}</li>)}</ul>
       <p className="mt-3 text-[11px] leading-relaxed text-[var(--text-secondary)]">Counts are summed before division. Each rate uses only games with valid required columns; coverage and field-goal attempts appear under the value. A dash means no valid denominator. Effective FG credits the extra point from a three; it is not shot quality. FT attempts per 100 field-goal attempts is not free-throw accuracy.</p>
     </details>
@@ -89,7 +89,7 @@ function TeamSample({ team, sample }: { team: ShootingTeam; sample: ShootingSamp
         </tr>)}</tbody>
       </table>
       <details className="mt-4">
-        <summary className="min-h-[32px] cursor-pointer font-numeric text-xs text-[var(--accent-info)]">Included games ({results.length})</summary>
+        <summary className="min-h-[32px] cursor-pointer text-xs text-[var(--accent-info)]">Included games ({results.length})</summary>
         <ol className="mt-2 divide-y divide-[var(--border-color)]">{results.map(result => <li key={result.id}>
           <Link href={`/games/${result.id}`} prefetch={false} className="block min-h-[44px] py-2 text-xs text-[var(--accent-info)] underline underline-offset-4">
             {date(result.date)} ET · {result.home ? 'vs' : 'at'} {result.opponent} · {result.scored}–{result.allowed}

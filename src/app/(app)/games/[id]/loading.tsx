@@ -8,7 +8,7 @@
 export default function GameLoading() {
   return (
     <div aria-busy="true" aria-label="Loading game">
-      <p role="status" className="mb-3 font-numeric text-xs text-[var(--text-secondary)]">Loading matchup…</p>
+      <p role="status" className="mb-3 text-xs text-[var(--text-secondary)]">Loading matchup…</p>
       <div className="skeleton-shimmer h-3 w-40 rounded-sm" />
       <div className="card mt-4 p-5">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">

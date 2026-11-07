@@ -2,95 +2,89 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Owner-requested cream schedule surface, within the existing walnut shell.
-   Scope every foreground/control token so the light card remains accessible. */
-.team-schedule {
-  color-scheme: light;
-  --card-bg: #fdf6ee;
-  --card-hover: #f1e5d6;
-  --input-bg: #fffaf4;
-  --muted-bg: #eee0ce;
-  --text-primary: #24170e;
-  --text-secondary: #4c3929;
-  --text-tertiary: #65503d;
-  --border-color: #cfbda6;
-  --border-hover: #8a6847;
-  --accent-brand: #a74416;
-}
-.team-schedule select,
-.team-schedule button {
-  border-color: var(--border-hover);
-}
-
 /* ────────────────────────────────────────────────────────────
-   Design tokens — Bugatti, ARENA variant. Dark only.
+   Design tokens — CourtGeek teal. Dark only.
 
-   Structure ported from the sibling Pitchverse (soccer) and RaceIQ (F1)
-   projects; the MATERIAL is this sport's own. On 2026-08-25 the owner
-   directed the canvas away from neutral black: the ground is now a warm
-   hardwood dark — deep walnut canvas, wood-toned surfaces, warm hairlines,
-   plank seams and a visible court under everything — an arena at night,
-   not a void. The discipline is unchanged: hairline structure, monospace
-   numerics, no shadows, and colour ON DATA still carries meaning only.
-   `--accent-brand` (basketball orange, the favicon's own hue) is chrome
-   and brand ONLY — wordmark, active nav, focus — never a data signal.
+   Deep teal atmosphere, aqua and mint chrome, soft mint featured surfaces,
+   large radii and pill controls. `--accent-brand` is chrome ONLY: wordmark,
+   active nav, selected controls, focus. It never colours a probability, a
+   result or a chart series; the four semantic accents below own the data.
 
    Dark-only by design. `<html class="dark">` is hardcoded and there is no
    theme provider; :root is the single source of truth and `.dark` below is
-   intentionally empty so the hardcoded class stays harmless.
+   intentionally empty so the hardcoded class stays harmless. A mint surface
+   is a token scope (`.surface-light`), not a second theme.
    ──────────────────────────────────────────────────────────── */
 :root {
   color-scheme: dark;
-  --background: #0c0705;
-  --background-secondary: #17100a;
-  --background-tertiary: #211711;
-  --card-bg: #17100a;
-  --card-hover: #211711;
-  --input-bg: #211711;
-  --muted-bg: #2c2015;
-  --nav-bg: #0c0705;
-  --nav-border: #362718;
+  --background: #0b1d1d;
+  --background-secondary: #10302f;
+  --background-tertiary: #183e3c;
+  /* Static page atmosphere. Painted once, on a fixed layer behind the shell. */
+  --background-atmosphere:
+    radial-gradient(110% 65% at 88% -8%, rgba(83, 199, 190, 0.16) 0%, rgba(83, 199, 190, 0.08) 32%, rgba(83, 199, 190, 0.025) 56%, transparent 78%),
+    radial-gradient(85% 55% at -5% 18%, rgba(31, 143, 136, 0.12) 0%, rgba(31, 143, 136, 0.06) 34%, rgba(31, 143, 136, 0.018) 58%, transparent 80%),
+    linear-gradient(180deg, #10302f 0%, #0b1d1d 52%, #081717 100%);
 
-  --text-primary: #fdf6ee;
-  --text-secondary: #d9cec2;
-  --text-tertiary: #a2937f;
+  /* --card-bg stays opaque: charts punch rings with it and menus sit on it. */
+  --card-bg: #12302f;
+  --card-surface: linear-gradient(160deg, #153836 0%, #102c2b 100%);
+  --card-hover: #183e3c;
+  --input-bg: #0f2a29;
+  --muted-bg: #1e4744;
+  /* Translucent over the fixed atmosphere, so the chrome has no seam. */
+  --nav-bg: rgba(11, 29, 29, 0.62);
+  --nav-border: rgba(255, 255, 255, 0.1);
+  --sheet-bg: #102c2b;
+  --skeleton-highlight: rgba(125, 227, 219, 0.14);
 
-  /* Brand, not signal: the basketball orange the favicon and PWA manifest
-     already carry. Chrome only — wordmark, active nav, tab underline,
-     focus ring. It must never colour a probability, a result or a chart
-     series; the four semantic accents below own the data. */
-  --accent-brand: #e2682a;
-  --accent-brand-soft: #f08a4f;
+  --text-primary: #f7faf9;
+  --text-secondary: #d3e0dd;
+  --text-tertiary: #a8bcb8;
+
+  /* Brand, not signal. See the header comment. */
+  --accent-brand: #7de3db;
+  --accent-brand-soft: #53c7be;
+  --accent-brand-deep: #1f8f88;
+  --selected-bg: #7de3db;
+  --selected-text: #0b1d1d;
+
+  /* Shape: card > panel-inner > control, one hierarchy everywhere. */
+  --radius-panel: 26px;
+  --radius-card: 22px;
+  --radius-inner: 14px;
+  --radius-small: 12px;
+  --radius-pill: 999px;
 
   /* Four signals, muted. Anything that is not one of these is not carrying
      meaning and should be a hairline or a shade of grey instead. */
-  --accent-primary: #5fa657;      /* positive / favoured / model edge */
-  --accent-primary-soft: #7cbb74;
-  --accent-warn: #d4a017;         /* uncertainty / play-in / caution */
-  --accent-warn-soft: #e0b545;
-  --accent-loss: #c1443c;         /* negative / eliminated / live */
-  --accent-loss-soft: #d4655e;
-  --accent-info: #c3d9f3;         /* links, market, informational */
-  --accent-info-soft: #d6e5f7;
+  --accent-primary: #6fd08c;      /* positive / favoured / model edge */
+  --accent-primary-soft: #93dea9;
+  --accent-warn: #e6b84f;         /* uncertainty / play-in / caution */
+  --accent-warn-soft: #efcb78;
+  --accent-loss: #ef8a80;         /* negative / eliminated / live */
+  --accent-loss-soft: #f4a79f;
+  --accent-info: #a9dcf5;         /* links, market, informational */
+  --accent-info-soft: #c6e8f8;
   --accent-market: var(--accent-info);
 
-  --border-color: #362718;
-  --border-hover: #4d3a25;
-  --shadow-sm: none;
-  --shadow-md: none;
-  --shadow-lg: none;
+  --border-color: rgba(255, 255, 255, 0.12);
+  --border-hover: rgba(125, 227, 219, 0.45);
+  --shadow-sm: 0 2px 8px rgba(3, 14, 14, 0.22);
+  --shadow-md: 0 10px 28px rgba(3, 14, 14, 0.3);
+  --shadow-lg: 0 18px 44px rgba(3, 14, 14, 0.42);
 
   --success: var(--accent-primary);
   --warning: var(--accent-warn);
   --danger: var(--accent-loss);
-  --live-bg: rgba(193, 68, 60, 0.12);
-  --live-border: rgba(193, 68, 60, 0.35);
-  --live-text: #d4655e;
+  --live-bg: rgba(239, 138, 128, 0.14);
+  --live-border: rgba(239, 138, 128, 0.42);
+  --live-text: #f19088;
 
-  --accent-on-primary: #000000;
-  --overlay-bg: rgba(12, 7, 5, 0.78);
+  --accent-on-primary: #071514;
+  --overlay-bg: rgba(5, 18, 18, 0.72);
 
-  --radius: 0.75rem;
+  --radius: var(--radius-panel);
 
   --shell-sidebar-w: 220px;
   --shell-topbar-h: 56px;
@@ -100,7 +94,7 @@
      Chart tokens.
 
      VALIDATED, not chosen. `scripts/validate_palette.js` from the dataviz
-     skill was run against the dark chart surface (#0d0d0d) and these two
+     skill was re-run against the teal chart surface (#12302f) and these two
      categorical slots pass all six checks:
 
        lightness band   both inside L 0.48-0.67
@@ -120,17 +114,17 @@
      ──────────────────────────────────────────────────────────── */
   --viz-model: #5fa657;      /* categorical slot 1 — this model */
   --viz-market: #3987e5;     /* categorical slot 2 — the closing line */
-  --viz-reference: #4d4d4d;  /* de-emphasis: baselines, the ideal diagonal */
-  --viz-grid: #241a12;       /* recessive gridlines, warm */
-  --viz-axis: #3b2c1d;
+  --viz-reference: #6f8c88;  /* de-emphasis: baselines, the ideal diagonal */
+  --viz-grid: #204543;       /* recessive gridlines */
+  --viz-axis: #33605c;
   --viz-surface: var(--card-bg);
   /* Sequential ramp, one hue, light->dark. For magnitude (seed likelihood,
      schedule density). Never a rainbow. */
-  --viz-seq-1: #2c1a0e;
-  --viz-seq-2: #5a3418;
-  --viz-seq-3: #8a4e20;
-  --viz-seq-4: #b96b28;
-  --viz-seq-5: #e2882f;
+  --viz-seq-1: #123f3d;
+  --viz-seq-2: #1a5f5b;
+  --viz-seq-3: #22807a;
+  --viz-seq-4: #39a69d;
+  --viz-seq-5: #7de3db;
 
   /* ────────────────────────────────────────────────────────────
      Categorical scale, for charts that carry team identity (the title
@@ -167,13 +161,14 @@
   --viz-cat-1: #5fa657;
   --viz-cat-2: #3987e5;
   --viz-cat-3: #c25ba6;
-  --viz-cat-field: #57575a;  /* the aggregated tail — deliberately recessive */
+  --viz-cat-field: #6b8783;  /* the aggregated tail — deliberately recessive */
 
   /* Team logos are authored for light backgrounds — several NBA marks go
      invisible on pure black. Every product of this class (ESPN, FotMob)
      seats them on a light tile for exactly this reason. */
-  --logo-plate: #fdf6ee;
-  --logo-plate-ring: rgba(19, 19, 22, 0.12);
+  --logo-plate: #eef6f3;
+  --logo-plate-ink: #112322;
+  --logo-plate-ring: rgba(17, 35, 34, 0.12);
 
 
 }
@@ -188,6 +183,56 @@
    */
 }
 
+/* A soft mint surface inside the dark shell. Every foreground and control
+   token is re-scoped together, so anything placed on it stays AA-legible
+   without knowing it is on a light card. */
+.surface-light,
+.team-schedule {
+  color-scheme: light;
+  color: var(--text-primary);
+  --background: #f2f8f6;
+  --card-bg: #e6f1ee;
+  --card-surface: linear-gradient(160deg, #eef6f3 0%, #d9e9e4 100%);
+  --card-hover: #d6e7e2;
+  --input-bg: #f2f8f6;
+  --muted-bg: #c6dbd5;
+  --text-primary: #112322;
+  --text-secondary: #2c4441;
+  --text-tertiary: #46605c;
+  --border-color: rgba(17, 35, 34, 0.16);
+  --border-hover: #2d6f6a;
+  --accent-brand: #0c6b65;
+  --accent-brand-soft: #0c6b65;
+  --selected-bg: #0f4a47;
+  --selected-text: #f7faf9;
+  --accent-primary: #1c6b3c;
+  --accent-primary-soft: #1c6b3c;
+  --accent-warn: #7a5600;
+  --accent-warn-soft: #7a5600;
+  --accent-loss: #a32f27;
+  --accent-loss-soft: #a32f27;
+  --accent-info: #0f5c86;
+  --accent-info-soft: #0f5c86;
+  --live-bg: rgba(163, 47, 39, 0.1);
+  --live-border: rgba(163, 47, 39, 0.4);
+  --live-text: #a32f27;
+}
+.team-schedule select,
+.team-schedule button {
+  border-color: var(--border-hover);
+}
+
+/* A selected control. Re-scopes the ink so muted text nested inside it stays
+   legible on the selected fill. */
+.is-selected {
+  background: var(--selected-bg);
+  border-color: var(--selected-bg);
+  color: var(--selected-text);
+  --text-primary: var(--selected-text);
+  --text-secondary: var(--selected-text);
+  --text-tertiary: var(--selected-text);
+}
+
 html { scroll-behavior: smooth; }
 
 body {
@@ -199,28 +244,35 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Display type is the loudest thing on the page: white, uppercase, widely
-   letterspaced. It is what makes the restraint elsewhere read as deliberate
-   rather than unfinished. Note the POSITIVE tracking. */
+/* A fixed layer rather than `background-attachment: fixed`: it never repaints
+   on scroll, and it cannot add overflow. Static by owner instruction. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--background-atmosphere);
+}
+
+/* Clean sentence-case display type; contrast, not decoration, makes the
+   hierarchy. */
 h1, h2, h3 {
   font-family: var(--font-display), var(--font-sans), sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: -0.01em;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 h4, h5, h6 {
   font-family: var(--font-display), var(--font-sans), sans-serif;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   color: var(--text-primary);
 }
 
-/* Nav, buttons, captions and every number run monospace — tabular figures
-   keep probability columns from shifting as digits change. */
+/* Numbers keep their tabular monospace below; labels and controls read sans. */
 nav, button, .caption, th, [role='tab'] {
-  font-family: var(--font-mono-numeric), ui-monospace, monospace;
-  letter-spacing: 0.04em;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Every number in a table is tabular. A win column that jitters as the
@@ -232,23 +284,27 @@ nav, button, .caption, th, [role='tab'] {
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: var(--radius-pill); }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
 
 *:focus-visible {
   outline: 2px solid var(--accent-brand);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 /* ────────────────────────────────────────────────────────────
    Surface primitives
    ──────────────────────────────────────────────────────────── */
 .card {
-  background: var(--card-bg);
+  background: var(--card-surface);
   border: 1px solid var(--border-color);
-  border-radius: 4px;
-  transition: border-color 0.18s;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.18s, background-color 0.18s;
+}
+.card .card {
+  border-radius: var(--radius-inner);
+  box-shadow: none;
 }
 /* Hover is an affordance, so only things that GO somewhere get one. A static
    stat card that brightens on hover promises a click it cannot honour —
@@ -260,9 +316,8 @@ a.card:hover,
 .hairline { border-color: var(--border-color); }
 
 .eyebrow {
-  font-family: var(--font-mono-numeric), ui-monospace, monospace;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   font-size: 0.6875rem;
   color: var(--text-tertiary);
 }
@@ -275,8 +330,8 @@ p a[href], h2 a[href] { text-decoration: underline; text-underline-offset: 3px; 
    a reader cannot read 63% off a bar. */
 .prob-track {
   background: var(--muted-bg);
-  height: 4px;
-  border-radius: 0;
+  height: 6px;
+  border-radius: var(--radius-pill);
   overflow: hidden;
 }
 .prob-fill {
@@ -312,7 +367,7 @@ p a[href], h2 a[href] { text-decoration: underline; text-underline-offset: 3px; 
   background: linear-gradient(
     90deg,
     transparent,
-    var(--border-hover),
+    var(--skeleton-highlight),
     transparent
   );
   animation: skeleton-sweep 1.4s ease-in-out infinite;
@@ -329,7 +384,7 @@ th {
   text-align: left;
   font-size: 0.6875rem;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   color: var(--text-tertiary);
   font-weight: 500;
   padding: 0.5rem 0.5rem;

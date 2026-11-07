@@ -33,13 +33,13 @@ export default function AppError({
             router.refresh()
             reset()
           })}
-          className="min-h-[44px] rounded-sm border border-[var(--border-color)] px-4 font-numeric text-[11px] uppercase tracking-[0.1em] text-[var(--text-primary)] transition-colors hover:border-[var(--border-hover)]"
+          className="min-h-[44px] rounded-full border border-[var(--border-color)] px-5 text-xs text-[var(--text-primary)] transition-colors hover:border-[var(--border-hover)]"
         >
           {pending ? 'Retrying…' : 'Try again'}
         </button>
         <Link
           href="/games"
-          className="inline-flex min-h-[44px] items-center rounded-sm px-4 py-2 font-numeric text-[11px] uppercase tracking-[0.1em] text-[var(--accent-info)] hover:underline"
+          className="inline-flex min-h-[44px] items-center rounded-full px-5 py-2 text-xs text-[var(--accent-info)] hover:underline"
         >
           Browse games
         </Link>

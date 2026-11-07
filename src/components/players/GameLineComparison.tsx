@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useId, useState } from 'react'
 import { comparisonLabel, comparisonPair, type ComparisonLine, type ComparisonPair } from '@/lib/gameLineComparison'
 
-const control = 'min-h-[44px] w-full min-w-0 rounded-sm border border-[var(--border-color)] bg-[var(--card-bg)] px-3 font-numeric text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)]'
+const control = 'min-h-[44px] w-full min-w-0 rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-4 text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)]'
 
 function ComparisonUrlSync({ restore }: { restore: () => void }) {
   const query = useSearchParams().toString()

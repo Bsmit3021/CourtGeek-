@@ -48,7 +48,7 @@ export function BackLink({
 
   const classes =
     className ??
-    'inline-flex min-h-[36px] items-center gap-1.5 font-numeric text-[11px] uppercase tracking-[0.1em] text-[var(--text-tertiary)] transition-colors hover:text-[var(--text-primary)]'
+    'inline-flex min-h-[36px] items-center gap-1.5 text-xs text-[var(--text-tertiary)] transition-colors hover:text-[var(--text-primary)]'
 
   const arrow = (
     <svg

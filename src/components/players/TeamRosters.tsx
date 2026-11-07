@@ -67,7 +67,7 @@ export function TeamRosters({ gameId, awayAbbreviation, homeAbbreviation, gameFi
           <div role="group" aria-label="Choose a team" className="mt-3 grid grid-cols-2 gap-2">
             {[{ side: 'Away', value: away }, { side: 'Home', value: home }].map(({ side, value }) => (
               <button key={value.espnId} type="button" aria-pressed={selected === value.abbreviation} onClick={() => open(value.abbreviation)}
-                className={`min-h-[44px] rounded-sm border px-3 py-2 text-left text-xs ${selected === value.abbreviation ? 'border-[var(--text-primary)] text-[var(--text-primary)]' : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}>
+                className={`min-h-[44px] rounded-md border px-3 py-2 text-left text-xs ${selected === value.abbreviation ? 'is-selected' : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}>
                 <span className="block font-numeric text-[10px] uppercase tracking-[0.1em] text-[var(--text-tertiary)]">{side}</span>
                 {value.name}
               </button>

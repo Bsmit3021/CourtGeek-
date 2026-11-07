@@ -61,7 +61,7 @@ export function TodaySearch({ players, roster = null }: { players: SearchPlayer[
       onFocus={() => setOpen(true)}
       onBlur={() => { setOpen(false); setActive(-1) }}
       onKeyDown={onKeyDown}
-      className="min-h-[44px] w-full rounded-sm border border-[var(--border-color)] bg-[var(--card-bg)] px-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] sm:text-sm" />
+      className="min-h-[44px] w-full rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] sm:text-sm" />
     <ul id={listId} role="listbox" aria-label="Search results" hidden={!showing || !results.length}
       className="card absolute inset-x-0 z-20 mt-1 max-h-[60vh] overflow-y-auto p-1">
       {results.map((result, index) => <li key={result.key} id={`${listId}-${index}`} role="option" aria-selected={index === active}

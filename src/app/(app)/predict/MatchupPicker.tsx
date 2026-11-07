@@ -130,7 +130,7 @@ export function MatchupPicker({
           <button
             type="button"
             onClick={swap}
-            className="h-9 rounded-sm border border-[var(--border-color)] px-3 font-numeric text-[11px] uppercase tracking-[0.1em] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+            className="h-9 rounded-full border border-[var(--border-color)] px-4 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
             aria-label="Swap home and away"
             title="Flip the venue — the difference is what home court is worth"
           >
@@ -204,7 +204,7 @@ export function MatchupPicker({
           {fixture ? (
             <Link
               href={`/games/${fixture.id}`}
-              className="mt-3 inline-flex items-center gap-1.5 font-numeric text-[11px] text-[var(--accent-info)] hover:underline"
+              className="mt-3 inline-flex items-center gap-1.5 text-xs text-[var(--accent-info)] hover:underline"
             >
               They meet {gameTime(fixture.date)} — full match detail
               <svg
@@ -252,7 +252,7 @@ function Picker({
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-9 w-full rounded-sm border border-[var(--border-color)] bg-[var(--input-bg)] px-2 font-numeric text-xs text-[var(--text-primary)] focus-visible:border-[var(--accent-primary)]"
+        className="h-9 w-full rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-3 text-xs text-[var(--text-primary)] focus-visible:border-[var(--accent-primary)]"
       >
         {teams.map((team) => (
           <option

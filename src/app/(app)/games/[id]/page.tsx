@@ -343,7 +343,7 @@ function PlayedGame({
       ) : null}
 
       <details id="recorded-forecast" className="card mb-4 scroll-mt-20 p-4">
-        <summary className="min-h-[44px] cursor-pointer font-numeric text-sm text-[var(--text-secondary)]">Reconstructed model details <span className="ml-2 text-[10px] text-[var(--accent-warn)]">{game.p_model !== undefined ? 'Backtest' : 'No forecast'}</span></summary>
+        <summary className="min-h-[44px] cursor-pointer text-sm text-[var(--text-secondary)]">Reconstructed model details <span className="ml-2 text-[10px] text-[var(--accent-warn)]">{game.p_model !== undefined ? 'Backtest' : 'No forecast'}</span></summary>
       {game.p_model !== undefined ? (
         <RecordedForecast
           game={game}
@@ -365,7 +365,7 @@ function PlayedGame({
       </details>
 
       <details className="card mb-4 p-4">
-        <summary className="min-h-[44px] cursor-pointer font-numeric text-sm text-[var(--text-secondary)]">Team trends &amp; shooting</summary>
+        <summary className="min-h-[44px] cursor-pointer text-sm text-[var(--text-secondary)]">Team trends &amp; shooting</summary>
       <ShootingContextSection gameDate={game.date} gameSeason={game.season} gameId={game.id} seasonFile={seasonFile}
         teams={[{ id: game.away_id, abbreviation: game.away, name: teams[game.away]?.name ?? game.away },
           { id: game.home_id, abbreviation: game.home, name: teams[game.home]?.name ?? game.home }]} />
@@ -689,7 +689,7 @@ function UpcomingGame({
       /></div>
 
       <details id="market" className="card mb-4 scroll-mt-20 p-4">
-        <summary className="min-h-[44px] cursor-pointer py-1 font-numeric text-sm text-[var(--text-primary)]">Odds &amp; comparison</summary>
+        <summary className="min-h-[44px] cursor-pointer py-1 text-sm text-[var(--text-primary)]">Odds &amp; comparison</summary>
 
       {game.value ? (
         <section className="mt-3">
@@ -716,14 +716,14 @@ function UpcomingGame({
       </details>
 
       <details className="card mb-4 p-4">
-        <summary className="min-h-[44px] cursor-pointer py-1 font-numeric text-sm text-[var(--text-primary)]">Team trends &amp; shooting</summary>
+        <summary className="min-h-[44px] cursor-pointer py-1 text-sm text-[var(--text-primary)]">Team trends &amp; shooting</summary>
         <div className="mt-3"><ShootingContextSection gameDate={game.date_utc} gameSeason={gameSeason} gameId={game.game_id}
           teams={[{ id: game.away.team_id, abbreviation: game.away.abbreviation, name: game.away.name },
             { id: game.home.team_id, abbreviation: game.home.abbreviation, name: game.home.name }]} /></div>
       </details>
 
       <details id="context" className="card mb-4 scroll-mt-20 p-4">
-        <summary className="min-h-[44px] cursor-pointer py-1 font-numeric text-sm text-[var(--text-primary)]">Recent meetings &amp; form</summary>
+        <summary className="min-h-[44px] cursor-pointer py-1 text-sm text-[var(--text-primary)]">Recent meetings &amp; form</summary>
       <div className="mt-3"><SeriesHistory
         away={game.away.abbreviation}
         home={game.home.abbreviation}
@@ -920,7 +920,7 @@ function FormPanel({
  */
 function PredictLinks({ home, away }: { home: string; away: string }) {
   const link =
-    'inline-flex min-h-[32px] items-center gap-1 font-numeric text-[11px] uppercase tracking-[0.12em] text-[var(--accent-info)] hover:underline'
+    'inline-flex min-h-[32px] items-center gap-1 text-xs text-[var(--accent-info)] hover:underline'
   const arrow = (
     <svg
       width="10" height="10" viewBox="0 0 24 24" fill="none"

@@ -28,7 +28,7 @@ export function PlayerBoxScores({ box, gameDate, enableProfiles = true }: { box:
         <TeamPlayers key={team.teamId} team={team} gameId={box.gameId} enableProfiles={enableProfiles} />
       ))}
       {enableProfiles ? <details className="card p-4">
-        <summary className="min-h-[44px] cursor-pointer font-numeric text-xs text-[var(--accent-info)]">Compare player lines</summary>
+        <summary className="min-h-[44px] cursor-pointer text-xs text-[var(--accent-info)]">Compare player lines</summary>
         <GameLineComparison lines={comparisonLines(box)} gameDate={gameDate} />
       </details> : null}
     </div>

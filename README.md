@@ -50,8 +50,8 @@ probability and explicitly projected score/total. Matchup and day-slate links
 connect the view to the existing game pages. Filters and disclosure count are
 bookmarkable and restore on reload and browser history navigation. Section
 links keep season projections, players and rating history directly reachable.
-The cream panel stays within CourtGeek's walnut shell and shows forecast and
-training timestamps. Coverage is the published snapshot; preseason exhibition
+The light mint panel stays within CourtGeek's deep teal shell and shows forecast
+and training timestamps. Coverage is the published snapshot; preseason exhibition
 forecasts are unavailable here, and the empty live regular-season record before
 tip-off is expected. No models, probabilities or source timestamps change.
 See [scope and browser evidence](docs/TEAM_SCHEDULE_2026-10.md).
@@ -92,10 +92,10 @@ adjustment; it does not change probabilities or estimate player talent, value or
 shot quality. See [scope and verification](docs/SHOOTING_CONTEXT_2026-10.md).
 
 **A consistent CourtGeek theme** follows the full journey, including player
-profiles, shooting context, comparisons and evidence. Walnut surfaces, cream
-logo plates and orange navigation retain the original dark design under either
+profiles, shooting context, comparisons and evidence. Deep teal surfaces, soft
+mint logo plates and mint navigation keep one dark design under either
 system color preference. Native controls use their local surface scheme,
-including the light cream team schedule. The shell now uses a solid static
+including the light mint team schedule. The shell now uses a static gradient
 background: the animated court, drifting glows and Court dial are removed,
 including their render loops and startup preference script. Existing saved
 Court choices are ignored without changing storage. Inline links have visible

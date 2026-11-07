@@ -15,7 +15,7 @@ export default function NotFound() {
       <div className="mt-5 flex items-center justify-center gap-4">
         <Link
           href="/games"
-          className="font-numeric text-[11px] uppercase tracking-[0.1em] text-[var(--accent-info)] hover:underline"
+          className="text-xs text-[var(--accent-info)] hover:underline"
         >
           Schedule
         </Link>

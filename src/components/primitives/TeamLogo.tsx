@@ -63,7 +63,7 @@ export function TeamLogo({
         boxShadow: 'inset 0 0 0 1px var(--logo-plate-ring)',
       }}
     >
-      {loadedSrc !== logo ? <span aria-hidden="true" className="font-numeric" style={{ color: 'var(--background)', fontSize: Math.max(8, size * 0.3) }}>{(abbreviation || '?').slice(0, 3)}</span> : null}
+      {loadedSrc !== logo ? <span aria-hidden="true" className="font-numeric" style={{ color: 'var(--logo-plate-ink)', fontSize: Math.max(8, size * 0.3) }}>{(abbreviation || '?').slice(0, 3)}</span> : null}
       {/* Plain <img>: these are remote ESPN CDN assets at a fixed small size,
           and next/image's optimiser buys nothing at 24px while adding a
           serverless hop per logo on a page that renders thirty of them. */}

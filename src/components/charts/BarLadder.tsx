@@ -51,7 +51,7 @@ export function BarLadder({
   return (
     <ol
       aria-label={ariaLabel}
-      className={cn('card divide-y divide-[var(--border-color)]', className)}
+      className={cn('card divide-y divide-[var(--border-color)] overflow-hidden', className)}
     >
       {rows.map((row) => {
         const width = `${Math.round(Math.min(Math.max(row.fill, 0), 1) * 1000) / 10}%`

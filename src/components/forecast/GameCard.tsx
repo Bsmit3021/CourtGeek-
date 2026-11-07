@@ -171,7 +171,7 @@ export function GameCard({
         </p>
       )}
 
-      <span className="mt-3 inline-flex items-center gap-1 font-numeric text-[10px] uppercase tracking-[0.12em] text-[var(--text-tertiary)] transition-colors group-hover:text-[var(--accent-info)]">
+      <span className="mt-3 inline-flex items-center gap-1 text-xs text-[var(--text-tertiary)] transition-colors group-hover:text-[var(--accent-info)]">
         Match detail
         <svg
           width="10"

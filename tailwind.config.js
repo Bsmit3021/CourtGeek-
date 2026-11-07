@@ -26,7 +26,12 @@ module.exports = {
         display: ['var(--font-display)', 'var(--font-sans)', 'sans-serif'],
         numeric: ['var(--font-mono-numeric)', 'ui-monospace', 'monospace'],
       },
-      borderRadius: { lg: 'var(--radius)', md: '6px', sm: '4px' },
+      borderRadius: {
+        DEFAULT: 'var(--radius-small)',
+        lg: 'var(--radius)',
+        md: 'var(--radius-inner)',
+        sm: 'var(--radius-small)',
+      },
       maxWidth: { shell: 'var(--shell-content-max)' },
     },
   },

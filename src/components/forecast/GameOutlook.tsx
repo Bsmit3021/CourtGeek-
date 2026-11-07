@@ -23,7 +23,7 @@ export function GameOutlook({ game, children }: { game: GameForecast; children?:
     </div>
     <p className="mt-4 text-xs leading-relaxed text-[var(--text-secondary)]">Either team can win. This pre-game model does not include injuries or confirmed lineups.</p>
     <details id="prediction-details" className="mt-4 scroll-mt-20 border-t border-[var(--border-color)]">
-      <summary className="min-h-[44px] cursor-pointer py-3 font-numeric text-xs text-[var(--accent-info)]">Prediction details</summary>
+      <summary className="min-h-[44px] cursor-pointer py-3 text-xs text-[var(--accent-info)]">Prediction details</summary>
       <p className="mb-4 text-xs leading-relaxed text-[var(--text-secondary)]">The win chances and score below come from the published model. The projected score is an average outcome, not an exact-score prediction; the estimate stays fixed during play.</p>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile dl label="Home win">{pct(game.p_home)}</StatTile>

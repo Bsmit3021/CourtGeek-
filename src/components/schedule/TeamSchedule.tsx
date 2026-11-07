@@ -10,7 +10,7 @@ import { PLAUSIBLY_LIVE_MS, periodLabel, type LiveScore } from '@/lib/espnLive'
 import { gameDate, gameTime, num, pct, stamp } from '@/lib/format'
 import { SCHEDULE_PAGE_SIZE, scheduleMonthLabel, scheduleSelection, type ScheduleSelection, type TeamScheduleGame } from '@/lib/teamSchedule'
 
-const control = 'min-h-[44px] min-w-0 rounded-sm border border-[var(--border-color)] bg-[var(--input-bg)] px-3 font-numeric text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)] disabled:cursor-not-allowed disabled:opacity-50'
+const control = 'min-h-[44px] min-w-0 rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-4 text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)] disabled:cursor-not-allowed disabled:opacity-50'
 
 function ScheduleUrlSync({ restore }: { restore: () => void }) {
   const query = useSearchParams().toString()

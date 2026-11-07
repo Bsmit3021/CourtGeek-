@@ -76,33 +76,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const moreActive = MOBILE_MORE.some((item) => isActive(pathname, item.href))
 
   return (
-    <div className="min-h-screen bg-[var(--background)]">
+    <div className="min-h-screen">
       {/* Desktop sidebar */}
       <aside
-        className="fixed left-0 top-0 z-30 hidden h-full w-[var(--shell-sidebar-w)] flex-col border-r border-[var(--border-color)] bg-[var(--nav-bg)] md:flex"
+        className="fixed left-0 top-0 z-30 hidden h-full w-[var(--shell-sidebar-w)] flex-col border-r border-[var(--nav-border)] bg-[var(--nav-bg)] md:flex"
         aria-label="Primary"
       >
         <Link
           href="/"
-          className="flex h-[var(--shell-topbar-h)] items-center border-b border-[var(--border-color)] px-5"
+          className="flex h-[var(--shell-topbar-h)] items-center px-5"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/favicon.svg" alt="" width={20} height={20} aria-hidden="true" />
-          <span className="ml-2.5 font-numeric text-sm uppercase tracking-[0.22em] text-[var(--accent-brand)]">
+          <span className="ml-2.5 text-base font-semibold tracking-[-0.01em] text-[var(--accent-brand)]">
             CourtGeek
           </span>
         </Link>
-        <nav className="flex flex-1 flex-col gap-px overflow-y-auto p-3">
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(pathname, item.href) ? 'page' : undefined}
               className={cn(
-                'px-3 py-2.5 text-xs uppercase tracking-[0.12em] transition-colors',
+                'rounded-full px-4 py-2.5 text-sm transition-colors',
                 isActive(pathname, item.href)
-                  ? 'border-l-2 border-[var(--accent-brand)] bg-[var(--card-hover)] pl-[10px] text-[var(--text-primary)]'
-                  : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]',
+                  ? 'bg-[var(--selected-bg)] font-medium text-[var(--selected-text)]'
+                  : 'text-[var(--text-tertiary)] hover:bg-[var(--card-hover)] hover:text-[var(--text-primary)]',
               )}
             >
               {item.label}
@@ -112,11 +112,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex h-[var(--shell-topbar-h)] items-center border-b border-[var(--border-color)] bg-[var(--nav-bg)] px-4 md:hidden">
+      <header className="sticky top-0 z-30 flex h-[var(--shell-topbar-h)] items-center border-b border-[var(--nav-border)] bg-[var(--nav-bg)] px-4 backdrop-blur-md md:hidden">
         <Link href="/" className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/favicon.svg" alt="" width={20} height={20} aria-hidden="true" />
-          <span className="font-numeric text-sm uppercase tracking-[0.22em] text-[var(--accent-brand)]">
+          <span className="text-base font-semibold tracking-[-0.01em] text-[var(--accent-brand)]">
             CourtGeek
           </span>
         </Link>
@@ -166,7 +166,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile bottom bar. 44px minimum tap target — anything smaller fails
           the responsive audit. */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[var(--border-color)] bg-[var(--nav-bg)] pb-[env(safe-area-inset-bottom,0px)] md:hidden"
+        className="surface-light fixed bottom-[calc(10px+env(safe-area-inset-bottom,0px))] left-3 right-3 z-40 grid grid-cols-5 rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] p-1 shadow-[var(--shadow-lg)] md:hidden"
         aria-label="Primary"
       >
         {MOBILE_NAV.map((item) => {
@@ -177,9 +177,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href={item.href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'relative flex min-h-[52px] items-center justify-center px-1 text-center text-[10px] uppercase tracking-[0.06em]',
+                'relative isolate flex min-h-[52px] items-center justify-center px-1 text-center text-[11px]',
                 active
-                  ? 'text-[var(--text-primary)]'
+                  ? 'font-medium text-[var(--selected-text)]'
                   : 'text-[var(--text-tertiary)]',
               )}
             >
@@ -195,9 +195,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-expanded={moreOpen}
           aria-controls="mobile-more-sheet"
           className={cn(
-            'relative flex min-h-[52px] items-center justify-center px-1 text-center text-[10px] uppercase tracking-[0.06em]',
-            moreActive || moreOpen
-              ? 'text-[var(--text-primary)]'
+            'relative isolate flex min-h-[52px] items-center justify-center rounded-full px-1 text-center text-[11px]',
+            moreActive
+              ? 'font-medium text-[var(--selected-text)]'
+              : moreOpen
+              ? 'font-medium text-[var(--text-primary)]'
               : 'text-[var(--text-tertiary)]',
           )}
         >
@@ -210,16 +212,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * The 2px accent bar marking the active mobile tab. A shared `layoutId`
- * makes it slide between tabs on navigation; under reduced motion it is a
- * plain static bar.
+ * The pill marking the active mobile tab. A shared `layoutId` makes it slide
+ * between tabs on navigation; under reduced motion it is a plain static pill.
  */
 function TabIndicator({ reduced }: { reduced: boolean }) {
   if (reduced) {
     return (
       <span
         aria-hidden="true"
-        className="absolute left-3 right-3 top-0 h-[2px] bg-[var(--accent-brand)]"
+        className="absolute inset-0 -z-10 rounded-full bg-[var(--selected-bg)]"
       />
     )
   }
@@ -228,7 +229,7 @@ function TabIndicator({ reduced }: { reduced: boolean }) {
       layoutId="bottomnav-active"
       aria-hidden="true"
       transition={{ duration: 0.3, ease: EASE_OUT }}
-      className="absolute left-3 right-3 top-0 h-[2px] bg-[var(--accent-brand)]"
+      className="absolute inset-0 -z-10 rounded-full bg-[var(--selected-bg)]"
     />
   )
 }
@@ -289,13 +290,13 @@ function MoreSheet({
         aria-modal="true"
         aria-label="More pages"
         tabIndex={-1}
-        className="absolute bottom-[calc(52px+env(safe-area-inset-bottom,0px))] left-0 right-0 border-t border-[var(--border-color)] bg-[var(--nav-bg)] p-3 outline-none"
+        className="absolute bottom-[calc(80px+env(safe-area-inset-bottom,0px))] left-3 right-3 rounded-[var(--radius-panel)] border border-[var(--border-color)] bg-[var(--sheet-bg)] p-3 shadow-[var(--shadow-lg)] outline-none"
         initial={reduced ? false : { y: 24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={reduced ? undefined : { y: 24, opacity: 0 }}
         transition={{ duration: 0.24, ease: EASE_OUT }}
       >
-        <nav aria-label="More pages" className="grid grid-cols-2 gap-px">
+        <nav aria-label="More pages" className="grid grid-cols-2 gap-1">
           {MOBILE_MORE.map((item) => (
             <Link
               key={item.href}
@@ -304,9 +305,9 @@ function MoreSheet({
               tabIndex={isPresent ? undefined : -1}
               aria-current={isActive(pathname, item.href) ? 'page' : undefined}
               className={cn(
-                'flex min-h-[44px] items-center px-3 text-xs uppercase tracking-[0.12em] transition-colors',
+                'flex min-h-[44px] items-center rounded-full px-4 text-sm transition-colors',
                 isActive(pathname, item.href)
-                  ? 'bg-[var(--card-hover)] text-[var(--text-primary)]'
+                  ? 'bg-[var(--selected-bg)] font-medium text-[var(--selected-text)]'
                   : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]',
               )}
             >

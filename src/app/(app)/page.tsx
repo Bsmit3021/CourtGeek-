@@ -27,7 +27,7 @@ export const metadata = { title: 'Today' }
 export const dynamic = 'force-static'
 
 const sectionLink =
-  'font-numeric text-[11px] uppercase tracking-[0.12em] text-[var(--accent-info)]'
+  'text-xs text-[var(--accent-info)]'
 
 export default function HomePage() {
   const forecasts = getGameForecasts()
@@ -135,12 +135,12 @@ export default function HomePage() {
             const weekday = date.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })
             const number = Number(day.slice(-2))
             const monthYear = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-            return <Link key={day} href={`/games?date=${day}`} aria-label={`${weekday} ${number}, ${monthYear}`} prefetch={false} className={`inline-flex min-h-[58px] min-w-[62px] flex-col items-center justify-center rounded-sm border px-3 font-numeric text-[11px] ${day === nextDay[0] ? 'border-[var(--accent-brand)] text-[var(--text-primary)]' : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]'}`}><span>{weekday}</span>{' '}<span className="numeric mt-1 text-base">{number}</span></Link>
+            return <Link key={day} href={`/games?date=${day}`} aria-label={`${weekday} ${number}, ${monthYear}`} prefetch={false} className={`inline-flex min-h-[58px] min-w-[62px] flex-col items-center justify-center rounded-md border px-3 font-numeric text-[11px] transition-colors ${day === nextDay[0] ? 'is-selected' : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]'}`}><span>{weekday}</span>{' '}<span className="numeric mt-1 text-base">{number}</span></Link>
           })}
         </nav>
         <LiveSlate games={nextDay[1]} compact />
         <details className="mt-2 border-t border-[var(--border-color)] text-xs text-[var(--text-secondary)]">
-          <summary className="min-h-[44px] cursor-pointer py-3 font-numeric">Forecast timing &amp; coverage</summary>
+          <summary className="min-h-[44px] cursor-pointer py-3">Forecast timing &amp; coverage</summary>
         {forecasts ? <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
           {forecasts.season - 1}–{String(forecasts.season).slice(2)} regular season{preseason ? ' · preseason publication' : ''}.
           {' '}Preseason exhibition forecasts are unavailable here.
@@ -156,7 +156,7 @@ export default function HomePage() {
       <TodayTeams teams={todayTeams} />
 
       <details id="home-season-outlook" className="border-t border-[var(--border-color)]">
-        <summary className="min-h-[44px] cursor-pointer py-3 font-numeric text-sm text-[var(--text-secondary)]">Season outlook &amp; model evidence</summary>
+        <summary className="min-h-[44px] cursor-pointer py-3 text-sm text-[var(--text-secondary)]">Season outlook &amp; model evidence</summary>
         <div className="pt-3">
           {forecasts ? <section className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatTile label="Season" className="card p-3" valueClassName="mt-1 text-lg">

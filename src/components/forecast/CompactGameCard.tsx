@@ -15,7 +15,7 @@ export function CompactGameCard({ game, live }: { game: GameForecast; live?: Liv
   const favourite = game.p_home > game.p_away ? game.home : game.away
   const probability = game.p_home > game.p_away ? game.p_home : game.p_away
 
-  return <article aria-label={`${game.away.name} at ${game.home.name}`} data-game-id={game.game_id} className="card min-w-0 p-4">
+  return <article aria-label={`${game.away.name} at ${game.home.name}`} data-game-id={game.game_id} className="card surface-light min-w-0 p-4">
     <div className="mb-2 flex min-h-5 flex-wrap items-center justify-between gap-2 font-numeric text-[11px] text-[var(--text-secondary)]">
       {inPlay ? <span className="inline-flex items-center gap-2"><LiveBadge />{phase}</span>
         : finished ? <span>Final</span> : <span>Tip-off · {gameTime(game.date_utc)}</span>}
@@ -32,9 +32,9 @@ export function CompactGameCard({ game, live }: { game: GameForecast; live?: Liv
     </div>
     <p className="mt-3 text-xs text-[var(--text-secondary)]" data-prediction-summary>Pre-game · {game.p_home === game.p_away ? `Even matchup · ${pct(probability)} each` : `${favourite.abbreviation} favored · ${pct(probability)} win chance`}</p>
     <div className="mt-3 border-t border-[var(--border-color)] pt-3">
-      <Link href={`/games/${game.game_id}`} prefetch={false} className="flex min-h-[44px] w-full items-center justify-between rounded-sm bg-[var(--text-primary)] px-3 font-numeric text-xs text-[var(--background)] transition-opacity hover:opacity-90">Open game <span aria-hidden="true">→</span></Link>
+      <Link href={`/games/${game.game_id}`} prefetch={false} className="flex min-h-[44px] w-full items-center justify-between rounded-full bg-[var(--selected-bg)] px-4 text-xs text-[var(--selected-text)] transition-opacity hover:opacity-90">Open game <span aria-hidden="true">→</span></Link>
       <details data-model-outlook={game.game_id}>
-        <summary className="min-h-[44px] w-fit cursor-pointer py-3 font-numeric text-xs text-[var(--accent-info)]">Model outlook</summary>
+        <summary className="min-h-[44px] w-fit cursor-pointer py-3 text-xs text-[var(--accent-info)]">Model outlook</summary>
         <div className="pb-2 text-xs leading-relaxed text-[var(--text-secondary)]">
           <p>{game.p_home === game.p_away ? `Even matchup · ${pct(game.p_home)} each.` : `${favourite.name} · ${pct(probability)} published win chance.`}</p>
           <p className="mt-2 font-numeric">Projected score · {game.away.abbreviation} {Math.round(game.exp_away_score)}–{game.home.abbreviation} {Math.round(game.exp_home_score)} · total {num(game.exp_total)}</p>

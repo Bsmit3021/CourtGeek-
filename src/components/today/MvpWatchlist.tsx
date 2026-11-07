@@ -67,7 +67,7 @@ export function MvpWatchlist({ watchlist }: { watchlist: Watchlist | null }) {
         {seasonLabel(watchlist.season)} regular season. {watchlist.asOf ? <>Per-game averages and team records as of games through {longDate(watchlist.asOf, 'America/New_York')}, so a record may trail the live standings below.</> : 'No completed games are recorded yet.'} Ranking source: <a href={watchlist.rankingSource.url} target="_blank" rel="noopener noreferrer" className="underline">{watchlist.rankingSource.publisher} expert forecast</a>, published {longDate(watchlist.rankingSource.publishedOn, 'UTC')}. A dated preseason forecast, not official MVP voting or a real-time NBA ranking.{stale ? <strong className="font-medium text-[var(--text-primary)]"> Stale: these statistics may be out of date.</strong> : null}
       </p>
       <details className="mt-1 text-xs text-[var(--text-secondary)]">
-        <summary className="min-h-[44px] cursor-pointer py-3 font-numeric">How the watchlist works</summary>
+        <summary className="min-h-[44px] cursor-pointer py-3">How the watchlist works</summary>
         <p className="max-w-2xl pb-2 leading-relaxed">ESPN&apos;s expert panel chose these five players and their order before the season, and the {watchlist.rankingSource.pointsLabel} shown are its voting totals. Current play does not move a player up, down or off this list. CourtGeek separately updates the statistics from completed regular-season box scores for games actually played, and the team and record from the current roster and those same results. If a candidate has no qualifying games, the card says so rather than showing another player.</p>
       </details>
     </> : <p role="status" className="card p-4 text-sm text-[var(--text-secondary)]">

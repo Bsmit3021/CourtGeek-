@@ -45,7 +45,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  themeColor: '#0c0705',
+  themeColor: '#0b1d1d',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -55,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className="dark"
     >
       <head>
-        <style>{`:root { --font-sans: Arial, Helvetica, sans-serif; --font-mono-numeric: "SFMono-Regular", Consolas, "Liberation Mono", monospace; --font-display: var(--font-sans); }`}</style>
+        <style>{`:root { --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; --font-mono-numeric: "SFMono-Regular", Consolas, "Liberation Mono", monospace; --font-display: var(--font-sans); }`}</style>
       </head>
       <body className="min-h-screen bg-[var(--background)] text-[var(--text-primary)] antialiased font-sans">
         <a
