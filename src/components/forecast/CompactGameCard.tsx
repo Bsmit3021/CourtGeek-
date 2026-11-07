@@ -4,7 +4,7 @@ import { KeyPlayers } from '@/components/forecast/KeyPlayers'
 import { LiveBadge } from '@/components/live/LiveBadge'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
 import type { GameForecast } from '@/lib/artifacts'
-import { periodLabel, type LiveScore } from '@/lib/espnLive'
+import { boxscoreHref, periodLabel, type LiveScore } from '@/lib/espnLive'
 import { gameTime, num, pct } from '@/lib/format'
 import type { KeyPlayers as KeyPlayersData } from '@/lib/keyPlayers'
 
@@ -16,6 +16,7 @@ export function CompactGameCard({ game, live, keyPlayers }: { game: GameForecast
   const phase = inPlay ? [periodLabel(live!.period), live!.displayClock].filter(Boolean).join(' · ') : ''
   const favourite = game.p_home > game.p_away ? game.home : game.away
   const probability = game.p_home > game.p_away ? game.p_home : game.p_away
+  const box = boxscoreHref(game.game_id, live)
 
   return <article aria-label={`${game.away.name} at ${game.home.name}`} data-game-id={game.game_id} className="card surface-light min-w-0 p-4">
     <div className="mb-2 flex min-h-5 flex-wrap items-center justify-between gap-2 font-numeric text-[11px] text-[var(--text-secondary)]">
@@ -36,7 +37,7 @@ export function CompactGameCard({ game, live, keyPlayers }: { game: GameForecast
     <div className="mt-3 border-t border-[var(--border-color)] pt-3">
       <div className="flex gap-2">
         <Link href={`/games/${game.game_id}`} prefetch={false} className="flex min-h-[44px] min-w-0 flex-1 items-center justify-between rounded-full bg-[var(--selected-bg)] px-4 text-xs text-[var(--selected-text)] transition-opacity hover:opacity-90">Open game <span aria-hidden="true">→</span></Link>
-        {inPlay ? <Link href={`/games/${game.game_id}#live-boxscore`} prefetch={false} data-boxscore-link className="flex min-h-[44px] items-center rounded-full border border-[var(--border-color)] px-4 text-xs text-[var(--text-primary)] transition-colors hover:border-[var(--border-hover)]">Boxscore</Link> : null}
+        {box ? <Link href={box} prefetch={false} data-boxscore-link className="flex min-h-[44px] items-center rounded-full border border-[var(--border-color)] px-4 text-xs text-[var(--text-primary)] transition-colors hover:border-[var(--border-hover)]">Boxscore</Link> : null}
       </div>
       <details data-model-outlook={game.game_id}>
         <summary className="min-h-[44px] w-fit cursor-pointer py-3 text-xs text-[var(--accent-info)]">Model outlook</summary>

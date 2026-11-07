@@ -344,6 +344,26 @@ describe('LiveGameStrip', () => {
     unmount()
   })
 
+  it('a final game not yet archived shows its final box score under #player-box-scores', async () => {
+    jest.setSystemTime(new Date('2026-10-21T02:30:00Z'))
+    ;(global.fetch as jest.Mock).mockResolvedValue(jsonResponse({
+      header: { id: '401800001', competitions: [{ status: { type: { state: 'post', completed: true } },
+        competitors: [{ homeAway: 'home', score: '112' }, { homeAway: 'away', score: '104' }] }] },
+      boxscore: { players: [
+        { team: { id: '1', abbreviation: 'DET', displayName: 'DET' }, statistics: [{ names: ['MIN', 'PTS', 'REB', 'AST'], athletes: [{ athlete: { id: '11', displayName: 'Det Final' }, stats: ['30', '22', '5', '4'] }], totals: [] }] },
+        { team: { id: '2', abbreviation: 'BOS', displayName: 'BOS' }, statistics: [{ names: ['MIN', 'PTS', 'REB', 'AST'], athletes: [{ athlete: { id: '21', displayName: 'Bos Final' }, stats: ['31', '25', '7', '6'] }], totals: [] }] },
+      ] },
+    }))
+    const { unmount } = render(strip('2026-10-20T23:00:00+00:00'))
+    await act(async () => {})
+    expect(screen.getByRole('heading', { name: 'Final boxscore' })).toBeInTheDocument()
+    const box = document.getElementById('player-box-scores')!
+    expect(box).toHaveTextContent('Det Final')
+    expect(box).toHaveTextContent('Bos Final')
+    expect(global.fetch).toHaveBeenCalledTimes(1)
+    unmount()
+  })
+
   it('says player stats are unavailable when a live summary carries no box score', async () => {
     jest.setSystemTime(new Date('2026-10-20T23:45:00Z'))
     ;(global.fetch as jest.Mock).mockResolvedValue(jsonResponse({ header: { id: '401800001',

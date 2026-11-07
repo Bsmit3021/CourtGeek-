@@ -76,7 +76,7 @@ export function LiveGameStrip({
 
     const next = await fetchLiveSummary(gameId)
     setSummary(next)
-    if (next?.state === 'in') setLive({ box: next.box, at: new Date().toISOString(), delayed: false })
+    if (next?.state === 'in' || (next?.state === 'post' && next.completed)) setLive({ box: next.box, at: new Date().toISOString(), delayed: false })
     else if (!next) setLive((previous) => previous && { ...previous, delayed: true })
 
     if (next?.state === 'in') return POLL_SUMMARY_MS
@@ -92,12 +92,13 @@ export function LiveGameStrip({
 
   useVisibilityPolling(tick)
 
-  // The card's Boxscore link targets #live-boxscore, which exists only once
-  // the first poll lands; scroll to it then.
+  // The cards' Boxscore links target #live-boxscore (live) or
+  // #player-box-scores (final); both exist only once the first poll lands.
   const boxShown = !!live
   useEffect(() => {
-    if (boxShown && window.location.hash === '#live-boxscore') {
-      document.getElementById('live-boxscore')?.scrollIntoView()
+    const hash = window.location.hash
+    if (boxShown && (hash === '#live-boxscore' || hash === '#player-box-scores')) {
+      document.getElementById(hash.slice(1))?.scrollIntoView()
     }
   }, [boxShown])
 
@@ -113,6 +114,7 @@ export function LiveGameStrip({
     // arrives under a new event id and this page knows nothing about it.
     if (!summary.completed) return null
     return (
+      <>
       <section className="card mb-6 p-4" data-live-strip="final">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-sm">Final</h2>
@@ -126,6 +128,8 @@ export function LiveGameStrip({
           Final — the archive page updates with the next data refresh.
         </p>
       </section>
+      {live ? <LiveBoxscore live={live} gameDate={dateUtc} final /> : null}
+      </>
     )
   }
 
@@ -174,11 +178,11 @@ export function LiveGameStrip({
   )
 }
 
-function LiveBoxscore({ live, gameDate }: { live: { box: GameBoxScore | null; at: string; delayed: boolean }; gameDate: string }) {
+function LiveBoxscore({ live, gameDate, final = false }: { live: { box: GameBoxScore | null; at: string; delayed: boolean }; gameDate: string; final?: boolean }) {
   return (
     <section id="live-boxscore" aria-labelledby="live-boxscore-title" className="mb-6 scroll-mt-20">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="live-boxscore-title" className="text-sm">Live boxscore</h2>
+        <h2 id="live-boxscore-title" className="text-sm">{final ? 'Final boxscore' : 'Live boxscore'}</h2>
         <p className="font-numeric text-[11px] text-[var(--text-tertiary)]" data-live-box-updated>
           {live.delayed ? 'Feed delayed · last updated ' : 'Updated '}{stamp(live.at)}
         </p>

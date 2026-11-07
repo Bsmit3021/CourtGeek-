@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 
 import { GameCard } from '@/components/forecast/GameCard'
+import { useLiveScores } from '@/components/live/LiveScores'
 import type { GameForecast } from '@/lib/artifacts'
 import { easternDay } from '@/lib/courtside'
 import { dayLabel } from '@/lib/format'
@@ -75,6 +76,9 @@ export function DailySlate({ games, initialDay }: { games: GameForecast[]; initi
   const slate = [...(byDay.get(selection.day) ?? [])].sort((a, b) => a.date_utc.localeCompare(b.date_utc))
   const rail = Array.from({ length: 7 }, (_, index) => offsetDay(selection.day, index - 3))
 
+  // The same ESPN scoreboard overlay Today uses; it polls only near tip-off.
+  const live = useLiveScores(slate.map((game) => ({ id: game.game_id, dateUtc: game.date_utc })))
+
   return (
     <section aria-label="Daily slate" data-ready={ready}>
       <Suspense fallback={null}><SlateUrlSync restore={restore} /></Suspense>
@@ -124,7 +128,7 @@ export function DailySlate({ games, initialDay }: { games: GameForecast[]; initi
         <p className="font-numeric text-xs text-[var(--text-secondary)]">{slate.length} published {slate.length === 1 ? 'game' : 'games'}{selection.team ? ` · ${selection.team}` : ''}</p>
       </div>
       {slate.length ? <div className="grid gap-4 lg:grid-cols-2">
-        {slate.map(game => <GameCard key={game.game_id} game={game} />)}
+        {slate.map(game => <GameCard key={game.game_id} game={game} live={live[game.game_id]} />)}
       </div> : <div className="card p-6">
         <h3 className="text-sm">No published games in this view</h3>
         <p className="mt-2 text-sm text-[var(--text-secondary)]">This snapshot has no {selection.team ? `${selection.team} ` : ''}fixtures for this date.</p>

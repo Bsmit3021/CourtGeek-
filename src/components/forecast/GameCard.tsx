@@ -4,7 +4,7 @@ import { LiveBadge } from '@/components/live/LiveBadge'
 import { StatTile } from '@/components/primitives/StatTile'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
 import type { GameForecast } from '@/lib/artifacts'
-import { periodLabel, type LiveScore } from '@/lib/espnLive'
+import { boxscoreHref, periodLabel, type LiveScore } from '@/lib/espnLive'
 import { gameTime, moneyline, num, pct, signed, spread } from '@/lib/format'
 import { ProbabilityBar } from './ProbabilityBar'
 
@@ -56,11 +56,13 @@ export function GameCard({
     (inPlay || finished) &&
     live!.homeScore !== null &&
     live!.awayScore !== null
+  const box = boxscoreHref(game.game_id, live)
   const phase = inPlay
     ? [periodLabel(live!.period), live!.displayClock].filter(Boolean).join(' · ')
     : ''
 
   return (
+    <div className="flex min-w-0 flex-col gap-2">
     <Link
       href={`/games/${game.game_id}`}
       className="card group block p-4 transition-colors hover:bg-[var(--card-hover)]"
@@ -186,6 +188,14 @@ export function GameCard({
         </svg>
       </span>
     </Link>
+    {box ? (
+      // Outside the card link: a link may not sit inside another link.
+      <Link href={box} prefetch={false} data-boxscore-link
+        className="flex min-h-[44px] items-center justify-center rounded-full border border-[var(--border-color)] px-4 text-xs text-[var(--text-primary)] transition-colors hover:border-[var(--border-hover)]">
+        Boxscore
+      </Link>
+    ) : null}
+    </div>
   )
 }
 

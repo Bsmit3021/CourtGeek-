@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import openingSlate from '@/components/schedule/__tests__/fixtures/opening-slate.json'
 import { CompactGameCard } from '@/components/forecast/CompactGameCard'
+import { GameCard } from '@/components/forecast/GameCard'
 import { LiveSlate } from '@/components/live/LiveSlate'
 import type { GameForecast } from '@/lib/artifacts'
 import type { LiveScore } from '@/lib/espnLive'
@@ -64,11 +65,27 @@ test('compact slate keeps every supplied game instead of truncating after four',
   expect(screen.getAllByRole('link', { name: 'Open game' })).toHaveLength(7)
 })
 
-test('a Boxscore link sits beside Open game only while the provider says the game is live', () => {
+test('Boxscore sits beside Open game for live and final games and is hidden while scheduled', () => {
   const view = render(<CompactGameCard game={game} />)
+  expect(screen.queryByRole('link', { name: 'Boxscore' })).toBeNull()
+  view.rerender(<CompactGameCard game={game} live={overlay({ state: 'pre', period: null, displayClock: null, awayScore: null, homeScore: null })} />)
   expect(screen.queryByRole('link', { name: 'Boxscore' })).toBeNull()
   view.rerender(<CompactGameCard game={game} live={overlay()} />)
   expect(screen.getByRole('link', { name: 'Boxscore' })).toHaveAttribute('href', `/games/${game.game_id}#live-boxscore`)
   view.rerender(<CompactGameCard game={game} live={overlay({ state: 'post', completed: true, awayScore: 1, homeScore: 2 })} />)
+  expect(screen.getByRole('link', { name: 'Boxscore' })).toHaveAttribute('href', `/games/${game.game_id}#player-box-scores`)
+  expect(screen.getByRole('link', { name: 'Open game' })).toHaveAttribute('href', `/games/${game.game_id}`)
+  // A postponement is `post` but not completed: no stats exist.
+  view.rerender(<CompactGameCard game={game} live={overlay({ state: 'post', completed: false })} />)
   expect(screen.queryByRole('link', { name: 'Boxscore' })).toBeNull()
+})
+
+test('Games-page cards get the same Boxscore link outside the card link, never nested', () => {
+  const view = render(<GameCard game={game} />)
+  expect(screen.queryByRole('link', { name: 'Boxscore' })).toBeNull()
+  view.rerender(<GameCard game={game} live={overlay()} />)
+  expect(screen.getByRole('link', { name: 'Boxscore' })).toHaveAttribute('href', `/games/${game.game_id}#live-boxscore`)
+  view.rerender(<GameCard game={game} live={overlay({ state: 'post', completed: true, awayScore: 1, homeScore: 2 })} />)
+  expect(screen.getByRole('link', { name: 'Boxscore' })).toHaveAttribute('href', `/games/${game.game_id}#player-box-scores`)
+  expect(view.container.querySelector('a a')).toBeNull()
 })

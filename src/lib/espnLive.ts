@@ -93,6 +93,18 @@ export interface LiveSummary {
   box: GameBoxScore | null
 }
 
+/**
+ * Where a game's Boxscore link points, or null while no player stats can
+ * exist. Live games land on the polled live table; finals on the player
+ * box scores, which both the archived page and the not-yet-archived page
+ * render under `#player-box-scores`.
+ */
+export function boxscoreHref(gameId: string, live: Pick<LiveScore, 'state' | 'completed'> | undefined): string | null {
+  if (live?.state === 'in') return `/games/${gameId}#live-boxscore`
+  if (live?.state === 'post' && live.completed) return `/games/${gameId}#player-box-scores`
+  return null
+}
+
 /* -------------------------------------------------------------- parsing */
 
 function liveStateOf(value: unknown): LiveState | null {
