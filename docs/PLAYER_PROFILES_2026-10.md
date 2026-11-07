@@ -92,3 +92,26 @@ No live player summary or portrait was fetched for this audit.
 [Historical fixture desktop](screenshots/player-profile-historical-fixture-desktop.png) ·
 [Historical fixture mobile](screenshots/player-profile-historical-fixture-mobile.png) ·
 [Historical name unavailable](screenshots/player-profile-historical-name-unavailable-mobile.png)
+
+## PlayerHeadshot (2026-11)
+
+`src/components/players/PlayerHeadshot.tsx` is the one avatar for player profiles
+(`lg`) and both roster lists, the team page roster and a game's Team players (`sm`).
+It renders styled initials by default and shows a photo only for an
+`AthleteImageAsset` accepted by `permittedAthleteImage`. That means the same ESPN
+athlete ID, a local `/athletes/...` file, provenance, and a recorded permission. The
+contract above is unchanged. No ESPN CDN URL is built from an athlete ID, no image is
+matched by name, and ESPN IDs are never treated as NBA IDs. The verified registry is
+still empty, so every avatar is initials.
+
+**Rights review required.** Being able to load a file from a CDN does not grant a
+license. Before any headshot ships publicly or commercially, record its source and
+permission basis per athlete. A failed image load falls back to initials. List avatars
+load lazily and are decorative (`alt=""`), because the player's name is always shown
+beside them.
+
+Licensed photos arrive only through the review pipeline in
+`backend/scripts/discover_headshots.py` (see `docs/HEADSHOT_PILOT_2026-11.md`). It
+writes `src/data/athleteImages.json`, which `athleteIdentity.ts` loads as the verified
+registry. Entries without a licence credit are dropped. A shown photo carries its
+author, licence and Commons source on the profile.

@@ -1,11 +1,10 @@
 import Link from 'next/link'
-import { AthletePortrait } from '@/components/players/AthletePortrait'
-import { ObservedHistory } from '@/components/players/ObservedHistory'
+import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
 import { OpponentMatchup } from '@/components/players/OpponentMatchup'
 import { PropObservation, type PropObservationProps } from '@/components/players/PropObservation'
 import { BackLink } from '@/components/primitives/BackLink'
 import { StatTile } from '@/components/primitives/StatTile'
-import { permittedAthleteImage } from '@/lib/athleteIdentity'
+import { athleteImageCredit, permittedAthleteImage } from '@/lib/athleteIdentity'
 import type { MatchupView, OpponentSelection } from '@/lib/courtgeekMatchups'
 import type { RosterIdentity } from '@/lib/courtgeekRosterIndex'
 import { selectedGameHref, type SelectedGame } from '@/lib/selectedGame'
@@ -49,7 +48,8 @@ export function PlayerProfileView({ profile, history, freshness, basePath, match
   const listing = roster?.listing ?? null
   const name = player?.name ?? history?.history?.identity.display_name ?? rosterBacked?.name ??
     (matchup?.view.status === 'observed' ? matchup.view.playerName : null)
-  const portrait = permittedAthleteImage(profile.identity)
+  const portrait = permittedAthleteImage(profile.identity, 'player-profile')
+  const credit = athleteImageCredit(portrait)
   const extraLabels = profile.status === 'available' ? profile.labels.filter(label => !['PTS', 'REB', 'AST', 'MIN'].includes(label)) : []
   const fromGame = matchup?.selectedGame ?? null
   const parent = game ? `/games/${game.id}#player-box-scores` : fromGame ? selectedGameHref(fromGame, matchup?.selection.opponent.abbreviation) : '/games'
@@ -59,7 +59,7 @@ export function PlayerProfileView({ profile, history, freshness, basePath, match
         <BackLink href={parent} label={game ? 'Game box score' : fromGame ? 'Selected game' : 'Browse games'} />
         <p className="eyebrow mt-3">Player · {player ? 'final game line' : rosterBacked ? 'roster listing' : name ? 'observed record' : 'coverage unavailable'}</p>
         <div className="card mt-3 flex items-start gap-4 p-4 sm:items-center sm:gap-5 sm:p-6">
-          <AthletePortrait identity={profile.identity} name={name} jersey={player?.jersey ?? null} asset={portrait} />
+          <PlayerHeadshot identity={profile.identity} name={name} jersey={player?.jersey ?? null} asset={portrait} context="player-profile" size="lg" />
           <div className="min-w-0 flex-1">
             <h1 className="break-words text-xl leading-tight sm:text-3xl">{name ?? 'Player profile unavailable'}</h1>
             {game ? (
@@ -88,6 +88,13 @@ export function PlayerProfileView({ profile, history, freshness, basePath, match
             ) : null}
             <p className="mt-3 font-numeric text-[11px] text-[var(--text-tertiary)]">ESPN athlete ID {profile.identity.id}</p>
             {!portrait ? <p className="mt-1 text-xs text-[var(--text-tertiary)]">Portrait unavailable</p> : null}
+            {credit ? (
+              <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-tertiary)]" data-photo-credit>
+                Photo: {credit.author ?? 'Unknown author'},{' '}
+                {credit.licenseUrl ? <a href={credit.licenseUrl} rel="license noopener" target="_blank" className="underline underline-offset-2">{credit.license}</a> : credit.license},
+                {' '}via <a href={credit.sourceUrl} rel="noopener" target="_blank" className="underline underline-offset-2">Wikimedia Commons</a>. Resized.
+              </p>
+            ) : null}
             {roster && (rosterBacked || listing) ? (
               <p className="mt-2 text-xs leading-relaxed text-[var(--text-tertiary)]">
                 Source: ESPN team roster, snapshot last changed {date(roster.retrievedAt)}.{listing?.stale ? ' The team may be out of date.' : ''} A roster listing does not show who is active, starts or has played.
@@ -143,19 +150,22 @@ export function PlayerProfileView({ profile, history, freshness, basePath, match
           )}
           <p className="mt-3 text-xs leading-relaxed text-[var(--text-tertiary)]">Source: ESPN final game summary. Stats describe this game only. Source update time unavailable.</p>
         </section>
-      ) : (
+      ) : null}
+
+      {/* The Recent games table was removed from the page; its history still
+          feeds Prop observations below. */}
+      {props ? <PropObservation {...props} /> : null}
+
+      {matchup ? <OpponentMatchup {...matchup} action={`/players/${profile.identity.provider}/${profile.identity.id}`} /> : null}
+
+      {/* "Choose a completed game" sits directly below Last 3 Games vs Opponent. */}
+      {!player ? (
         <section role="status" className="card mb-8 p-5">
           <h2 className="text-sm">{profile.status === 'unavailable' && profile.reason === 'context_required' ? 'Choose a completed game' : 'No verified player line'}</h2>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">{profile.status === 'unavailable' ? unavailableCopy[profile.reason] : null}</p>
           <Link href={parent} className="mt-4 inline-flex min-h-[44px] items-center text-sm text-[var(--accent-info)] hover:underline">{game ? 'Return to the game →' : 'Browse published games →'}</Link>
         </section>
-      )}
-
-      {history ? <ObservedHistory view={history} freshness={freshness} basePath={basePath ?? `/players/${profile.identity.provider}/${profile.identity.id}`} /> : null}
-
-      {props ? <PropObservation {...props} /> : null}
-
-      {matchup ? <OpponentMatchup {...matchup} action={`/players/${profile.identity.provider}/${profile.identity.id}`} /> : null}
+      ) : null}
 
       <section aria-labelledby="profile-coverage" className="mb-6">
         <h2 id="profile-coverage" className="mb-3 text-sm">Season &amp; career coverage</h2>

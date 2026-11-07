@@ -58,7 +58,7 @@ test('keeps unknown IDs visible without making guessed links', () => {
 })
 
 test('a previously permitted image falls back cleanly if it cannot load', () => {
-  const asset: AthleteImageAsset = { provider: 'espn', subject: identity, src: '/athletes/test.webp', provenance: { sourceUrl: 'https://www.espn.com/test', verifiedAt: '2026-10-06T00:00:00Z' }, permission: { status: 'permitted', basis: 'Fixture permission', reference: 'fixture', verifiedAt: '2026-10-06T00:00:00Z' } }
+  const asset: AthleteImageAsset = { provider: 'espn', subject: identity, src: '/athletes/test.webp', provenance: { sourceUrl: 'https://www.espn.com/test', verifiedAt: '2026-10-06T00:00:00Z' }, permission: { status: 'permitted', basis: 'Fixture permission', reference: 'fixture', verifiedAt: '2026-10-06T00:00:00Z' }, displayContexts: ['player-profile'] }
   const { container } = render(<AthletePortrait identity={identity} name="QA Guard" jersey="11" asset={asset} />)
   const img = container.querySelector('img')!
   fireEvent.error(img)

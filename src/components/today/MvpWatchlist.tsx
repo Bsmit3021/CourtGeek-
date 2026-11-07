@@ -15,7 +15,7 @@ export const MVP_STALE_AFTER_MS = 4 * 24 * 3_600_000
  */
 function Portrait({ contender }: { contender: MvpContender }) {
   const [failed, setFailed] = useState(false)
-  const permitted = permittedAthleteImage({ provider: 'espn', id: contender.athleteId })
+  const permitted = permittedAthleteImage({ provider: 'espn', id: contender.athleteId }, 'mvp-watchlist')
   const initials = contender.name.split(/\s+/).map(part => Array.from(part)[0]).slice(0, 2).join('')
   return <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-sm bg-[var(--muted-bg)]">
     {permitted && !failed

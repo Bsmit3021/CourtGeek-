@@ -1,3 +1,5 @@
+import verifiedAthleteImages from '@/data/athleteImages.json'
+
 /** Provider IDs are opaque strings. Equal numbers from different providers are different people. */
 export type AthleteProvider = 'espn' | 'nba'
 export interface AthleteIdentity {
@@ -20,7 +22,23 @@ export function playerGameHref(identity: AthleteIdentity, gameId: string, teamId
   return `/players/espn/${identity.id}?game=${gameId}&team=${teamId}`
 }
 
+/** Credit a licence requires, shown beside the photo. */
+export interface AthleteImageAttribution {
+  author: string | null
+  license: string
+  licenseUrl: string | null
+  sourceUrl: string
+}
+
 /** Availability on a provider's CDN is not a permission record. */
+/**
+ * Where a photo may appear. Each is approved separately on the photo's final
+ * publication record. `player-profile` and `mvp-watchlist` sit beside
+ * sportsbook lines and prop history, so roster approval never implies them.
+ */
+export const DISPLAY_CONTEXTS = ['team-roster', 'game-roster', 'player-profile', 'mvp-watchlist'] as const
+export type DisplayContext = typeof DISPLAY_CONTEXTS[number]
+
 export interface AthleteImageAsset {
   provider: AthleteProvider
   subject: AthleteIdentity
@@ -32,17 +50,26 @@ export interface AthleteImageAsset {
     reference: string | null
     verifiedAt: string | null
   }
+  /** The approved places this photo may render; absent or empty = nowhere. */
+  displayContexts?: readonly DisplayContext[]
+  /** Required for registry photos: the licence's credit, kept with the asset. */
+  attribution?: AthleteImageAttribution
 }
 
-// No athlete portraits in the repository have a verified permission record.
-// Add assets only after recording subject, provenance and permission evidence.
-const VERIFIED_ATHLETE_IMAGES: readonly AthleteImageAsset[] = []
+// Written only by `discover_headshots install-approved`, from photos a named
+// reviewer approved for copyright, likeness and use. Empty until then; every
+// entry still has to pass `permittedAthleteImage` below.
+// A registry photo without its licence credit is never shown.
+export const VERIFIED_ATHLETE_IMAGES: readonly AthleteImageAsset[] =
+  (verifiedAthleteImages as AthleteImageAsset[]).filter((asset) => athleteImageCredit(asset))
 
 export function permittedAthleteImage(
   identity: AthleteIdentity,
+  context: DisplayContext,
   assets: readonly AthleteImageAsset[] = VERIFIED_ATHLETE_IMAGES,
 ): AthleteImageAsset | null {
   return assets.find(asset =>
+    !!asset.displayContexts?.includes(context) &&
     sameAthlete(asset.subject, identity) && asset.provider === identity.provider &&
     providerId(identity.id) && /^\/athletes\/[a-zA-Z0-9/_-]+\.(png|jpe?g|webp)$/.test(asset.src) &&
     /^https:\/\//.test(asset.provenance.sourceUrl) &&
@@ -51,4 +78,10 @@ export function permittedAthleteImage(
     !!asset.permission.reference?.trim() &&
     !!asset.permission.verifiedAt && Number.isFinite(Date.parse(asset.permission.verifiedAt)),
   ) ?? null
+}
+
+/** The credit to show for a registry photo, or null when it carries none. */
+export function athleteImageCredit(asset: AthleteImageAsset | null): AthleteImageAttribution | null {
+  const a = asset?.attribution
+  return a && a.license?.trim() && /^https:\/\//.test(a.sourceUrl) ? a : null
 }

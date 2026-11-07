@@ -5,6 +5,7 @@ const permitted: AthleteImageAsset = {
   provider: 'espn', subject: identity, src: '/athletes/test-approved.webp',
   provenance: { sourceUrl: 'https://www.espn.com/test-fixture', verifiedAt: '2026-10-06T00:00:00Z' },
   permission: { status: 'permitted', basis: 'Test permission record', reference: 'test-fixture', verifiedAt: '2026-10-06T00:00:00Z' },
+  displayContexts: ['team-roster'],
 }
 
 test('numeric namespaces do not identify the same athlete', () => {
@@ -18,11 +19,11 @@ test.each(['', '0', '00123', '../123', '1e3', '-12', '123?name=Other', Number.MA
 })
 
 test('no portraits are permitted by default', () => {
-  expect(permittedAthleteImage(identity)).toBeNull()
+  expect(permittedAthleteImage(identity, 'team-roster')).toBeNull()
 })
 
 test('requires matching provider, subject, provenance and permission evidence', () => {
-  expect(permittedAthleteImage(identity, [permitted])).toBe(permitted)
+  expect(permittedAthleteImage(identity, 'team-roster', [permitted])).toBe(permitted)
   for (const asset of [
     { ...permitted, subject: { provider: 'nba', id: '123' } as const },
     { ...permitted, subject: { provider: 'espn', id: '124' } as const },
@@ -33,5 +34,13 @@ test('requires matching provider, subject, provenance and permission evidence', 
     { ...permitted, permission: { ...permitted.permission, status: 'unverified' as const } },
     { ...permitted, permission: { ...permitted.permission, reference: null } },
     { ...permitted, permission: { ...permitted.permission, basis: null } },
-  ]) expect(permittedAthleteImage(identity, [asset])).toBeNull()
+  ]) expect(permittedAthleteImage(identity, 'team-roster', [asset])).toBeNull()
+})
+
+test('a photo shows only in the display contexts its approval lists', () => {
+  expect(permittedAthleteImage(identity, 'game-roster', [permitted])).toBeNull()
+  expect(permittedAthleteImage(identity, 'player-profile', [permitted])).toBeNull()
+  expect(permittedAthleteImage(identity, 'mvp-watchlist', [permitted])).toBeNull()
+  expect(permittedAthleteImage(identity, 'team-roster', [{ ...permitted, displayContexts: [] }])).toBeNull()
+  expect(permittedAthleteImage(identity, 'team-roster', [{ ...permitted, displayContexts: undefined }])).toBeNull()
 })

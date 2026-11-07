@@ -1,0 +1,490 @@
+{
+ "athletes": {
+  "1966": {
+   "candidates": [
+    {
+     "approval": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "attribution_required": true,
+     "author": "Erik Drost",
+     "classification": "eligible",
+     "copyright_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "credit": "https://www.flickr.com/photos/edrost88/51959977144/",
+     "file": "File:LeBron James (51959977144) (cropped2).jpg",
+     "file_page": "https://commons.wikimedia.org/wiki/File:LeBron_James_(51959977144)_(cropped2).jpg",
+     "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/LeBron_James_%2851959977144%29_%28cropped2%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY 2.0",
+     "license_url": "https://creativecommons.org/licenses/by/2.0",
+     "likeness_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "mime": "image/jpeg",
+     "reason": "attribution licence",
+     "restrictions": null,
+     "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/LeBron_James_%2851959977144%29_%28cropped2%29.jpg/330px-LeBron_James_%2851959977144%29_%28cropped2%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+     "usage_terms": "Creative Commons Attribution 2.0"
+    }
+   ],
+   "espn_athlete_id": "1966",
+   "identity_evidence": {
+    "property": "P3685",
+    "value": "1966",
+    "wikidata_item": "Q36159",
+    "wikidata_url": "https://www.wikidata.org/wiki/Q36159"
+   },
+   "name_hint": "LeBron James",
+   "reason": null,
+   "status": "pending_review"
+  },
+  "2490149": {
+   "candidates": [
+    {
+     "approval": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "attribution_required": true,
+     "author": "All-Pro Reels",
+     "classification": "needs_licence_review",
+     "copyright_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "credit": "https://www.flickr.com/photos/10457902@N08/54840990136/",
+     "file": "File:2025 C.J. McCollum (cropped).jpg",
+     "file_page": "https://commons.wikimedia.org/wiki/File:2025_C.J._McCollum_(cropped).jpg",
+     "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/2025_C.J._McCollum_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+     "likeness_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "mime": "image/jpeg",
+     "reason": "share-alike terms must be reviewed",
+     "restrictions": null,
+     "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/2025_C.J._McCollum_%28cropped%29.jpg/330px-2025_C.J._McCollum_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+     "usage_terms": "Creative Commons Attribution-Share Alike 4.0"
+    }
+   ],
+   "espn_athlete_id": "2490149",
+   "identity_evidence": {
+    "property": "P3685",
+    "value": "2490149",
+    "wikidata_item": "Q5006560",
+    "wikidata_url": "https://www.wikidata.org/wiki/Q5006560"
+   },
+   "name_hint": "CJ McCollum",
+   "reason": null,
+   "status": "pending_review"
+  },
+  "3032977": {
+   "candidates": [
+    {
+     "approval": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "attribution_required": true,
+     "author": "Erik Drost",
+     "classification": "eligible",
+     "copyright_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "credit": "https://www.flickr.com/photos/edrost88/51915153421/",
+     "file": "File:Giannis Antetokounmpo (51915153421) (cropped).jpg",
+     "file_page": "https://commons.wikimedia.org/wiki/File:Giannis_Antetokounmpo_(51915153421)_(cropped).jpg",
+     "image_url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Giannis_Antetokounmpo_%2851915153421%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY 2.0",
+     "license_url": "https://creativecommons.org/licenses/by/2.0",
+     "likeness_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "mime": "image/jpeg",
+     "reason": "attribution licence",
+     "restrictions": null,
+     "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Giannis_Antetokounmpo_%2851915153421%29_%28cropped%29.jpg/330px-Giannis_Antetokounmpo_%2851915153421%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+     "usage_terms": "Creative Commons Attribution 2.0"
+    }
+   ],
+   "espn_athlete_id": "3032977",
+   "identity_evidence": {
+    "property": "P3685",
+    "value": "3032977",
+    "wikidata_item": "Q8991894",
+    "wikidata_url": "https://www.wikidata.org/wiki/Q8991894"
+   },
+   "name_hint": "Giannis Antetokounmpo",
+   "reason": null,
+   "status": "pending_review"
+  },
+  "3112335": {
+   "candidates": [
+    {
+     "approval": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "attribution_required": true,
+     "author": "All-Pro Reels",
+     "classification": "needs_licence_review",
+     "copyright_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "credit": "https://www.flickr.com/photos/joeglo/49336817701/",
+     "file": "File:Nikola Jokic free throw (cropped).jpg",
+     "file_page": "https://commons.wikimedia.org/wiki/File:Nikola_Jokic_free_throw_(cropped).jpg",
+     "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Nikola_Jokic_free_throw_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 2.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+     "likeness_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "mime": "image/jpeg",
+     "reason": "share-alike terms must be reviewed",
+     "restrictions": null,
+     "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Nikola_Jokic_free_throw_%28cropped%29.jpg/330px-Nikola_Jokic_free_throw_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+     "usage_terms": "Creative Commons Attribution-Share Alike 2.0"
+    }
+   ],
+   "espn_athlete_id": "3112335",
+   "identity_evidence": {
+    "property": "P3685",
+    "value": "3112335",
+    "wikidata_item": "Q17281073",
+    "wikidata_url": "https://www.wikidata.org/wiki/Q17281073"
+   },
+   "name_hint": "Nikola Jokic",
+   "reason": null,
+   "status": "pending_review"
+  },
+  "3945274": {
+   "candidates": [
+    {
+     "approval": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "attribution_required": true,
+     "author": "Erik Drost",
+     "classification": "needs_licence_review",
+     "copyright_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "credit": "Luka Doncic",
+     "file": "File:Luka Doncic (51914951721) (cropped1).jpg",
+     "file_page": "https://commons.wikimedia.org/wiki/File:Luka_Doncic_(51914951721)_(cropped1).jpg",
+     "image_url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Luka_Doncic_%2851914951721%29_%28cropped1%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY 2.0",
+     "license_url": "https://creativecommons.org/licenses/by/2.0",
+     "likeness_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "mime": "image/jpeg",
+     "reason": "restrictions: personality",
+     "restrictions": "personality",
+     "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Luka_Doncic_%2851914951721%29_%28cropped1%29.jpg/330px-Luka_Doncic_%2851914951721%29_%28cropped1%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+     "usage_terms": "Creative Commons Attribution 2.0"
+    }
+   ],
+   "espn_athlete_id": "3945274",
+   "identity_evidence": {
+    "property": "P3685",
+    "value": "3945274",
+    "wikidata_item": "Q19844712",
+    "wikidata_url": "https://www.wikidata.org/wiki/Q19844712"
+   },
+   "name_hint": "Luka Doncic",
+   "reason": null,
+   "status": "pending_review"
+  },
+  "3975": {
+   "candidates": [
+    {
+     "approval": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "attribution_required": true,
+     "author": "Cyrus Saatsaz",
+     "classification": "needs_licence_review",
+     "copyright_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "credit": "Own work",
+     "file": "File:Stephen Curry Shooting (cropped) (cropped).jpg",
+     "file_page": "https://commons.wikimedia.org/wiki/File:Stephen_Curry_Shooting_(cropped)_(cropped).jpg",
+     "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Stephen_Curry_Shooting_%28cropped%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+     "likeness_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "mime": "image/jpeg",
+     "reason": "share-alike terms must be reviewed",
+     "restrictions": null,
+     "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Stephen_Curry_Shooting_%28cropped%29_%28cropped%29.jpg/330px-Stephen_Curry_Shooting_%28cropped%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+     "usage_terms": "Creative Commons Attribution-Share Alike 4.0"
+    }
+   ],
+   "espn_athlete_id": "3975",
+   "identity_evidence": {
+    "property": "P3685",
+    "value": "3975",
+    "wikidata_item": "Q352159",
+    "wikidata_url": "https://www.wikidata.org/wiki/Q352159"
+   },
+   "name_hint": "Stephen Curry",
+   "reason": null,
+   "status": "pending_review"
+  },
+  "4065648": {
+   "candidates": [
+    {
+     "approval": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "attribution_required": true,
+     "author": "Erik Drost",
+     "classification": "eligible",
+     "copyright_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "credit": "https://www.flickr.com/photos/edrost88/51688503300/",
+     "file": "File:Jayson Tatum (51688503300) (cropped).jpg",
+     "file_page": "https://commons.wikimedia.org/wiki/File:Jayson_Tatum_(51688503300)_(cropped).jpg",
+     "image_url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Jayson_Tatum_%2851688503300%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY 2.0",
+     "license_url": "https://creativecommons.org/licenses/by/2.0",
+     "likeness_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "mime": "image/jpeg",
+     "reason": "attribution licence",
+     "restrictions": null,
+     "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Jayson_Tatum_%2851688503300%29_%28cropped%29.jpg/330px-Jayson_Tatum_%2851688503300%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+     "usage_terms": "Creative Commons Attribution 2.0"
+    }
+   ],
+   "espn_athlete_id": "4065648",
+   "identity_evidence": {
+    "property": "P3685",
+    "value": "4065648",
+    "wikidata_item": "Q21623063",
+    "wikidata_url": "https://www.wikidata.org/wiki/Q21623063"
+   },
+   "name_hint": "Jayson Tatum",
+   "reason": null,
+   "status": "pending_review"
+  },
+  "4278073": {
+   "candidates": [
+    {
+     "approval": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "attribution_required": true,
+     "author": "Sandro Halank, Wikimedia Commons",
+     "classification": "needs_licence_review",
+     "copyright_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "credit": "Self-photographed",
+     "file": "File:2023-08-09 Deutschland gegen Kanada (Basketball-Länderspiel) by Sandro Halank–108.jpg",
+     "file_page": "https://commons.wikimedia.org/wiki/File:2023-08-09_Deutschland_gegen_Kanada_(Basketball-L%C3%A4nderspiel)_by_Sandro_Halank%E2%80%93108.jpg",
+     "image_url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/2023-08-09_Deutschland_gegen_Kanada_%28Basketball-L%C3%A4nderspiel%29_by_Sandro_Halank%E2%80%93108.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+     "likeness_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "mime": "image/jpeg",
+     "reason": "restrictions: personality",
+     "restrictions": "personality",
+     "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/2023-08-09_Deutschland_gegen_Kanada_%28Basketball-L%C3%A4nderspiel%29_by_Sandro_Halank%E2%80%93108.jpg/330px-2023-08-09_Deutschland_gegen_Kanada_%28Basketball-L%C3%A4nderspiel%29_by_Sandro_Halank%E2%80%93108.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+     "usage_terms": "Creative Commons Attribution-Share Alike 4.0"
+    }
+   ],
+   "espn_athlete_id": "4278073",
+   "identity_evidence": {
+    "property": "P3685",
+    "value": "4278073",
+    "wikidata_item": "Q32860369",
+    "wikidata_url": "https://www.wikidata.org/wiki/Q32860369"
+   },
+   "name_hint": "Shai Gilgeous-Alexander",
+   "reason": null,
+   "status": "pending_review"
+  },
+  "4594268": {
+   "candidates": [
+    {
+     "approval": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "attribution_required": true,
+     "author": "Bryan Berlin",
+     "classification": "needs_licence_review",
+     "copyright_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "credit": "Own work",
+     "file": "File:Anthony Edwards Argentina v Egypt 7 July 2026-069 (cropped).jpg",
+     "file_page": "https://commons.wikimedia.org/wiki/File:Anthony_Edwards_Argentina_v_Egypt_7_July_2026-069_(cropped).jpg",
+     "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Anthony_Edwards_Argentina_v_Egypt_7_July_2026-069_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+     "likeness_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "mime": "image/jpeg",
+     "reason": "restrictions: personality",
+     "restrictions": "personality",
+     "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Anthony_Edwards_Argentina_v_Egypt_7_July_2026-069_%28cropped%29.jpg/330px-Anthony_Edwards_Argentina_v_Egypt_7_July_2026-069_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+     "usage_terms": "Creative Commons Attribution-Share Alike 4.0"
+    }
+   ],
+   "espn_athlete_id": "4594268",
+   "identity_evidence": {
+    "property": "P3685",
+    "value": "4594268",
+    "wikidata_item": "Q60951627",
+    "wikidata_url": "https://www.wikidata.org/wiki/Q60951627"
+   },
+   "name_hint": "Anthony Edwards",
+   "reason": null,
+   "status": "pending_review"
+  },
+  "5104157": {
+   "candidates": [
+    {
+     "approval": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "attribution_required": true,
+     "author": "Frenchieinportland",
+     "classification": "eligible",
+     "copyright_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "credit": "Own work",
+     "file": "File:Victor Wembanyama San Antonio Spurs 2024.jpg",
+     "file_page": "https://commons.wikimedia.org/wiki/File:Victor_Wembanyama_San_Antonio_Spurs_2024.jpg",
+     "image_url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Victor_Wembanyama_San_Antonio_Spurs_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "likeness_review": {
+      "notes": null,
+      "reviewed_at": null,
+      "reviewer": null,
+      "status": "pending"
+     },
+     "mime": "image/jpeg",
+     "reason": "attribution licence",
+     "restrictions": null,
+     "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Victor_Wembanyama_San_Antonio_Spurs_2024.jpg/330px-Victor_Wembanyama_San_Antonio_Spurs_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+     "usage_terms": "Creative Commons Attribution 4.0"
+    }
+   ],
+   "espn_athlete_id": "5104157",
+   "identity_evidence": {
+    "property": "P3685",
+    "value": "5104157",
+    "wikidata_item": "Q72941595",
+    "wikidata_url": "https://www.wikidata.org/wiki/Q72941595"
+   },
+   "name_hint": "Victor Wembanyama",
+   "reason": null,
+   "status": "pending_review"
+  }
+ },
+ "generated_at": "2026-11-07T13:14:07Z",
+ "schema_version": 1,
+ "sources": [
+  "wikidata:sparql",
+  "commons:api"
+ ]
+}

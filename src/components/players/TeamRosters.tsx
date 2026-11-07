@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 
+import { PhotoCredits } from '@/components/players/PhotoCredits'
+import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
 import { fetchTeamRoster, rosterPlayerHref, type TeamRoster } from '@/lib/espnRoster'
 import { opponentByAbbreviation } from '@/lib/matchupOpponents'
 
@@ -90,12 +92,16 @@ export function TeamRosters({ gameId, awayAbbreviation, homeAbbreviation, gameFi
                     {roster.players.map(player => (
                       <li key={player.id}>
                         <Link href={rosterPlayerHref(player.id, opponent.abbreviation, gameId)} prefetch={false} className="flex min-h-[44px] items-center justify-between gap-3 py-2 text-sm text-[var(--accent-info)] hover:underline">
-                          <span className="min-w-0 break-words">{player.name}</span>
+                          <span className="flex min-w-0 items-center gap-3">
+                            <PlayerHeadshot identity={{ provider: 'espn', id: player.id }} name={player.name} context="game-roster" />
+                            <span className="min-w-0 break-words">{player.name}</span>
+                          </span>
                           <span className="shrink-0 font-numeric text-xs text-[var(--text-tertiary)]">{player.position ?? '—'}</span>
                         </Link>
                       </li>
                     ))}
                   </ul>
+                  <PhotoCredits players={roster.players} context="game-roster" />
                   <p className="mt-3 max-w-2xl text-xs leading-relaxed text-[var(--text-tertiary)]">
                     Source: ESPN current roster{roster.season ? `, ${roster.season}` : ''}{roster.retrievedAt ? `, retrieved ${stamp(roster.retrievedAt)}` : ''}. Being listed does not mean a player is active, starting or expected to play.
                     {gameFinal ? ' This is today’s roster, not who played in this game; the box score shows that.' : ''}

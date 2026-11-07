@@ -2,6 +2,8 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { PhotoCredits } from '@/components/players/PhotoCredits'
+import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
 import type { RosterRow } from '@/lib/courtgeekRosterIndex'
 import { rosterPlayerHref } from '@/lib/espnRoster'
 import { currentSeason } from '@/lib/standings'
@@ -37,11 +39,15 @@ export function TeamRoster({ team, players, snapshot, games }: {
         {sorted.map(player => <li key={player.id}>
           <Link data-roster-player={player.id} prefetch={false} className="card flex min-h-[44px] items-center justify-between gap-3 p-3"
             href={next ? rosterPlayerHref(player.id, next.opponent.abbreviation, next.id) : `/players/espn/${player.id}`}>
-            <span className="min-w-0 truncate text-sm text-[var(--text-primary)]">{player.name}</span>
+            <span className="flex min-w-0 items-center gap-3">
+              <PlayerHeadshot identity={{ provider: 'espn', id: player.id }} name={player.name} context="team-roster" />
+              <span className="min-w-0 truncate text-sm text-[var(--text-primary)]">{player.name}</span>
+            </span>
             <span className="shrink-0 text-right font-numeric text-[11px] text-[var(--text-tertiary)]">{player.position ? `${player.position} · ` : ''}ESPN {player.id}</span>
           </Link>
         </li>)}
       </ul>
+      <PhotoCredits players={sorted} context="team-roster" />
       <p className="mt-3 max-w-2xl text-xs leading-relaxed text-[var(--text-tertiary)]">
         Source: ESPN team roster, snapshot last changed {new Date(snapshot.retrievedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' })}.{stale ? ' It may be out of date.' : ''} A roster listing does not show who is available, starts or plays.{next ? ` Player links open against ${next.opponent.name}, ${team}’s next published opponent.` : ''}
       </p>

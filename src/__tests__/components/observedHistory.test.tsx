@@ -193,7 +193,7 @@ const profile: PlayerProfile = {
   identity, status: 'unavailable', reason: 'context_required', game: null,
 }
 
-test('the section is added to the profile without displacing it', () => {
+test('the profile no longer renders the Recent games table, but still names the player from history', () => {
   const view = playerHistoryView(artifact({ 'espn:900000001': entry(twelve) }), identity, 5)
   render(<PlayerProfileView profile={profile} history={view} basePath="/players/espn/900000001?game=401900001&team=18" />)
   // The record names the player; the game is optional context, still prompted for.
@@ -201,11 +201,10 @@ test('the section is added to the profile without displacing it', () => {
   expect(screen.queryByText('Player profile unavailable')).not.toBeInTheDocument()
   expect(screen.getByText(/Choose a completed game/)).toBeInTheDocument()
   expect(screen.getAllByText('Unavailable')).toHaveLength(3)
-  // And the observed history is beside it, keeping the game context in its links.
-  expect(rows()).toHaveLength(5)
-  expect(screen.getByRole('link', { name: 'L3' })).toHaveAttribute(
-    'href', '/players/espn/900000001?game=401900001&team=18&games=3',
-  )
+  // The history data is kept (Prop observations reads it); only its table is gone.
+  expect(screen.queryByText(/Recent games/)).not.toBeInTheDocument()
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'L3' })).not.toBeInTheDocument()
 })
 
 test('a profile given no history renders no observed section at all', () => {

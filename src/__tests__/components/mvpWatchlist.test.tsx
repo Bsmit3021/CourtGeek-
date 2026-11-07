@@ -102,7 +102,7 @@ describe('MvpWatchlist', () => {
   test('no athlete image renders or is requested', () => {
     const view = render(<MvpWatchlist watchlist={list} />)
     expect(view.container.querySelectorAll('img')).toHaveLength(0)
-    for (const c of list.contenders) expect(permittedAthleteImage({ provider: 'espn', id: c.athleteId })).toBeNull()
+    for (const c of list.contenders) expect(permittedAthleteImage({ provider: 'espn', id: c.athleteId }, 'mvp-watchlist')).toBeNull()
   })
   test('an old as-of date is labelled stale, and a fresh one is not', () => {
     const fresh = render(<MvpWatchlist watchlist={{ ...list, asOf: '2026-11-05T03:30:00Z' }} />)
