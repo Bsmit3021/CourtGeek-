@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { PlayerProfileView } from '@/components/players/PlayerProfileView'
+import type { PropObservationProps } from '@/components/players/PropObservation'
 import { providerId } from '@/lib/athleteIdentity'
 import { getGameForecasts, getLiveRecord } from '@/lib/artifacts'
 import { getMatchupView, opponentByAbbreviation, selectOpponent } from '@/lib/courtgeekMatchups'
@@ -10,6 +11,7 @@ import {
 } from '@/lib/courtgeekPlayerHistory'
 import { getIngestionHealth } from '@/lib/ingestion'
 import { getPlayerProfile } from '@/lib/playerProfile'
+import { getPlayerOdds } from '@/lib/courtgeekPlayerProps'
 import { getRosterIndex, rosterIdentity } from '@/lib/courtgeekRosterIndex'
 import { getArchivedGame } from '@/lib/history'
 import { selectedGameContext } from '@/lib/selectedGame'
@@ -77,5 +79,22 @@ export default async function PlayerPage({ params, searchParams }: {
       key === 'vs' || value === undefined ? [] : [value].flat().map(item => [key, item] as const)),
   }
 
-  return <PlayerProfileView profile={profile} roster={rosterIdentity(getRosterIndex(), id, new Date())} history={history} freshness={freshness} basePath={basePath} matchup={matchup} />
+  // Prop observations read the full published season record (not the L3/L5/L10
+  // view window) and the same opponent file the matchup section already loads.
+  const published = history.artifact?.players[`espn:${id}`] ?? null
+  const propGames = published ? published.observations.map((o) => ({ gameId: o.game_id, dateUtc: o.date_utc,
+    opponent: o.opponent_abbreviation, minutes: o.minutes, pts: o.pts, reb: o.reb, ast: o.ast })) : null
+  const view = matchup.view
+  const props: PropObservationProps | null = published && propGames ? {
+    games: propGames,
+    dnpGames: published.dnp_games,
+    opponent: { abbreviation: selection.opponent.abbreviation, name: selection.opponent.name },
+    h2h: view.status === 'observed'
+      ? view.observations.map((o) => ({ gameId: o.game_id, dateUtc: o.date_utc, opponent: selection.opponent.abbreviation, minutes: o.minutes, pts: o.pts, reb: o.reb, ast: o.ast }))
+      : view.status === 'no_recorded_meetings' ? [] : null,
+    h2hMeetings: view.status === 'observed' ? view.meetings : undefined,
+    odds: getPlayerOdds(id),
+  } : null
+
+  return <PlayerProfileView props={props} profile={profile} roster={rosterIdentity(getRosterIndex(), id, new Date())} history={history} freshness={freshness} basePath={basePath} matchup={matchup} />
 }

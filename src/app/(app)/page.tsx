@@ -6,7 +6,6 @@ import { LiveSlate } from '@/components/live/LiveSlate'
 import { StatTile } from '@/components/primitives/StatTile'
 import { MvpWatchlist } from '@/components/today/MvpWatchlist'
 import { TodaySearch } from '@/components/today/TodaySearch'
-import { TodayTeams, type TodayTeam } from '@/components/today/TodayTeams'
 import {
   getGameForecasts,
   getLiveRecord,
@@ -18,9 +17,12 @@ import { dayLabel, pct, stamp } from '@/lib/format'
 import { getMvpWatchlist } from '@/lib/courtgeekMvpWatchlist'
 import { getPlayerHistoryArtifact } from '@/lib/courtgeekPlayerHistory'
 import { getRosterIndex, mergeSearchPlayers } from '@/lib/courtgeekRosterIndex'
-import { DIVISIONS, DIVISION_ORDER } from '@/lib/divisions'
-import { MATCHUP_OPPONENTS } from '@/lib/matchupOpponents'
-import type { Conference } from '@/lib/standings'
+import { readPlayerPropsArtifact } from '@/lib/courtgeekPlayerProps'
+import { keyPlayersFor, type KeyPlayers } from '@/lib/keyPlayers'
+import { selectTrendingProps } from '@/lib/trendingProps'
+import { selectSlateIndex } from '@/lib/slate'
+import { SlateRollover } from '@/components/today/SlateRollover'
+import { TrendingProps } from '@/components/today/TrendingProps'
 import type { SearchPlayer } from '@/lib/todaySearch'
 
 export const metadata = { title: 'Today' }
@@ -35,7 +37,10 @@ export default function HomePage() {
   const ratings = getPowerRatings()
 
   const days = forecasts ? groupByDay(forecasts.games) : []
-  const nextDay = days[0]
+  // The Eastern-date slate (lib/slate.ts); earlier days still in the file are skipped.
+  const slateIndex = selectSlateIndex(days, new Date())
+  const upcoming = slateIndex === -1 ? [] : days.slice(slateIndex)
+  const nextDay = upcoming[0]
   const liveRecord = getLiveRecord()
   const preseason = !!forecasts?.season_start && Date.parse(forecasts.generated_at) < Date.parse(forecasts.season_start)
 
@@ -86,25 +91,6 @@ export default function HomePage() {
     rank: team.rank,
   }))
 
-  // All thirty come from the franchise table, so a missing artifact leaves a
-  // card saying "unavailable" rather than a gap. The artifact's `team_id` is its
-  // own numbering: the mark joins projections to franchises.
-  const projectionById = new Map((projections?.teams ?? []).map((t) => [t.team_id, t]))
-  const markByAbbreviation = new Map(rated.map((t) => [t.abbreviation, t]))
-  const todayTeams: TodayTeam[] = MATCHUP_OPPONENTS.map((team) => {
-    const mark = markByAbbreviation.get(team.abbreviation)
-    const projection = mark ? projectionById.get(mark.team_id) : undefined
-    const division = DIVISIONS[team.abbreviation]
-    return {
-      abbreviation: team.abbreviation,
-      name: team.name,
-      conference: DIVISION_ORDER.find((c) => c.divisions.includes(division))!.short as Conference,
-      logo: mark?.logo,
-      pPlayoffs: projection?.p_playoffs ?? null,
-      pTitle: projection?.p_championship ?? null,
-    }
-  })
-
   const historyPlayers: SearchPlayer[] = Object.values(getPlayerHistoryArtifact()?.players ?? {}).map((player) => ({
     id: player.identity.athlete_id,
     name: player.identity.display_name,
@@ -113,6 +99,13 @@ export default function HomePage() {
   }))
   const roster = getRosterIndex()
   const searchPlayers = mergeSearchPlayers(historyPlayers, roster)
+  // One published-rule key player per team for the next slate (lib/keyPlayers.ts).
+  const historyArtifact = getPlayerHistoryArtifact()
+  const propsArtifact = readPlayerPropsArtifact()
+  const keyPlayers: Record<string, KeyPlayers> = Object.fromEntries((nextDay?.[1] ?? []).map((game) =>
+    [game.game_id, keyPlayersFor(game, roster, historyArtifact, propsArtifact)]))
+  // Odds for the displayed slate only (lib/trendingProps.ts documents the rule).
+  const trending = selectTrendingProps(nextDay?.[1] ?? [], roster, historyArtifact, propsArtifact, new Date())
 
   return (
     <div>
@@ -124,13 +117,14 @@ export default function HomePage() {
 
       <TodaySearch players={searchPlayers} roster={roster && { season: roster.season, retrievedAt: roster.retrievedAt }} />
 
-      {nextDay ? <section id="home-games" aria-labelledby="home-games-title" className="mb-6 scroll-mt-20">
+      {nextDay ? <div className="mb-6 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-6">
+      <section id="home-games" aria-labelledby="home-games-title" className="min-w-0 scroll-mt-20">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="home-games-title" className="text-sm">Next games · {dayLabel(nextDay[0])}</h2>
           <Link href={`/games?date=${nextDay[0]}`} className={`${sectionLink} inline-flex min-h-[44px] items-center underline underline-offset-4`}>Daily slate →</Link>
         </div>
         <nav aria-label="Published game dates" className="mb-3 flex flex-wrap gap-2">
-          {days.slice(0, 4).map(([day]) => {
+          {upcoming.slice(0, 4).map(([day]) => {
             const date = new Date(`${day}T12:00:00Z`)
             const weekday = date.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })
             const number = Number(day.slice(-2))
@@ -138,7 +132,8 @@ export default function HomePage() {
             return <Link key={day} href={`/games?date=${day}`} aria-label={`${weekday} ${number}, ${monthYear}`} prefetch={false} className={`inline-flex min-h-[58px] min-w-[62px] flex-col items-center justify-center rounded-md border px-3 font-numeric text-[11px] transition-colors ${day === nextDay[0] ? 'is-selected' : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]'}`}><span>{weekday}</span>{' '}<span className="numeric mt-1 text-base">{number}</span></Link>
           })}
         </nav>
-        <LiveSlate games={nextDay[1]} compact />
+        <SlateRollover day={nextDay[0]} />
+        <LiveSlate games={nextDay[1]} compact keyPlayers={keyPlayers} />
         <details className="mt-2 border-t border-[var(--border-color)] text-xs text-[var(--text-secondary)]">
           <summary className="min-h-[44px] cursor-pointer py-3">Forecast timing &amp; coverage</summary>
         {forecasts ? <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -147,13 +142,14 @@ export default function HomePage() {
           {liveRecord?.season === forecasts.season && liveRecord.n === 0 ? ' No settled regular-season forecasts yet.' : ''}
         </p> : null}
           <p className="pb-2 leading-relaxed">Published {stamp(forecasts!.generated_at)} · results used through {stamp(forecasts!.trained_through ?? undefined)}.
-            {' '}Published regular-season coverage only; confirmed live/final scores use the existing score feed. An unavailable score is never a zero. <Link href="/accuracy" className="text-[var(--accent-info)] underline underline-offset-4">Model record</Link>.</p>
+            {' '}Published regular-season coverage only; confirmed live/final scores use the existing score feed. An unavailable score is never a zero.</p>
         </details>
-      </section> : <EmptyState />}
+      </section>
+      {/* After the cards in source order, so phones read it below them. */}
+      <div className="mt-6 lg:sticky lg:top-20 lg:mt-0"><TrendingProps data={trending} /></div>
+      </div> : <EmptyState />}
 
       <MvpWatchlist watchlist={getMvpWatchlist()} />
-
-      <TodayTeams teams={todayTeams} />
 
       <details id="home-season-outlook" className="border-t border-[var(--border-color)]">
         <summary className="min-h-[44px] cursor-pointer py-3 text-sm text-[var(--text-secondary)]">Season outlook &amp; model evidence</summary>
@@ -188,9 +184,6 @@ export default function HomePage() {
             <section className="mb-8">
               <div className="mb-3 flex items-baseline justify-between">
                 <h2 className="text-sm">Power ratings</h2>
-                <Link href="/ratings" className={sectionLink}>
-                  All 30
-                </Link>
               </div>
               <BarLadder rows={ratingRows} ariaLabel="Power ratings, top eight" />
             </section>

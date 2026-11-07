@@ -1,8 +1,11 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
-import { pct } from '@/lib/format'
+import { PlayerBoxScores } from '@/components/players/PlayerBoxScores'
+import type { GameBoxScore } from '@/lib/espn'
+
+import { pct, stamp } from '@/lib/format'
 import {
   fetchLiveSummary,
   periodLabel,
@@ -53,6 +56,9 @@ export function LiveGameStrip({
   awayAbbr: string
 }) {
   const [summary, setSummary] = useState<LiveSummary | null>(null)
+  // The last box ESPN actually published, with when this page received it.
+  // A failed poll keeps it on screen but marks it delayed, never as current.
+  const [live, setLive] = useState<{ box: GameBoxScore | null; at: string; delayed: boolean } | null>(null)
 
   const tick = useCallback(async (): Promise<number | null> => {
     const now = Date.now()
@@ -70,6 +76,8 @@ export function LiveGameStrip({
 
     const next = await fetchLiveSummary(gameId)
     setSummary(next)
+    if (next?.state === 'in') setLive({ box: next.box, at: new Date().toISOString(), delayed: false })
+    else if (!next) setLive((previous) => previous && { ...previous, delayed: true })
 
     if (next?.state === 'in') return POLL_SUMMARY_MS
     if (next?.state === 'post') return null
@@ -84,7 +92,18 @@ export function LiveGameStrip({
 
   useVisibilityPolling(tick)
 
-  if (!summary || summary.state === 'pre') return null
+  // The card's Boxscore link targets #live-boxscore, which exists only once
+  // the first poll lands; scroll to it then.
+  const boxShown = !!live
+  useEffect(() => {
+    if (boxShown && window.location.hash === '#live-boxscore') {
+      document.getElementById('live-boxscore')?.scrollIntoView()
+    }
+  }, [boxShown])
+
+  if (!summary || summary.state === 'pre') {
+    return live ? <LiveBoxscore live={live} gameDate={dateUtc} /> : null
+  }
 
   const haveScore = summary.homeScore !== null && summary.awayScore !== null
 
@@ -115,6 +134,7 @@ export function LiveGameStrip({
     .join(' · ')
 
   return (
+    <>
     <section className="card mb-6 p-4" data-live-strip="in">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2">
@@ -148,6 +168,23 @@ export function LiveGameStrip({
           </span>
         </p>
       ) : null}
+    </section>
+    {live ? <LiveBoxscore live={live} gameDate={dateUtc} /> : null}
+    </>
+  )
+}
+
+function LiveBoxscore({ live, gameDate }: { live: { box: GameBoxScore | null; at: string; delayed: boolean }; gameDate: string }) {
+  return (
+    <section id="live-boxscore" aria-labelledby="live-boxscore-title" className="mb-6 scroll-mt-20">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="live-boxscore-title" className="text-sm">Live boxscore</h2>
+        <p className="font-numeric text-[11px] text-[var(--text-tertiary)]" data-live-box-updated>
+          {live.delayed ? 'Feed delayed · last updated ' : 'Updated '}{stamp(live.at)}
+        </p>
+      </div>
+      {live.box ? <PlayerBoxScores box={live.box} gameDate={gameDate} enableProfiles={false} />
+        : <p role="status" className="card p-4 text-xs text-[var(--text-secondary)]">Player stats are unavailable from ESPN right now. They appear here once the feed publishes them.</p>}
     </section>
   )
 }

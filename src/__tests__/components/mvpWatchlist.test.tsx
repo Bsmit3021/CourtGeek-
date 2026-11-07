@@ -122,12 +122,10 @@ describe('MvpWatchlist', () => {
   })
 })
 
-test('sits between Next Games and NBA Teams, and teams and games still render', () => {
+test('sits after Next Games, and games still render', () => {
   global.fetch = jest.fn().mockRejectedValue(new Error('x')) as any
   const view = render(<HomePage />)
-  const [games, mvp, teams] = ['#home-games', '#home-mvp', '#home-teams'].map(s => view.container.querySelector(s)!)
+  const [games, mvp] = ['#home-games', '#home-mvp'].map(s => view.container.querySelector(s)!)
   expect(games.compareDocumentPosition(mvp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(mvp.compareDocumentPosition(teams) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(view.container.querySelectorAll('[data-team-card]')).toHaveLength(30)
   expect(global.fetch).not.toHaveBeenCalledWith(expect.stringContaining('athletes'), expect.anything())
 })

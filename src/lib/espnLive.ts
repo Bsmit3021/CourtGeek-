@@ -24,6 +24,8 @@
  * through verbatim for the UI to label as ESPN's.
  */
 
+import { parseBoxScore, type GameBoxScore } from '@/lib/espn'
+
 export const LIVE_SCOREBOARD_URL =
   'https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard'
 export const LIVE_SUMMARY_URL =
@@ -87,6 +89,8 @@ export interface LiveSummary {
    * ESPN's or shows nothing. Null when the document carries no curve.
    */
   espnHomeWinProbability: number | null
+  /** Player lines from the same document; null when ESPN publishes none yet. */
+  box: GameBoxScore | null
 }
 
 /* -------------------------------------------------------------- parsing */
@@ -222,6 +226,7 @@ export function parseLiveSummary(payload: unknown): LiveSummary | null {
       homeScore: scoreOrNull(home?.score),
       awayScore: scoreOrNull(away?.score),
       espnHomeWinProbability: winProbability,
+      box: parseBoxScore(root, String(root?.header?.id ?? '')),
     }
   } catch {
     return null

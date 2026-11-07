@@ -27,7 +27,7 @@ describe.each([false, true])('More sheet with reduced motion %s', reduced => {
     more.focus(); fireEvent.click(more)
     const dialog = screen.getByRole('dialog', { name: 'More pages' })
     expect(dialog).toHaveFocus()
-    const link = within(dialog).getByRole('link', { name: 'Games' })
+    const link = within(dialog).getByRole('link', { name: 'How it works' })
     link.focus()
     if (reason === 'Escape') fireEvent.keyDown(document, { key: 'Escape' })
     else {
@@ -47,7 +47,7 @@ describe.each([false, true])('More sheet with reduced motion %s', reduced => {
     const view = render(chrome())
     fireEvent.click(screen.getByRole('button', { name: 'More' }))
     const link = within(screen.getByRole('dialog', { name: 'More pages' }))
-      .getByRole('link', { name: 'Games' })
+      .getByRole('link', { name: 'How it works' })
     link.focus()
     view.rerender(chrome('Updated page'))
     expect(link).toHaveFocus()
@@ -58,12 +58,12 @@ describe.each([false, true])('More sheet with reduced motion %s', reduced => {
     const more = screen.getByRole('button', { name: 'More' })
     fireEvent.click(more)
     const link = within(screen.getByRole('dialog', { name: 'More pages' }))
-      .getByRole('link', { name: 'Games' })
+      .getByRole('link', { name: 'How it works' })
     link.focus(); fireEvent.click(link)
     expect(more).not.toHaveFocus()
-    mockPathname = '/games'
-    view.rerender(chrome('Games destination'))
-    const destination = screen.getByRole('heading', { name: 'Games destination' })
+    mockPathname = '/about'
+    view.rerender(chrome('About destination'))
+    const destination = screen.getByRole('heading', { name: 'About destination' })
     destination.focus()
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'More pages' })).toBeNull())
     fireEvent.keyDown(document, { key: 'Escape' })
@@ -75,9 +75,9 @@ describe.each([false, true])('More sheet with reduced motion %s', reduced => {
     const view = render(chrome())
     const more = screen.getByRole('button', { name: 'More' })
     fireEvent.click(more)
-    mockPathname = '/ratings'
-    view.rerender(chrome('Ratings destination'))
-    const destination = screen.getByRole('heading', { name: 'Ratings destination' })
+    mockPathname = '/season'
+    view.rerender(chrome('Season destination'))
+    const destination = screen.getByRole('heading', { name: 'Season destination' })
     destination.focus()
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'More pages' })).toBeNull())
     expect(destination).toHaveFocus()

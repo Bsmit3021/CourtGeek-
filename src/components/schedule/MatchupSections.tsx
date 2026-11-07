@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect } from 'react'
 
 const upcoming = [
@@ -42,6 +41,5 @@ export function MatchupSections({ mode = 'upcoming' }: { mode?: 'upcoming' | 'pl
       event.preventDefault()
       window.history.replaceState(window.history.state, '', `#${id}`)
     }} className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--border-color)] px-4 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)]">{label}</a>)}
-    <Link href="/accuracy" className="inline-flex min-h-[44px] items-center px-3 text-xs text-[var(--accent-info)] underline underline-offset-4">Model record →</Link>
   </nav>
 }

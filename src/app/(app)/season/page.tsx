@@ -4,8 +4,12 @@ import { ProjectedFinishChart } from '@/components/charts/ProjectedFinishChart'
 import { TitleRaceChart } from '@/components/charts/TitleRaceChart'
 import { EvidencePanel } from '@/components/evidence/EvidencePanel'
 import { TeamLabel } from '@/components/primitives/TeamLogo'
+import { TodayTeams, type TodayTeam } from '@/components/today/TodayTeams'
 import { getPowerRatings, getSeasonProjections, type TeamProjection } from '@/lib/artifacts'
+import { DIVISIONS, DIVISION_ORDER } from '@/lib/divisions'
 import { num, pct, stamp } from '@/lib/format'
+import { MATCHUP_OPPONENTS } from '@/lib/matchupOpponents'
+import type { Conference } from '@/lib/standings'
 import {
   getLiveTitleRace,
   getSeasonTitleRace,
@@ -35,13 +39,35 @@ export default function SeasonPage() {
     .find(Boolean)
   const liveRace = race && race.checkpoints.length >= 2 ? race : null
 
+  // All thirty come from the franchise table, so a missing artifact leaves a
+  // card saying "unavailable" rather than a gap. The artifact's `team_id` is its
+  // own numbering: the mark joins projections to franchises.
+  const projectionById = new Map((projections?.teams ?? []).map((t) => [t.team_id, t]))
+  const markByAbbreviation = new Map((ratings?.teams ?? []).map((t) => [t.abbreviation, t]))
+  const todayTeams: TodayTeam[] = MATCHUP_OPPONENTS.map((team) => {
+    const mark = markByAbbreviation.get(team.abbreviation)
+    const projection = mark ? projectionById.get(mark.team_id) : undefined
+    const division = DIVISIONS[team.abbreviation]
+    return {
+      abbreviation: team.abbreviation,
+      name: team.name,
+      conference: DIVISION_ORDER.find((c) => c.divisions.includes(division))!.short as Conference,
+      logo: mark?.logo,
+      pPlayoffs: projection?.p_playoffs ?? null,
+      pTitle: projection?.p_championship ?? null,
+    }
+  })
+
   if (!projections) {
     return (
-      <div className="card p-6">
-        <h1 className="text-sm">No projection published</h1>
-        <p className="mt-2 text-xs text-[var(--text-tertiary)]">
-          Run <code className="font-numeric">forecast_season</code> to generate one.
-        </p>
+      <div>
+        <TodayTeams teams={todayTeams} />
+        <div className="card p-6">
+          <h1 className="text-sm">No projection published</h1>
+          <p className="mt-2 text-xs text-[var(--text-tertiary)]">
+            Run <code className="font-numeric">forecast_season</code> to generate one.
+          </p>
+        </div>
       </div>
     )
   }
@@ -50,6 +76,8 @@ export default function SeasonPage() {
 
   return (
     <div>
+      <TodayTeams teams={todayTeams} />
+
       <header className="mb-6">
         <p className="eyebrow">Season {projections.season}</p>
         <h1 className="mt-1 text-2xl">Projected standings</h1>

@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import HomePage from '@/app/(app)/page'
+import SeasonPage from '@/app/(app)/season/page'
 import openingSlate from '@/components/schedule/__tests__/fixtures/opening-slate.json'
 import { getGameForecasts, getLiveRecord, getPowerRatings, getSeasonProjections } from '@/lib/artifacts'
 import { pct } from '@/lib/format'
@@ -12,10 +13,15 @@ jest.mock('@/lib/artifacts', () => ({ ...jest.requireActual('@/lib/artifacts'),
   getSeasonProjections: jest.fn(jest.requireActual('@/lib/artifacts').getSeasonProjections) }))
 const forecast = { season: 2027, season_start: '2026-10-20T19:00:00Z', generated_at: '2026-10-11T16:32:23Z',
   trained_through: '2026-06-14T00:30:00Z', games: openingSlate, n_games: 3, n_priced: 0, n_flagged: 0 } as GameForecasts
+// Today shows the slate for the Eastern date at render; pin the clock to the
+// fixture's morning so its Oct 20 slate is "today".
 beforeEach(() => {
+  jest.useFakeTimers({ doNotFake: ['setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'nextTick', 'setImmediate', 'queueMicrotask'] })
+  jest.setSystemTime(new Date('2026-10-20T14:00:00Z'))
   jest.mocked(getGameForecasts).mockReturnValue(forecast)
   jest.mocked(getLiveRecord).mockReturnValue({ season: 2027, n: 0 } as LiveRecord)
 })
+afterEach(() => jest.useRealTimers())
 
 test('preseason publication and zero settled regular-season forecasts are honest context', () => {
   const view = render(<HomePage />)
@@ -59,17 +65,22 @@ test('a different season or absent live record does not invent a zero settled co
   expect(screen.queryByText(/No settled regular-season forecasts yet/)).not.toBeInTheDocument()
 })
 
-test('section order is search, games, teams', () => {
+test('section order is search then games, and NBA Teams has moved to Season', () => {
   const view = render(<HomePage />)
   const search = screen.getByRole('combobox')
   const games = view.container.querySelector('#home-games')!
-  const teams = view.container.querySelector('#home-teams')!
   expect(search.compareDocumentPosition(games) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(games.compareDocumentPosition(teams) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(view.container.querySelector('#home-teams')).toBeNull()
+})
+
+test('NBA Teams leads the Season page', () => {
+  const view = render(<SeasonPage />)
+  const teams = view.container.querySelector('#home-teams')!
+  expect(view.container.firstElementChild!.firstElementChild).toBe(teams)
 })
 
 test('all 30 team cards render with published projections and no Elo or projected record', () => {
-  const view = render(<HomePage />)
+  const view = render(<SeasonPage />)
   const cards = view.container.querySelectorAll('[data-team-card]')
   expect(cards).toHaveLength(30)
   const projections = getSeasonProjections()!
@@ -86,7 +97,7 @@ test('all 30 team cards render with published projections and no Elo or projecte
 
 test('unpublished projections say unavailable on every card, never zero', () => {
   jest.mocked(getSeasonProjections).mockReturnValueOnce(null)
-  const view = render(<HomePage />)
+  const view = render(<SeasonPage />)
   const cards = view.container.querySelectorAll('[data-team-card]')
   expect(cards).toHaveLength(30)
   expect(cards[0]).toHaveTextContent('Playoffs Unavailable')

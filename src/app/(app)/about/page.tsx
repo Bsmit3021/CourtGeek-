@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 import { StatTile } from '@/components/primitives/StatTile'
 import { getEloSweep, getMarketBenchmark, getSeasonProjections } from '@/lib/artifacts'
 import { num, pct } from '@/lib/format'
@@ -154,11 +152,7 @@ export default function AboutPage() {
               playoff-series price read off it too — one distribution drives
               every percentage on the site, so a spread that runs narrow makes
               all of them overconfident at once, which is why interval
-              coverage is measured on{' '}
-              <Link href="/accuracy" className="text-[var(--accent-info)] hover:underline">
-                the record page
-              </Link>
-              .
+              coverage is measured.
             </p>
             <Measured>
               Over 27,690 regular-season games, margin has mean +2.6 and
@@ -268,10 +262,7 @@ export default function AboutPage() {
               actually played.
             </p>
             <p>
-              <Link href="/bracket" className="text-[var(--accent-info)] hover:underline">
-                The projected bracket
-              </Link>{' '}
-              draws only the first round as matchups. Everything past it is a
+              The projected bracket draws only the first round as matchups. Everything past it is a
               marginal probability from the simulation, because advancing a
               modal winner four rounds compounds one seeding assumption into a
               championship number.
@@ -326,10 +317,7 @@ export default function AboutPage() {
               audit rather than to celebrate.
             </p>
             <p>
-              <Link href="/accuracy" className="text-[var(--accent-info)] hover:underline">
-                The full record
-              </Link>{' '}
-              carries the bootstrap interval, the reliability diagram and the
+              The full record carries the bootstrap interval, the reliability diagram and the
               per-season breakdown.
             </p>
           </Section>

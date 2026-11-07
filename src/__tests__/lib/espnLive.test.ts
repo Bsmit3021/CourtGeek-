@@ -250,6 +250,7 @@ describe('parseLiveSummary', () => {
       homeScore: 87,
       awayScore: 90,
       espnHomeWinProbability: 0.874,
+      box: null,
     })
   })
 

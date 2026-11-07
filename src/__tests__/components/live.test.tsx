@@ -311,6 +311,49 @@ describe('LiveGameStrip', () => {
     unmount()
   })
 
+  it('shows both teams\' live player lines, DNP rows, and the update time; a failed poll marks the feed delayed', async () => {
+    jest.setSystemTime(new Date('2026-10-20T23:45:00Z'))
+    const team = (id: string, abbreviation: string, athletes: unknown[]) => ({
+      team: { id, abbreviation, displayName: abbreviation },
+      statistics: [{ names: ['MIN', 'PTS', 'REB', 'AST'], athletes, totals: ['', '10', '4', '2'] }],
+    })
+    const payload = {
+      header: { id: '401800001', competitions: [{ status: { displayClock: '4:12', period: 3, type: { state: 'in', completed: false } },
+        competitors: [{ homeAway: 'home', score: '87' }, { homeAway: 'away', score: '90' }] }] },
+      boxscore: { players: [
+        team('1', 'DET', [{ athlete: { id: '11', displayName: 'Det Starter' }, starter: true, stats: ['20', '10', '4', '2'] },
+          { athlete: { id: '12', displayName: 'Det Bench' }, didNotPlay: true, reason: 'COACH\'S DECISION', stats: [] }]),
+        team('2', 'BOS', [{ athlete: { id: '21', displayName: 'Bos Starter' }, stats: ['18', '', '3', '1'] }]),
+      ] },
+    }
+    ;(global.fetch as jest.Mock).mockResolvedValue(jsonResponse(payload))
+    const { unmount } = render(strip('2026-10-20T23:00:00+00:00'))
+    await act(async () => {})
+    const box = document.getElementById('live-boxscore')!
+    expect(box).toHaveTextContent('Det Starter')
+    expect(box).toHaveTextContent('Bos Starter')
+    expect(box).toHaveTextContent("Did not play: Det Bench (COACH'S DECISION)")
+    expect(screen.getAllByRole('region', { name: /player box score/ })).toHaveLength(2)
+    expect(box.querySelector('[data-live-box-updated]')).toHaveTextContent('Updated Oct 20, 2026, 11:45 PM UTC')
+    // A missing stat is a dash, never a zero.
+    expect(screen.getByRole('region', { name: 'BOS player box score' })).toHaveTextContent('—')
+
+    ;(global.fetch as jest.Mock).mockRejectedValue(new Error('offline'))
+    await act(async () => { await jest.advanceTimersByTimeAsync(45_000) })
+    expect(document.querySelector('[data-live-box-updated]')).toHaveTextContent('Feed delayed · last updated Oct 20, 2026, 11:45 PM UTC')
+    unmount()
+  })
+
+  it('says player stats are unavailable when a live summary carries no box score', async () => {
+    jest.setSystemTime(new Date('2026-10-20T23:45:00Z'))
+    ;(global.fetch as jest.Mock).mockResolvedValue(jsonResponse({ header: { id: '401800001',
+      competitions: [{ status: { period: 1, type: { state: 'in', completed: false } }, competitors: [] }] } }))
+    const { unmount } = render(strip('2026-10-20T23:00:00+00:00'))
+    await act(async () => {})
+    expect(screen.getByRole('status')).toHaveTextContent('Player stats are unavailable from ESPN right now')
+    unmount()
+  })
+
   it('shows the archive hand-off line after the final buzzer, then stops polling', async () => {
     jest.setSystemTime(new Date('2026-10-21T02:30:00Z'))
     ;(global.fetch as jest.Mock).mockResolvedValue(

@@ -495,12 +495,7 @@ function RecordedForecast({
           A reconstruction, not a published call
         </strong>{' '}
         — the model never saw the result, but nobody read this number before
-        tip-off either, and one game is no evidence either way; the record is
-        on{' '}
-        <Link href="/accuracy" className="text-[var(--accent-info)] underline underline-offset-4">
-          the accuracy page
-        </Link>
-        .
+        tip-off either, and one game is no evidence either way.
       </p>
       {priceable ? <PredictLinks home={game.home} away={game.away} /> : null}
     </section>

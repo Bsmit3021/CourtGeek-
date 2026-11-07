@@ -6,10 +6,9 @@ import { AppShell } from '@/components/shell/AppShell'
 jest.mock('next/navigation', () => ({ usePathname: () => '/', useRouter: () => ({ push: jest.fn() }) }))
 
 const APP = join(process.cwd(), 'src/app/(app)')
-const REMOVED = ['allstar', 'seasons', 'upsets', 'preview', 'playoffs']
+const REMOVED = ['allstar', 'seasons', 'upsets', 'preview', 'playoffs', 'lab', 'bracket', 'ratings', 'accuracy']
 const RETAINED_NAV: Array<[string, string]> = [
-  ['/', ''], ['/lab', 'lab'], ['/season', 'season'], ['/games', 'games'], ['/bracket', 'bracket'],
-  ['/predict', 'predict'], ['/ratings', 'ratings'], ['/accuracy', 'accuracy'], ['/about', 'about'],
+  ['/', ''], ['/season', 'season'], ['/games', 'games'], ['/predict', 'predict'], ['/about', 'about'],
 ]
 const sources = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name)

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { AthletePortrait } from '@/components/players/AthletePortrait'
 import { ObservedHistory } from '@/components/players/ObservedHistory'
 import { OpponentMatchup } from '@/components/players/OpponentMatchup'
+import { PropObservation, type PropObservationProps } from '@/components/players/PropObservation'
 import { BackLink } from '@/components/primitives/BackLink'
 import { StatTile } from '@/components/primitives/StatTile'
 import { permittedAthleteImage } from '@/lib/athleteIdentity'
@@ -29,8 +30,9 @@ const date = (value: string) => new Date(value).toLocaleDateString('en-US', { mo
  * renders no observed-history section, rather than an empty one implying the
  * player has no games.
  */
-export function PlayerProfileView({ profile, history, freshness, basePath, matchup, roster }: {
+export function PlayerProfileView({ profile, history, freshness, basePath, matchup, roster, props }: {
   profile: PlayerProfile
+  props?: PropObservationProps | null
   roster?: RosterIdentity | null
   history?: PlayerHistoryView | null
   freshness?: PlayerHistoryFreshness | null
@@ -150,6 +152,8 @@ export function PlayerProfileView({ profile, history, freshness, basePath, match
       )}
 
       {history ? <ObservedHistory view={history} freshness={freshness} basePath={basePath ?? `/players/${profile.identity.provider}/${profile.identity.id}`} /> : null}
+
+      {props ? <PropObservation {...props} /> : null}
 
       {matchup ? <OpponentMatchup {...matchup} action={`/players/${profile.identity.provider}/${profile.identity.id}`} /> : null}
 

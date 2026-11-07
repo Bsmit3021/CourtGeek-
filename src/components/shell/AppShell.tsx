@@ -18,28 +18,19 @@ import { cn } from '@/lib/utils'
  * one. The sibling soccer project removed its command palette for exactly
  * this reason.
  *
- * **The mobile bar is four destinations plus More.** Nine routes cannot
- * ride a five-slot bar, and the previous bar simply dropped seven of them —
- * on a phone, five pages of this site were reachable only by URL. The sheet
- * behind More lists everything. The record keeps a permanent slot
- * deliberately: the central claim of this product is that its probabilities
- * are calibrated, and the page that shows whether that is true should not be
- * two taps down.
+ * **The mobile bar is four destinations plus More.** The sheet behind More
+ * lists the rest, so every page stays one or two taps away on a phone.
  */
 
 const NAV = [
   { href: '/', label: 'Today', short: 'Today' },
-  { href: '/lab', label: 'Forecast Lab', short: 'Lab' },
   { href: '/season', label: 'Current season', short: 'Season' },
   { href: '/games', label: 'Games', short: 'Games' },
-  { href: '/bracket', label: 'Bracket', short: 'Bracket' },
   { href: '/predict', label: 'Head to head', short: 'H2H' },
-  { href: '/ratings', label: 'Ratings', short: 'Ratings' },
-  { href: '/accuracy', label: 'Accuracy', short: 'Record' },
   { href: '/about', label: 'How it works', short: 'About' },
 ]
 
-const MOBILE_BAR = ['/', '/lab', '/season', '/accuracy']
+const MOBILE_BAR = ['/', '/season', '/games', '/predict']
 const MOBILE_NAV = NAV.filter((item) => MOBILE_BAR.includes(item.href))
 const MOBILE_MORE = NAV.filter((item) => !MOBILE_BAR.includes(item.href))
 

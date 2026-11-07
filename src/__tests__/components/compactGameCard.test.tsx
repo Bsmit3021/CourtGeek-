@@ -63,3 +63,12 @@ test('compact slate keeps every supplied game instead of truncating after four',
   expect(view.container.querySelectorAll('article[data-game-id]')).toHaveLength(7)
   expect(screen.getAllByRole('link', { name: 'Open game' })).toHaveLength(7)
 })
+
+test('a Boxscore link sits beside Open game only while the provider says the game is live', () => {
+  const view = render(<CompactGameCard game={game} />)
+  expect(screen.queryByRole('link', { name: 'Boxscore' })).toBeNull()
+  view.rerender(<CompactGameCard game={game} live={overlay()} />)
+  expect(screen.getByRole('link', { name: 'Boxscore' })).toHaveAttribute('href', `/games/${game.game_id}#live-boxscore`)
+  view.rerender(<CompactGameCard game={game} live={overlay({ state: 'post', completed: true, awayScore: 1, homeScore: 2 })} />)
+  expect(screen.queryByRole('link', { name: 'Boxscore' })).toBeNull()
+})

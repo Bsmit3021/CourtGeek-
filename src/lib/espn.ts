@@ -126,7 +126,11 @@ const LEADER_COLUMNS: Array<[string, string]> = [
 export async function getEspnBoxScore(
   gameId: string,
 ): Promise<GameBoxScore | null> {
-  const payload = await summary(gameId)
+  return parseBoxScore(await summary(gameId), gameId)
+}
+
+/** Pure parse of a summary document's box score; shared with the live poll. */
+export function parseBoxScore(payload: any, gameId: string): GameBoxScore | null {
   if (payload?.header?.id && String(payload.header.id) !== gameId) return null
   const blocks = payload?.boxscore?.players
   if (!Array.isArray(blocks) || !blocks.length) return null
