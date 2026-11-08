@@ -1,0 +1,14 @@
+{
+  "calibration_bins": 10,
+  "early_season_days": 30,
+  "embargo_days": 1,
+  "frequency_alpha": 1.0,
+  "label": "RESEARCH_ONLY",
+  "logistic_iterations": 100,
+  "logistic_l2": 1.0,
+  "low_minutes_threshold": 15.0,
+  "min_reliable_subgroup": 200,
+  "train_end": "2026-01-01T12:00:00+00:00",
+  "validation_end": "2026-04-13T12:00:00+00:00",
+  "version": "player-baselines-8b.1"
+}

@@ -1,0 +1,73 @@
+{
+  "config": {
+    "calibration_bins": 10,
+    "early_season_days": 30,
+    "embargo_days": 1,
+    "frequency_alpha": 1.0,
+    "logistic_iterations": 100,
+    "logistic_l2": 1.0,
+    "low_minutes_threshold": 15.0,
+    "min_reliable_subgroup": 200,
+    "train_end": "2026-01-01T12:00:00+00:00",
+    "validation_end": "2026-04-13T12:00:00+00:00"
+  },
+  "dropped_by_embargo": 126,
+  "eligible": {
+    "ast": {
+      "test": 3975,
+      "train": 32992,
+      "validation": 15132
+    },
+    "minutes": {
+      "test": 3975,
+      "train": 32992,
+      "validation": 15132
+    },
+    "participation": {
+      "test": 5210,
+      "train": 47424,
+      "validation": 19032
+    },
+    "pts": {
+      "test": 3975,
+      "train": 32992,
+      "validation": 15132
+    },
+    "reb": {
+      "test": 3975,
+      "train": 32992,
+      "validation": 15132
+    }
+  },
+  "feature_schema": "player-features-1",
+  "label": "RESEARCH_ONLY",
+  "splits": {
+    "test": {
+      "first": "2026-04-14 23:30:00+00:00",
+      "games": 219,
+      "last": "2026-11-07 03:00:00+00:00",
+      "samples": 6033
+    },
+    "train": {
+      "first": "2024-10-22 23:30:00+00:00",
+      "games": 1818,
+      "last": "2026-01-01 01:00:00+00:00",
+      "samples": 48080
+    },
+    "validation": {
+      "first": "2026-01-03 00:00:00+00:00",
+      "games": 729,
+      "last": "2026-04-13 00:30:00+00:00",
+      "samples": 19084
+    }
+  },
+  "test_keys_sha256": {
+    "ast": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+    "minutes": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+    "participation": "66d474abb339c85f3d880686a979adc16ccf141e5d367b8090b2cd6fbe1d81db",
+    "pts": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+    "reb": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3"
+  },
+  "version": "player-baselines-8b.1",
+  "warehouse_sqlite_sha256": "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa"
+}

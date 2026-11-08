@@ -1,0 +1,231 @@
+{
+  "date_range": [
+    "2024-10-22T23:30:00+00:00",
+    "2026-11-07T03:00:00+00:00"
+  ],
+  "feature_windows": {
+    "L10": {
+      "flagged_by_reason": {
+        "feature_history_gap": 772,
+        "feature_window_unusable": 3,
+        "insufficient_history": 9993
+      },
+      "ok": 62556,
+      "samples": 73323
+    },
+    "L3": {
+      "flagged_by_reason": {
+        "feature_history_gap": 406,
+        "feature_window_unusable": 3,
+        "insufficient_history": 3478
+      },
+      "ok": 69436,
+      "samples": 73323
+    },
+    "L5": {
+      "flagged_by_reason": {
+        "feature_history_gap": 537,
+        "feature_window_unusable": 3,
+        "insufficient_history": 5469
+      },
+      "ok": 67314,
+      "samples": 73323
+    }
+  },
+  "franchise_observations": 73323,
+  "impact": {
+    "d2_pending_correction_rows": {
+      "later_samples_with_unusable_window": {
+        "L10": 3,
+        "L3": 3,
+        "L5": 3
+      },
+      "rows": 7,
+      "team_games": 4,
+      "value_targets_excluded": 7
+    },
+    "d2_team_sides": {
+      "later_samples_with_unusable_window": {
+        "L10": 1,
+        "L3": 1,
+        "L5": 1
+      },
+      "rows": 40,
+      "team_games": 3,
+      "value_targets_excluded": 40
+    },
+    "olbrich_own_samples_with_history_gap": {
+      "L10": 12,
+      "L3": 3,
+      "L5": 7
+    },
+    "olbrich_team_sides": {
+      "later_samples_with_unusable_window": {
+        "L10": 0,
+        "L3": 0,
+        "L5": 0
+      },
+      "rows": 190,
+      "team_games": 17,
+      "value_targets_excluded": 190
+    },
+    "provider_inconsistency_sides": {
+      "later_samples_with_unusable_window": {
+        "L10": 0,
+        "L3": 0,
+        "L5": 0
+      },
+      "rows": 28,
+      "team_games": 2,
+      "value_targets_excluded": 28
+    },
+    "samples_with_history_gap": {
+      "L10": 772,
+      "L3": 406,
+      "L5": 537
+    },
+    "unavailable_games": 4
+  },
+  "minutes": {
+    "null": 0,
+    "played_rows": 59863,
+    "positive": 59637,
+    "zero_unverified": 0,
+    "zero_verified": 226
+  },
+  "participation": {
+    "dnp": 13460,
+    "played": 59863
+  },
+  "seasons": {
+    "2025 play-in": {
+      "dnp": 29,
+      "first": "2025-04-15T23:30:00+00:00",
+      "last": "2025-04-19T01:30:00+00:00",
+      "played": 130,
+      "rows": 159
+    },
+    "2025 playoffs": {
+      "dnp": 610,
+      "first": "2025-04-19T17:00:00+00:00",
+      "last": "2025-06-23T00:00:00+00:00",
+      "played": 1804,
+      "rows": 2414
+    },
+    "2025 regular": {
+      "dnp": 6218,
+      "first": "2024-10-22T23:30:00+00:00",
+      "last": "2025-04-13T19:30:00+00:00",
+      "played": 26376,
+      "rows": 32594
+    },
+    "2026 play-in": {
+      "dnp": 43,
+      "first": "2026-04-14T23:30:00+00:00",
+      "last": "2026-04-18T02:00:00+00:00",
+      "played": 126,
+      "rows": 169
+    },
+    "2026 playoffs": {
+      "dnp": 450,
+      "first": "2026-04-18T17:00:00+00:00",
+      "last": "2026-06-14T00:30:00+00:00",
+      "played": 1846,
+      "rows": 2296
+    },
+    "2026 regular": {
+      "dnp": 5540,
+      "first": "2025-10-21T23:30:00+00:00",
+      "last": "2026-04-13T00:30:00+00:00",
+      "played": 26708,
+      "rows": 32248
+    },
+    "2027 regular": {
+      "dnp": 587,
+      "first": "2026-10-20T19:00:00+00:00",
+      "last": "2026-11-07T03:00:00+00:00",
+      "played": 2981,
+      "rows": 3568
+    }
+  },
+  "targets": {
+    "ast": {
+      "eligible_rows": 59638,
+      "eligible_with_full_window": {
+        "L10": 52201,
+        "L3": 57172,
+        "L5": 55648
+      },
+      "excluded_by_reason": {
+        "did_not_play": 13460,
+        "non_franchise_game": 125,
+        "pending_correction": 7,
+        "team_game_exception_open": 258
+      },
+      "excluded_rows": 13810
+    },
+    "minutes": {
+      "eligible_rows": 59638,
+      "eligible_with_full_window": {
+        "L10": 52201,
+        "L3": 57172,
+        "L5": 55648
+      },
+      "excluded_by_reason": {
+        "did_not_play": 13460,
+        "non_franchise_game": 125,
+        "pending_correction": 7,
+        "team_game_exception_open": 258
+      },
+      "excluded_rows": 13810
+    },
+    "participation": {
+      "eligible_rows": 73323,
+      "eligible_with_full_window": {
+        "L10": 62556,
+        "L3": 69436,
+        "L5": 67314
+      },
+      "excluded_by_reason": {
+        "non_franchise_game": 125
+      },
+      "excluded_rows": 125
+    },
+    "pts": {
+      "eligible_rows": 59638,
+      "eligible_with_full_window": {
+        "L10": 52201,
+        "L3": 57172,
+        "L5": 55648
+      },
+      "excluded_by_reason": {
+        "did_not_play": 13460,
+        "non_franchise_game": 125,
+        "pending_correction": 7,
+        "team_game_exception_open": 258
+      },
+      "excluded_rows": 13810
+    },
+    "reb": {
+      "eligible_rows": 59638,
+      "eligible_with_full_window": {
+        "L10": 52201,
+        "L3": 57172,
+        "L5": 55648
+      },
+      "excluded_by_reason": {
+        "did_not_play": 13460,
+        "non_franchise_game": 125,
+        "pending_correction": 7,
+        "team_game_exception_open": 258
+      },
+      "excluded_rows": 13810
+    }
+  },
+  "team_game_status": {
+    "known_unresolved": 20,
+    "provider_inconsistency": 2
+  },
+  "total_observations": 73448,
+  "warehouse_sha256": "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa"
+}

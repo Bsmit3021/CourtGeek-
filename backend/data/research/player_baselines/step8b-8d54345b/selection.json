@@ -1,0 +1,18 @@
+{
+  "criteria": {
+    "ast": "lowest MAE",
+    "minutes": "lowest MAE",
+    "participation": "lowest log loss",
+    "pts": "lowest MAE",
+    "reb": "lowest MAE"
+  },
+  "label": "RESEARCH_ONLY",
+  "selected": {
+    "ast": "ast_rate_l10_x_minutes",
+    "minutes": "minutes_l5",
+    "participation": "logistic",
+    "pts": "pts_l10",
+    "reb": "reb_rate_l10_x_minutes"
+  },
+  "selected_on": "validation"
+}
