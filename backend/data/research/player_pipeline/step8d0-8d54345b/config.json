@@ -1,0 +1,25 @@
+{
+  "baseline_config": {
+    "calibration_bins": 10,
+    "early_season_days": 30,
+    "embargo_days": 1,
+    "frequency_alpha": 1.0,
+    "logistic_iterations": 100,
+    "logistic_l2": 1.0,
+    "low_minutes_threshold": 15.0,
+    "min_reliable_subgroup": 200,
+    "train_end": "2026-01-01T12:00:00+00:00",
+    "validation_end": "2026-04-13T12:00:00+00:00"
+  },
+  "bootstrap_reps": 2000,
+  "label": "RESEARCH_ONLY",
+  "lightgbm": "4.7.0",
+  "seed": 8031,
+  "upstream": {
+    "8b": "backend/data/research/player_baselines/step8b-8d54345b",
+    "8c1": "backend/data/research/player_minutes_lgbm/step8c1-8d54345b",
+    "8c2": "backend/data/research/player_stats_lgbm/step8c2-8d54345b",
+    "8c3": "backend/data/research/player_participation_lgbm/step8c3-8d54345b"
+  },
+  "version": "player-pipeline-readiness-8d0.1"
+}

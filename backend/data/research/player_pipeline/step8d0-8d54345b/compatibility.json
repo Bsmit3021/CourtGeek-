@@ -1,0 +1,151 @@
+{
+  "label": "RESEARCH_ONLY",
+  "not_ready_by_window_reason": {
+    "insufficient_history": 601
+  },
+  "participation_keys_sha256": "98573a75f0ffaa2c62804cb0ec7569cc97c2af7ee08e464862d54a19e6dd7c82",
+  "participation_rows": 19032,
+  "ready_full_l10_window": 18431,
+  "ready_keys_sha256": "f5780dc087f4d1286b7e18269f1fe2eba3bb2b20672f3244b8dfd4aee4245d08",
+  "stats": {
+    "ast": {
+      "conditional_population_is_joint_played": true,
+      "dnp": 3157,
+      "joint_keys_sha256": "5ce10c97ef3039af0135c76ff00a9fd42bce8488fc7a628d0a031d1cedceee76",
+      "joint_played_not_value_eligible": 0,
+      "joint_rows": 18289,
+      "played": 15132,
+      "ready_excluded": 142,
+      "ready_excluded_by_reason": {
+        "team_game_exception_open": 142
+      },
+      "ready_excluded_dnp": 15,
+      "value_eligible": 15132,
+      "value_eligible_not_in_joint_played": 0,
+      "value_eligible_outside_participation": 0
+    },
+    "minutes": {
+      "conditional_population_is_joint_played": true,
+      "dnp": 3157,
+      "joint_keys_sha256": "5ce10c97ef3039af0135c76ff00a9fd42bce8488fc7a628d0a031d1cedceee76",
+      "joint_played_not_value_eligible": 0,
+      "joint_rows": 18289,
+      "played": 15132,
+      "ready_excluded": 142,
+      "ready_excluded_by_reason": {
+        "team_game_exception_open": 142
+      },
+      "ready_excluded_dnp": 15,
+      "value_eligible": 15132,
+      "value_eligible_not_in_joint_played": 0,
+      "value_eligible_outside_participation": 0
+    },
+    "pts": {
+      "conditional_population_is_joint_played": true,
+      "dnp": 3157,
+      "joint_keys_sha256": "5ce10c97ef3039af0135c76ff00a9fd42bce8488fc7a628d0a031d1cedceee76",
+      "joint_played_not_value_eligible": 0,
+      "joint_rows": 18289,
+      "played": 15132,
+      "ready_excluded": 142,
+      "ready_excluded_by_reason": {
+        "team_game_exception_open": 142
+      },
+      "ready_excluded_dnp": 15,
+      "value_eligible": 15132,
+      "value_eligible_not_in_joint_played": 0,
+      "value_eligible_outside_participation": 0
+    },
+    "reb": {
+      "conditional_population_is_joint_played": true,
+      "dnp": 3157,
+      "joint_keys_sha256": "5ce10c97ef3039af0135c76ff00a9fd42bce8488fc7a628d0a031d1cedceee76",
+      "joint_played_not_value_eligible": 0,
+      "joint_rows": 18289,
+      "played": 15132,
+      "ready_excluded": 142,
+      "ready_excluded_by_reason": {
+        "team_game_exception_open": 142
+      },
+      "ready_excluded_dnp": 15,
+      "value_eligible": 15132,
+      "value_eligible_not_in_joint_played": 0,
+      "value_eligible_outside_participation": 0
+    }
+  },
+  "train": {
+    "not_ready_by_window_reason": {
+      "insufficient_history": 8242
+    },
+    "participation_keys_sha256": "8f2b2b4e58e184b304099c5a9b725aa0393e9fe64d042a94830db8260ff97fa6",
+    "participation_rows": 47424,
+    "ready_full_l10_window": 39182,
+    "ready_keys_sha256": "60fe80cd7bdff6b07005786ecceb29fa48ced23c392921a7912fc9d85b78ee99",
+    "stats": {
+      "ast": {
+        "conditional_population_is_joint_played": true,
+        "dnp": 6152,
+        "joint_keys_sha256": "8bbaf0f9a22c5028222936962fd6298d4176c6ad23c1db7a5b2511317cbdc621",
+        "joint_played_not_value_eligible": 0,
+        "joint_rows": 39144,
+        "played": 32992,
+        "ready_excluded": 38,
+        "ready_excluded_by_reason": {
+          "team_game_exception_open": 38
+        },
+        "ready_excluded_dnp": 2,
+        "value_eligible": 32992,
+        "value_eligible_not_in_joint_played": 0,
+        "value_eligible_outside_participation": 0
+      },
+      "minutes": {
+        "conditional_population_is_joint_played": true,
+        "dnp": 6152,
+        "joint_keys_sha256": "8bbaf0f9a22c5028222936962fd6298d4176c6ad23c1db7a5b2511317cbdc621",
+        "joint_played_not_value_eligible": 0,
+        "joint_rows": 39144,
+        "played": 32992,
+        "ready_excluded": 38,
+        "ready_excluded_by_reason": {
+          "team_game_exception_open": 38
+        },
+        "ready_excluded_dnp": 2,
+        "value_eligible": 32992,
+        "value_eligible_not_in_joint_played": 0,
+        "value_eligible_outside_participation": 0
+      },
+      "pts": {
+        "conditional_population_is_joint_played": true,
+        "dnp": 6152,
+        "joint_keys_sha256": "8bbaf0f9a22c5028222936962fd6298d4176c6ad23c1db7a5b2511317cbdc621",
+        "joint_played_not_value_eligible": 0,
+        "joint_rows": 39144,
+        "played": 32992,
+        "ready_excluded": 38,
+        "ready_excluded_by_reason": {
+          "team_game_exception_open": 38
+        },
+        "ready_excluded_dnp": 2,
+        "value_eligible": 32992,
+        "value_eligible_not_in_joint_played": 0,
+        "value_eligible_outside_participation": 0
+      },
+      "reb": {
+        "conditional_population_is_joint_played": true,
+        "dnp": 6152,
+        "joint_keys_sha256": "8bbaf0f9a22c5028222936962fd6298d4176c6ad23c1db7a5b2511317cbdc621",
+        "joint_played_not_value_eligible": 0,
+        "joint_rows": 39144,
+        "played": 32992,
+        "ready_excluded": 38,
+        "ready_excluded_by_reason": {
+          "team_game_exception_open": 38
+        },
+        "ready_excluded_dnp": 2,
+        "value_eligible": 32992,
+        "value_eligible_not_in_joint_played": 0,
+        "value_eligible_outside_participation": 0
+      }
+    }
+  }
+}

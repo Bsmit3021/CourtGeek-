@@ -1,0 +1,59 @@
+{
+  "box_score_dnp_reason": "stored per DNP row; usable pregame only for EARLIER games",
+  "injury_log": {
+    "covers_train_or_validation": false,
+    "first_observed": "2026-08-17T15:55:26+00:00",
+    "identity": "player display name and team name only (no athlete_id)",
+    "kind": "append-only transition log of ESPN's daily injury report",
+    "last_observed": "2026-11-07T15:54:40+00:00",
+    "path": "backend/data/history/injury_log.json",
+    "rows": 1628,
+    "timestamp": "observed_at = when the pipeline first saw a change (daily run), not when it happened"
+  },
+  "label": "RESEARCH_ONLY",
+  "point_in_time": {
+    "corrections_pre_test": 0,
+    "finding": "every pre-test player row and game row was fetched after the fact (backfill); no historical row is a point-in-time capture, so values may include later corrections",
+    "games_pre_test": {
+      "fetched_at": [
+        "2026-08-16T11:16:21+00:00",
+        "2026-08-16T11:21:32+00:00"
+      ],
+      "rows": 31753
+    },
+    "player_rows_pre_test": {
+      "fetched_at": [
+        "2026-11-05T04:02:13+00:00",
+        "2026-11-05T06:06:00+00:00"
+      ],
+      "fetched_within_1_day_of_tipoff": 0,
+      "observed_at": [
+        "2026-11-05T04:02:13+00:00",
+        "2026-11-05T06:06:00+00:00"
+      ],
+      "rows": 67415
+    }
+  },
+  "roster_index": {
+    "covers_train_or_validation": false,
+    "history": "none: unchanged snapshots are not rewritten",
+    "identity": "ESPN athlete_id",
+    "kind": "single current snapshot of 30 ESPN team rosters",
+    "path": "backend/data/courtgeek/roster_index.json",
+    "players": 521,
+    "retrieved_at": "2026-11-06T05:33:44Z",
+    "season": 2027
+  },
+  "scheduled_games": {
+    "date_utc": [
+      "2026-11-07T22:00:00+00:00",
+      "2027-04-12T00:30:00+00:00"
+    ],
+    "fetched_at": [
+      "2026-11-07T15:53:47+00:00",
+      "2026-11-07T15:53:47+00:00"
+    ],
+    "rows": 1068
+  },
+  "warehouse_roster_injury_lineup_tables": "none"
+}

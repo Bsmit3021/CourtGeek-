@@ -1,0 +1,17 @@
+{
+  "label": "RESEARCH_ONLY",
+  "sha256": {
+    "REPORT.md": "9d7ab0fa8f178865888204ba344b792aa3a5256de0ec7f3a488035a47f342dba",
+    "artifacts.json": "aef647114b149db2ed7adb8d119d3f7ddfbeef3cec81b2b59684646dbaa0d510",
+    "candidates.json": "b737d1df38959f5f189dc72a6db04f7b7deed3d9bf4bfdff52109d17580c2126",
+    "compatibility.json": "e2800ef9f46ed31ff9c1bd988d3f6103bf21a2f817c718680e08a606435da896",
+    "config.json": "62e80734102f8fc473485afa0f895a7dde9272dc2a83384ebdc0717089cf89f9",
+    "dry_run.json": "18314bca16ba49f9039a4830d0a84432e51048a1636648ddc6bda18ebd642c7c",
+    "missing_inputs.json": "9c53d78b9a6b8840cc0693943389820bce921af8daf26c2fd0012234bbbeeb54",
+    "protocol.json": "6bc92675a97c3ae936998e4dea3ad26324dd4a10b558c672a290511c8a7272b4",
+    "readiness.json": "6e937cc7f4b0974bb7b8cc4b0edeb1cbac485dc7db27081f64dfaea921b69995",
+    "reproduction.json": "cc4659b0f97cf0140d764dfa2bca06bbd18777455c0b1aecbe229d3846de74d8",
+    "sources.json": "bec4726e77f2fa76ced6091309b610ca8a398a66e1002d59bdfe2024631116cb",
+    "warehouse.json": "6a54311dd3169dfeae7ce2db5e55bd03858052b422db46ff15791bce1dbabeeb"
+  }
+}

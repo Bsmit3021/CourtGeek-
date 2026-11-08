@@ -1,0 +1,75 @@
+{
+  "8b_ast_rate_l10_x_minutes": {
+    "column": "ast_rate_l10_x_minutes",
+    "max_abs_difference": 5.00000000069889e-07,
+    "n": 15132,
+    "ok": true
+  },
+  "8b_logistic": {
+    "column": "logistic",
+    "max_abs_difference": 4.999905600655552e-09,
+    "n": 19032,
+    "ok": true
+  },
+  "8b_minutes_l5": {
+    "column": "minutes_l5",
+    "max_abs_difference": 0.0,
+    "n": 15132,
+    "ok": true
+  },
+  "8b_pts_l10": {
+    "column": "pts_l10",
+    "max_abs_difference": 0.0,
+    "n": 15132,
+    "ok": true
+  },
+  "8b_reb_rate_l10_x_minutes": {
+    "column": "reb_rate_l10_x_minutes",
+    "max_abs_difference": 5.000000005139782e-07,
+    "n": 15132,
+    "ok": true
+  },
+  "8c1_lightgbm": {
+    "column": "lightgbm",
+    "max_abs_difference": 4.999452798415405e-07,
+    "n": 15132,
+    "ok": true
+  },
+  "8c2_ast_l2_full": {
+    "column": "lightgbm_l2_full",
+    "max_abs_difference": 4.999776481717788e-07,
+    "n": 15132,
+    "ok": true
+  },
+  "8c2_pts_l2_full": {
+    "column": "lightgbm_l2_full",
+    "max_abs_difference": 4.999846234809979e-07,
+    "n": 15132,
+    "ok": true
+  },
+  "8c2_reb_l2_full": {
+    "column": "lightgbm_l2_full",
+    "max_abs_difference": 4.999962688323478e-07,
+    "n": 15132,
+    "ok": true
+  },
+  "8c3_lightgbm_none": {
+    "column": "lightgbm_none",
+    "max_abs_difference": 4.9997307405291735e-09,
+    "n": 19032,
+    "ok": true
+  },
+  "all_ok": true,
+  "label": "RESEARCH_ONLY",
+  "model_files": {
+    "8b/logistic_model.json": "9e1dbca98457a37e90130917f238b8d5e85283b8e57845b30f21ea3e25f59c9d",
+    "8c1/model.txt": "f3f7bfa4f95151ef52987cd076c934f9de2122b00886b817256fc959d496aa41",
+    "8c2/ast/model_l2_full.txt": "52bea7e48f387ee164e0008eecd5cf13e334897e51155766d2d17fb700a4755e",
+    "8c2/minutes_projection.json": "08c9de84bb53cd6c036522c9e3038db44febd918b2de3b10a4dc89ea075a2f58",
+    "8c2/pts/model_l2_full.txt": "cbcec550d4e431964884921a8e09a2dd0fd05c38ca072e015fc7f2342aaf70cd",
+    "8c2/reb/model_l2_full.txt": "1ceb2f0353a443aa55d6805f551ad594885559bd89585291ea1dca049cdb84da",
+    "8c3/calibrator.json": "3c59ccc9659fcdbdb57bb1a6bf3ddb1c85c25a2482cf10d02dd5ecbf38478845",
+    "8c3/model.txt": "9d452a3a48f27158d28e40b890a4cf85f9d85b977f28ac1f0374ea0e83cff05f"
+  },
+  "tolerance": 1e-06
+}

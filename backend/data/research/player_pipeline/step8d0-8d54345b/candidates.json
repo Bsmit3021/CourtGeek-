@@ -1,0 +1,129 @@
+{
+  "availability_of_absent_candidates": "unknown (no roster, injury or inactive snapshot exists for these dates); never treated as DNP",
+  "label": "RESEARCH_ONLY",
+  "retrospective_note": "next-listing categories read later box scores (before validation_end). They describe the gap; they are not pregame information and never label a row.",
+  "rule": "A candidate for team T's game g was listed by T in one of T's last 10 games that had finished by g's cutoff (start + 4 h), and was with T at his most recent such listing. Only earlier box scores are read; the target game's box score only scores the audit.",
+  "train": {
+    "absent_candidates": {
+      "availability": "unknown",
+      "by_last_pregame_status": {
+        "dnp_coach_decision": 3510,
+        "dnp_injury_or_illness": 1156,
+        "dnp_not_with_team": 42,
+        "dnp_rest": 5,
+        "dnp_suspension": 16,
+        "played": 7161
+      },
+      "by_retrospective_category": {
+        "next_listed_by_other_team": 1306,
+        "not_listed_again_before_validation_end": 1271,
+        "returned_to_same_team": 9313
+      },
+      "category_by_last_status": {
+        "next_listed_by_other_team": {
+          "dnp_coach_decision": 451,
+          "dnp_injury_or_illness": 94,
+          "dnp_not_with_team": 16,
+          "dnp_suspension": 6,
+          "played": 739
+        },
+        "not_listed_again_before_validation_end": {
+          "dnp_coach_decision": 482,
+          "dnp_injury_or_illness": 105,
+          "dnp_not_with_team": 10,
+          "played": 674
+        },
+        "returned_to_same_team": {
+          "dnp_coach_decision": 2577,
+          "dnp_injury_or_illness": 957,
+          "dnp_not_with_team": 16,
+          "dnp_rest": 5,
+          "dnp_suspension": 10,
+          "played": 5748
+        }
+      },
+      "team_games_until_next_listing_median": {
+        "next_listed_by_other_team": 13.0,
+        "returned_to_same_team": 2.0
+      },
+      "total": 11890
+    },
+    "labelled_rows": 47424,
+    "missed": {
+      "by_reason": {
+        "absent_from_team_last_10": 278,
+        "first_listing_with_team": 214,
+        "latest_listing_other_team": 4
+      },
+      "played_by_reason": {
+        "absent_from_team_last_10": 165,
+        "first_listing_with_team": 148,
+        "latest_listing_other_team": 3
+      },
+      "total": 496
+    },
+    "pregame_candidates": 46928,
+    "recall": 0.9895411605937922
+  },
+  "validation": {
+    "absent_candidates": {
+      "availability": "unknown",
+      "by_last_pregame_status": {
+        "dnp_coach_decision": 972,
+        "dnp_injury_or_illness": 581,
+        "dnp_not_with_team": 42,
+        "dnp_rest": 4,
+        "dnp_suspension": 10,
+        "played": 2967
+      },
+      "by_retrospective_category": {
+        "next_listed_by_other_team": 251,
+        "not_listed_again_before_validation_end": 983,
+        "returned_to_same_team": 3342
+      },
+      "category_by_last_status": {
+        "next_listed_by_other_team": {
+          "dnp_coach_decision": 48,
+          "dnp_injury_or_illness": 43,
+          "dnp_not_with_team": 1,
+          "dnp_rest": 3,
+          "played": 156
+        },
+        "not_listed_again_before_validation_end": {
+          "dnp_coach_decision": 221,
+          "dnp_injury_or_illness": 158,
+          "dnp_not_with_team": 30,
+          "played": 574
+        },
+        "returned_to_same_team": {
+          "dnp_coach_decision": 703,
+          "dnp_injury_or_illness": 380,
+          "dnp_not_with_team": 11,
+          "dnp_rest": 1,
+          "dnp_suspension": 10,
+          "played": 2237
+        }
+      },
+      "team_games_until_next_listing_median": {
+        "next_listed_by_other_team": 2.0,
+        "returned_to_same_team": 2.0
+      },
+      "total": 4576
+    },
+    "labelled_rows": 19032,
+    "missed": {
+      "by_reason": {
+        "absent_from_team_last_10": 138,
+        "first_listing_with_team": 100
+      },
+      "played_by_reason": {
+        "absent_from_team_last_10": 85,
+        "first_listing_with_team": 71
+      },
+      "total": 238
+    },
+    "pregame_candidates": 18794,
+    "recall": 0.987494745691467
+  },
+  "window_team_games": 10
+}

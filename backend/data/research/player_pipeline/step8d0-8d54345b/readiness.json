@@ -1,0 +1,16 @@
+{
+  "all_gates_pass": true,
+  "gates": {
+    "ci_research_job_requires_participation_tests": true,
+    "conditional_population_is_joint_played": true,
+    "frozen_models_reproduce_validation": true,
+    "integrity_checks_pass": true,
+    "no_lightgbm_step_evaluated_test": true,
+    "protocol_frozen": true,
+    "test_keys_unchanged_across_steps": true,
+    "warehouse_sha_matches_all_steps": true
+  },
+  "label": "RESEARCH_ONLY",
+  "protocol_sha256": "6bc92675a97c3ae936998e4dea3ad26324dd4a10b558c672a290511c8a7272b4",
+  "scope": "independent evaluation of the box-score-conditional pipeline (as in 8B/8C). Not a pregame-roster deployment: no roster/injury snapshot exists for the test dates."
+}

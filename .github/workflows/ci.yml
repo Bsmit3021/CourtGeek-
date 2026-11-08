@@ -56,7 +56,13 @@ jobs:
       - name: Tests
         env:
           COURTGEEK_REQUIRE_LIGHTGBM: '1'
-        run: python -m pytest backend/tests/test_player_minutes_lgbm.py backend/tests/test_player_stats_lgbm.py -q -rs
+        run: >-
+          python -m pytest
+          backend/tests/test_player_minutes_lgbm.py
+          backend/tests/test_player_stats_lgbm.py
+          backend/tests/test_player_participation_lgbm.py
+          backend/tests/test_player_pipeline_readiness.py
+          -q -rs
 
   frontend:
     name: Lint · Typecheck · Test · Build

@@ -1,0 +1,167 @@
+{
+  "decision": {
+    "GO": [
+      "every pre-scoring gate passed",
+      "participation log loss is better",
+      "no primary endpoint is worse",
+      "at least 3 of the 4 unconditional RMSE endpoints are better",
+      "participation ECE (10 equal-width bins) <= 0.03",
+      "for every stat, max |mean predicted - mean observed| over prediction deciles of the LightGBM pipeline <= 0.10 x mean observed outcome",
+      "no reliable subgroup where (LightGBM RMSE - 8B RMSE) / 8B RMSE > 0.05 for any stat"
+    ],
+    "INCONCLUSIVE": "neither NO_GO nor GO: 8B stays the reference; the test split is still spent",
+    "NO_GO": [
+      "any pre-scoring gate fails (the test split is then not scored)",
+      "any primary endpoint is worse",
+      "participation log loss is not better (worse or not_shown)"
+    ],
+    "difference": "d = metric(LightGBM pipeline) - metric(8B pipeline); lower is better for every primary metric, so d < 0 favours LightGBM",
+    "endpoint_states": {
+      "better": "upper bound < 0 (strictly)",
+      "not_shown": "the interval contains 0, including an endpoint exactly at 0",
+      "worse": "lower bound > 0 (strictly)"
+    },
+    "interval": "2.5th and 97.5th percentiles of d over the 2,000 game-level bootstrap draws (seed 8031); the point estimate is d on the full test population",
+    "order": "evaluate NO_GO first, then GO; anything that is neither is INCONCLUSIVE",
+    "primary_endpoints": [
+      "participation log loss (participation population)",
+      "unconditional RMSE: minutes, PTS, REB, AST (per-stat joint population)"
+    ],
+    "thresholds_use": "ECE, decile gap and subgroup checks use point estimates on the test population; subgroups with n < 200 are reported and ignored for the decision"
+  },
+  "frozen_inputs": {
+    "model_files_sha256": {
+      "8b/logistic_model.json": "9e1dbca98457a37e90130917f238b8d5e85283b8e57845b30f21ea3e25f59c9d",
+      "8c1/model.txt": "f3f7bfa4f95151ef52987cd076c934f9de2122b00886b817256fc959d496aa41",
+      "8c2/ast/model_l2_full.txt": "52bea7e48f387ee164e0008eecd5cf13e334897e51155766d2d17fb700a4755e",
+      "8c2/minutes_projection.json": "08c9de84bb53cd6c036522c9e3038db44febd918b2de3b10a4dc89ea075a2f58",
+      "8c2/pts/model_l2_full.txt": "cbcec550d4e431964884921a8e09a2dd0fd05c38ca072e015fc7f2342aaf70cd",
+      "8c2/reb/model_l2_full.txt": "1ceb2f0353a443aa55d6805f551ad594885559bd89585291ea1dca049cdb84da",
+      "8c3/calibrator.json": "3c59ccc9659fcdbdb57bb1a6bf3ddb1c85c25a2482cf10d02dd5ecbf38478845",
+      "8c3/model.txt": "9d452a3a48f27158d28e40b890a4cf85f9d85b977f28ac1f0374ea0e83cff05f"
+    },
+    "refitting": "none: training-split models exactly as stored (no train+validation refit)",
+    "test_keys_sha256": {
+      "ast": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+      "minutes": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+      "participation": "66d474abb339c85f3d880686a979adc16ccf141e5d367b8090b2cd6fbe1d81db",
+      "pts": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+      "reb": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3"
+    },
+    "warehouse": "the same SQLite SHA-256 as every upstream step"
+  },
+  "known_limitations": [
+    "box-score-conditional population: players absent from the test box scores are not scored",
+    "no point-in-time capture: every historical row was backfilled and may include later corrections",
+    "8B baselines already had their test metrics computed once in Step 8B; their numbers are fixed",
+    "the 8C.1 minutes model estimates a conditional median, so P(play) x minutes is not an exact mean"
+  ],
+  "label": "RESEARCH_ONLY",
+  "metrics": {
+    "conditional": {
+      "minutes": {
+        "primary": "MAE (8C.1 is an L1 / median model)",
+        "secondary": [
+          "RMSE",
+          "bias"
+        ]
+      },
+      "pts_reb_ast": {
+        "primary": "RMSE (L2 / mean models)",
+        "secondary": [
+          "MAE",
+          "bias"
+        ]
+      }
+    },
+    "participation": {
+      "primary": "log loss",
+      "secondary": [
+        "Brier",
+        "ECE (10 equal-width bins)",
+        "AUC",
+        "reliability table with bin counts"
+      ]
+    },
+    "unconditional": {
+      "primary": "RMSE (squared error is proper for an expectation)",
+      "secondary": [
+        "MAE",
+        "bias",
+        "decile calibration table",
+        "OLS slope of observed on predicted"
+      ]
+    }
+  },
+  "population": {
+    "absent_candidates": "not scored: availability unknown, never imputed as DNP",
+    "conditional": "the played rows of per_stat; must equal the 8B value-eligible test rows exactly (checked before any metric is computed)",
+    "joint_ready": "participation rows whose L10 appearance window is complete and valid (the conditional models' pregame condition)",
+    "participation": "8B participation eligibility (franchise box-score row, athlete listed earlier, no history gap or unusable L10 window)",
+    "per_stat": "joint_ready rows with no exclusion for the stat other than the DNP itself"
+  },
+  "pre_scoring_gates": [
+    "warehouse integrity checks pass; SQLite SHA-256 equals every upstream step",
+    "test key digests equal 8B/8C.1/8C.2/8C.3 for every target",
+    "each frozen model file matches its recorded SHA-256 and reproduces its stored validation predictions within 1e-6 in the same code path that will score the test split",
+    "conditional population equals the joint played population on validation",
+    "this protocol's SHA-256 is recorded in the output before the test split is read",
+    "CI research job (LightGBM required) is green on the evaluated commit"
+  ],
+  "predictions": {
+    "lightgbm_pipeline": "P(play) 8C.3 lightgbm_none x conditional (minutes: 8C.1; PTS/REB/AST: 8C.2 lightgbm_l2_full fed the 8C.1 projection and the full-train blend)",
+    "secondary": [
+      "lightgbm_p_x_8b_conditional",
+      "8b_p_x_lightgbm_conditional",
+      "lightgbm_conditional_only (ignores participation)"
+    ],
+    "step8b_pipeline": "P(play) 8B logistic x 8B selected conditional ({'participation': 'logistic', 'minutes': 'minutes_l5', 'pts': 'pts_l10', 'reb': 'reb_rate_l10_x_minutes', 'ast': 'ast_rate_l10_x_minutes'})",
+    "unconditional_outcome": "the stat if he appeared (verified zero-minute included), 0 if DNP"
+  },
+  "prior_test_exposure": {
+    "accidental_exposures_step8d0": [
+      "one test row of the 8B predictions file (its label and 8B logistic probability) was printed",
+      "the 8B REPORT.md line with the 8B rebounds baseline test metrics (MAE about 1.96) was printed"
+    ],
+    "lightgbm_models": "no 8C model was scored, tuned or selected on the test split",
+    "nature_of_evaluation": "a prespecified, one-shot challenger comparison of frozen models; NOT a perfectly blind holdout, because 8B test results exist and two were seen",
+    "step8b": "Step 8B computed test metrics once for its selected baselines (logistic, minutes_l5, pts_l10, reb/ast rate x minutes_l5) and stored test predictions with labels (predictions.csv.gz). Those numbers are fixed; 8B is not re-scored or re-selected."
+  },
+  "rules": [
+    "the test split is scored once; no model, threshold, calibration or population change after it is read",
+    "no model reselection, retuning, recalibration or refitting after the test evaluation, whatever the result",
+    "a bug found after scoring is reported with both results; nothing is re-selected",
+    "every metric is reported, including failures",
+    "no sportsbook data as an input",
+    "test predictions stay out of commits; nothing is published"
+  ],
+  "scope": "One-shot independent evaluation of the frozen 8C pipeline against the frozen 8B pipeline on the frozen test split. Population is conditional on the historical box score (as in 8B/8C): no roster or injury snapshot exists for the test dates. It is not an evaluation of a live pregame deployment.",
+  "status": "frozen before any test scoring",
+  "subgroups": {
+    "groups": [
+      "home/away",
+      "low vs rotation minutes (L10 < 15)",
+      "regular season / play-in / playoffs",
+      "early season (first 30 days)",
+      "DNP in last 10 (0, 1-3, 4+)",
+      "team changed in last 10",
+      "back-to-back",
+      "pregame candidate vs box-score only"
+    ],
+    "reliable_min_n": 200,
+    "rule": "reported for every group; only groups with n >= 200 count toward a decision"
+  },
+  "test_window": {
+    "composition": "2025-26 play-in and playoffs, then the opening weeks of 2026-27; validation contained neither, so both are reported as subgroups",
+    "first": "2026-04-14",
+    "last": "2026-11-07"
+  },
+  "uncertainty": {
+    "difference": "LightGBM minus 8B (negative is better)",
+    "interval": "95% percentile",
+    "method": "paired bootstrap resampling whole games",
+    "reps": 2000,
+    "seed": 8031
+  },
+  "version": "step8d-protocol-2"
+}
