@@ -1,0 +1,763 @@
+{
+  "l1_full": {
+    "inputs": [
+      "minutes_l3_mean",
+      "minutes_l5_mean",
+      "minutes_l10_mean",
+      "pts_l3_mean",
+      "pts_l5_mean",
+      "pts_l10_mean",
+      "reb_l3_mean",
+      "reb_l5_mean",
+      "reb_l10_mean",
+      "ast_l3_mean",
+      "ast_l5_mean",
+      "ast_l10_mean",
+      "dnp_last_10_team_games",
+      "listed_last_10",
+      "rest_days",
+      "is_home",
+      "season_type",
+      "team_changed_l10",
+      "games_with_team",
+      "pts_per_min_l3",
+      "pts_per_min_l5",
+      "pts_per_min_l10",
+      "pred_minutes_lgbm",
+      "pred_minutes_blend",
+      "pts_rate_l5_x_pred_minutes",
+      "pts_rate_l10_x_pred_minutes",
+      "opp_allowed_pts_l10",
+      "opp_allowed_reb_l10",
+      "opp_allowed_ast_l10"
+    ],
+    "params": {
+      "deterministic": true,
+      "feature_fraction": 0.8,
+      "feature_fraction_seed": 8031,
+      "force_row_wise": true,
+      "lambda_l2": 1.0,
+      "learning_rate": 0.03,
+      "max_bin": 255,
+      "metric": "l1",
+      "min_data_in_leaf": 400,
+      "num_leaves": 15,
+      "num_threads": 1,
+      "objective": "regression_l1",
+      "seed": 8031,
+      "verbose": -1
+    },
+    "rounds": 177,
+    "tuning": {
+      "chosen": {
+        "best_rounds": 177,
+        "inner_holdout": {
+          "bias": -0.5008928356597301,
+          "mae": 4.639140975630228,
+          "n": 8273,
+          "rmse": 6.151352091910156
+        },
+        "params": {
+          "min_data_in_leaf": 400,
+          "num_leaves": 15,
+          "objective": "regression_l1"
+        }
+      },
+      "criterion": "lowest inner-holdout MAE",
+      "inner_samples": {
+        "inner_holdout": 8273,
+        "inner_train": 18757
+      },
+      "trials": [
+        {
+          "best_rounds": 190,
+          "inner_holdout": {
+            "bias": -0.505104273002028,
+            "mae": 4.641279844447763,
+            "n": 8273,
+            "rmse": 6.153821517931713
+          },
+          "params": {
+            "min_data_in_leaf": 100,
+            "num_leaves": 15,
+            "objective": "regression_l1"
+          }
+        },
+        {
+          "best_rounds": 177,
+          "inner_holdout": {
+            "bias": -0.5008928356597301,
+            "mae": 4.639140975630228,
+            "n": 8273,
+            "rmse": 6.151352091910156
+          },
+          "params": {
+            "min_data_in_leaf": 400,
+            "num_leaves": 15,
+            "objective": "regression_l1"
+          }
+        },
+        {
+          "best_rounds": 203,
+          "inner_holdout": {
+            "bias": -0.4902212777603706,
+            "mae": 4.65734057121438,
+            "n": 8273,
+            "rmse": 6.164722756658663
+          },
+          "params": {
+            "min_data_in_leaf": 100,
+            "num_leaves": 31,
+            "objective": "regression_l1"
+          }
+        },
+        {
+          "best_rounds": 156,
+          "inner_holdout": {
+            "bias": -0.4998244842948206,
+            "mae": 4.646560851615558,
+            "n": 8273,
+            "rmse": 6.15607152992062
+          },
+          "params": {
+            "min_data_in_leaf": 400,
+            "num_leaves": 31,
+            "objective": "regression_l1"
+          }
+        }
+      ]
+    }
+  },
+  "l1_no_minutes_projection": {
+    "inputs": [
+      "minutes_l3_mean",
+      "minutes_l5_mean",
+      "minutes_l10_mean",
+      "pts_l3_mean",
+      "pts_l5_mean",
+      "pts_l10_mean",
+      "reb_l3_mean",
+      "reb_l5_mean",
+      "reb_l10_mean",
+      "ast_l3_mean",
+      "ast_l5_mean",
+      "ast_l10_mean",
+      "dnp_last_10_team_games",
+      "listed_last_10",
+      "rest_days",
+      "is_home",
+      "season_type",
+      "team_changed_l10",
+      "games_with_team",
+      "pts_per_min_l3",
+      "pts_per_min_l5",
+      "pts_per_min_l10",
+      "opp_allowed_pts_l10",
+      "opp_allowed_reb_l10",
+      "opp_allowed_ast_l10"
+    ],
+    "params": {
+      "deterministic": true,
+      "feature_fraction": 0.8,
+      "feature_fraction_seed": 8031,
+      "force_row_wise": true,
+      "lambda_l2": 1.0,
+      "learning_rate": 0.03,
+      "max_bin": 255,
+      "metric": "l1",
+      "min_data_in_leaf": 100,
+      "num_leaves": 15,
+      "num_threads": 1,
+      "objective": "regression_l1",
+      "seed": 8031,
+      "verbose": -1
+    },
+    "rounds": 273,
+    "tuning": {
+      "chosen": {
+        "best_rounds": 273,
+        "inner_holdout": {
+          "bias": -0.5192780588477414,
+          "mae": 4.641944751044142,
+          "n": 8273,
+          "rmse": 6.15455276454826
+        },
+        "params": {
+          "min_data_in_leaf": 100,
+          "num_leaves": 15,
+          "objective": "regression_l1"
+        }
+      },
+      "criterion": "lowest inner-holdout MAE",
+      "inner_samples": {
+        "inner_holdout": 8273,
+        "inner_train": 18757
+      },
+      "trials": [
+        {
+          "best_rounds": 273,
+          "inner_holdout": {
+            "bias": -0.5192780588477414,
+            "mae": 4.641944751044142,
+            "n": 8273,
+            "rmse": 6.15455276454826
+          },
+          "params": {
+            "min_data_in_leaf": 100,
+            "num_leaves": 15,
+            "objective": "regression_l1"
+          }
+        },
+        {
+          "best_rounds": 168,
+          "inner_holdout": {
+            "bias": -0.5550070851360139,
+            "mae": 4.6443466548276575,
+            "n": 8273,
+            "rmse": 6.15876240223608
+          },
+          "params": {
+            "min_data_in_leaf": 400,
+            "num_leaves": 15,
+            "objective": "regression_l1"
+          }
+        },
+        {
+          "best_rounds": 302,
+          "inner_holdout": {
+            "bias": -0.4495350661061443,
+            "mae": 4.651727800295296,
+            "n": 8273,
+            "rmse": 6.157589843606818
+          },
+          "params": {
+            "min_data_in_leaf": 100,
+            "num_leaves": 31,
+            "objective": "regression_l1"
+          }
+        },
+        {
+          "best_rounds": 160,
+          "inner_holdout": {
+            "bias": -0.5280657329078773,
+            "mae": 4.642275398372468,
+            "n": 8273,
+            "rmse": 6.158266240712346
+          },
+          "params": {
+            "min_data_in_leaf": 400,
+            "num_leaves": 31,
+            "objective": "regression_l1"
+          }
+        }
+      ]
+    }
+  },
+  "l1_no_opponent": {
+    "inputs": [
+      "minutes_l3_mean",
+      "minutes_l5_mean",
+      "minutes_l10_mean",
+      "pts_l3_mean",
+      "pts_l5_mean",
+      "pts_l10_mean",
+      "reb_l3_mean",
+      "reb_l5_mean",
+      "reb_l10_mean",
+      "ast_l3_mean",
+      "ast_l5_mean",
+      "ast_l10_mean",
+      "dnp_last_10_team_games",
+      "listed_last_10",
+      "rest_days",
+      "is_home",
+      "season_type",
+      "team_changed_l10",
+      "games_with_team",
+      "pts_per_min_l3",
+      "pts_per_min_l5",
+      "pts_per_min_l10",
+      "pred_minutes_lgbm",
+      "pred_minutes_blend",
+      "pts_rate_l5_x_pred_minutes",
+      "pts_rate_l10_x_pred_minutes"
+    ],
+    "params": {
+      "deterministic": true,
+      "feature_fraction": 0.8,
+      "feature_fraction_seed": 8031,
+      "force_row_wise": true,
+      "lambda_l2": 1.0,
+      "learning_rate": 0.03,
+      "max_bin": 255,
+      "metric": "l1",
+      "min_data_in_leaf": 100,
+      "num_leaves": 15,
+      "num_threads": 1,
+      "objective": "regression_l1",
+      "seed": 8031,
+      "verbose": -1
+    },
+    "rounds": 195,
+    "tuning": {
+      "chosen": {
+        "best_rounds": 195,
+        "inner_holdout": {
+          "bias": -0.58577685841843,
+          "mae": 4.643269586717749,
+          "n": 8273,
+          "rmse": 6.166496684125297
+        },
+        "params": {
+          "min_data_in_leaf": 100,
+          "num_leaves": 15,
+          "objective": "regression_l1"
+        }
+      },
+      "criterion": "lowest inner-holdout MAE",
+      "inner_samples": {
+        "inner_holdout": 8273,
+        "inner_train": 18757
+      },
+      "trials": [
+        {
+          "best_rounds": 195,
+          "inner_holdout": {
+            "bias": -0.58577685841843,
+            "mae": 4.643269586717749,
+            "n": 8273,
+            "rmse": 6.166496684125297
+          },
+          "params": {
+            "min_data_in_leaf": 100,
+            "num_leaves": 15,
+            "objective": "regression_l1"
+          }
+        },
+        {
+          "best_rounds": 170,
+          "inner_holdout": {
+            "bias": -0.6181252247282895,
+            "mae": 4.644974051131661,
+            "n": 8273,
+            "rmse": 6.168573279463034
+          },
+          "params": {
+            "min_data_in_leaf": 400,
+            "num_leaves": 15,
+            "objective": "regression_l1"
+          }
+        },
+        {
+          "best_rounds": 168,
+          "inner_holdout": {
+            "bias": -0.5867109924890732,
+            "mae": 4.662159745241412,
+            "n": 8273,
+            "rmse": 6.176181008488552
+          },
+          "params": {
+            "min_data_in_leaf": 100,
+            "num_leaves": 31,
+            "objective": "regression_l1"
+          }
+        },
+        {
+          "best_rounds": 157,
+          "inner_holdout": {
+            "bias": -0.5788499449656709,
+            "mae": 4.649611751676052,
+            "n": 8273,
+            "rmse": 6.16899161624832
+          },
+          "params": {
+            "min_data_in_leaf": 400,
+            "num_leaves": 31,
+            "objective": "regression_l1"
+          }
+        }
+      ]
+    }
+  },
+  "l2_full": {
+    "inputs": [
+      "minutes_l3_mean",
+      "minutes_l5_mean",
+      "minutes_l10_mean",
+      "pts_l3_mean",
+      "pts_l5_mean",
+      "pts_l10_mean",
+      "reb_l3_mean",
+      "reb_l5_mean",
+      "reb_l10_mean",
+      "ast_l3_mean",
+      "ast_l5_mean",
+      "ast_l10_mean",
+      "dnp_last_10_team_games",
+      "listed_last_10",
+      "rest_days",
+      "is_home",
+      "season_type",
+      "team_changed_l10",
+      "games_with_team",
+      "pts_per_min_l3",
+      "pts_per_min_l5",
+      "pts_per_min_l10",
+      "pred_minutes_lgbm",
+      "pred_minutes_blend",
+      "pts_rate_l5_x_pred_minutes",
+      "pts_rate_l10_x_pred_minutes",
+      "opp_allowed_pts_l10",
+      "opp_allowed_reb_l10",
+      "opp_allowed_ast_l10"
+    ],
+    "params": {
+      "deterministic": true,
+      "feature_fraction": 0.8,
+      "feature_fraction_seed": 8031,
+      "force_row_wise": true,
+      "lambda_l2": 1.0,
+      "learning_rate": 0.03,
+      "max_bin": 255,
+      "metric": "l1",
+      "min_data_in_leaf": 100,
+      "num_leaves": 15,
+      "num_threads": 1,
+      "objective": "regression",
+      "seed": 8031,
+      "verbose": -1
+    },
+    "rounds": 151,
+    "tuning": {
+      "chosen": {
+        "best_rounds": 151,
+        "inner_holdout": {
+          "bias": 0.27859564085195354,
+          "mae": 4.739605880012002,
+          "n": 8273,
+          "rmse": 6.147768367620001
+        },
+        "params": {
+          "min_data_in_leaf": 100,
+          "num_leaves": 15,
+          "objective": "regression"
+        }
+      },
+      "criterion": "lowest inner-holdout RMSE",
+      "inner_samples": {
+        "inner_holdout": 8273,
+        "inner_train": 18757
+      },
+      "trials": [
+        {
+          "best_rounds": 151,
+          "inner_holdout": {
+            "bias": 0.27859564085195354,
+            "mae": 4.739605880012002,
+            "n": 8273,
+            "rmse": 6.147768367620001
+          },
+          "params": {
+            "min_data_in_leaf": 100,
+            "num_leaves": 15,
+            "objective": "regression"
+          }
+        },
+        {
+          "best_rounds": 128,
+          "inner_holdout": {
+            "bias": 0.25477400304916026,
+            "mae": 4.745152938833189,
+            "n": 8273,
+            "rmse": 6.148145626264937
+          },
+          "params": {
+            "min_data_in_leaf": 400,
+            "num_leaves": 15,
+            "objective": "regression"
+          }
+        },
+        {
+          "best_rounds": 181,
+          "inner_holdout": {
+            "bias": 0.34562736180537784,
+            "mae": 4.760793466507385,
+            "n": 8273,
+            "rmse": 6.170612190915313
+          },
+          "params": {
+            "min_data_in_leaf": 100,
+            "num_leaves": 31,
+            "objective": "regression"
+          }
+        },
+        {
+          "best_rounds": 129,
+          "inner_holdout": {
+            "bias": 0.2896845555962618,
+            "mae": 4.763698937055399,
+            "n": 8273,
+            "rmse": 6.160810747335237
+          },
+          "params": {
+            "min_data_in_leaf": 400,
+            "num_leaves": 31,
+            "objective": "regression"
+          }
+        }
+      ]
+    }
+  },
+  "l2_no_minutes_projection": {
+    "inputs": [
+      "minutes_l3_mean",
+      "minutes_l5_mean",
+      "minutes_l10_mean",
+      "pts_l3_mean",
+      "pts_l5_mean",
+      "pts_l10_mean",
+      "reb_l3_mean",
+      "reb_l5_mean",
+      "reb_l10_mean",
+      "ast_l3_mean",
+      "ast_l5_mean",
+      "ast_l10_mean",
+      "dnp_last_10_team_games",
+      "listed_last_10",
+      "rest_days",
+      "is_home",
+      "season_type",
+      "team_changed_l10",
+      "games_with_team",
+      "pts_per_min_l3",
+      "pts_per_min_l5",
+      "pts_per_min_l10",
+      "opp_allowed_pts_l10",
+      "opp_allowed_reb_l10",
+      "opp_allowed_ast_l10"
+    ],
+    "params": {
+      "deterministic": true,
+      "feature_fraction": 0.8,
+      "feature_fraction_seed": 8031,
+      "force_row_wise": true,
+      "lambda_l2": 1.0,
+      "learning_rate": 0.03,
+      "max_bin": 255,
+      "metric": "l1",
+      "min_data_in_leaf": 400,
+      "num_leaves": 15,
+      "num_threads": 1,
+      "objective": "regression",
+      "seed": 8031,
+      "verbose": -1
+    },
+    "rounds": 142,
+    "tuning": {
+      "chosen": {
+        "best_rounds": 142,
+        "inner_holdout": {
+          "bias": 0.2510661783942324,
+          "mae": 4.740764057139559,
+          "n": 8273,
+          "rmse": 6.144018629558207
+        },
+        "params": {
+          "min_data_in_leaf": 400,
+          "num_leaves": 15,
+          "objective": "regression"
+        }
+      },
+      "criterion": "lowest inner-holdout RMSE",
+      "inner_samples": {
+        "inner_holdout": 8273,
+        "inner_train": 18757
+      },
+      "trials": [
+        {
+          "best_rounds": 163,
+          "inner_holdout": {
+            "bias": 0.2607132470799774,
+            "mae": 4.7374715141251516,
+            "n": 8273,
+            "rmse": 6.1458556611733846
+          },
+          "params": {
+            "min_data_in_leaf": 100,
+            "num_leaves": 15,
+            "objective": "regression"
+          }
+        },
+        {
+          "best_rounds": 142,
+          "inner_holdout": {
+            "bias": 0.2510661783942324,
+            "mae": 4.740764057139559,
+            "n": 8273,
+            "rmse": 6.144018629558207
+          },
+          "params": {
+            "min_data_in_leaf": 400,
+            "num_leaves": 15,
+            "objective": "regression"
+          }
+        },
+        {
+          "best_rounds": 138,
+          "inner_holdout": {
+            "bias": 0.242196277908062,
+            "mae": 4.745431558778799,
+            "n": 8273,
+            "rmse": 6.15653413926485
+          },
+          "params": {
+            "min_data_in_leaf": 100,
+            "num_leaves": 31,
+            "objective": "regression"
+          }
+        },
+        {
+          "best_rounds": 117,
+          "inner_holdout": {
+            "bias": 0.24219848447135198,
+            "mae": 4.762784462217573,
+            "n": 8273,
+            "rmse": 6.156841343763365
+          },
+          "params": {
+            "min_data_in_leaf": 400,
+            "num_leaves": 31,
+            "objective": "regression"
+          }
+        }
+      ]
+    }
+  },
+  "l2_no_opponent": {
+    "inputs": [
+      "minutes_l3_mean",
+      "minutes_l5_mean",
+      "minutes_l10_mean",
+      "pts_l3_mean",
+      "pts_l5_mean",
+      "pts_l10_mean",
+      "reb_l3_mean",
+      "reb_l5_mean",
+      "reb_l10_mean",
+      "ast_l3_mean",
+      "ast_l5_mean",
+      "ast_l10_mean",
+      "dnp_last_10_team_games",
+      "listed_last_10",
+      "rest_days",
+      "is_home",
+      "season_type",
+      "team_changed_l10",
+      "games_with_team",
+      "pts_per_min_l3",
+      "pts_per_min_l5",
+      "pts_per_min_l10",
+      "pred_minutes_lgbm",
+      "pred_minutes_blend",
+      "pts_rate_l5_x_pred_minutes",
+      "pts_rate_l10_x_pred_minutes"
+    ],
+    "params": {
+      "deterministic": true,
+      "feature_fraction": 0.8,
+      "feature_fraction_seed": 8031,
+      "force_row_wise": true,
+      "lambda_l2": 1.0,
+      "learning_rate": 0.03,
+      "max_bin": 255,
+      "metric": "l1",
+      "min_data_in_leaf": 400,
+      "num_leaves": 15,
+      "num_threads": 1,
+      "objective": "regression",
+      "seed": 8031,
+      "verbose": -1
+    },
+    "rounds": 124,
+    "tuning": {
+      "chosen": {
+        "best_rounds": 124,
+        "inner_holdout": {
+          "bias": 0.19708170102467665,
+          "mae": 4.744032109453771,
+          "n": 8273,
+          "rmse": 6.1480458507862705
+        },
+        "params": {
+          "min_data_in_leaf": 400,
+          "num_leaves": 15,
+          "objective": "regression"
+        }
+      },
+      "criterion": "lowest inner-holdout RMSE",
+      "inner_samples": {
+        "inner_holdout": 8273,
+        "inner_train": 18757
+      },
+      "trials": [
+        {
+          "best_rounds": 165,
+          "inner_holdout": {
+            "bias": 0.24412504583274253,
+            "mae": 4.736379332248696,
+            "n": 8273,
+            "rmse": 6.150906636417663
+          },
+          "params": {
+            "min_data_in_leaf": 100,
+            "num_leaves": 15,
+            "objective": "regression"
+          }
+        },
+        {
+          "best_rounds": 124,
+          "inner_holdout": {
+            "bias": 0.19708170102467665,
+            "mae": 4.744032109453771,
+            "n": 8273,
+            "rmse": 6.1480458507862705
+          },
+          "params": {
+            "min_data_in_leaf": 400,
+            "num_leaves": 15,
+            "objective": "regression"
+          }
+        },
+        {
+          "best_rounds": 163,
+          "inner_holdout": {
+            "bias": 0.2528190121996056,
+            "mae": 4.748481456124553,
+            "n": 8273,
+            "rmse": 6.164037951810274
+          },
+          "params": {
+            "min_data_in_leaf": 100,
+            "num_leaves": 31,
+            "objective": "regression"
+          }
+        },
+        {
+          "best_rounds": 125,
+          "inner_holdout": {
+            "bias": 0.21553686439887582,
+            "mae": 4.756093795259945,
+            "n": 8273,
+            "rmse": 6.157235693277473
+          },
+          "params": {
+            "min_data_in_leaf": 400,
+            "num_leaves": 31,
+            "objective": "regression"
+          }
+        }
+      ]
+    }
+  },
+  "label": "RESEARCH_ONLY"
+}

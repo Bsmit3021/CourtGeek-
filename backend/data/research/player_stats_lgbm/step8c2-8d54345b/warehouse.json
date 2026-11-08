@@ -1,0 +1,10 @@
+{
+  "as_of_limitation": "Values are the warehouse's current values, which can include ESPN corrections published after a game. observed_at is a local ingest clock and the 2024-25 and 2025-26 seasons were backfilled long after they were played, so the data cannot be replayed as known on the day. Corrections are rare (8 archived rows of 73,448) and touch only post-game box-score values.",
+  "integrity": {
+    "checks": 24,
+    "failures": [],
+    "passed": 24
+  },
+  "label": "RESEARCH_ONLY",
+  "sqlite_sha256": "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa"
+}
