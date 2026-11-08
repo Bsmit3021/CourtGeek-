@@ -1,0 +1,244 @@
+{
+  "id": "d2_20261106",
+  "description": "WP-D.4B.5 D2 corrections: ESPN revised seven player lines after first ingest. Applying the archived ESPN summaries for these three games through ingest_box_score changes exactly the allowlisted rows and removes the three d2_pending_correction discrepancies.",
+  "audit": "WP-D.4B.5 D2 audit (2026-11-06), WP-D.4C recheck (2026-11-07T05:32Z), WP-D.4C Task 3 rebuild and re-fetch (2026-11-07T23:55Z)",
+  "games": [
+    {
+      "game_id": "401909922",
+      "date": "2026-11-05",
+      "team_espn_id": "8",
+      "opponent_espn_id": "20",
+      "payload": "payloads/401909922.json.gz",
+      "payload_sha256": "08f04ee1ad49bee45d0a1a6653434cde746ed79338e6e43e91c9d78647d3e55f",
+      "retrieved_at": "2026-11-06T18:17:31+00:00",
+      "line_count": 26,
+      "line_hashes": {
+        "1966": "55eba70d7496d27adf29f8123a101d86a9df3f6ef2d78fc2e625317bc039d607",
+        "2581018": "7cd53c03339bd69d9f2bf1dd29d7f29ed751c622f8a8d31ebbcc25bbc4c61e7c",
+        "2596112": "bae6f0642102515f8fb6968d1172ca7471c9fbd162dd4c459bcc723197682e08",
+        "2990962": "c06c075364406cdd682d5367bd6963cac411b14ea7fb20e79a44be2e6968cfda",
+        "3059318": "039f715101500588bea7fb9c31f88d4e48aeb6637a8b212e58312a46246b0cfc",
+        "3157465": "d3af2f74271a2e6a7790b5c0598498752e5a17bb799a549a42bedf420edbddab",
+        "3908845": "82d69f0d40f5457e6177f79aa55803efbd5a492677ea66599111f4502eb572fa",
+        "3912848": "4982cdc78b335ec5196e50ac83b93013bdd2dd4017cc6d92007f829cb41052f9",
+        "3917376": "14b5d012657e09ae307934eecc6c3e26f3c4b14656b25a28245b122411d08810",
+        "4066372": "29a680653738f161036a29026ea907cc532a84569abbc0bb10c379255aaaaf0b",
+        "4278562": "7ebcd041dfb5178bf74682aa63737323ac971430607934e559b03b4481431ce0",
+        "4351851": "007dabdb8789de7c05f69fafdd9b85f232e1d72d779c689cb44a6ab350214e92",
+        "4397882": "7f9ed85e4c47acc89fa6ddc0f2f4422fd2a3da240c4cf1467143f82d650fb016",
+        "4431678": "3ec9e4ab032c60f189413f6304b030f126c17db7029a737e39e3251c2e8dd0a9",
+        "4432166": "3bc84b3e4155bb515dc5541ae73f6081fe384359fe75237839fc21d96e62084d",
+        "4432446": "0ca85965ca1b15b006866d6b3e9ee81a3a3b2b19fa9c524f619270024cb42ab9",
+        "4683771": "7f32cc8a3361b4fe5ee280c2f08edad18a320d69eb9260c24a8a0ba387b6fb89",
+        "4684742": "73966a226f4fdbf41951d9e8c7758afea0e85e2ac17840a01ac3170840fdcbdf",
+        "4700852": "6d72c5fce437ba0bb23ee5eacb5bbbb8a898c622cfe2d94a6e0b7621df71bba2",
+        "4711297": "b467617684bd7ca3c611668419a85344cc3617c891c3db300b7adf5993f5304d",
+        "4873090": "a2e353f7112078a960f88d180ed3d28d50250053aaede5572d281c759780579d",
+        "5105637": "9d15c95bb7b6153ff7625e75e526e01cafcc66a37b23131395141ebd989238dc",
+        "5107199": "36ba006976bbfb608b82789ad619ee617209e4a7f0487f1134083d4b1dd6dc15",
+        "5107818": "7e517608431b036e090acf62244bc2598508053f9b4b4cf5e185d7cefb92552f",
+        "5124612": "466064e6bdd73cf5ea4d8305759aebdfff511288d5805eae0acfca6ad32397cf",
+        "5258459": "9a365a7adc4670725cfba19643dc0873b55bba039d3f92b9a6f4d9e2d327f32d"
+      }
+    },
+    {
+      "game_id": "401909927",
+      "date": "2026-11-05",
+      "team_espn_id": "11",
+      "opponent_espn_id": "29",
+      "payload": "payloads/401909927.json.gz",
+      "payload_sha256": "29fc1f2107524c0550f7afe81fab9af827a6e935f6b88109c577919100419268",
+      "retrieved_at": "2026-11-06T18:17:32+00:00",
+      "line_count": 28,
+      "line_hashes": {
+        "2580365": "aedc6b0277de96c3929a7fe68971809393330c74cfb1ba4045c3098446a047a8",
+        "2991070": "9037837c5a105c2892f0638caa10d65a2962891f7d4b5966be2834d8fbabeb2b",
+        "3133603": "cf16ac596857193de881b7a90ff3890d4c9a5c67bf833ec118c83ec1b647b7ca",
+        "3149673": "9c65f043700ade995ab49a24337f57e13907ed12dde678a48b190912c151d9c8",
+        "4017837": "6e9d566c3fe23cb7eda618da7d33a7130ed025a8d98ae6162278582d9028dc54",
+        "4065731": "37c0db09a4a719d3f2d1bd91325c43a37b963d1b18a2ac45d5b0b7522e5c2e79",
+        "4065733": "50e19812ca4486ca8db8506bf0415c595edd2e7fcb96cc5d6e499cb5925fa7a7",
+        "4278355": "1eedc832f3fd8c77549bed3fcaaeaaa95bb73569f080a39b263035bed065ac04",
+        "4395712": "543a72411ff8a5d1845e96e423fc377ad6d5329f8f1f65ff15e7f19ac59ea8be",
+        "4396909": "7e72664f5129947b4b2f8730f5dbd3362eedd46365a7692602261229f7879696",
+        "4398207": "8fabec98032f34af3d34bc5e7da1ff6f1ee321f5ac261bcece0b01bbea00d3d1",
+        "4431752": "6b91d57eacc1a6a0774ec697a020744c26bc725affd2bb805e6eb4e4916c6c09",
+        "4432810": "30589344d0ae07e5a1224524c754c55ab694d73553f24400caf7c4cd6e209248",
+        "4433083": "9b3c9a3b714e6c84f0d4bb25b86debca8a2bebfd39ae1a0d12f7ec4f59c546e7",
+        "4592829": "98838a26e4ca3fee5164cc438ff2cbea8753b06b96805d1983ba3d9be0e9ffe9",
+        "4593016": "3cdb09643fdd2bbc6ed9131b3abc3fff772c0a97eaa30e244478f8f6e6352e2e",
+        "4594326": "90fff8b490be641780b448f4a39a0b6bf0883887a3d228980a82e2129cba6172",
+        "4595400": "caba3c174e65d41a0788c86c4f13c1d5660cb72716f6de90b54506bb6f885955",
+        "4600663": "db94498edc16ba3666887ecaa7fb464e23128d8035eee30827ad1ed64a9e0aa0",
+        "4683934": "d3ab29a2a11bc9d8bc6b4fa95e8d54c125982def691ceb6efd9d41a5e87cd6be",
+        "4684806": "12735f09e229ec0e829981bc294e2171e104359b71df37b6db6f01f98561e874",
+        "4903027": "da4bbce49ea50d875fa11b3b7dafa4a19134fdef3778f0f3d5b571f80452b5a2",
+        "5041935": "3144a3a779258695c3b6a75f3508f3758b0d84169072db45cce64a1dedfefef4",
+        "5105550": "48f6d21a65925c405af24ad6f8c98ee7fcf274a94ea74f26331c51be0a51adde",
+        "5105854": "bf19a38558b8723b743bd79117a065d86d5962bb8fc81f36383cf1e9d3c3c6f4",
+        "5106060": "1b0187bcde8ef877562a80237d9a89c5ff4cdc2750e705d453b1e3891ef3aaa6",
+        "5112087": "a9628e94b8246ce170cd1298a99d0e252e18102a2bf84c78c80c83b164f299b4",
+        "5231919": "1882369301ce15d727ff4f25ef107ca25372ffd796303a59a45e859a296fe852"
+      }
+    },
+    {
+      "game_id": "401909932",
+      "date": "2026-11-05",
+      "team_espn_id": "21",
+      "opponent_espn_id": "22",
+      "payload": "payloads/401909932.json.gz",
+      "payload_sha256": "7a232f916f47a83950c9ba87835ff1e72dbfa70f12a698e928701d49fa0a3da7",
+      "retrieved_at": "2026-11-06T18:17:32+00:00",
+      "line_count": 26,
+      "line_hashes": {
+        "3136193": "55a83a27b3409d63857b14027e719259d90b9c7a77cb6668c77b3fa2434c7b33",
+        "3155526": "73babdfab274f765d1f2d71245b0d33cf3954626bd939e6f2630c993043948df",
+        "3913174": "d00061fedc9c87b82015a0a587ef7d26595aded584f213608f146e4a24078b16",
+        "3995": "032993db9da7bf018cb290a81aed7d65621145f8725ec6a9925a483c2adbc728",
+        "4066211": "be7e02588c813339b8ba493f0216c912ea3bb6de198442fac320c17e4d3336ed",
+        "4066268": "29207f54f9e243d2e78beb0b77bf3bd8c34a129f062d66e000cd5e3bc1ca5bf0",
+        "4066383": "e3019259ecb64b80f1046fd30423e15cb2f74050145f02d98a7b48d625346b34",
+        "4066399": "c63ddc227ccde88dc2e8dc69f00ecf4a69e24a0b4300bd2cd9b8045b42f6dd1d",
+        "4278585": "84058d458949b6ecfc34adb8f89d02f5e98980d40b44a54cf5b77ecab0795df9",
+        "4280245": "747ae413c883e46f51abde6956c93aac48e408e4db6e95b32a532748a2c1ea51",
+        "4431736": "fac4ebccf2117510ff4ee04d6f67efb401073e0f1ccf762fc057bc2208a8a8fa",
+        "4437244": "3f978d07827634aa830d7a9d585b0305f781d5e73a51f388ea1b40f34535445c",
+        "4578893": "b57806bce9c21d229efee0b28e54217e6982842edb7b90fe11307e90c8a376d3",
+        "4592435": "7e0717527b1978b645c8dc801c58a979625ff7e819d6ee073544ce8d3bccaadb",
+        "4592714": "bb868d7f8a8766d5aea15d6935f5a508f87bf69329ea87890af5937cf23efb83",
+        "4601023": "697b69b386ce6928a5d3b6646a1a5fb82b33c00a650da05fb35d1c31d76c491e",
+        "4683021": "9891fb7035f3fa3dc48e51f1248320ca3ffcba20c5168fb09c35930297e7faf8",
+        "4683678": "c0458a8dcabdc06cb41dc3738f0118550f036efba7e57b3f640d310486fab768",
+        "4706557": "06f7483dd59769a6fb0060302f2e165c5aa2aa132c6ac0addbdc546f83a424b8",
+        "4888725": "082e8407e07986a181092d81113f7c6c2d129fa800a39d4e9c398e39fcc0ac9c",
+        "5041953": "396785cdee3bafff6c06641797c1f66c46d0f5910efd5f56e6789b39f460fe72",
+        "5081727": "e90465fb0f5c231ca4c4ae6789f9f958439318d5b5f7bea933894d5215d91330",
+        "5105565": "904a4e29497a11ff248ee7a839579b081b0c357b0af2c2b31ff46fce79ba46fd",
+        "5203685": "88742b0bbe86f4e84f660736642bd2a2f747bb651b0d7099fd9f0d19470e5c9e",
+        "5217746": "1e94b85925ac9be07f08b8d29d24a2c22486b958f1f91eac2e5957b4a9238cca",
+        "6606": "7bceb1f3e2c1c9bdedbcacaee11d22dc9a342c8e60075d03960d2b2defca1cd0"
+      }
+    }
+  ],
+  "excluded_games": [
+    {
+      "game_id": "401909909",
+      "reason": "Four did-not-play reason corrections from the same D2 audit. Not part of this promotion; must not be applied."
+    }
+  ],
+  "allowlist": [
+    {
+      "game_id": "401909922",
+      "athlete_id": "4066372",
+      "name": "Kevin Huerter",
+      "team_espn_id": "8",
+      "field": "reb",
+      "before": 1.0,
+      "after": 0.0,
+      "before_hash": "7949227ba39855a7941e2f0c1bc73ffaacb5bf7f9a0f32e0a067ab695dc3f090",
+      "after_hash": "29a680653738f161036a29026ea907cc532a84569abbc0bb10c379255aaaaf0b"
+    },
+    {
+      "game_id": "401909927",
+      "athlete_id": "3149673",
+      "name": "Pascal Siakam",
+      "team_espn_id": "11",
+      "field": "reb",
+      "before": 4.0,
+      "after": 5.0,
+      "before_hash": "55bf244c4914a503db5327b6be96e84fc671bf97328384aa2d75ec84cdc7f748",
+      "after_hash": "9c65f043700ade995ab49a24337f57e13907ed12dde678a48b190912c151d9c8"
+    },
+    {
+      "game_id": "401909927",
+      "athlete_id": "4395712",
+      "name": "Andrew Nembhard",
+      "team_espn_id": "11",
+      "field": "ast",
+      "before": 5.0,
+      "after": 4.0,
+      "before_hash": "35ec0d7246051dba0373b39b81a75f3f1a5e7108940da2050160d9e8fbc79cca",
+      "after_hash": "543a72411ff8a5d1845e96e423fc377ad6d5329f8f1f65ff15e7f19ac59ea8be"
+    },
+    {
+      "game_id": "401909927",
+      "athlete_id": "4396909",
+      "name": "Aaron Nesmith",
+      "team_espn_id": "11",
+      "field": "reb",
+      "before": 2.0,
+      "after": 1.0,
+      "before_hash": "36a748dcec4733384868ae2769d116f2b938cf4f91e90cf483c2a1d177f28cbc",
+      "after_hash": "7e72664f5129947b4b2f8730f5dbd3362eedd46365a7692602261229f7879696"
+    },
+    {
+      "game_id": "401909927",
+      "athlete_id": "4595400",
+      "name": "Olivier-Maxence Prosper",
+      "team_espn_id": "29",
+      "field": "reb",
+      "before": 3.0,
+      "after": 2.0,
+      "before_hash": "65fa1487f4e3633dd64fb525a5a3fc2de5a4f01d821c686639786410a14913e0",
+      "after_hash": "caba3c174e65d41a0788c86c4f13c1d5660cb72716f6de90b54506bb6f885955"
+    },
+    {
+      "game_id": "401909927",
+      "athlete_id": "5112087",
+      "name": "Jaylen Wells",
+      "team_espn_id": "29",
+      "field": "reb",
+      "before": 1.0,
+      "after": 2.0,
+      "before_hash": "eb6eefa1d9ec990b6611cf4b472b8459ea7fe55e26777701afcf39ecdb8e3ce4",
+      "after_hash": "a9628e94b8246ce170cd1298a99d0e252e18102a2bf84c78c80c83b164f299b4"
+    },
+    {
+      "game_id": "401909932",
+      "athlete_id": "4592714",
+      "name": "Pat Spencer",
+      "team_espn_id": "21",
+      "field": "ast",
+      "before": 2.0,
+      "after": 1.0,
+      "before_hash": "51e470e05ce827ea56e3aad786470fd7276873a54a5145605858d6f3ece2f08c",
+      "after_hash": "bb868d7f8a8766d5aea15d6935f5a508f87bf69329ea87890af5937cf23efb83"
+    }
+  ],
+  "resolves": [
+    {
+      "game_id": "401909922",
+      "team_espn_id": "8",
+      "reason": "d2_pending_correction"
+    },
+    {
+      "game_id": "401909927",
+      "team_espn_id": "11",
+      "reason": "d2_pending_correction"
+    },
+    {
+      "game_id": "401909932",
+      "team_espn_id": "21",
+      "reason": "d2_pending_correction"
+    }
+  ],
+  "expected_classification": {
+    "before": {
+      "known_unresolved": 20,
+      "provider_inconsistency": 2
+    },
+    "after": {
+      "known_unresolved": 17,
+      "provider_inconsistency": 2,
+      "resolved": 3
+    }
+  },
+  "zero_minute_baseline_count": 227,
+  "preserved_corrections": [
+    {
+      "game_id": "401909095",
+      "athlete_id": "5211983",
+      "kind": "retraction"
+    }
+  ]
+}
