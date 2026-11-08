@@ -1,4 +1,4 @@
-{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-06T05:33:44Z","team_count":30,"player_count":521,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
+{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-08T16:18:48Z","team_count":30,"player_count":523,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
 ["1966","LeBron James","20","PHI","F"],
 ["3195","Mike Conley","2","BOS","G"],
 ["3202","Kevin Durant","10","HOU","F"],
@@ -223,7 +223,6 @@
 ["4431690","Zeke Nnaji","7","DEN","F"],
 ["4431695","Drew Timme","21","PHX","F"],
 ["4431714","Jalen Wilson","1","ATL","F"],
-["4431734","Tristan Enaruna","5","CLE","F"],
 ["4431736","Toumani Camara","22","POR","F"],
 ["4431752","Kobe Brown","11","IND","G"],
 ["4431767","Christian Braun","7","DEN","G"],
@@ -441,6 +440,7 @@
 ["5104155","Bilal Coulibaly","27","WSH","G"],
 ["5104157","Victor Wembanyama","24","SA","F"],
 ["5105337","Maliq Brown","24","SA","F"],
+["5105462","Richie Saunders","29","MEM","G"],
 ["5105550","GG Jackson","29","MEM","F"],
 ["5105553","Julian Phillips","10","HOU","F"],
 ["5105555","Tobe Awaka","4","CHI","F"],
@@ -455,6 +455,7 @@
 ["5105809","Tarris Reed Jr.","24","SA","C"],
 ["5105817","Carson Cooper","29","MEM","C"],
 ["5105832","Nick Martinelli","12","LAC","F"],
+["5105837","Bruce Thornton","10","HOU","G"],
 ["5105839","Brice Sensabaugh","26","UTAH","F"],
 ["5105841","Felix Okpara","27","WSH","F"],
 ["5105854","Braden Smith","11","IND","G"],
@@ -498,6 +499,7 @@
 ["5175647","Hugo Gonzalez","2","BOS","G"],
 ["5175737","Yaxel Lendeborg","9","GS","F"],
 ["5176517","Michael Ajayi","30","CHA","F"],
+["5177362","Riley Minix","5","CLE","F"],
 ["5203685","Khaman Maluach","21","PHX","C"],
 ["5211175","Zaccharie Risacher","6","DAL","F"],
 ["5211176","Tidjane Salaun","30","CHA","F"],
