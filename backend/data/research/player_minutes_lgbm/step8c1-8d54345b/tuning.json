@@ -1,0 +1,166 @@
+{
+  "chosen": {
+    "best_rounds": 192,
+    "inner_holdout": {
+      "bias": 0.34893669160836177,
+      "mae": 4.787620490244371,
+      "n": 8273,
+      "rmse": 6.264972776866351
+    },
+    "params": {
+      "min_data_in_leaf": 400,
+      "num_leaves": 15,
+      "objective": "regression_l1"
+    }
+  },
+  "criterion": "lowest inner-holdout MAE",
+  "final_params": {
+    "deterministic": true,
+    "feature_fraction": 0.8,
+    "feature_fraction_seed": 8031,
+    "force_row_wise": true,
+    "lambda_l2": 1.0,
+    "learning_rate": 0.03,
+    "max_bin": 255,
+    "metric": "l1",
+    "min_data_in_leaf": 400,
+    "num_leaves": 15,
+    "num_threads": 1,
+    "objective": "regression_l1",
+    "seed": 8031,
+    "verbose": -1
+  },
+  "inner": {
+    "inner_holdout": {
+      "first": "2025-11-04 00:00:00+00:00",
+      "last": "2026-01-01 01:00:00+00:00",
+      "samples": 8273
+    },
+    "inner_train": {
+      "first": "2024-11-10 00:30:00+00:00",
+      "last": "2025-11-02 02:00:00+00:00",
+      "samples": 24569
+    }
+  },
+  "inner_holdout_minutes_l5": {
+    "bias": 0.10095491357427779,
+    "mae": 4.931995648495104,
+    "n": 8273,
+    "rmse": 6.4522967574461525
+  },
+  "label": "RESEARCH_ONLY",
+  "trials": [
+    {
+      "best_rounds": 202,
+      "inner_holdout": {
+        "bias": 0.5120714210977715,
+        "mae": 4.868489229193791,
+        "n": 8273,
+        "rmse": 6.288750700540889
+      },
+      "params": {
+        "min_data_in_leaf": 100,
+        "num_leaves": 15,
+        "objective": "regression"
+      }
+    },
+    {
+      "best_rounds": 129,
+      "inner_holdout": {
+        "bias": 0.4785191551513498,
+        "mae": 4.872121686482418,
+        "n": 8273,
+        "rmse": 6.281122977677794
+      },
+      "params": {
+        "min_data_in_leaf": 400,
+        "num_leaves": 15,
+        "objective": "regression"
+      }
+    },
+    {
+      "best_rounds": 157,
+      "inner_holdout": {
+        "bias": 0.5850337396940777,
+        "mae": 4.911283192368387,
+        "n": 8273,
+        "rmse": 6.330372502335368
+      },
+      "params": {
+        "min_data_in_leaf": 100,
+        "num_leaves": 31,
+        "objective": "regression"
+      }
+    },
+    {
+      "best_rounds": 151,
+      "inner_holdout": {
+        "bias": 0.5042352711642843,
+        "mae": 4.885174373975564,
+        "n": 8273,
+        "rmse": 6.2954380763058015
+      },
+      "params": {
+        "min_data_in_leaf": 400,
+        "num_leaves": 31,
+        "objective": "regression"
+      }
+    },
+    {
+      "best_rounds": 256,
+      "inner_holdout": {
+        "bias": 0.3589992795244241,
+        "mae": 4.7898275624305775,
+        "n": 8273,
+        "rmse": 6.266165097138617
+      },
+      "params": {
+        "min_data_in_leaf": 100,
+        "num_leaves": 15,
+        "objective": "regression_l1"
+      }
+    },
+    {
+      "best_rounds": 192,
+      "inner_holdout": {
+        "bias": 0.34893669160836177,
+        "mae": 4.787620490244371,
+        "n": 8273,
+        "rmse": 6.264972776866351
+      },
+      "params": {
+        "min_data_in_leaf": 400,
+        "num_leaves": 15,
+        "objective": "regression_l1"
+      }
+    },
+    {
+      "best_rounds": 182,
+      "inner_holdout": {
+        "bias": 0.4449032735775788,
+        "mae": 4.810172081294929,
+        "n": 8273,
+        "rmse": 6.282247182764098
+      },
+      "params": {
+        "min_data_in_leaf": 100,
+        "num_leaves": 31,
+        "objective": "regression_l1"
+      }
+    },
+    {
+      "best_rounds": 165,
+      "inner_holdout": {
+        "bias": 0.37192330824959796,
+        "mae": 4.80028669754922,
+        "n": 8273,
+        "rmse": 6.272798819264333
+      },
+      "params": {
+        "min_data_in_leaf": 400,
+        "num_leaves": 31,
+        "objective": "regression_l1"
+      }
+    }
+  ]
+}

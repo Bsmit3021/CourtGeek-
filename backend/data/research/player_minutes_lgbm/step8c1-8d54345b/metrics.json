@@ -1,0 +1,302 @@
+{
+  "as_of_limitation": "Values are the warehouse's current values, which can include ESPN corrections published after a game. observed_at is a local ingest clock and the 2024-25 and 2025-26 seasons were backfilled long after they were played, so the data cannot be replayed as known on the day. Corrections are rare (8 archived rows of 73,448) and touch only post-game box-score values.",
+  "baseline": "minutes_l5",
+  "clipped_predictions": {
+    "above_ceiling": 0,
+    "below_zero": 0
+  },
+  "label": "RESEARCH_ONLY",
+  "provisional": true,
+  "target": "minutes",
+  "test": "not evaluated in Step 8C.1",
+  "training": {
+    "label_mean": 23.25439500484966,
+    "rounds": 192,
+    "samples": 32992
+  },
+  "validation": {
+    "lightgbm": {
+      "bias": 0.02350284833623736,
+      "mae": 4.9205780918247415,
+      "n": 15132,
+      "rmse": 6.464790470550768
+    },
+    "minutes_l10": {
+      "bias": -0.14375495638382238,
+      "mae": 5.133392809939202,
+      "n": 15132,
+      "rmse": 6.731296769477931
+    },
+    "minutes_l3": {
+      "bias": -0.1257820072253062,
+      "mae": 5.149484536082475,
+      "n": 15132,
+      "rmse": 6.785400724737725
+    },
+    "minutes_l5": {
+      "bias": -0.13909595559080093,
+      "mae": 5.069389373513085,
+      "n": 15132,
+      "rmse": 6.6691385848090485
+    }
+  },
+  "validation_subgroups": {
+    "away": {
+      "lightgbm": {
+        "bias": 0.07166137122708863,
+        "mae": 4.985867219302554,
+        "n": 7518,
+        "rmse": 6.544015003434594
+      },
+      "mae_difference": -0.15834666736943426,
+      "minutes_l5": {
+        "bias": -0.13777600425645117,
+        "mae": 5.144213886671988,
+        "n": 7518,
+        "rmse": 6.7712461095451895
+      },
+      "n": 7518,
+      "reliable": true
+    },
+    "back_to_back": {
+      "lightgbm": {
+        "bias": -0.3413660366643892,
+        "mae": 5.200359743502931,
+        "n": 2625,
+        "rmse": 6.731371308747834
+      },
+      "mae_difference": -0.22333549459230717,
+      "minutes_l5": {
+        "bias": -1.032838095238095,
+        "mae": 5.423695238095238,
+        "n": 2625,
+        "rmse": 7.090429767349387
+      },
+      "n": 2625,
+      "reliable": true
+    },
+    "home": {
+      "lightgbm": {
+        "bias": -0.024048474896415623,
+        "mae": 4.856112152715443,
+        "n": 7614,
+        "rmse": 6.385600493940465
+      },
+      "mae_difference": -0.13939612151623582,
+      "minutes_l5": {
+        "bias": -0.14039926451273962,
+        "mae": 4.995508274231679,
+        "n": 7614,
+        "rmse": 6.566760868628655
+      },
+      "n": 7614,
+      "reliable": true
+    },
+    "later_season": {
+      "lightgbm": {
+        "bias": 0.02350284833623736,
+        "mae": 4.9205780918247415,
+        "n": 15132,
+        "rmse": 6.464790470550768
+      },
+      "mae_difference": -0.14881128168834312,
+      "minutes_l5": {
+        "bias": -0.13909595559080093,
+        "mae": 5.069389373513085,
+        "n": 15132,
+        "rmse": 6.6691385848090485
+      },
+      "n": 15132,
+      "reliable": true
+    },
+    "low_minutes_l10": {
+      "lightgbm": {
+        "bias": -1.088697379704689,
+        "mae": 5.843108123893212,
+        "n": 3142,
+        "rmse": 7.628063713463903
+      },
+      "mae_difference": -0.17426934268858219,
+      "minutes_l5": {
+        "bias": -1.5473583704646723,
+        "mae": 6.017377466581794,
+        "n": 3142,
+        "rmse": 7.928243592828006
+      },
+      "n": 3142,
+      "reliable": true
+    },
+    "minutes_l10_10_20": {
+      "lightgbm": {
+        "bias": -0.35830548714433574,
+        "mae": 5.646486575406984,
+        "n": 4071,
+        "rmse": 7.225710829300496
+      },
+      "mae_difference": -0.1799442769634414,
+      "minutes_l5": {
+        "bias": -0.6423483173667404,
+        "mae": 5.826430852370425,
+        "n": 4071,
+        "rmse": 7.4717152721665725
+      },
+      "n": 4071,
+      "reliable": true
+    },
+    "minutes_l10_20_30": {
+      "lightgbm": {
+        "bias": 0.18205155834728023,
+        "mae": 4.695206523758016,
+        "n": 6275,
+        "rmse": 6.0658055797428165
+      },
+      "mae_difference": -0.12117594636150564,
+      "minutes_l5": {
+        "bias": 0.15133067729083668,
+        "mae": 4.816382470119522,
+        "n": 6275,
+        "rmse": 6.223482070647054
+      },
+      "n": 6275,
+      "reliable": true
+    },
+    "minutes_l10_30_plus": {
+      "lightgbm": {
+        "bias": 1.0213279888360187,
+        "mae": 4.141160815883148,
+        "n": 3283,
+        "rmse": 5.588172593381381
+      },
+      "mae_difference": -0.16301219660542987,
+      "minutes_l5": {
+        "bias": 0.8937557112397199,
+        "mae": 4.304173012488578,
+        "n": 3283,
+        "rmse": 5.757318773865571
+      },
+      "n": 3283,
+      "reliable": true
+    },
+    "minutes_l10_lt10": {
+      "lightgbm": {
+        "bias": -1.7838234043840973,
+        "mae": 5.597797033855104,
+        "n": 1503,
+        "rmse": 7.584789572022876
+      },
+      "mae_difference": -0.14884301937177558,
+      "minutes_l5": {
+        "bias": -2.24457751164338,
+        "mae": 5.74664005322688,
+        "n": 1503,
+        "rmse": 7.904119377076688
+      },
+      "n": 1503,
+      "reliable": true
+    },
+    "regular_season": {
+      "lightgbm": {
+        "bias": 0.02350284833623736,
+        "mae": 4.9205780918247415,
+        "n": 15132,
+        "rmse": 6.464790470550768
+      },
+      "mae_difference": -0.14881128168834312,
+      "minutes_l5": {
+        "bias": -0.13909595559080093,
+        "mae": 5.069389373513085,
+        "n": 15132,
+        "rmse": 6.6691385848090485
+      },
+      "n": 15132,
+      "reliable": true
+    },
+    "rested": {
+      "lightgbm": {
+        "bias": 0.10008242962084955,
+        "mae": 4.86185682887957,
+        "n": 12507,
+        "rmse": 6.407431785256746
+      },
+      "mae_difference": -0.13316995612082927,
+      "minutes_l5": {
+        "bias": 0.04848484848484847,
+        "mae": 4.995026785000399,
+        "n": 12507,
+        "rmse": 6.577291689674118
+      },
+      "n": 12507,
+      "reliable": true
+    },
+    "rotation_minutes_l10": {
+      "lightgbm": {
+        "bias": 0.31495681968774625,
+        "mae": 4.6788275196179745,
+        "n": 11990,
+        "rmse": 6.123518757807096
+      },
+      "mae_difference": -0.14213995327610363,
+      "minutes_l5": {
+        "bias": 0.2299416180150125,
+        "mae": 4.820967472894078,
+        "n": 11990,
+        "rmse": 6.297697528605316
+      },
+      "n": 11990,
+      "reliable": true
+    },
+    "same_team_l10": {
+      "lightgbm": {
+        "bias": 0.034534806945418293,
+        "mae": 4.868054346755972,
+        "n": 14305,
+        "rmse": 6.396383578776919
+      },
+      "mae_difference": -0.14501800556838962,
+      "minutes_l5": {
+        "bias": -0.12412443201677731,
+        "mae": 5.013072352324362,
+        "n": 14305,
+        "rmse": 6.5852939016196945
+      },
+      "n": 14305,
+      "reliable": true
+    },
+    "team_changed_l10": {
+      "lightgbm": {
+        "bias": -0.16732202216477018,
+        "mae": 5.829105508038434,
+        "n": 827,
+        "rmse": 7.550609224107051
+      },
+      "mae_difference": -0.21442532630255773,
+      "minutes_l5": {
+        "bias": -0.3980652962515114,
+        "mae": 6.0435308343409915,
+        "n": 827,
+        "rmse": 7.981247671220278
+      },
+      "n": 827,
+      "reliable": true
+    }
+  },
+  "validation_vs_baseline": {
+    "games": 729,
+    "mae_difference": -0.14881128168834312,
+    "mae_difference_ci95": [
+      -0.1737413655938776,
+      -0.12560576643863333
+    ],
+    "p_challenger_better_mae": 1.0,
+    "p_challenger_better_rmse": 1.0,
+    "reps": 2000,
+    "rmse_difference": -0.2043481142582806,
+    "rmse_difference_ci95": [
+      -0.23328588371289874,
+      -0.17538437152082806
+    ],
+    "seed": 8031,
+    "unit": "game"
+  },
+  "warehouse_sqlite_sha256": "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa"
+}

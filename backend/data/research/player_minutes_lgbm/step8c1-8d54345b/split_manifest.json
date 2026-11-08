@@ -1,0 +1,49 @@
+{
+  "baseline_config": {
+    "calibration_bins": 10,
+    "early_season_days": 30,
+    "embargo_days": 1,
+    "frequency_alpha": 1.0,
+    "logistic_iterations": 100,
+    "logistic_l2": 1.0,
+    "low_minutes_threshold": 15.0,
+    "min_reliable_subgroup": 200,
+    "train_end": "2026-01-01T12:00:00+00:00",
+    "validation_end": "2026-04-13T12:00:00+00:00"
+  },
+  "eligible": {
+    "test": 3975,
+    "train": 32992,
+    "validation": 15132
+  },
+  "label": "RESEARCH_ONLY",
+  "ranges": {
+    "test": {
+      "first": "2026-04-14 23:30:00+00:00",
+      "games": 214,
+      "last": "2026-11-07 03:00:00+00:00"
+    },
+    "train": {
+      "first": "2024-11-10 00:30:00+00:00",
+      "games": 1673,
+      "last": "2026-01-01 01:00:00+00:00"
+    },
+    "validation": {
+      "first": "2026-01-03 00:00:00+00:00",
+      "games": 729,
+      "last": "2026-04-13 00:30:00+00:00"
+    }
+  },
+  "step8b": {
+    "checked": true,
+    "directory": "backend/data/research/player_baselines/step8b-8d54345b",
+    "matches": true,
+    "step8b_feature_schema_sha256": "b4b6e09669e45f179ef3c455ab84bb44d4982d3231b1479e92ca47ae54efdc3f",
+    "step8b_selected_minutes": "minutes_l5"
+  },
+  "target": "minutes",
+  "test_evaluated": false,
+  "test_keys_sha256": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+  "version": "player-minutes-lgbm-8c1.1",
+  "warehouse_sqlite_sha256": "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa"
+}
