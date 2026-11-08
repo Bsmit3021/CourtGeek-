@@ -338,3 +338,106 @@ class TestProtocol:
         assert "test_player_participation_lgbm.py" in needs and "test_player_pipeline_readiness.py" in needs
         for name in needs:
             assert script.ci_lists(name), f"{name} is not in the CI research job"
+
+
+# =========================================================================== Step 8D.1 one-shot evaluation
+# Kept in this file so the CI research job (LightGBM required) runs them without a workflow change.
+
+from backend.scripts import research_player_pipeline_evaluation as escript  # noqa: E402
+from backend.services.research import player_pipeline_evaluation as pv  # noqa: E402
+
+
+def ci(lo, hi):
+    return {"rmse_difference_ci95": [lo, hi], "log_loss_difference_ci95": [lo, hi]}
+
+
+def results(part=(-0.02, -0.01), rmse=((-0.2, -0.1),) * 4, ece=0.01, gap=0.5, mean=10.0, sub=0.0):
+    stats = {}
+    for s, (lo, hi) in zip(pr.STATS, rmse):
+        stats[s] = {"unconditional_lightgbm_vs_step8b": ci(lo, hi),
+                    "unconditional_calibration": {"lightgbm_pipeline": {
+                        "max_decile_abs_gap": gap, "deciles": [{"n": 10, "mean_observed": mean}]}},
+                    "unconditional_subgroups": {"g": {"reliable": True, "rmse_difference": sub,
+                                                      "step8b_pipeline": {"rmse": 1.0}},
+                                                "small": {"reliable": False, "rmse_difference": 9.0,
+                                                          "step8b_pipeline": {"rmse": 1.0}}}}
+    return {"participation": {"lightgbm_vs_step8b": ci(*part), "lightgbm": {"calibration": {"ece": ece}}},
+            "stats": stats}
+
+
+class TestDecision:
+    @pytest.mark.parametrize("lo,hi,state", [(-0.2, -0.1, "better"), (0.1, 0.2, "worse"), (-0.1, 0.1, "not_shown"),
+                                             (-0.1, 0.0, "not_shown"), (0.0, 0.1, "not_shown")])
+    def test_endpoint_states_follow_the_protocol(self, lo, hi, state):
+        assert pv.state(lo, hi) == state
+
+    def test_go_when_every_condition_holds(self):
+        assert pv.decide(results(), True)["verdict"] == "GO"
+
+    def test_no_go_is_checked_first(self):
+        r = results(rmse=((0.1, 0.2),) + ((-0.2, -0.1),) * 3)
+        d = pv.decide(r, True)
+        assert d["verdict"] == "NO_GO" and d["no_go_conditions"]["any_primary_endpoint_worse"]
+        assert pv.decide(results(), False)["verdict"] == "NO_GO"
+        assert pv.decide(results(part=(-0.01, 0.01)), True)["verdict"] == "NO_GO"
+
+    def test_inconclusive_otherwise(self):
+        assert pv.decide(results(rmse=((-0.2, -0.1),) * 2 + ((-0.1, 0.1),) * 2), True)["verdict"] == "INCONCLUSIVE"
+        assert pv.decide(results(ece=0.031), True)["verdict"] == "INCONCLUSIVE"
+        assert pv.decide(results(gap=1.01), True)["verdict"] == "INCONCLUSIVE"
+        assert pv.decide(results(sub=0.051), True)["verdict"] == "INCONCLUSIVE"
+
+    def test_boundaries_are_inclusive_where_the_protocol_says_so(self):
+        assert pv.decide(results(ece=0.03, gap=1.0, sub=0.05), True)["verdict"] == "GO"
+        assert pv.decide(results(rmse=((-0.2, -0.1),) * 3 + ((-0.1, 0.1),)), True)["verdict"] == "GO"
+
+
+class TestScoringPath:
+    def test_scores_the_test_split_with_identical_rows_and_counts(self, wh, tmp_path):
+        season(wh)
+        rows = items(wh, VERIFIED)
+        dirs, opponent, _ = write_artifacts(wh, rows, tmp_path)
+        models = pr.load_models(dirs)
+        d = parts(rows)
+        test = d["participation"]["test"]
+        joint = pr.joint_population(test)
+        candidate, _ = pp.population_audit(rows)
+        out = pv.score(models, test, joint, opponent, candidate, CONFIG, pb.season_starts(rows), 20, 1)
+        assert out["split"] == "test" and out["participation"]["n"] == len(test)
+        for s in pr.STATS:
+            assert out["stats"][s]["joint_rows"] == len(joint[s])
+        decision = pv.decide(out, True)
+        assert decision["verdict"] in ("GO", "NO_GO", "INCONCLUSIVE")
+        ex = pv.exclusions(test, test, joint)
+        for s in pr.STATS:
+            assert (sum(ex[s]["excluded_window_by_reason"].values()) + sum(ex[s]["excluded_label_quality_by_reason"].values())
+                    + ex[s]["evaluated"]) == len(test)
+
+    def test_without_the_flag_dry_run_still_refuses_test_rows(self, wh, tmp_path):
+        season(wh)
+        rows = items(wh, VERIFIED)
+        dirs, opponent, _ = write_artifacts(wh, rows, tmp_path)
+        test = parts(rows)["participation"]["test"]
+        with pytest.raises(pr.LeakageError):
+            pr.dry_run(pr.load_models(dirs), test, pr.joint_population(test), opponent, {}, CONFIG, {}, 5, 1)
+
+
+class TestGates:
+    def test_a_wrong_protocol_hash_stops_before_any_warehouse_row_is_read(self, tmp_path, monkeypatch):
+        ready = tmp_path / "ready"
+        ready.mkdir()
+        (ready / "protocol.json").write_text(json.dumps({"version": pv.PROTOCOL_VERSION,
+                                                         "frozen_inputs": {"model_files_sha256": {}}}))
+        (ready / "warehouse.json").write_text(json.dumps({"sqlite_sha256": "x"}))
+        (tmp_path / "w.sqlite").write_text("")
+        monkeypatch.setattr(escript.base, "load", lambda *a, **k: pytest.fail("warehouse rows read"))
+        with pytest.raises(SystemExit, match="gate failed"):
+            escript.run(tmp_path / "w.sqlite", tmp_path / "out", "0" * 64, "ci", {}, [], readiness=ready,
+                       dirs={"8b": tmp_path, "8c1": tmp_path, "8c2": tmp_path, "8c3": tmp_path})
+        g = json.loads((tmp_path / "out" / "gates.json").read_text())
+        assert g["test_scored"] is False and not g["gates"]["protocol_sha256_matches_approved"]["pass"]
+
+    def test_an_existing_output_directory_is_refused(self, tmp_path):
+        (tmp_path / "out").mkdir()
+        with pytest.raises(SystemExit, match="runs once"):
+            escript.run(tmp_path / "w", tmp_path / "out", "x", "ci", {}, [])

@@ -1,0 +1,61 @@
+{
+  "decile_gaps": {
+    "ast": {
+      "max_decile_gap": 0.15412614883117226,
+      "mean_observed": 1.8737479131886476,
+      "ok": true,
+      "ratio": 0.08225554128510719
+    },
+    "minutes": {
+      "max_decile_gap": 0.7500158802175036,
+      "mean_observed": 18.11686143572621,
+      "ok": true,
+      "ratio": 0.04139877554831226
+    },
+    "pts": {
+      "max_decile_gap": 0.910996275520576,
+      "mean_observed": 8.379590984974959,
+      "ok": false,
+      "ratio": 0.10871607900123521
+    },
+    "reb": {
+      "max_decile_gap": 0.3318603050229445,
+      "mean_observed": 3.266068447412354,
+      "ok": false,
+      "ratio": 0.10160849668838733
+    }
+  },
+  "endpoint_states": {
+    "ast_unconditional_rmse": "better",
+    "minutes_unconditional_rmse": "better",
+    "participation_log_loss": "better",
+    "pts_unconditional_rmse": "better",
+    "reb_unconditional_rmse": "better"
+  },
+  "go_conditions": {
+    "at_least_3_of_4_rmse_better": true,
+    "decile_gap_le_10pct_every_stat": false,
+    "every_gate_passed": true,
+    "no_primary_endpoint_worse": true,
+    "no_reliable_subgroup_over_5pct": true,
+    "participation_ece_le_0_03": true,
+    "participation_log_loss_better": true
+  },
+  "label": "RESEARCH_ONLY",
+  "no_go_conditions": {
+    "any_primary_endpoint_worse": false,
+    "participation_log_loss_not_better": false,
+    "pre_scoring_gate_failed": false
+  },
+  "order": "NO_GO checked first, then GO",
+  "participation_ece": 0.014037747834948116,
+  "protocol_version": "step8d-protocol-2",
+  "subgroups_over_5pct": {
+    "ast": {},
+    "minutes": {},
+    "pts": {},
+    "reb": {}
+  },
+  "unconditional_rmse_better_count": 4,
+  "verdict": "INCONCLUSIVE"
+}

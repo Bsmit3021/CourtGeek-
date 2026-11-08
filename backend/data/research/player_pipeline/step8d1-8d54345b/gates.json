@@ -1,0 +1,106 @@
+{
+  "gates": {
+    "ci_research_job_green_on_pushed_commit": {
+      "detail": "GitHub Actions run 42510835504 on 2b94fb8ae0ff (pushed main): Research model tests success, 92 passed with COURTGEEK_REQUIRE_LIGHTGBM=1",
+      "pass": true
+    },
+    "frozen_models_reproduce_validation": {
+      "detail": {
+        "8b_ast_rate_l10_x_minutes": 5.00000000069889e-07,
+        "8b_logistic": 4.999905600655552e-09,
+        "8b_minutes_l5": 0.0,
+        "8b_pts_l10": 0.0,
+        "8b_reb_rate_l10_x_minutes": 5.000000005139782e-07,
+        "8c1_lightgbm": 4.999452798415405e-07,
+        "8c2_ast_l2_full": 4.999776481717788e-07,
+        "8c2_pts_l2_full": 4.999846234809979e-07,
+        "8c2_reb_l2_full": 4.999962688323478e-07,
+        "8c3_lightgbm_none": 4.9997307405291735e-09
+      },
+      "pass": true
+    },
+    "model_and_calibrator_files_match_hashes": {
+      "detail": {
+        "8b/logistic_model.json": "9e1dbca98457a37e90130917f238b8d5e85283b8e57845b30f21ea3e25f59c9d",
+        "8c1/model.txt": "f3f7bfa4f95151ef52987cd076c934f9de2122b00886b817256fc959d496aa41",
+        "8c2/ast/model_l2_full.txt": "52bea7e48f387ee164e0008eecd5cf13e334897e51155766d2d17fb700a4755e",
+        "8c2/minutes_projection.json": "08c9de84bb53cd6c036522c9e3038db44febd918b2de3b10a4dc89ea075a2f58",
+        "8c2/pts/model_l2_full.txt": "cbcec550d4e431964884921a8e09a2dd0fd05c38ca072e015fc7f2342aaf70cd",
+        "8c2/reb/model_l2_full.txt": "1ceb2f0353a443aa55d6805f551ad594885559bd89585291ea1dca049cdb84da",
+        "8c3/calibrator.json": "3c59ccc9659fcdbdb57bb1a6bf3ddb1c85c25a2482cf10d02dd5ecbf38478845",
+        "8c3/model.txt": "9d452a3a48f27158d28e40b890a4cf85f9d85b977f28ac1f0374ea0e83cff05f"
+      },
+      "pass": true
+    },
+    "protocol_file_committed_unmodified": {
+      "detail": null,
+      "pass": true
+    },
+    "protocol_sha256_matches_approved": {
+      "detail": {
+        "approved": "6bc92675a97c3ae936998e4dea3ad26324dd4a10b558c672a290511c8a7272b4",
+        "file": "6bc92675a97c3ae936998e4dea3ad26324dd4a10b558c672a290511c8a7272b4"
+      },
+      "pass": true
+    },
+    "protocol_version": {
+      "detail": "step8d-protocol-2",
+      "pass": true
+    },
+    "test_conditional_population_is_joint_played": {
+      "detail": {
+        "ast": {
+          "joint_played_not_value_eligible": 0,
+          "value_eligible_not_in_joint_played": 0
+        },
+        "minutes": {
+          "joint_played_not_value_eligible": 0,
+          "value_eligible_not_in_joint_played": 0
+        },
+        "pts": {
+          "joint_played_not_value_eligible": 0,
+          "value_eligible_not_in_joint_played": 0
+        },
+        "reb": {
+          "joint_played_not_value_eligible": 0,
+          "value_eligible_not_in_joint_played": 0
+        }
+      },
+      "pass": true
+    },
+    "test_key_digests_match": {
+      "detail": {
+        "ast": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+        "minutes": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+        "participation": "66d474abb339c85f3d880686a979adc16ccf141e5d367b8090b2cd6fbe1d81db",
+        "pts": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+        "reb": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3"
+      },
+      "pass": true
+    },
+    "validation_populations_and_exclusions_unchanged": {
+      "detail": {
+        "not_ready_by_window_reason": true,
+        "participation_keys_sha256": true,
+        "participation_rows": true,
+        "ready_full_l10_window": true,
+        "ready_keys_sha256": true,
+        "stats": true
+      },
+      "pass": true
+    },
+    "warehouse_integrity_checks": {
+      "detail": [],
+      "pass": true
+    },
+    "warehouse_sha256_matches": {
+      "detail": {
+        "frozen": "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa",
+        "now": "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa"
+      },
+      "pass": true
+    }
+  },
+  "label": "RESEARCH_ONLY",
+  "test_scored": true
+}

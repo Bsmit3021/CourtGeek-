@@ -1,0 +1,12 @@
+{
+  "label": "RESEARCH_ONLY",
+  "sha256": {
+    "REPORT.md": "a01e36232776f2beabddc640e7691c20ebdcd55ae9302689eb9292581a3351a2",
+    "decision.json": "2bb84547c2eb32754cf4a72ea085428b026598ce8e390fdb68fb8dde23c2060b",
+    "evaluation_start.json": "5b20031abcccaf58eaca2ca15e6eb7a5a063e3aadc2568adba707092e5530125",
+    "gates.json": "c9353ea038c945902af959c19998c26168575471565cab42d8b4de7d5c28bc62",
+    "manifest.json": "f9b04670da31625b4a5dbcba2731a0ccf44d1cf5bf6dbcdbbf4abb4493086354",
+    "metrics.json": "901daff0f000f76faa78095920f9d226567ebe2c0471a93e68c9b1358a9f7c7f",
+    "populations.json": "a9248c782177dcc641feb1f06647a99e7029aef4f4f8cc1ab90dbf7e94bb2472"
+  }
+}

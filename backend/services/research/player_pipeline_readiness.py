@@ -437,9 +437,14 @@ def subgroup_table(rows, y, preds: Dict[str, np.ndarray], challenger: str, refer
 
 
 def dry_run(models: Models, participation_rows: Sequence[pb.Item], joint: Dict[str, Any], opponent,
-            candidate: Dict[str, bool], config: pb.Config, starts, reps: int, seed: int) -> Dict[str, Any]:
-    """Validation only: participation on the joint population, then conditional and unconditional stats."""
-    assert_pre_test(participation_rows, config)
+            candidate: Dict[str, bool], config: pb.Config, starts, reps: int, seed: int, *,
+            allow_test: bool = False) -> Dict[str, Any]:
+    """Participation on the joint population, then conditional and unconditional stats.
+
+    Validation only unless `allow_test`, which only the Step 8D.1 one-shot evaluation passes.
+    """
+    if not allow_test:
+        assert_pre_test(participation_rows, config)
     bins = config.calibration_bins
     ready = joint["ready"]
     out: Dict[str, Any] = {"label": LABEL, "split": "validation", "stats": {}}

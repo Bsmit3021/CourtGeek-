@@ -1,0 +1,38 @@
+{
+  "approved_protocol_sha256": "6bc92675a97c3ae936998e4dea3ad26324dd4a10b558c672a290511c8a7272b4",
+  "bootstrap": {
+    "difference": "LightGBM minus 8B (negative is better)",
+    "interval": "95% percentile",
+    "method": "paired bootstrap resampling whole games",
+    "reps": 2000,
+    "seed": 8031
+  },
+  "disclosure": "Not a perfectly blind holdout. Step 8B previously computed test metrics once for its selected baselines and stored their test predictions. In Step 8D.0 two test results were accidentally seen: one 8B test row (label and logistic probability) and the 8B rebounds baseline test MAE (about 1.96). No 8C LightGBM model was scored, tuned or selected on the test split before this run. This is a prespecified, one-shot challenger comparison of frozen models.",
+  "label": "RESEARCH_ONLY",
+  "lightgbm": "4.7.0",
+  "model_files_sha256": {
+    "8b/logistic_model.json": "9e1dbca98457a37e90130917f238b8d5e85283b8e57845b30f21ea3e25f59c9d",
+    "8c1/model.txt": "f3f7bfa4f95151ef52987cd076c934f9de2122b00886b817256fc959d496aa41",
+    "8c2/ast/model_l2_full.txt": "52bea7e48f387ee164e0008eecd5cf13e334897e51155766d2d17fb700a4755e",
+    "8c2/minutes_projection.json": "08c9de84bb53cd6c036522c9e3038db44febd918b2de3b10a4dc89ea075a2f58",
+    "8c2/pts/model_l2_full.txt": "cbcec550d4e431964884921a8e09a2dd0fd05c38ca072e015fc7f2342aaf70cd",
+    "8c2/reb/model_l2_full.txt": "1ceb2f0353a443aa55d6805f551ad594885559bd89585291ea1dca049cdb84da",
+    "8c3/calibrator.json": "3c59ccc9659fcdbdb57bb1a6bf3ddb1c85c25a2482cf10d02dd5ecbf38478845",
+    "8c3/model.txt": "9d452a3a48f27158d28e40b890a4cf85f9d85b977f28ac1f0374ea0e83cff05f"
+  },
+  "protocol_sha256": "6bc92675a97c3ae936998e4dea3ad26324dd4a10b558c672a290511c8a7272b4",
+  "protocol_version": "step8d-protocol-2",
+  "scope": "Historical, box-score-conditional evaluation: rows are players listed in each test box score (as in 8B/8C), on backfilled data. It does not measure live pregame readiness: no roster, injury or inactive snapshot exists for the test dates, and absent pregame candidates are not scored.",
+  "scored_once": true,
+  "started_at": "2026-11-08T18:44:03.373074+00:00",
+  "test_keys_sha256": {
+    "ast": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+    "minutes": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+    "participation": "66d474abb339c85f3d880686a979adc16ccf141e5d367b8090b2cd6fbe1d81db",
+    "pts": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+    "reb": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3"
+  },
+  "test_predictions_written": false,
+  "version": "player-pipeline-evaluation-8d1.1",
+  "warehouse_sqlite_sha256": "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa"
+}
