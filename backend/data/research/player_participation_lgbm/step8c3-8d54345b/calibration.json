@@ -1,0 +1,108 @@
+{
+  "chosen": "none",
+  "criterion": "lowest log loss on the inner holdout, calibrators fitted on earlier out-of-fold rows",
+  "fit": {
+    "all_oof": {
+      "first": "2024-12-01 00:00:00+00:00",
+      "last": "2026-01-01 01:00:00+00:00",
+      "samples": 40229
+    },
+    "calibration_fit": {
+      "first": "2024-12-01 00:00:00+00:00",
+      "last": "2025-11-02 02:00:00+00:00",
+      "samples": 29587
+    },
+    "calibration_select": {
+      "first": "2025-11-04 00:00:00+00:00",
+      "last": "2026-01-01 01:00:00+00:00",
+      "samples": 10434
+    }
+  },
+  "fit_keys_sha256": "bccf9e28fcbd0aba078375d7f8280ad0ea70a2e138ffae1104519a84a9d312e2",
+  "folds": [
+    {
+      "fit_last_start": "2024-11-29T22:00:00+00:00",
+      "fit_rows": 6980,
+      "fold": "2024-12-01T00:00:00+00:00",
+      "scored_rows": 5054
+    },
+    {
+      "fit_last_start": "2024-12-30T02:00:00+00:00",
+      "fit_rows": 12003,
+      "fold": "2025-01-01T00:00:00+00:00",
+      "scored_rows": 5859
+    },
+    {
+      "fit_last_start": "2025-01-30T03:00:00+00:00",
+      "fit_rows": 17974,
+      "fold": "2025-02-01T00:00:00+00:00",
+      "scored_rows": 4563
+    },
+    {
+      "fit_last_start": "2025-02-27T02:50:00+00:00",
+      "fit_rows": 22537,
+      "fold": "2025-03-01T00:00:00+00:00",
+      "scored_rows": 6406
+    },
+    {
+      "fit_last_start": "2025-03-30T23:30:00+00:00",
+      "fit_rows": 28916,
+      "fold": "2025-04-01T00:00:00+00:00",
+      "scored_rows": 4096
+    },
+    {
+      "fit_last_start": "2025-04-29T23:30:00+00:00",
+      "fit_rows": 33087,
+      "fold": "2025-05-01T00:00:00+00:00",
+      "scored_rows": 1132
+    },
+    {
+      "fit_last_start": "2025-05-30T00:00:00+00:00",
+      "fit_rows": 34305,
+      "fold": "2025-06-01T00:00:00+00:00",
+      "scored_rows": 233
+    },
+    {
+      "fit_last_start": "2025-06-23T00:00:00+00:00",
+      "fit_rows": 34538,
+      "fold": "2025-10-01T00:00:00+00:00",
+      "scored_rows": 1944
+    },
+    {
+      "fit_last_start": "2025-10-30T23:00:00+00:00",
+      "fit_rows": 36325,
+      "fold": "2025-11-01T00:00:00+00:00",
+      "scored_rows": 5744
+    },
+    {
+      "fit_last_start": "2025-11-29T23:00:00+00:00",
+      "fit_rows": 41949,
+      "fold": "2025-12-01T00:00:00+00:00",
+      "scored_rows": 5063
+    },
+    {
+      "fit_last_start": "2025-12-30T03:30:00+00:00",
+      "fit_rows": 47082,
+      "fold": "2026-01-01T00:00:00+00:00",
+      "scored_rows": 135
+    }
+  ],
+  "label": "RESEARCH_ONLY",
+  "selection": {
+    "isotonic": {
+      "brier": 0.09320687360081023,
+      "ece": 0.013137162315136045,
+      "log_loss": 0.29841801255255934
+    },
+    "none": {
+      "brier": 0.09292106704002152,
+      "ece": 0.013626876727787174,
+      "log_loss": 0.29752643124835404
+    },
+    "platt": {
+      "brier": 0.09310785321815783,
+      "ece": 0.017559946206689447,
+      "log_loss": 0.29829334126757273
+    }
+  }
+}

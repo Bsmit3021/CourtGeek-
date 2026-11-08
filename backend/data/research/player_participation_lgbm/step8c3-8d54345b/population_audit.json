@@ -1,0 +1,33 @@
+{
+  "label": "RESEARCH_ONLY",
+  "roster_snapshots": "none stored: no pregame roster, injury report or inactive list",
+  "rule": "A candidate for team T's game g was listed by T in one of T's last 10 games that had finished by g's cutoff (start + 4 h), and was with T at his most recent such listing. Only earlier box scores are read; the target game's box score only scores the audit.",
+  "train": {
+    "box_score_only": {
+      "n": 496,
+      "played_rate": 0.6370967741935484
+    },
+    "coverage": 0.9895411605937922,
+    "pregame_candidate": {
+      "n": 46928,
+      "played_rate": 0.816463518581657
+    },
+    "pregame_candidates": 46928,
+    "samples": 47424
+  },
+  "validation": {
+    "box_score_only": {
+      "n": 238,
+      "played_rate": 0.6554621848739496
+    },
+    "coverage": 0.987494745691467,
+    "pregame_candidate": {
+      "n": 18794,
+      "played_rate": 0.8244120463977865
+    },
+    "pregame_candidates": 18794,
+    "samples": 19032
+  },
+  "validation_pregame_only_candidates_absent_from_box_score": 4576,
+  "window_team_games": 10
+}

@@ -1,0 +1,111 @@
+{
+  "chosen": {
+    "best_rounds": 166,
+    "inner_holdout": {
+      "brier": 0.09326813204330987,
+      "log_loss": 0.29865936340213983
+    },
+    "params": {
+      "min_data_in_leaf": 400,
+      "num_leaves": 15
+    }
+  },
+  "criterion": "lowest inner-holdout log loss",
+  "final_params": {
+    "deterministic": true,
+    "feature_fraction": 0.8,
+    "feature_fraction_seed": 8031,
+    "force_row_wise": true,
+    "lambda_l2": 1.0,
+    "learning_rate": 0.03,
+    "max_bin": 255,
+    "metric": "binary_logloss",
+    "min_data_in_leaf": 400,
+    "num_leaves": 15,
+    "num_threads": 1,
+    "objective": "binary",
+    "seed": 8031,
+    "verbose": -1
+  },
+  "inner": {
+    "inner_holdout": {
+      "first": "2025-11-04 00:00:00+00:00",
+      "last": "2026-01-01 01:00:00+00:00",
+      "samples": 10434
+    },
+    "inner_train": {
+      "first": "2024-10-24 23:00:00+00:00",
+      "last": "2025-11-02 02:00:00+00:00",
+      "samples": 36782
+    }
+  },
+  "label": "RESEARCH_ONLY",
+  "trials": [
+    {
+      "best_rounds": 163,
+      "inner_holdout": {
+        "brier": 0.0935617128911719,
+        "log_loss": 0.2995957348826564
+      },
+      "params": {
+        "min_data_in_leaf": 100,
+        "num_leaves": 7
+      }
+    },
+    {
+      "best_rounds": 208,
+      "inner_holdout": {
+        "brier": 0.09339530053771058,
+        "log_loss": 0.29924143471586817
+      },
+      "params": {
+        "min_data_in_leaf": 400,
+        "num_leaves": 7
+      }
+    },
+    {
+      "best_rounds": 125,
+      "inner_holdout": {
+        "brier": 0.09340466857983698,
+        "log_loss": 0.29909509223649283
+      },
+      "params": {
+        "min_data_in_leaf": 100,
+        "num_leaves": 15
+      }
+    },
+    {
+      "best_rounds": 166,
+      "inner_holdout": {
+        "brier": 0.09326813204330987,
+        "log_loss": 0.29865936340213983
+      },
+      "params": {
+        "min_data_in_leaf": 400,
+        "num_leaves": 15
+      }
+    },
+    {
+      "best_rounds": 114,
+      "inner_holdout": {
+        "brier": 0.09346971824915895,
+        "log_loss": 0.29917436242723866
+      },
+      "params": {
+        "min_data_in_leaf": 100,
+        "num_leaves": 31
+      }
+    },
+    {
+      "best_rounds": 171,
+      "inner_holdout": {
+        "brier": 0.0932113346377306,
+        "log_loss": 0.29869749966653436
+      },
+      "params": {
+        "min_data_in_leaf": 400,
+        "num_leaves": 31
+      }
+    }
+  ]
+}

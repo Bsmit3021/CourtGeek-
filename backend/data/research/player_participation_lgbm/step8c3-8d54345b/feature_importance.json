@@ -1,0 +1,103 @@
+{
+  "importance": [
+    {
+      "feature": "dnp_last_10_team_games",
+      "gain": 168687.16989898682,
+      "gain_share": 0.6774835144168306,
+      "split_share": 0.17598967297762477,
+      "splits": 409
+    },
+    {
+      "feature": "minutes_l3_mean",
+      "gain": 49234.45558595657,
+      "gain_share": 0.19773603422683042,
+      "split_share": 0.22461273666092943,
+      "splits": 522
+    },
+    {
+      "feature": "minutes_l5_mean",
+      "gain": 11969.73610162735,
+      "gain_share": 0.04807300333290622,
+      "split_share": 0.08089500860585198,
+      "splits": 188
+    },
+    {
+      "feature": "rest_days",
+      "gain": 6320.869863510132,
+      "gain_share": 0.025385956334833246,
+      "split_share": 0.17814113597246128,
+      "splits": 414
+    },
+    {
+      "feature": "minutes_l10_mean",
+      "gain": 5307.594589710236,
+      "gain_share": 0.02131642754982425,
+      "split_share": 0.10671256454388985,
+      "splits": 248
+    },
+    {
+      "feature": "games_with_team",
+      "gain": 3264.0876140594482,
+      "gain_share": 0.01310926936210769,
+      "split_share": 0.10886402753872633,
+      "splits": 253
+    },
+    {
+      "feature": "pts_l10_mean",
+      "gain": 2533.7266125679016,
+      "gain_share": 0.01017598440404129,
+      "split_share": 0.07358003442340792,
+      "splits": 171
+    },
+    {
+      "feature": "season_type",
+      "gain": 983.4299757480621,
+      "gain_share": 0.003949663726954597,
+      "split_share": 0.028399311531841654,
+      "splits": 66
+    },
+    {
+      "feature": "appearances_l10",
+      "gain": 268.7839198112488,
+      "gain_share": 0.0010794933291103257,
+      "split_share": 0.009036144578313253,
+      "splits": 21
+    },
+    {
+      "feature": "appearances_l3",
+      "gain": 185.6801929473877,
+      "gain_share": 0.0007457311054001327,
+      "split_share": 0.0034423407917383822,
+      "splits": 8
+    },
+    {
+      "feature": "listed_last_10",
+      "gain": 87.8478193283081,
+      "gain_share": 0.00035281550700053815,
+      "split_share": 0.0012908777969018934,
+      "splits": 3
+    },
+    {
+      "feature": "is_home",
+      "gain": 83.17703914642334,
+      "gain_share": 0.0003340566614132498,
+      "split_share": 0.006454388984509466,
+      "splits": 15
+    },
+    {
+      "feature": "team_changed_l10",
+      "gain": 38.06639003753662,
+      "gain_share": 0.00015288271016245815,
+      "split_share": 0.0021514629948364886,
+      "splits": 5
+    },
+    {
+      "feature": "appearances_l5",
+      "gain": 26.185699462890625,
+      "gain_share": 0.00010516733258495795,
+      "split_share": 0.0004302925989672978,
+      "splits": 1
+    }
+  ],
+  "label": "RESEARCH_ONLY"
+}

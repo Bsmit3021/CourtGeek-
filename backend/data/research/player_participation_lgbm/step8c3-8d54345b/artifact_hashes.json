@@ -1,0 +1,18 @@
+{
+  "label": "RESEARCH_ONLY",
+  "sha256": {
+    "REPORT.md": "9254f76ef2c6bf4d21e397568759f876cf8f5851818cf16c6b361649bb3b737b",
+    "calibration.json": "59b8f4f4f5613c983a5565ff50e98c7fcffe8b7fd5194ee24952660da1e994ea",
+    "calibrator.json": "3c59ccc9659fcdbdb57bb1a6bf3ddb1c85c25a2482cf10d02dd5ecbf38478845",
+    "config.json": "149591d54b891ee9e8b6c460ab6a2fe6c82b2e2b5b489d644aa79410af37f892",
+    "feature_importance.json": "87dad196151d7d564989f70df1908d2d9a3528b7808c8e9cd0b77f29224f3da9",
+    "feature_schema.json": "ea4a69caa5c799311d292333cf787ec2bea5c3e9b69d983a75f067bf4b4a433b",
+    "metrics.json": "33b64c4e92f2a870a0a1f81bf389fd06bb1374b49de00613f6d667ffcf29db98",
+    "model.txt": "9d452a3a48f27158d28e40b890a4cf85f9d85b977f28ac1f0374ea0e83cff05f",
+    "population_audit.json": "1b168522e34c994e72c10fbef88adb93fbb3f80361bf0ef1ccb7dbc547b32563",
+    "predictions_validation.csv.gz": "71966f8a7bfb6dd14262b10dc79f5e5c238146c7b62e8c0714a28ce76efafcb6",
+    "split_manifest.json": "9863138070b20557e4d6a8f96e136ca1d7c08b6f86aa075bbbcb9884c0cbecc3",
+    "tuning.json": "56797996ba4e4207a7800a74aaa3f791d04a969cfa4a65e38cd0666c871f3d99",
+    "warehouse.json": "6a54311dd3169dfeae7ce2db5e55bd03858052b422db46ff15791bce1dbabeeb"
+  }
+}

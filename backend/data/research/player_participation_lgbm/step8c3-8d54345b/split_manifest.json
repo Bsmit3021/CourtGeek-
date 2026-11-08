@@ -1,0 +1,59 @@
+{
+  "baseline_config": {
+    "calibration_bins": 10,
+    "early_season_days": 30,
+    "embargo_days": 1,
+    "frequency_alpha": 1.0,
+    "logistic_iterations": 100,
+    "logistic_l2": 1.0,
+    "low_minutes_threshold": 15.0,
+    "min_reliable_subgroup": 200,
+    "train_end": "2026-01-01T12:00:00+00:00",
+    "validation_end": "2026-04-13T12:00:00+00:00"
+  },
+  "eligible": {
+    "test": 5210,
+    "train": 47424,
+    "validation": 19032
+  },
+  "label": "RESEARCH_ONLY",
+  "labels": {
+    "train": {
+      "dnp": 8793,
+      "played": 38631
+    },
+    "validation": {
+      "dnp": 3382,
+      "played": 15650
+    }
+  },
+  "ranges": {
+    "test": {
+      "first": "2026-04-14 23:30:00+00:00",
+      "games": 214,
+      "last": "2026-11-07 03:00:00+00:00"
+    },
+    "train": {
+      "first": "2024-10-24 23:00:00+00:00",
+      "games": 1804,
+      "last": "2026-01-01 01:00:00+00:00"
+    },
+    "validation": {
+      "first": "2026-01-03 00:00:00+00:00",
+      "games": 729,
+      "last": "2026-04-13 00:30:00+00:00"
+    }
+  },
+  "step8b": {
+    "checked": true,
+    "directory": "backend/data/research/player_baselines/step8b-8d54345b",
+    "matches": true,
+    "step8b_selected_participation": "logistic"
+  },
+  "target": "participation",
+  "test_evaluated": false,
+  "test_keys_sha256": "66d474abb339c85f3d880686a979adc16ccf141e5d367b8090b2cd6fbe1d81db",
+  "unverified_zero_minute_rows": 0,
+  "version": "player-participation-lgbm-8c3.1",
+  "warehouse_sqlite_sha256": "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa"
+}
