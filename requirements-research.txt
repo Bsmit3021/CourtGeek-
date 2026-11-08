@@ -1,0 +1,8 @@
+# Research-only extras (Step 8C player models). Installed only by the `research`
+# CI job, never by the backend test job or the daily forecast: the served model
+# stays numpy-only (see requirements.txt).
+#   .venv/bin/pip install -r requirements-research.txt
+-r requirements.txt
+lightgbm==4.7.0
+# lightgbm's only non-numpy/scipy dependency (>=1.15); pinned to the tested version.
+narwhals==2.28.0

@@ -21,3 +21,5 @@ PyYAML>=6.0
 # dependency — CI installs a bare 3.12 and runs `python -m ...`, so a script
 # that only works under a named venv is a script CI cannot run.
 # scikit-learn>=1.3.0
+# Research challengers (RESEARCH_ONLY, not served) pin their extras in
+# requirements-research.txt, so what CI installs from this file is unchanged.

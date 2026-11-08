@@ -32,6 +32,32 @@ jobs:
       - name: Tests
         run: python -m pytest backend/tests/ -q
 
+  # Research models (RESEARCH_ONLY, never served) need LightGBM, which the
+  # production install above deliberately omits. This job installs the
+  # research extra and makes a missing package fail rather than skip.
+  research:
+    name: Research model tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: |
+            requirements.txt
+            requirements-research.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-research.txt
+
+      - name: Tests
+        env:
+          COURTGEEK_REQUIRE_LIGHTGBM: '1'
+        run: python -m pytest backend/tests/test_player_minutes_lgbm.py backend/tests/test_player_stats_lgbm.py -q -rs
+
   frontend:
     name: Lint · Typecheck · Test · Build
     runs-on: ubuntu-latest
