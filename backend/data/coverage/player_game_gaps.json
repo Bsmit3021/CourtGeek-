@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Known player-observation gaps that the warehouse cannot record itself. Read by backend/scripts/build_player_matchups.py. Recorded from the WP-A 2025-2026 backfill (2026-11-05). unavailable_games: completed games whose ESPN box score could not be retrieved, so no player observations exist for them. identity_omissions: ingested games where ESPN published one player line with no athlete id and no evidence of participation; the line is not stored, so athlete-level coverage of that game is incomplete although every identifiable player is present.",
+  "description": "Known player-observation gaps that the warehouse cannot record itself. Read by backend/scripts/build_player_matchups.py. Recorded from the WP-A 2025-2026 backfill (2026-11-05). unavailable_games: completed games whose ESPN box score could not be retrieved, so no player observations exist for them. identity_omissions: ingested games where ESPN published one player line with no athlete id and no evidence of participation; the line is not stored, so athlete-level coverage of that game is incomplete although every identifiable player is present. reconciliation_exceptions: exact team-game differences between player rows and team totals. Each entry names its game, date, team and opponent, the exact differences, and dated source evidence. status is known_unresolved, provider_inconsistency or resolved; entries are never deleted, and a resolved entry keeps its original differences and adds a resolution with its own evidence. The validator reports an open entry whose discrepancy has gone as stale, one whose numbers changed as mismatched, and a resolved entry that differs again as regressed. verified_zero_minute_appearances: game_id:athlete_id:source_hash of the 227 zero-minute rows verified as genuine appearances in WP-D.4B.4; any change to a listed row fails until the list is reviewed. Both are read by backend/scripts/validate_warehouse_integrity.py.",
   "unavailable_games": [
     {
       "game_id": "401869402",
@@ -333,5 +333,1031 @@
       "source_label": "Olbrich",
       "reason": "did_not_play"
     }
+  ],
+  "reconciliation_exceptions": [
+    {
+      "game_id": "401704652",
+      "team_espn_id": "22",
+      "opponent_espn_id": "3",
+      "date": "2024-10-26",
+      "status": "provider_inconsistency",
+      "reason": "espn_team_totals_inconsistent",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "reb": {
+          "players": 48,
+          "team": 41
+        },
+        "ast": {
+          "players": 26,
+          "team": 25
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:20+00:00",
+          "detail": "ESPN's box-score totals row (POR 91 pts, 41 reb, 25 ast; NO 97 pts, 41 reb, 22 ast) disagrees with its own player lines, which sum to the final score (POR 103, NO 105)."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:20+00:00",
+          "detail": "Player rebounds and assists match the play-by-play for all 19 players who played, so the player lines are correct and the totals row is not."
+        }
+      ]
+    },
+    {
+      "game_id": "401704652",
+      "team_espn_id": "3",
+      "opponent_espn_id": "22",
+      "date": "2024-10-26",
+      "status": "provider_inconsistency",
+      "reason": "espn_team_totals_inconsistent",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "reb": {
+          "players": 44,
+          "team": 41
+        },
+        "ast": {
+          "players": 25,
+          "team": 22
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:20+00:00",
+          "detail": "ESPN's box-score totals row (POR 91 pts, 41 reb, 25 ast; NO 97 pts, 41 reb, 22 ast) disagrees with its own player lines, which sum to the final score (POR 103, NO 105)."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:20+00:00",
+          "detail": "Player rebounds and assists match the play-by-play for all 19 players who played, so the player lines are correct and the totals row is not."
+        }
+      ]
+    },
+    {
+      "game_id": "401810150",
+      "team_espn_id": "4",
+      "opponent_espn_id": "11",
+      "date": "2025-11-30",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "pts": {
+          "players": 99,
+          "team": 101
+        },
+        "reb": {
+          "players": 42,
+          "team": 45
+        },
+        "minutes": {
+          "players": 229,
+          "team": 240
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:29+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 11 min, 2 pts, 3 reb, 0 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:29+00:00",
+          "detail": "13 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810169",
+      "team_espn_id": "4",
+      "opponent_espn_id": "19",
+      "date": "2025-12-02",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "reb": {
+          "players": 39,
+          "team": 43
+        },
+        "ast": {
+          "players": 28,
+          "team": 30
+        },
+        "minutes": {
+          "players": 230,
+          "team": 240
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:31+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 12 min, 0 pts, 4 reb, 2 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:31+00:00",
+          "detail": "16 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810184",
+      "team_espn_id": "4",
+      "opponent_espn_id": "17",
+      "date": "2025-12-04",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "reb": {
+          "players": 41,
+          "team": 42
+        },
+        "ast": {
+          "players": 19,
+          "team": 20
+        },
+        "minutes": {
+          "players": 232,
+          "team": 240
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:32+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 7 min, 0 pts, 1 reb, 1 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:32+00:00",
+          "detail": "8 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810216",
+      "team_espn_id": "4",
+      "opponent_espn_id": "9",
+      "date": "2025-12-08",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "reb": {
+          "players": 35,
+          "team": 38
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:35+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 5 min, 0 pts, 3 reb, 0 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:35+00:00",
+          "detail": "5 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810358",
+      "team_espn_id": "4",
+      "opponent_espn_id": "2",
+      "date": "2026-01-06",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "reb": {
+          "players": 43,
+          "team": 45
+        },
+        "ast": {
+          "players": 23,
+          "team": 25
+        },
+        "minutes": {
+          "players": 228,
+          "team": 240
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:37+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 12 min, 0 pts, 2 reb, 2 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:37+00:00",
+          "detail": "14 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810372",
+      "team_espn_id": "4",
+      "opponent_espn_id": "8",
+      "date": "2026-01-08",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "pts": {
+          "players": 91,
+          "team": 93
+        },
+        "reb": {
+          "players": 40,
+          "team": 45
+        },
+        "ast": {
+          "players": 26,
+          "team": 27
+        },
+        "minutes": {
+          "players": 224,
+          "team": 240
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:39+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 16 min, 2 pts, 5 reb, 1 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:39+00:00",
+          "detail": "26 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810401",
+      "team_espn_id": "4",
+      "opponent_espn_id": "6",
+      "date": "2026-01-11",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "reb": {
+          "players": 51,
+          "team": 52
+        },
+        "ast": {
+          "players": 30,
+          "team": 31
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:40+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 3 min, 0 pts, 1 reb, 1 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:40+00:00",
+          "detail": "3 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810458",
+      "team_espn_id": "4",
+      "opponent_espn_id": "17",
+      "date": "2026-01-19",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "reb": {
+          "players": 43,
+          "team": 44
+        },
+        "ast": {
+          "players": 40,
+          "team": 41
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:41+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 3 min, 0 pts, 1 reb, 1 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:41+00:00",
+          "detail": "3 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810469",
+      "team_espn_id": "4",
+      "opponent_espn_id": "12",
+      "date": "2026-01-21",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "reb": {
+          "players": 41,
+          "team": 42
+        },
+        "ast": {
+          "players": 39,
+          "team": 40
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:43+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 4 min, 0 pts, 1 reb, 1 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:43+00:00",
+          "detail": "3 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810516",
+      "team_espn_id": "4",
+      "opponent_espn_id": "13",
+      "date": "2026-01-27",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "reb": {
+          "players": 39,
+          "team": 40
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:47+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 1 min, 0 pts, 1 reb, 0 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:47+00:00",
+          "detail": "2 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810547",
+      "team_espn_id": "4",
+      "opponent_espn_id": "14",
+      "date": "2026-02-01",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "pts": {
+          "players": 123,
+          "team": 125
+        },
+        "reb": {
+          "players": 40,
+          "team": 43
+        },
+        "ast": {
+          "players": 33,
+          "team": 34
+        },
+        "minutes": {
+          "players": 232,
+          "team": 240
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:50+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 8 min, 2 pts, 3 reb, 1 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:50+00:00",
+          "detail": "11 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810560",
+      "team_espn_id": "4",
+      "opponent_espn_id": "14",
+      "date": "2026-02-01",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "pts": {
+          "players": 82,
+          "team": 91
+        },
+        "reb": {
+          "players": 43,
+          "team": 47
+        },
+        "ast": {
+          "players": 17,
+          "team": 18
+        },
+        "minutes": {
+          "players": 230,
+          "team": 240
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:51+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 11 min, 9 pts, 4 reb, 1 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:51+00:00",
+          "detail": "21 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810577",
+      "team_espn_id": "4",
+      "opponent_espn_id": "15",
+      "date": "2026-02-04",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "pts": {
+          "players": 113,
+          "team": 115
+        },
+        "reb": {
+          "players": 36,
+          "team": 43
+        },
+        "minutes": {
+          "players": 223,
+          "team": 240
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:52+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 16 min, 2 pts, 7 reb, 0 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:52+00:00",
+          "detail": "19 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810591",
+      "team_espn_id": "4",
+      "opponent_espn_id": "28",
+      "date": "2026-02-06",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "ast": {
+          "players": 27,
+          "team": 28
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:54+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 4 min, 0 pts, 0 reb, 1 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:54+00:00",
+          "detail": "4 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810633",
+      "team_espn_id": "4",
+      "opponent_espn_id": "2",
+      "date": "2026-02-12",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "pts": {
+          "players": 98,
+          "team": 105
+        },
+        "reb": {
+          "players": 32,
+          "team": 34
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:58+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 5 min, 7 pts, 2 reb, 0 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:32:58+00:00",
+          "detail": "9 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810744",
+      "team_espn_id": "4",
+      "opponent_espn_id": "25",
+      "date": "2026-03-04",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "reb": {
+          "players": 51,
+          "team": 53
+        },
+        "ast": {
+          "players": 25,
+          "team": 27
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:33:06+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 3 min, 0 pts, 2 reb, 2 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:33:06+00:00",
+          "detail": "6 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401810760",
+      "team_espn_id": "4",
+      "opponent_espn_id": "21",
+      "date": "2026-03-06",
+      "status": "known_unresolved",
+      "reason": "olbrich_unattributed_line",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "pts": {
+          "players": 101,
+          "team": 105
+        },
+        "reb": {
+          "players": 40,
+          "team": 46
+        },
+        "ast": {
+          "players": 21,
+          "team": 23
+        },
+        "minutes": {
+          "players": 224,
+          "team": 240
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:33:07+00:00",
+          "detail": "ESPN's box score lists Olbrich with no athlete id, minutes shown as --, and zeros, so the line is not stored."
+        },
+        {
+          "source": "espn_gamelog",
+          "retrieved_at": "2026-11-07T05:33:11+00:00",
+          "detail": "ESPN game log for athlete 5107156 (Lachlan Olbrich): 17 min, 4 pts, 6 reb, 2 ast, equal to this team-game's PTS, REB and AST shortfall."
+        },
+        {
+          "source": "espn_play_by_play",
+          "retrieved_at": "2026-11-07T05:33:07+00:00",
+          "detail": "28 plays name Lachlan Olbrich."
+        }
+      ]
+    },
+    {
+      "game_id": "401909922",
+      "team_espn_id": "8",
+      "opponent_espn_id": "20",
+      "date": "2026-11-05",
+      "status": "known_unresolved",
+      "reason": "d2_pending_correction",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "reb": {
+          "players": 41,
+          "team": 40
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-06T18:17:31+00:00",
+          "detail": "WP-D.4B.5 D2 audit: ESPN's summary differed from the stored player lines; corrected values are in the unpublished D2 candidate and its team totals equal the corrected lines."
+        },
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:21+00:00",
+          "detail": "Rechecked in WP-D.4C: ESPN's summary still agrees with the D2 candidate for every player in this game."
+        }
+      ]
+    },
+    {
+      "game_id": "401909927",
+      "team_espn_id": "11",
+      "opponent_espn_id": "29",
+      "date": "2026-11-05",
+      "status": "known_unresolved",
+      "reason": "d2_pending_correction",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "ast": {
+          "players": 23,
+          "team": 22
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-06T18:17:31+00:00",
+          "detail": "WP-D.4B.5 D2 audit: ESPN's summary differed from the stored player lines; corrected values are in the unpublished D2 candidate and its team totals equal the corrected lines."
+        },
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:22+00:00",
+          "detail": "Rechecked in WP-D.4C: ESPN's summary still agrees with the D2 candidate for every player in this game."
+        }
+      ]
+    },
+    {
+      "game_id": "401909932",
+      "team_espn_id": "21",
+      "opponent_espn_id": "22",
+      "date": "2026-11-05",
+      "status": "known_unresolved",
+      "reason": "d2_pending_correction",
+      "recorded_at": "2026-11-07T05:46:00+00:00",
+      "differences": {
+        "ast": {
+          "players": 27,
+          "team": 26
+        }
+      },
+      "evidence": [
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-06T18:17:31+00:00",
+          "detail": "WP-D.4B.5 D2 audit: ESPN's summary differed from the stored player lines; corrected values are in the unpublished D2 candidate and its team totals equal the corrected lines."
+        },
+        {
+          "source": "espn_summary",
+          "retrieved_at": "2026-11-07T05:32:24+00:00",
+          "detail": "Rechecked in WP-D.4C: ESPN's summary still agrees with the D2 candidate for every player in this game."
+        }
+      ]
+    }
+  ],
+  "verified_zero_minute_appearances": [
+    "401703389:2968436:ba4db29496ddf5664e6b3302532347299dfeb45822854e0cb6c662ec25d7ce34",
+    "401703397:2581184:19a36ead6be7e522d9d05c9799d0f3f5dc35a8860ea30002949acf79e658f320",
+    "401703417:4592435:e0e8744d4381ac2d4a9f1b1e67d31b764c8701de4d540a8f2f76f96e527bffec",
+    "401704644:4023:5e8b2cb83dad0111dfa70021a737eaeb5efc6cc0245d53732d4f7895a3ddf867",
+    "401704687:2581184:60337f09dff05a5dab6ff1aa0b10cc67eb696d72d2ca8ad5aa972c387cb44b88",
+    "401704696:4397886:0837a872cb95f3a5e2dc811712be23cda26d8f08d7b1a2a36e8a120b7a058eff",
+    "401704696:5081727:da02fd256acc5383bc6832fdd15f219bc880a29b8d119e994ed416af723f12af",
+    "401704701:4433378:f163f88fe66385e2730502fde1d1d529070fb6925a7532f8cda3b792b3fef8ab",
+    "401704702:4702023:88ad8329d82ff7f902e6717cce88e2e3c127575b490a3aab8d8a8a3d367decaf",
+    "401704703:4683774:6c8454dc056ded353aa8944fb83acf0c353833fa469e05019e1ac55fabee48ba",
+    "401704741:4278572:e60e93d6e9a70c2c926483c211a13cde4a4ca0a9a9da6915741e5a042ee5c5a8",
+    "401704749:4397886:b8adb89638cb87110ca77420eacfb4a91273c17b3299e0d9e5d951a22047aa17",
+    "401704749:5081727:deddeb16d6c2a1342fb19ffc19f77f7e70b369e8a1e41d8e913355aff406c1c6",
+    "401704768:4277964:c49b0bc827e31c9d05d0ddfb7f11418b259a9ddad69459503b8a9fa851c2bce0",
+    "401704799:3133602:b8995d1878700421ecedc7948f328e455651d6af8254bad8944e24755da3f77c",
+    "401704800:2968436:173d510375b252a34e31c71251ced9b3ec55d2a15d901a32e746255447888539",
+    "401704804:3134932:6a8f82d2a13a062debc4a2611b9593c59ee803bff8a01929a10bd62c6d985fb1",
+    "401704804:4397204:2599dfe199488c50da2742036c75bbd4c5f72dd9388e6bbb8af0da4dd0a41002",
+    "401704804:5159895:60be6d232d69e353b093ce5f290c985b6cff6e5e63a8c7392ba7c34246aa3763",
+    "401704842:2596107:e667bd3c8500ae6768ba6e166802eb4d2229bd0447f45c8294ee8cf0fcfc0029",
+    "401704871:4432735:94abdfec79b0a0db15ab1013e573c2183e8a7c4c9a1b98a6f675b46eb12bcfa2",
+    "401704871:5159486:440d1f083abe62d47534973641605c26e424ba6e37847ed3124043fabce30a48",
+    "401704873:4432164:59212b3e34931b4ca47d68ff4cafce39848d2f3b271ad4314b91d60e5888bfc2",
+    "401704886:4397126:6abbcba0496310f4494ecad561fe7b561c2fd41d026f8afc228faca12db82e37",
+    "401704886:4592965:3c6098051b89637c2e305e31394d9770abaffa22ba0ad7bd0283c9725afbdfff",
+    "401704929:3064560:770d4c7e3f0351361fea5d7b123465c8e42875f89128337e0b94e5e955b0947e",
+    "401704929:4397424:faa9b03256fe4ffae2b6c4bf486c3d2c62195c4d9512b79dfc2f6d1cbf54e7a2",
+    "401704929:4683689:d05efa54aa0384c59744197b82f3efde7cbec3a54f83a70d3eeb3dc6c33fe45e",
+    "401704942:2596107:8ff1087ddca72b78af645bcaf0d1795a8e49f2bc92b4855ba4201be4db2a4cba",
+    "401705000:4397693:705d5a1b52362d91af2a165b503310b78769a945c6e19af9fc91389e53f6be81",
+    "401705001:4433378:861d85b51e4a370b06ba7789bffbe58c717968f0661137217db443ea98b69707",
+    "401705066:2968436:217a224f7d66aabf14205e698d1ff7154b2e053f87d906fb2394a33a7efda2f0",
+    "401705073:4395620:a4f382f5c0c083ff19de9eb9df084c30cbbe4a39f2b5500c754aeea771d99923",
+    "401705073:4398390:ab5dcb1abe73d8a763327b10b8e2cd24b437ca5dbb622fd901c6b111ac781ddd",
+    "401705073:4433268:d8c0c2c3e5fbbd21e91ce94aeb38c90509da1a4edcd8746c24826b8979291941",
+    "401705076:5157066:669cf5ed10b0913f460a030684eb6eb4bf34888400c4571fc5273b7ce1a77895",
+    "401705077:4278053:767eede65025677c6d6d5725c23bb64312fe3709917543bfe8dff03918c4d092",
+    "401705135:2326307:2c207df134ee255fc95974a2d6bc5b07d7cd2e47ebfe68dbf9904e047369b253",
+    "401705149:4397654:21910d03e18f2467187e7bdcdca2402934aaab19b79a01dfa478986e8d038275",
+    "401705162:4845363:064f04ef62fcf8b3e9a9a18954743e9d2c23c81036d6f054ebf273949d8d1cca",
+    "401705204:4409222:cf7e039a6118036acd8298037211aa799c410ed4d9ac919f3cb5e5a8d35fb5ca",
+    "401705210:4431778:eca6d0a717c731f6eab6ee154ccf4556ca1361d080470c08703c10b09e6ed0d6",
+    "401705238:4278585:32c66789b4c938613de1352d95da512110a0ba8a6fcbf5f815ffd3d18a384d9c",
+    "401705238:4601023:83c186f02177c5d8063210a708f2f3fa319bdae162195ca3963cd12dfe28221d",
+    "401705238:4687718:c89127c37cbff0fe83c03b8a1a8a9d0c66b488b2cd2d7f530010edfbf063eb9c",
+    "401705239:2991350:7683a9f6ac925c2ad5ef2fea4c86795e42455fb6f915214f28e9e7b68bc22abb",
+    "401705249:4432164:fb533ec92a5443ef78083b647638ebe2749d3dfc61f48c7932c1f41867d8e940",
+    "401705256:2581184:56b0e20c931b14f1f4b53e398e7fd52f50ac3de92ed4e3680b1fe05e3fd3f460",
+    "401705256:4432907:f8fb87b2530b3e5b97e5d7d7be0322a4c8b53bcccff0385d00d25ced461b99f9",
+    "401705263:4431752:c6d044390b72b59f5340e96eed3f74bbc1218e04cf716375612083061b3c607f",
+    "401705268:4277922:98c6f990dfb3f5980730618adeb60bb4dd3c9fefbd99e2601e71781c631a5d7a",
+    "401705270:2968436:5687c9b64bf896537a5f383b850144d622de91b58967da5fb30e2cc90bf2dff9",
+    "401705272:4592427:e2174b25b12f44519ad9c1b1ab42ae37f4ec7b7508eb5516b05a1e244bce82f7",
+    "401705279:4277922:5aab9db056b98522c6365a932ef42a747f1253ec21d51dffced780d022517912",
+    "401705304:5107199:cdfdeab2b563fc21e816c47aac7d0d2c5a7b8379690768abf88993846caf8c79",
+    "401705335:3134916:25b40b1ff78c62d2b973ac7ed47bf63229b6eb572b601642168c07112dd5b097",
+    "401705335:4278580:6cf95972e1aa7ebf0bbef48d23d3f61f96a8ebfa1550d2d28de2a527338408d2",
+    "401705335:4397424:4982eb242791ff8a4da619b0226c45fb8306ef14af69a5e1c0ca2bd77d067f05",
+    "401705335:4565201:a79e81bef8a1014deed1a4c0a9db499f9bd6dc99e7edc4accf1e65a09a3fce73",
+    "401705335:4683689:ae14c434940239087f88aae25d434067529b7d8e0b3ded4bdb0b9e65c8d0853b",
+    "401705335:4683935:bc7fbef547a558ffe39f32ef39563f0acba20c98c11a9986c8f51c79962d061f",
+    "401705335:6427:8014dda8e6747be84fc119625dbc66c34f5af385907b15a2bb40c5644a3a1139",
+    "401705338:4432187:5402ff7ae97976e8d2122c5a4432784d1816254cc79ae112dc1c8c99087b0295",
+    "401705338:4432735:3bce14533d76ad6ad74a2876b00c5afff87ae82279b3674c943272b8badd3c3a",
+    "401705338:4684286:9541a806ecafb46dee936d02b29fba2823a6593dfaa1d0f1092dd827314fc956",
+    "401705361:4888725:aa1dc52dc3fa1b0571073fd69725385917e7fe35880a1ee3a5b549e57e8d0aa7",
+    "401705383:4591725:fb2401b6fda4eaf5dfc8eae561dff496819a2fcd8d10e3961c0b5f3583ca58c3",
+    "401705387:4431752:766e1516b0a779ebbf8d4a87a19e98fc04067ebaa236f8b09bb4d9d30efc296d",
+    "401705390:4066731:e9794a32fd2087330dfaebc550e84219c44aa9e4b10facea8e48cc54d2e89baf",
+    "401705397:2991235:b0028233862f1c565d8eb6640c8e46050fb177211958bc1a9cf0251423fc0a24",
+    "401705397:4432190:a2ca6368ce332ba5dc740e3e14b1e9577cd12bae114a6328a2edac50d4a5406a",
+    "401705405:4066731:e515bf1df8d090bac2b11cdd12f37d771fcb98807dfa412bde48a7aa6ff7f4b4",
+    "401705457:4397689:f298f0f196a6b1a16a21970e5751628d792a5f0565008443f46c4685fe3f9474",
+    "401705457:4576085:214918a71f39606f273a94d55e6ead6881a5fe9bc1cc613aaa488332189d850f",
+    "401705462:3936296:9d27fdab340bf0831abf8989b9d7a686604bf77b75d6c983767b75536040faf5",
+    "401705473:2968436:7eb12888fa29b6205b3c488e9c567e8f2ab3318ec2a8c5a29e826520194d2963",
+    "401705480:2530530:719b668ad16844ecd468e753e1d152d48d902e94a6fef4af8ba39cc2cc7501d0",
+    "401705497:2993874:24bc727b6969bf5d29dee2e241c58225978cd342cde9c6934799a64ec5df9f92",
+    "401705501:4888725:f9c717f9e945029a505617b9ebddfbc7b0f9312e2a407a238d147fa40d2c55c0",
+    "401705508:4065673:4f6a1c4f119767de19d38e86038fbc7504ff3f96e32134f67dcb61ac0454114c",
+    "401705513:4277890:978a5cdaa67dbac4411560edc93cebb36ff5d9a7c1e9d90c4d7ad9af27b4913e",
+    "401705520:2581184:e99b5aeac28423f21cc7f101729a72dd7a20d841b769e5b3b19e6c6eee1723e8",
+    "401705535:4397654:1ad4642239ef7b4711ad1866544c2b742e63b3bf1616ba9b69fd472da733d553",
+    "401705538:4432190:fe5a1f8af40bd9a64b661b66ae90bfdff945affff2d15ff3f4961a06a098b5df",
+    "401705551:2991235:1f2788954f4f2f3cd0a87b1b4e05f5cbf75441fec16df685dd53b6a0e7fb99e9",
+    "401705552:4592699:7b0529978637484b5cc965418090312f59d316f2d6bd74e72f911d76687fceb3",
+    "401705558:4592857:3108d62202d933b46f06d25715347d21a005d5adabdc52f3d712131cff8ddb92",
+    "401705596:4432164:2f44e3f20ced2761d0d82ee4fa1b3ac6e457670da444854f5850dae44260a466",
+    "401705598:4601025:7a5bc83d96f2a03ade05d761b3b2b038df6a3b2605da163e28fa42787a1f697b",
+    "401705602:3914285:d0b5cbd6e651fd8487f58f32913d37985ab6a3ea46ba8cf2afaefc1c781ffc59",
+    "401705611:4433249:0b324c15a57122c0cf97ce46289f3aa99e0df2dc3eb45c3838e25784327bac1b",
+    "401705616:4432164:f92d6f6118467902598dee0a3393c98385e21ea79c1fefd9632a5b827dfd4598",
+    "401705623:4592427:916bf9010ccd4ab8cc5d026705e4f6ccc8fbd273465b0290748e077ef3f69db6",
+    "401705636:4432190:18bcd56a24664072dc3c004af168e9f9f65c2e83cde812f9eed8c79d45b80be8",
+    "401705668:4277951:44c9e729030e5121de102cf8b7344d2359f0a023202e19c9dbf12530e4820450",
+    "401705674:4397654:156590aedfedee900074c514418321533b93daf296a05dd6657e68bfb57caf1f",
+    "401705674:4592435:fcf67c3c780b8a3dcf81f78410aacec5e64feadecb6118c670394dda7f50ed80",
+    "401705746:4066405:32d352856d1559f0087e67baebc35b26108143ead642b7c955ccca719a72b2a6",
+    "401705754:3147657:ed04ee1acec02db503b843d769e713e81374d201754325844dedc4b9df6e75be",
+    "401736805:4431675:36200f7c134757d4870c3b5c41ada2704bb03ead85df416a0ebf94a6a1112aa0",
+    "401752957:4871144:b01533fc1e8237d724f60cd519271d3e7d7cfd14b8cbbbdfafc79a9c8158d9fc",
+    "401766124:4432823:82e38f38a3e46d1bb9da410c3b427b1ee42b85c2b0e2f5a5fbec0cc3e476e426",
+    "401767904:4397227:8bfc9053902f3e7198e1e195e70df07b6d50c1559865a2a1c8f4f8220f72ffca",
+    "401767905:4066405:2158b9c17915a08f92eeadfd89bc96d4d259be51301f64fa5235183e2fae5fcb",
+    "401767914:4431684:9de055f67a1a2bf3f8d72d1b6d7e0b35c55e6ee18b78dbb2c98b5a1109ac7cf5",
+    "401767914:4592714:d0503bb675872a152b2723008b5eedd974999b44a1f83989ff2d53751b07307e",
+    "401767914:4997536:dcb6a37b2d09c86cec13c433bac5623e7af089fda88d3fd44ac28bcc8d283a05",
+    "401768050:3934723:1458a4eae9a7eb9a79a7d2c5bb61a927b0453bd60d76210df4eebbe45887fab2",
+    "401769743:5106060:fce73d8a2ffb7e528cf443d1ea98388043da2246e021e97e3f90025e943734c2",
+    "401769840:4066240:8afda60eae547b324118b08e9feb542fd2d397f40999b178e4e748642fb7e3fe",
+    "401772989:3064447:11bdc6098c056b95a13c49cef3f46d8bb6bddeba9a3fda00bc4cb48c682841be",
+    "401773151:4432823:17c4c9fb917ed064707bb02fe8b9a879ad5edaeb7fe6f3d1090cace07522338c",
+    "401809242:4432817:5250b8655f06755cedf1076c2ef43d87c695449c00265ee643fa406b635ff263",
+    "401809243:4706557:afc1d5b267d2ecf03244a4fbd7e1641aa5e942b531934066a611338efb1b6fa1",
+    "401809246:4592427:5651a125c3b1b78dbaa6205cb806d786fea998401e0328c182ef74cfda53f0e6",
+    "401809774:3136777:563642067085d7fe5fb6d5e8d723a6080dcb4360f7aae48bc677550906d073a4",
+    "401809776:4595400:338bdbad9b1e5e9041cd9a06cd2d98e7faec497ebf516218d40bc88b625edd0b",
+    "401809776:4701225:015cbd2f84cf81b68a6b946d85a8d247e2ee5097232a5ffb6ccc1887a1a68739",
+    "401809776:4781746:4352223750f177ed3edf34e1a3a235ce080eff47413ebda64c3f340a0908cef0",
+    "401809776:5105550:b005c3ff5789cb97bb99fd0be91043cd2e573336fac7626fc37531a1dc8642b8",
+    "401809781:4871141:b91463ef1ab9376996ba23022206da1ea546ed606018b4e76f293c986aa1a5c3",
+    "401809782:4278572:ab8967de67d08b8d93682710276063b84791c8bcf63451b8258527481d032cbb",
+    "401809785:3102533:0a0ce5683176ceacdbaf0f82c5d082b479fecfcf3bc390b9e1139cdc3dd1d290",
+    "401809785:4432190:8a1a8ca55dadbfb2774438f0d5854fadffd94c4acf1b6361899a9dc3f33e17bf",
+    "401809785:4703530:d8229c87c88a825546abf3d127a58c08ba0dc85f8f4e9d900664572bcaa4590d",
+    "401809786:4592492:c2b7ec0e67bda28257713022deec7885c9c67ae4266df2165d61f3c5f83a540f",
+    "401809795:2968436:eab7ac91edb2df80c90462da2b7333b9683cc1be82b399e018442d4719cacc44",
+    "401809805:3913180:de05c4d96fccc86bc667b9c7fce6d8c4ed094dce155254243c49b2751a1d71c6",
+    "401809936:4711297:ffa3caade7c3e08fd23ae41e44893875f3e600613f012211417a54b7f129bbc3",
+    "401809943:4065654:900c27b6a7a032b35e5b7abf0922de0193dc82fcab304bd27a7940d0dd951551",
+    "401809950:2531367:a23d5c62adc6465a754c41e8efa198072ccda554b25d5183e67e381c3b3bce6c",
+    "401809950:4701208:4a06b556ea88525ac756fc94370fedb4eed82f1ad56c91b8b3fe6711051f0b2f",
+    "401809965:2968436:4bf8e252e71f8cbd1114d56cde6d36139a7646fa9a085268f80c35cf19f94869",
+    "401809974:4706557:3ab02ef6086623006bf9fe0d57723192aced1112dc57be8c253a4a3fa9d71ad5",
+    "401809978:4432907:038c0b2a08c6bc67a9c69861492d69191ee885023a9916a5729f77b8a842f39a",
+    "401809978:4606840:bb41005c9a140fd448f7f9897c42a08ec550ecf641c37c9771baed4238703428",
+    "401809997:4277922:3f517f107c1af920149b442a89ffc75b1d1aadf77edd7a0bc6d8c1eeb2229a31",
+    "401810002:4700852:449a3e61b64ef2b02fc4d4c64855485531969d5603290663e602b837c25ccd1f",
+    "401810027:5105839:e7ea9a8353bf946cbb5b775de057a0bfd7c00391baf1932df45a4fbdde92f150",
+    "401810039:4431893:7e45b5fb59c2a6d7b5603a907c7aeb840f8f14dd2dcb0dea881d3199072ba551",
+    "401810048:5214637:8a026a3e5dab6adb2018eaaed0f00e380d99e0fef03122b9efea78dde75149fb",
+    "401810049:4701225:b9747900dfa5cdc76942831f0596007cc95a8ceea5e142f833b07716a50346a0",
+    "401810054:4565201:e4da5aae1dbfbe7f0d458055df72db73cb387cac47adfd74470fcc1e7c3325cf",
+    "401810104:4278572:9cfe716c6f008d909cb42e949602bc892bef66f74558c3978fed18e1dd9a87a2",
+    "401810159:4873201:7e9d0566f84b2a91f83f485107efa1c1ef77933b142d7c197ee4181c4261016e",
+    "401810175:4702745:5bad8f5c51c6f89b8cdb8043677a0fa66cae9467e43d0afa99c345c12a7c0b53",
+    "401810175:5289900:cfdac754f0361d20103aa801f6f1851984e9c50f4827d3b0d1e9ca757fa961c0",
+    "401810183:4395623:f57ba98ffe0228a2c79d523b369237770b9d3bef28adc6c744402e6bcad33a69",
+    "401810183:5211983:c2aae379220dd86e7c5134cd0365dbd58d586bd2cd391739cf1850dfd09c8b44",
+    "401810210:2968436:19b6539e08f0736c9e7765ad604b1fd766918d6723841897fdf5fcf907b52bb8",
+    "401810220:2968436:227c4dec946fabc5ecfa0117a576fd92f33d8dab68594f04dbf145c50b287bc0",
+    "401810225:2581184:4cfdba5bc69c035027c4aba0cc3ae95cbcdf44cd43aa23e5f1abafcc74366126",
+    "401810227:4411057:f923b86b5299c5e11587204bb1a02e612f0a42c6d707de2b1769b91157bd5fd7",
+    "401810246:4565201:31971a22d953db9ff0dfcb5639d7bdea61cf39853e5023847a86b4e661b6083e",
+    "401810274:4683934:6181992583b780832dc94b4a5ff391e30dbbcd980fb45ae85a8347fd2019859c",
+    "401810298:4606840:e820ad59e5a55c909ed6cdc3da66159cce610613a04651ee602c55df1b8c517b",
+    "401810306:4065654:31afc5445364a12ce21f9995c39e966eea98d9cf09a0bc7371a012e180667ed1",
+    "401810350:4278572:d3ce99f203339b6df0af7fac3cfb8672804d9106dbf5396a3fb58056a8649e8b",
+    "401810374:4279118:21e22c929fbc9cbcbf5ee1895187f8059715e1441aa07a93d0347a851af72715",
+    "401810418:4431752:3a5be04417796756d340a1db20c67bd169190c77601460d4606fea4574800aad",
+    "401810418:4845363:2357420919f6da453deefa66df3758e66b7e74c7da4b4c375898e12f90dda4ad",
+    "401810418:5108024:43e0a8c7d57258e544e42a229da6f24195fa3aaabe51b9216c6e793f72a1a2b2",
+    "401810419:4278076:c65d65887720c714feda6964bce09f0861e3e9094e0c1692522644925c22996d",
+    "401810451:4411057:4333dc0618b88d62d26b8e15ebcda16eababe1a2782d3c4c718e80353a46a44d",
+    "401810516:4431695:253910866f31e9a912e08f3995c17f27750b9348635270d6a3ab5899e2c64641",
+    "401810582:2968436:af631e3c91b3f9ed21e3d8ffae00bc5cfb61db822122a2be5a8e4397261bec38",
+    "401810591:4067017:66e4c151d419c268a6844392df984727cff57159c1ab676d0307452c80360bdb",
+    "401810591:5107897:95d08f59328dcf88f583e474514315d8d05700e2408cf009e9b47de34ab34d89",
+    "401810610:4597259:438f903a55865a634eba8d91660005ec881542af7fa2ea26c9385fcf414c7531",
+    "401810614:5107897:45cf76930abe0357b5800d7d3d7d1a9f527970f68725b6f8bdc74c6f262860ef",
+    "401810626:4433225:a31c436a6248eed023cf9997bacfeec92badf886eeab13f2dd7ba1762d76dd35",
+    "401810628:5170947:002335d22246f5ac83aa771309dfada4d29febbf6ed37c09c8436d90f0ba6618",
+    "401810647:4277964:e8c7c8e970def06de4f12349ece25a5932f8f664ffad2985bf0eb9efe1121a48",
+    "401810657:4277964:9a56b5d03f9ed139e2449b5f3ad4a0d52c1ed32b65c3c755cc96bc284a35e80d",
+    "401810698:4431684:3c34d5397e4cc248005f92503032a4c17435b16cb9b4b680cf0154218366e4bb",
+    "401810710:2960236:aa19f0f82a0ae04c4c4a7ce35bc90d8801f7e55e0f8db81662e05c3eac8d8977",
+    "401810756:4431772:f9e7dcc5799efc0ab4ee78f0da9b2ff63f8ff6825def313495c0bc09bb7a205d",
+    "401810756:4432645:4d57df7ee3d4a0d70fd37dd35dafbfd1e99a161fb71586231987b34b52543981",
+    "401810756:4433133:2099857551ef6a384c32d6a6487bb5aa5d37df16360d2f5cdf11c47601bfbf70",
+    "401810767:4291678:91acd60cd6c42b3d8326b50a5d0307ad53b9680fe2a60734b6957edbc4188f4d",
+    "401810796:4432190:efc54d8ff84717a4bd39d741cc5af3d42dbd0e07b8ad367d4c1ca30a46d257f2",
+    "401810823:5107156:e1488499891ca15f7b2ef3f2d60ded9cade2a912a7fb7e0ed10486604273391d",
+    "401810830:4683749:4f531c0ebd29ca222adfb506e0b57dec642d79edef783c8034d203ad63ea06fc",
+    "401810871:4433225:1e6bffab1e83cf2db68dc773022270d8356463f0d0d6f32d2b7c109e79950b43",
+    "401810874:4397251:a975c1af74603759a82983c20b44073a0269a9831488bc421845ed5840675018",
+    "401810893:2960236:a3378e8fc700ec4dc9788f526149a3e7a1da82561e4821befb757a70e63badb5",
+    "401810947:4593043:a23eca72c8a490d71ca7e8117a2803cbbf8afd3eb1a92504f4adb9d9067dac10",
+    "401810947:4701992:cb5a14f6232c467729c817e9b5a3a1a73c5b71d27b71d2713d44c7db38db2dc0",
+    "401810961:4701992:92e6193f81b3bb9e1ed50655a57d8115da225a16f22d5ec8a35b93b7b55cb6cc",
+    "401810961:5175647:a98c81b289c08777fa9703c8ccf6330f9664969fb6621bbd678053b228dc9aab",
+    "401811045:3147657:3b8f3e5d88e77f643775e2718c2f003c5bc91ba23f87dccaf9ec347625cd2494",
+    "401839023:4997528:9073cfc1f133da9e46019af4d72ee082c54bdc1e1f563991c9eee92b3aa70507",
+    "401859965:4610139:0faac8dab01c8a013cefdf49b902fcdafca857d6f25e52c97f54b081fcf57a89",
+    "401859967:4610139:bb7a1a2079bd0fe5198344baaaf30e8eb08d27db77bf9c99a7bddf35e94dd851",
+    "401869368:4066387:c1beffe280a6720c16c32da1d3a8d58e792f790ee1caf2992fae148fe4d38fb7",
+    "401869368:4280245:0b518d420d3c3eec3a8ab6214fb694ae15993a36f29a0595312f1b66f2c9b9b9",
+    "401869368:4683778:3e6e4e07e5f739de612feb303c24f0491493f44bed9f23ed345997aa954eafca",
+    "401869368:5105977:ab9a930312941fc5193d8508779df16073f0c6c4ad15fb32c066f92783b0ea1f",
+    "401869384:4023:75c1c92f008487bfcf4ff9eb1cef1344efb50f414a44e529aeaf7f3fcdc5aeb2",
+    "401869384:4431684:f21522f6b35b5d34345d3bf6d83ef67fde9ca39877750eced4f7531a53fea693",
+    "401869384:5106258:db2522e38eb05088e4a64f4afc7b3b7156a888941675f0fd5d309ad5474ed0e3",
+    "401869384:5107897:7149dfd2a0f77f159f6108629cd688095116de68e7f65cca4455096a28a49046",
+    "401869399:4398390:be05e663d8f39054cf1bc3ef515ac929a40330624a340712d9042656306228a4",
+    "401869399:4433607:000385b5cfe3f9e5abf622648e8b7e106c08e503992664f11470f5c9cdd5c3e6",
+    "401869400:4683686:5e5f9c8e98f3efad5f5105cfe29cd5b5eb780efa6d3af79f0e6f1eb9baed8218",
+    "401869408:5105637:85b2fd7f3c225bf3b1a020f106a2d1260a05f4a14e4d533d98ef1e84d88e3fde",
+    "401871329:2960236:4b6af06a9bcf6d354f4bf682d94c827198e12657d7854580e44100ff77625604",
+    "401871329:4397183:8c2c8b6eada6077f8f7776685ee6142ad1ef069b9639b5beaccaf88d4e9b8f1d",
+    "401871336:3934723:a61b3f3c7230dbf0ed0fdb1d667c384d20d33e665e33e0b62ee2687c99c43464",
+    "401871336:4701233:62aa18ea0450ed37f66c4e4487e5f5249a3f6f0169f71563da1413db90ea6f8b",
+    "401871336:4702177:d463933af4f58242719aea051ccb82d8abfb8aa9ac0b22bba1eddff5857dca15",
+    "401871336:5023693:58d003c61dbef10c9ab2d215e1959394df6615b3d09b85b3e653bf767ad83964",
+    "401871336:5106268:8801629a6f73e4edfa81cab5ebed9761cc38858b30683399b21d6136afef6014",
+    "401871338:4397882:4ca6ac654a3d9afcafb26631abc48b0eb10a4ccd9f0946af2c801b3458d75226",
+    "401873197:4395702:7195bbc7f3d7d4f4e5bd247723b8703c1eadf2a4ba9b013dee3c7207704820b3",
+    "401873198:4397183:584b4070f50ecc2b936ebb433efffd459cd241598aac968266744588c5f0092a",
+    "401909285:4433149:a37c11228eb224b44e5f4491a8c8b12067622e56f08512de5ae920a439a87b31",
+    "401909285:4897449:d24c7e6716c0e618272c0b7832ab5914365e06f770c10a92944c3cf2a4136e91",
+    "401909863:4683730:e78cc2cb7cc697a97cf0c73459effa7bc7c4c51bdf7bfacc60b05e635f22072b",
+    "401909867:4395650:fae5e6dc666aa3259a878e6a5f0ebebdb9c7801cdb325a03e621d3b1f6e7a031",
+    "401909872:4431752:baebb5715eafb1faeae15e9a4b0e1611326fadd9bbd7c91f8e2b9d01ea7a86e3",
+    "401909872:5105854:33322c6db188baf67847fab97a0f1882a480e0cd4a026679877199ee5ba4623d",
+    "401909877:4687718:31ed47109f30f26f2ed4421cc74b73dd2cbcb46ea210d732d6b3b0969102fdba",
+    "401909910:4687718:5ba76be2f770e07ebe9ee3eaaf09f905256361ded9e1c62c9d74e5d41b03a714",
+    "401909914:4683934:e31a8ad50481e45ec86ec118fb1799fc27b5c62d78083ff6368958e2a005dde4",
+    "401909929:5105800:351cf60f2d2f11b67eb742eeb33451fa60dd877bfbf79ed54a06b464de285414",
+    "401909934:3155535:9596ffbfed53483b4f10b17155380f1ec582cdbd94156afaf38f69286c89d428"
   ]
 }

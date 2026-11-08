@@ -2,6 +2,8 @@
 
     python3 -m backend.scripts.validate_warehouse_integrity
     python3 -m backend.scripts.validate_warehouse_integrity --fix-placeholders
+    python3 -m backend.scripts.validate_warehouse_integrity \
+        --player-checks --read-only path/to/warehouse-copy.sqlite
 
 **Run this after any ingest change.** Every check here exists because the
 corresponding failure actually happened, either in this project or in the
@@ -27,6 +29,11 @@ The checks, and what each is really asking:
 tip-off into the next UTC day, so a UTC-day check both misses real
 double-bookings and invents false duplicates out of ordinary back-to-backs.
 
+**The player checks are opt-in (`--player-checks`), deliberately.** The daily
+workflow calls this module with no flags and a failure there stops the forecast
+from publishing. A provider's late box-score edit must not do that until the
+workflow is changed on purpose. See `run_player_checks`.
+
 **And the NBA-specific inversion worth stating loudly: the same two teams
 meeting on consecutive days is NORMAL here.** The soccer project clusters
 duplicate fixtures within ±1 day, which is correct for a sport where clubs
@@ -40,16 +47,20 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import json
 import logging
+import sqlite3
 import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from backend.services.data.warehouse import (
     SEASON_TYPE_PLAY_IN,
     SEASON_TYPE_POSTSEASON,
     SEASON_TYPE_REGULAR,
+    Warehouse,
     get_warehouse,
 )
 
@@ -96,6 +107,42 @@ KNOWN_CORRUPT_TIMESTAMPS = {
     "401161530",
     "401161536",
 }
+
+COVERAGE_MANIFEST = (
+    Path(__file__).resolve().parents[1] / "data" / "coverage" / "player_game_gaps.json"
+)
+
+# Box-score minutes are published as whole numbers and rounded per player, so a
+# team rarely sums to exactly 240. With the Olbrich games aside, the largest gap
+# measured across 5,458 franchise team-games is 4 minutes. A missing rotation
+# player is usually more, though a brief appearance can sit inside this margin.
+TEAM_MINUTES_TOLERANCE = 5
+REGULATION_TEAM_MINUTES = 240
+OVERTIME_TEAM_MINUTES = 25
+
+# Statuses a manifest entry may record. An entry is never deleted: once its
+# discrepancy is fixed it becomes `resolved`, with resolution evidence, so its
+# history survives.
+KNOWN_UNRESOLVED = "known_unresolved"
+PROVIDER_INCONSISTENCY = "provider_inconsistency"
+RESOLVED = "resolved"
+EXCEPTION_STATUSES = (KNOWN_UNRESOLVED, PROVIDER_INCONSISTENCY, RESOLVED)
+
+# Outcomes only this validator can measure; the manifest cannot assert them.
+UNEXPLAINED = "unexplained"
+#: An open entry whose discrepancy no longer exists. Record the resolution.
+STALE = "stale"
+#: An open entry whose numbers no longer match what is stored.
+MISMATCHED = "mismatched"
+#: A resolved entry whose team-game differs again.
+REGRESSED = "regressed"
+#: Any of these fails the team-total checks.
+FAILING_FINDINGS = (UNEXPLAINED, MISMATCHED, REGRESSED)
+FINDING_ORDER = (UNEXPLAINED, MISMATCHED, REGRESSED, STALE,
+                 KNOWN_UNRESOLVED, PROVIDER_INCONSISTENCY, RESOLVED)
+
+RECONCILED_STATS = ("pts", "reb", "ast", "minutes")
+EVIDENCE_SOURCES = ("espn_summary", "espn_play_by_play", "espn_gamelog")
 
 
 @dataclass
@@ -368,6 +415,379 @@ def run_checks(warehouse) -> List[Check]:
     return checks
 
 
+@dataclass
+class TeamGameFinding:
+    """One team-game that differs, or that a manifest entry expected to."""
+
+    game_id: str
+    team_espn_id: str
+    classification: str
+    #: `{stat: {"players": summed rows, "team": reported or expected total}}`.
+    differences: Dict[str, Dict[str, float]]
+    reason: Optional[str] = None
+
+
+def load_coverage_manifest(path: Path = COVERAGE_MANIFEST) -> Dict[str, Any]:
+    return json.loads(Path(path).read_text())
+
+
+def _timestamp(value: Any) -> Optional[dt.datetime]:
+    """An ISO-8601 time with an explicit offset, or None."""
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo is not None else None
+
+
+def _differences_problem(differences: Any) -> Optional[str]:
+    if not isinstance(differences, dict) or not differences:
+        return "differences must record at least one stat"
+    for stat, pair in differences.items():
+        if stat not in RECONCILED_STATS:
+            return f"differences has unknown stat {stat!r}"
+        if not (isinstance(pair, dict) and set(pair) == {"players", "team"} and all(
+                isinstance(v, (int, float)) and not isinstance(v, bool) for v in pair.values())):
+            return f"differences.{stat} must give numeric players and team"
+        if pair["players"] == pair["team"]:
+            return f"differences.{stat} records no difference"
+    return None
+
+
+def _evidence_problem(evidence: Any, played: Optional[dt.datetime], label: str) -> Optional[str]:
+    """Evidence is a non-empty list of dated observations taken after the game."""
+    if not isinstance(evidence, list) or not evidence:
+        return f"{label} must be a non-empty list"
+    for item in evidence:
+        if not isinstance(item, dict):
+            return f"{label} items must be objects"
+        if item.get("source") not in EVIDENCE_SOURCES:
+            return f"{label} source must be one of {EVIDENCE_SOURCES}"
+        retrieved = _timestamp(item.get("retrieved_at"))
+        if retrieved is None:
+            return f"{label} retrieved_at must be an ISO time with an offset"
+        if played is not None and retrieved < played:
+            return f"{label} was retrieved before the game was played"
+        if not isinstance(item.get("detail"), str) or not item["detail"].strip():
+            return f"{label} needs a detail"
+    return None
+
+
+def _exception_index(
+    manifest: Dict[str, Any], conn: Optional[sqlite3.Connection] = None,
+) -> Tuple[Dict[Tuple[str, str], Dict[str, Any]], List[str]]:
+    """Valid entries by `(game_id, team_espn_id)`, plus what is wrong with the rest.
+
+    With a connection, each entry must also describe its game as stored: the
+    same UTC date, a team that played in it, and that team's actual opponent.
+    An invalid entry covers nothing, so its discrepancy stays unexplained.
+    """
+    index: Dict[Tuple[str, str], Dict[str, Any]] = {}
+    problems: List[str] = []
+    entries = manifest.get("reconciliation_exceptions")
+    if not isinstance(entries, list):
+        return index, ["reconciliation_exceptions is not a list"]
+    for position, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            problems.append(f"entry {position}: not an object")
+            continue
+        key = (str(entry.get("game_id") or ""), str(entry.get("team_espn_id") or ""))
+        label = f"{key[0] or f'entry {position}'}/{key[1]}"
+        problem = None
+        played = None
+        game = None
+        if not all(key) or not entry.get("opponent_espn_id") or not entry.get("date"):
+            problem = "needs game_id, team_espn_id, opponent_espn_id and date"
+        elif conn is not None:
+            game = conn.execute(
+                """
+                SELECT g.date_utc, h.espn_id AS home, a.espn_id AS away FROM games g
+                  JOIN teams h ON h.team_id = g.home_team_id
+                  JOIN teams a ON a.team_id = g.away_team_id
+                 WHERE g.game_id = ?
+                """, (key[0],),
+            ).fetchone()
+            if game is None:
+                problem = "game is not in the warehouse"
+            else:
+                played = _timestamp(game["date_utc"])
+                sides = {str(game["home"]), str(game["away"])}
+                if entry["date"] != str(game["date_utc"])[:10]:
+                    problem = f"date {entry['date']} is not the game's {str(game['date_utc'])[:10]}"
+                elif sides != {key[1], str(entry["opponent_espn_id"])}:
+                    problem = f"teams {key[1]} v {entry['opponent_espn_id']} did not play this game"
+        if problem is None and entry.get("status") not in EXCEPTION_STATUSES:
+            problem = f"status must be one of {EXCEPTION_STATUSES}"
+        if problem is None and not entry.get("reason"):
+            problem = "needs a reason"
+        if problem is None and _timestamp(entry.get("recorded_at")) is None:
+            problem = "recorded_at must be an ISO time with an offset"
+        if problem is None:
+            problem = _differences_problem(entry.get("differences"))
+        if problem is None:
+            problem = _evidence_problem(entry.get("evidence"), played, "evidence")
+        if problem is None and entry["status"] == RESOLVED:
+            resolution = entry.get("resolution")
+            if not isinstance(resolution, dict) or _timestamp(resolution.get("resolved_at")) is None:
+                problem = "a resolved entry needs resolution.resolved_at"
+            else:
+                problem = _evidence_problem(resolution.get("evidence"), played,
+                                            "resolution.evidence")
+        elif problem is None and "resolution" in entry:
+            problem = "only a resolved entry may carry a resolution"
+        if problem is None and key in index:
+            problem = "listed twice"
+        if problem:
+            problems.append(f"{label}: {problem}")
+        else:
+            index[key] = entry
+    return index, problems
+
+
+def reconcile_team_games(
+    conn: sqlite3.Connection, exceptions: Dict[Tuple[str, str], Dict[str, Any]]
+) -> Tuple[List[TeamGameFinding], int, List[str]]:
+    """Compare player rows to team totals, returning findings and rows checked.
+
+    An open exception covers only the exact numbers it records. A move in any
+    value makes it `mismatched`; a fix makes it `stale` until the manifest
+    records the resolution; a resolved entry that differs again is `regressed`. Minutes
+    apply only when both sides are franchises, because All-Star games are not
+    timed like NBA games. A NULL team total cannot be compared and is skipped.
+    """
+    rows = conn.execute(
+        """
+        SELECT p.game_id, t.espn_id AS team_espn_id,
+               SUM(COALESCE(p.pts, 0)) AS pts, SUM(COALESCE(p.reb, 0)) AS reb,
+               SUM(COALESCE(p.ast, 0)) AS ast, SUM(COALESCE(p.minutes, 0)) AS minutes,
+               g.overtimes,
+               CASE WHEN p.team_id = g.home_team_id THEN g.home_score ELSE g.away_score END AS team_pts,
+               CASE WHEN p.team_id = g.home_team_id THEN g.home_reb ELSE g.away_reb END AS team_reb,
+               CASE WHEN p.team_id = g.home_team_id THEN g.home_ast ELSE g.away_ast END AS team_ast,
+               home.conference IS NOT NULL AND away.conference IS NOT NULL AS franchises
+          FROM courtgeek_player_games p
+          JOIN games g ON g.game_id = p.game_id
+          JOIN teams t ON t.team_id = p.team_id
+          JOIN teams home ON home.team_id = g.home_team_id
+          JOIN teams away ON away.team_id = g.away_team_id
+         WHERE p.team_id IN (g.home_team_id, g.away_team_id)
+         GROUP BY p.game_id, p.team_id
+         ORDER BY p.game_id, t.espn_id
+        """
+    ).fetchall()
+
+    findings: List[TeamGameFinding] = []
+    seen: Set[Tuple[str, str]] = set()
+    for row in rows:
+        key = (str(row["game_id"]), str(row["team_espn_id"]))
+        seen.add(key)
+        differences: Dict[str, Dict[str, float]] = {}
+        for stat in ("pts", "reb", "ast"):
+            team_total = row[f"team_{stat}"]
+            if team_total is not None and float(row[stat]) != float(team_total):
+                differences[stat] = {"players": float(row[stat]), "team": float(team_total)}
+        if row["franchises"]:
+            expected = REGULATION_TEAM_MINUTES + OVERTIME_TEAM_MINUTES * int(row["overtimes"] or 0)
+            if abs(float(row["minutes"]) - expected) > TEAM_MINUTES_TOLERANCE:
+                differences["minutes"] = {"players": float(row["minutes"]), "team": float(expected)}
+
+        entry = exceptions.get(key)
+        if entry is None:
+            if differences:
+                findings.append(TeamGameFinding(*key, UNEXPLAINED, differences))
+            continue
+        recorded = {
+            stat: {name: float(value) for name, value in pair.items()}
+            for stat, pair in entry["differences"].items()
+        }
+        if entry["status"] == RESOLVED:
+            outcome = REGRESSED if differences else RESOLVED
+        elif not differences:
+            outcome = STALE
+        else:
+            outcome = entry["status"] if differences == recorded else MISMATCHED
+        findings.append(TeamGameFinding(*key, outcome, differences or recorded, entry["reason"]))
+
+    absent = [f"{game}/{team}: no player rows to compare" for game, team in exceptions
+              if (game, team) not in seen]
+    return findings, len(rows), absent
+
+
+def _zero_minute_check(conn: sqlite3.Connection, manifest: Dict[str, Any]) -> Check:
+    """Each verified zero-minute appearance must still be stored exactly as verified.
+
+    Baseline items are `game_id:athlete_id:source_hash`. The hash covers every
+    stored observation field, so any change to the row, including one made by
+    a legitimate provider correction, fails until the baseline is reviewed.
+    """
+    verified = manifest.get("verified_zero_minute_appearances")
+    if not isinstance(verified, list) or not verified:
+        return Check("zero_minute_appearances", False,
+                     "verified_zero_minute_appearances is missing or empty")
+    baseline: Dict[Tuple[str, str], str] = {}
+    malformed = []
+    for item in verified:
+        parts = item.split(":") if isinstance(item, str) else []
+        if len(parts) != 3 or not all(parts) or tuple(parts[:2]) in baseline:
+            malformed.append(item)
+        else:
+            baseline[(parts[0], parts[1])] = parts[2]
+    stored = {
+        (str(r["game_id"]), str(r["athlete_id"])): r
+        for r in conn.execute(
+            "SELECT game_id, athlete_id, did_not_play, minutes, source_hash "
+            "FROM courtgeek_player_games WHERE did_not_play = 0 AND minutes = 0"
+        )
+    }
+    archived = {
+        (str(r["game_id"]), str(r["athlete_id"]), str(r["source_hash"]))
+        for r in conn.execute(
+            "SELECT game_id, athlete_id, source_hash FROM courtgeek_player_game_corrections"
+        )
+    }
+    intact, corrected, lost = 0, [], []
+    for key, source_hash in sorted(baseline.items()):
+        row = stored.get(key)
+        if row is not None and row["source_hash"] == source_hash:
+            intact += 1
+        elif (*key, source_hash) in archived:
+            corrected.append((*key, "changed by an archived correction; review the baseline"))
+        else:
+            lost.append((*key, "changed or removed with no archived correction"))
+    offenders = [(item, "malformed or repeated") for item in malformed] + corrected + lost
+    return Check(
+        "zero_minute_appearances",
+        not offenders,
+        f"{intact} of {len(verified)} verified zero-minute appearances unchanged, "
+        f"{len(corrected)} changed by an archived correction, {len(lost)} lost, "
+        f"{len(malformed)} malformed; {len(set(stored) - set(baseline))} further zero-minute rows",
+        offenders[:10],
+    )
+
+
+def run_player_checks(
+    warehouse, manifest: Optional[Dict[str, Any]] = None
+) -> Tuple[List[Check], List[TeamGameFinding]]:
+    """Read-only checks on the player tables, and every team-game finding.
+
+    Kept out of `run_checks` so the daily workflow's behavior does not change
+    until that is decided explicitly. Zero is never treated as an error here: a
+    played row with zero minutes or zero statistics is an observation, not a gap.
+    """
+    conn = warehouse.conn
+    manifest = load_coverage_manifest() if manifest is None else manifest
+    checks: List[Check] = []
+
+    def from_sql(name: str, sql: str, detail: str) -> None:
+        offenders = [tuple(row) for row in conn.execute(sql)]
+        checks.append(Check(name, not offenders, f"{len(offenders)} {detail}", offenders[:10]))
+
+    from_sql(
+        "player_duplicate_keys",
+        "SELECT provider, athlete_id, game_id, COUNT(*) FROM courtgeek_player_games "
+        "GROUP BY provider, athlete_id, game_id HAVING COUNT(*) > 1",
+        "player-game keys stored more than once",
+    )
+    from_sql(
+        "player_orphans",
+        """
+        SELECT p.game_id, p.athlete_id,
+               CASE WHEN g.game_id IS NULL THEN 'game'
+                    WHEN a.athlete_id IS NULL THEN 'athlete'
+                    WHEN t.team_id IS NULL THEN 'team'
+                    ELSE 'opponent' END
+          FROM courtgeek_player_games p
+          LEFT JOIN games g ON g.game_id = p.game_id
+          LEFT JOIN courtgeek_athletes a
+                 ON a.provider = p.provider AND a.athlete_id = p.athlete_id
+          LEFT JOIN teams t ON t.team_id = p.team_id
+          LEFT JOIN teams o ON o.team_id = p.opponent_team_id
+         WHERE g.game_id IS NULL OR a.athlete_id IS NULL OR t.team_id IS NULL
+            OR (p.opponent_team_id IS NOT NULL AND o.team_id IS NULL)
+        """,
+        "player rows pointing at a missing game, athlete, team or opponent",
+    )
+    from_sql(
+        "dnp_without_statistics",
+        "SELECT game_id, athlete_id FROM courtgeek_player_games WHERE did_not_play = 1 "
+        "AND (minutes IS NOT NULL OR pts IS NOT NULL OR reb IS NOT NULL OR ast IS NOT NULL)",
+        "DNP rows carrying statistics",
+    )
+    from_sql(
+        "played_statistics_present",
+        "SELECT game_id, athlete_id FROM courtgeek_player_games WHERE did_not_play = 0 "
+        "AND (minutes IS NULL OR pts IS NULL OR reb IS NULL OR ast IS NULL)",
+        "played rows missing minutes, points, rebounds or assists",
+    )
+    from_sql(
+        "player_relationships",
+        """
+        SELECT p.game_id, p.athlete_id FROM courtgeek_player_games p
+          JOIN games g ON g.game_id = p.game_id
+         WHERE p.team_id NOT IN (g.home_team_id, g.away_team_id)
+            OR p.opponent_team_id IS NULL
+            OR p.opponent_team_id = p.team_id
+            OR p.opponent_team_id NOT IN (g.home_team_id, g.away_team_id)
+            OR p.date_utc <> g.date_utc OR p.season <> g.season
+            OR p.season_type <> g.season_type
+        """,
+        "player rows disagreeing with their game's teams, date or season",
+    )
+    from_sql(
+        "player_rows_for_both_teams",
+        "SELECT game_id, COUNT(DISTINCT team_id) FROM courtgeek_player_games "
+        "GROUP BY game_id HAVING COUNT(DISTINCT team_id) <> 2",
+        "games without player rows for exactly two teams",
+    )
+
+    exceptions, problems = _exception_index(manifest, conn)
+    findings, compared, absent = reconcile_team_games(conn, exceptions)
+    problems = problems + absent
+    checks.append(Check(
+        "reconciliation_exceptions_valid", not problems,
+        f"{len(exceptions)} exceptions valid, {len(problems)} invalid", problems[:10],
+    ))
+    stale = [f for f in findings if f.classification == STALE]
+    checks.append(Check(
+        "reconciliation_exceptions_current", not stale,
+        f"{len(stale)} open exceptions no longer match a discrepancy "
+        "(record the resolution in the manifest)",
+        [(f.game_id, f.team_espn_id, f.reason) for f in stale[:10]],
+    ))
+    for name, stats, label in (
+        ("team_points", ("pts",), "points against the final score"),
+        ("team_rebounds_assists", ("reb", "ast"), "rebounds or assists against team totals"),
+        ("team_minutes", ("minutes",),
+         f"minutes outside +/-{TEAM_MINUTES_TOLERANCE} of regulation and overtime"),
+    ):
+        failing = [f for f in findings if f.classification in FAILING_FINDINGS
+                   and any(stat in f.differences for stat in stats)]
+        checks.append(Check(
+            name, not failing,
+            f"{len(failing)} unexplained, mismatched or regressed differences in {label}, "
+            f"of {compared} team-games",
+            [(f.game_id, f.team_espn_id, f.classification, f.differences)
+             for f in failing[:10]],
+        ))
+    checks.append(_zero_minute_check(conn, manifest))
+    return checks, findings
+
+
+def open_read_only(path: Path) -> Warehouse:
+    """A `Warehouse` that cannot write or migrate the file it reads."""
+    resolved = Path(path).resolve()
+    if not resolved.is_file():
+        raise FileNotFoundError(f"no warehouse at {resolved}")
+    conn = sqlite3.connect(f"{resolved.as_uri()}?mode=ro&immutable=1", uri=True)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA query_only = ON")
+    warehouse = Warehouse(resolved)
+    warehouse._local.conn = conn
+    return warehouse
+
+
 def fix_placeholders(warehouse) -> int:
     """Delete bracket-slot team rows and everything that references them."""
     from backend.services.data.espn_loader import is_placeholder
@@ -407,13 +827,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fix-placeholders", action="store_true")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--player-checks", action="store_true",
+                        help="also check the player tables and team-total reconciliation")
+    parser.add_argument("--read-only", type=Path, metavar="PATH",
+                        help="validate this file without migrating or writing to it")
     args = parser.parse_args(argv)
+    if args.read_only and args.fix_placeholders:
+        parser.error("--read-only cannot be combined with --fix-placeholders")
 
-    warehouse = get_warehouse()
+    warehouse = open_read_only(args.read_only) if args.read_only else get_warehouse()
     if args.fix_placeholders:
         fix_placeholders(warehouse)
 
     checks = run_checks(warehouse)
+    findings: List[TeamGameFinding] = []
+    if args.player_checks:
+        player_checks, findings = run_player_checks(warehouse)
+        checks += player_checks
     failures = [c for c in checks if not c.passed]
 
     width = max(len(c.name) for c in checks)
@@ -424,6 +854,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if not check.passed and check.offenders:
             for offender in check.offenders:
                 print(f"          {offender}")
+
+    if args.player_checks:
+        tally = Counter(f.classification for f in findings)
+        print("\nreconciliation: " + ", ".join(
+            f"{name} {tally[name]}" for name in FINDING_ORDER
+        ))
+        for f in findings:
+            print(f"  {f.classification:<22} {f.game_id}/{f.team_espn_id} "
+                  f"{f.reason or '-'} {f.differences}")
 
     counts = warehouse.counts()
     print(f"\nwarehouse: {counts}")
