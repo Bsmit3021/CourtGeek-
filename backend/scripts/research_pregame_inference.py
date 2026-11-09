@@ -72,7 +72,8 @@ def load_warehouse(path: Path, manifest, specs) -> Dict[str, Any]:
 
 
 def frozen_models():
-    models = pr.load_models(rs.DEFAULT_DIRS)
+    # Generated validation exports are optional here; every model, calibrator and schema hash is still checked.
+    models = pr.load_models(rs.DEFAULT_DIRS, require_generated_exports=False)
     schemas = {k: json.loads((rs.DEFAULT_DIRS[k] / "feature_schema.json").read_text()) for k in ("8c1", "8c2", "8c3")}
     return models, pi.verify_frozen(models, json.loads(PROTOCOL.read_text()), schemas)
 

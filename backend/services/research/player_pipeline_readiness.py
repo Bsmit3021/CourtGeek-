@@ -314,8 +314,18 @@ class Models:
     hashes: Dict[str, str] = field(default_factory=dict)
 
 
-def load_models(dirs: Dict[str, Path]) -> Models:
-    """Frozen artifacts as they are; no fitting. Raises if a recorded hash disagrees with a file."""
+#: Generated validation-prediction exports recorded in 8C.3's artifact_hashes.json. They are evidence for
+#: the research evaluation (8D.0/8D.1 reproduction), not inputs to any model, and are not tracked in Git.
+GENERATED_EXPORTS = frozenset({"predictions_validation.csv.gz"})
+
+
+def load_models(dirs: Dict[str, Path], *, require_generated_exports: bool = True) -> Models:
+    """Frozen artifacts as they are; no fitting. Raises if a recorded hash disagrees with a file.
+
+    Strict by default: every file in 8C.3's artifact_hashes.json must exist and match. With
+    `require_generated_exports=False` (pregame inference only) a GENERATED_EXPORTS file may be
+    absent; if it is present it must still match. Models, calibrator and schemas are always required.
+    """
     hashes: Dict[str, str] = {}
 
     def text(step: str, rel: str) -> str:
@@ -331,6 +341,8 @@ def load_models(dirs: Dict[str, Path]) -> Models:
     calibrator = pp.Calibrator(chosen, cal["calibrators"][chosen]["params"])
     recorded = json.loads((dirs["8c3"] / "artifact_hashes.json").read_text())["sha256"]
     for rel, sha in recorded.items():
+        if not require_generated_exports and rel in GENERATED_EXPORTS and not (dirs["8c3"] / rel).exists():
+            continue
         if sha256_file(dirs["8c3"] / rel) != sha:
             raise ValueError(f"8C.3 artifact {rel} does not match artifact_hashes.json")
     logistic_doc = json.loads(text("8b", "logistic_model.json"))["train"]

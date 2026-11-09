@@ -1093,3 +1093,65 @@ class TestEndToEndPipeline:
              "predictions": {"participation_probability": 0.2, "conditional_on_playing": {}}, "abstention_reasons": ["x"]},
             {"athlete_id": "c", "team_id": "1", "source_status": {"espn_injury_status": None}, "abstention_reasons": ["y"]}]}
         assert [r["availability"] for r in e2e.availability(rec)] == ["complete", "partial", "abstained"]
+
+
+# --------------------------------------------------------------------------- CI: generated exports are optional for pregame loading
+
+EXPORT = "predictions_validation.csv.gz"
+
+
+@pytest.fixture()
+def frozen_copy(tmp_path):
+    """The frozen artifact directories as Git tracks them: no generated validation-prediction exports."""
+    dirs = {}
+    for k, d in script.DEFAULT_DIRS.items():
+        dirs[k] = tmp_path / k
+        shutil.copytree(d, dirs[k])
+        for p in dirs[k].rglob("predictions*.csv.gz"):
+            p.unlink()
+    return dirs
+
+
+def _predict_all(models, rs_):
+    x = rs_[-30:]
+    return np.concatenate([pr.participation_lgbm(models, x), models.minutes.predict(x)])
+
+
+class TestOptionalGeneratedExports:
+    def test_pregame_loader_works_without_exports_and_verifies_hashes(self, frozen_copy, monkeypatch):
+        monkeypatch.setattr(script, "DEFAULT_DIRS", frozen_copy)
+        models, fz = infer_script.frozen_models()
+        assert fz["ok"] and fz["model_hashes_match_protocol"] and not (frozen_copy["8c3"] / EXPORT).exists()
+
+    def test_predictions_unchanged(self, frozen_copy, rows):
+        relaxed = pr.load_models(frozen_copy, require_generated_exports=False)
+        reference = pr.load_models(script.DEFAULT_DIRS, require_generated_exports=False)
+        assert relaxed.hashes == reference.hashes
+        assert np.array_equal(_predict_all(relaxed, rows), _predict_all(reference, rows))
+
+    def test_missing_or_modified_frozen_model_still_fails(self, frozen_copy):
+        (frozen_copy["8c1"] / "model.txt").unlink()
+        with pytest.raises(FileNotFoundError):
+            pr.load_models(frozen_copy, require_generated_exports=False)
+
+    def test_modified_participation_model_or_calibrator_fails(self, tmp_path, frozen_copy):
+        p = frozen_copy["8c3"] / "model.txt"
+        p.write_text(p.read_text() + "\n")
+        with pytest.raises(ValueError):
+            pr.load_models(frozen_copy, require_generated_exports=False)
+
+    def test_modified_feature_schema_fails(self, frozen_copy):
+        p = frozen_copy["8c3"] / "feature_schema.json"
+        p.write_text(p.read_text().replace("RESEARCH_ONLY", "RESEARCH-ONLY"))
+        with pytest.raises(ValueError, match="feature_schema.json"):
+            pr.load_models(frozen_copy, require_generated_exports=False)
+
+    def test_strict_default_rejects_missing_export(self, frozen_copy):
+        with pytest.raises(FileNotFoundError):
+            pr.load_models(frozen_copy)
+
+    def test_modified_export_is_rejected_in_both_modes(self, frozen_copy):
+        (frozen_copy["8c3"] / EXPORT).write_bytes(b"not the recorded export")
+        for strict in (True, False):
+            with pytest.raises(ValueError, match=EXPORT):
+                pr.load_models(frozen_copy, require_generated_exports=strict)
