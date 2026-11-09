@@ -1,4 +1,4 @@
-{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-08T16:18:48Z","team_count":30,"player_count":523,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
+{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-09T20:02:37Z","team_count":30,"player_count":522,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
 ["1966","LeBron James","20","PHI","F"],
 ["3195","Mike Conley","2","BOS","G"],
 ["3202","Kevin Durant","10","HOU","F"],
@@ -268,7 +268,6 @@
 ["4433137","Ziaire Williams","13","LAL","F"],
 ["4433144","Caleb Love","20","PHI","G"],
 ["4433149","LJ Cryer","9","GS","G"],
-["4433159","Dalen Terry","25","OKC","G"],
 ["4433174","Dylan Cardwell","23","SAC","C"],
 ["4433188","Devin Carter","2","BOS","G"],
 ["4433192","Tari Eason","10","HOU","F"],
@@ -357,7 +356,7 @@
 ["4702177","Keon Ellis","17","BKN","G"],
 ["4702352","Kobe Sanders","12","LAC","G"],
 ["4702382","Tristan da Silva","19","ORL","F"],
-["4702384","Nique Clifford","23","SAC","G"],
+["4702384","Nique Clifford","25","OKC","G"],
 ["4702656","Alijah Martin","28","TOR","G"],
 ["4702670","Grant Nelson","17","BKN","F"],
 ["4702745","Amari Williams","2","BOS","F"],
