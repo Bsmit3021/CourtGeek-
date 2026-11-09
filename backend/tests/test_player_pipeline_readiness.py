@@ -605,11 +605,22 @@ def _snapshot(players=None, status=None):
     return snap
 
 
-def _predict(frozen, hist, snap=None, schedules=None, at=None):
+def _ticking(start, step=_dt.timedelta(seconds=1)):
+    """Deterministic clock: start + step, start + 2*step, ... (a fresh sequence per call site)."""
+    n = [0]
+
+    def clock():
+        n[0] += 1
+        return start + n[0] * step
+    return clock
+
+
+def _predict(frozen, hist, snap=None, schedules=None, at=None, **kw):
     models, fz = frozen
     sched = schedules or {"1": _schedule(), "2": _schedule()}
-    return pi.predict_game(snap or _snapshot(), models, hist, sched,
-                           at or TARGET_TIP - _dt.timedelta(minutes=85), fz, {"python": "test"})
+    at = at or TARGET_TIP - _dt.timedelta(minutes=85)
+    kw.setdefault("clock", _ticking(at))
+    return pi.predict_game(snap or _snapshot(), models, hist, sched, at, fz, {"python": "test"}, **kw)
 
 
 def _by(rec):
@@ -954,11 +965,11 @@ class TestWarehouseTopup:
     def test_inference_abstains_then_recovers_after_verified_topup(self, top_base, tmp_path, frozen):
         models, fz = frozen
         at = TOP_TIP - _dt.timedelta(minutes=85)
-        before = pi.predict_game(_top_snapshot(), models, _hist_from(top_base), _top_sched(), at, fz, {})
+        before = pi.predict_game(_top_snapshot(), models, _hist_from(top_base), _top_sched(), at, fz, {}, clock=_ticking(at))
         assert before["freshness"]["1"]["status"] == "missing" and before["counts"]["predicted"] == 0
         assert _by(before)["p0"]["abstention_reasons"] == ["own_team_history_missing"]
         r = _run_topup(top_base, tmp_path)
-        after = pi.predict_game(_top_snapshot(), models, _hist_from(r.temp_path), _top_sched(), at, fz, {})
+        after = pi.predict_game(_top_snapshot(), models, _hist_from(r.temp_path), _top_sched(), at, fz, {}, clock=_ticking(at))
         assert {t: x["status"] for t, x in after["freshness"].items()} == {"1": "usable", "2": "usable"}
         assert _by(after)["p0"]["status"] == "predicted" and _by(after)["q0"]["status"] == "predicted"
         assert "minutes_conditional_median_l1" in _by(after)["p0"]["predictions"]["conditional_on_playing"]
@@ -997,7 +1008,7 @@ def e2e_env(top_base, tmp_path, frozen):
     def run(store="store", *, at=TOP_TIP - _dt.timedelta(minutes=85), replay=False, base=top_base, sha="auto", **src):
         return e2e.run_pipeline(snap, tmp_path / store, base, tmp_path / f"work-{store}", _e2e_sources(**src),
                                 expected_base_sha=wt.sha256_file(top_base) if sha == "auto" else sha, replay=replay,
-                                clock=lambda: at, validator=v_, manifest=v_.manifest, specs=[], frozen=frozen)
+                                clock=_ticking(at, _dt.timedelta(milliseconds=1)), validator=v_, manifest=v_.manifest, specs=[], frozen=frozen)
     return run, tmp_path
 
 
@@ -1006,7 +1017,8 @@ class TestEndToEndPipeline:
         run, tmp = e2e_env
         before = wt.sha256_file(top_base)
         r = run()
-        assert r["status"] == "ok" and r["provenance"]["authentic_pregame"] is True
+        assert r["status"] == "ok", r.get("reason")
+        assert r["provenance"]["authentic_pregame"] is True
         assert r["counts"]["abstained"] == 0 and r["counts"]["complete"] + r["counts"]["partial"] == 2
         assert [a["game_id"] for a in r["topup_record"]["added_games"]] == [TOP_GID]
         assert r["prediction_record"].startswith("predictions/") and wt.sha256_file(top_base) == before
@@ -1155,3 +1167,86 @@ class TestOptionalGeneratedExports:
         for strict in (True, False):
             with pytest.raises(ValueError, match=EXPORT):
                 pr.load_models(frozen_copy, require_generated_exports=strict)
+
+
+# --------------------------------------------------------------------------- Step 8D.3F-B1: record creation timestamps
+
+
+def _with_sources(snap, retrieved):
+    s = dict(snap, sources={"schedule": {"retrieved_at": retrieved}, "rosters": {"1": {"retrieved_at": retrieved}},
+                            "injuries": {"retrieved_at": None}})
+    s.pop("snapshot_sha256")
+    s["snapshot_sha256"] = snaps.content_sha256(s)
+    return s
+
+
+class TestRecordCreationTimestamp:
+    def test_clock_order_and_schema(self, wh, rows, frozen):
+        at = TARGET_TIP - _dt.timedelta(minutes=85)
+        rec = _predict(frozen, _history(wh, rows), snap=_with_sources(_snapshot(), snaps.iso(at - _dt.timedelta(minutes=6))))
+        t = rec["timing"]
+        assert rec["schema_version"] == "pregame-prediction-2" and rec["timing_violations"] == []
+        created = snaps.parse_time(rec["record_created_at_utc"])
+        started, done = snaps.parse_time(t["inference_started_at_utc"]), snaps.parse_time(t["inference_completed_at_utc"])
+        assert started < done < created < TARGET_TIP
+        assert snaps.parse_time(t["feature_cutoff_utc"]) < created
+        assert t["source_retrieved_at"] == {"injuries": None, "rosters.1": snaps.iso(at - _dt.timedelta(minutes=6)),
+                                            "schedule": snaps.iso(at - _dt.timedelta(minutes=6))}
+        assert rec["provenance"]["authentic_pregame"] is True and pi.verify_record(rec)
+
+    def test_creation_time_is_in_the_hash(self, wh, rows, frozen):
+        hist = _history(wh, rows)
+        at = TARGET_TIP - _dt.timedelta(minutes=85)
+        a = _predict(frozen, hist, clock=_ticking(at))
+        b = _predict(frozen, hist, clock=_ticking(at, _dt.timedelta(seconds=2)))
+        assert a["record_created_at_utc"] != b["record_created_at_utc"] and a["record_sha256"] != b["record_sha256"]
+        tampered = dict(a, record_created_at_utc=b["record_created_at_utc"])
+        assert not pi.verify_record(tampered)
+
+    def test_missing_creation_time_fails(self, wh, rows, frozen):
+        rec = _predict(frozen, _history(wh, rows))
+        stripped = {k: v for k, v in rec.items() if k != "record_created_at_utc"}
+        stripped["record_sha256"] = snaps.content_sha256({k: v for k, v in stripped.items() if k != "record_sha256"})
+        assert not pi.verify_record(stripped)                       # v2 without a creation time never verifies
+        assert pi.timing_violations(rec["timing"], None, TARGET_TIP) == ["record_created_at_missing"]
+        t = dict(rec["timing"], inference_completed_at_utc=None)
+        assert "inference_completed_at_utc:missing" in pi.timing_violations(t, rec["record_created_at_utc"], TARGET_TIP)
+
+    def test_record_created_after_tipoff_is_refused(self, wh, rows, frozen):
+        at = TARGET_TIP - _dt.timedelta(seconds=2)                  # inference starts before tip, creation lands after
+        with pytest.raises(pi.InferenceRefused, match="record_created_not_before_tipoff"):
+            _predict(frozen, _history(wh, rows), at=at, clock=_ticking(at, _dt.timedelta(seconds=1)))
+
+    def test_source_after_creation_is_refused(self, wh, rows, frozen):
+        at = TARGET_TIP - _dt.timedelta(minutes=85)
+        late = _with_sources(_snapshot(), snaps.iso(at + _dt.timedelta(minutes=1)))
+        with pytest.raises(pi.InferenceRefused, match="source:schedule:not_before_record_creation"):
+            _predict(frozen, _history(wh, rows), snap=late, at=at)
+        with pytest.raises(pi.InferenceRefused, match="extra:topup"):
+            _predict(frozen, _history(wh, rows), at=at, extra_source_times={"topup": snaps.iso(at + _dt.timedelta(hours=1))})
+
+    def test_clock_that_does_not_advance_fails_closed(self, wh, rows, frozen):
+        at = TARGET_TIP - _dt.timedelta(minutes=85)
+        with pytest.raises(pi.InferenceRefused, match="inference_completed_at_utc:not_before_record_creation"):
+            _predict(frozen, _history(wh, rows), at=at, clock=lambda: at)
+
+    def test_replay_is_never_authentic(self, wh, rows, frozen):
+        at = TARGET_TIP + _dt.timedelta(hours=3)
+        rec = _predict(frozen, _history(wh, rows), at=at, replay=True)
+        assert rec["provenance"]["mode"] == "offline_replay" and rec["provenance"]["authentic_pregame"] is False
+        assert "record_created_not_before_tipoff" in rec["timing_violations"] and pi.verify_record(rec)
+        # even a replay run before tip-off with clean timing stays non-authentic
+        early = _predict(frozen, _history(wh, rows), replay=True)
+        assert early["timing_violations"] == [] and early["provenance"]["authentic_pregame"] is False
+
+    def test_legacy_v1_records_still_verify_and_are_not_rewritten(self, wh, rows, frozen, tmp_path):
+        rec = _predict(frozen, _history(wh, rows))
+        v1 = {k: v for k, v in rec.items() if k not in ("record_created_at_utc", "timing", "timing_violations", "record_sha256")}
+        v1["schema_version"] = "pregame-prediction-1"
+        v1["record_sha256"] = snaps.content_sha256(v1)
+        assert pi.verify_record(v1)
+        p = pi.write_record(tmp_path, v1)
+        before = p.read_bytes()
+        with pytest.raises(pi.DuplicateRecord):                      # same snapshot: v2 record refused, v1 kept
+            pi.write_record(tmp_path, rec)
+        assert p.read_bytes() == before and not os.access(p, os.W_OK)

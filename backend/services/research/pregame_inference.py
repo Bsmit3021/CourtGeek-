@@ -26,7 +26,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -39,12 +39,18 @@ from backend.services.research import player_pipeline_readiness as pr
 from backend.services.research import player_stats_lgbm as ps_
 from backend.services.research import pregame_snapshots as snaps
 
-VERSION = "pregame-inference-8d3c.1"
-RECORD_SCHEMA = "pregame-prediction-1"
+VERSION = "pregame-inference-8d3c.2"
+RECORD_SCHEMA = "pregame-prediction-2"          # adds record_created_at_utc and the timing block
+LEGACY_SCHEMAS = ("pregame-prediction-1",)      # existing records still verify; never rewritten
 LABEL = "RESEARCH_ONLY"
 FRANCHISE_SEASON_TYPES = (2, 3, 5)
 MINUTES_NOTE = ("8C.1 minutes is an L1 model: a conditional MEDIAN given that he plays, not a conditional mean. "
                 "P(play) x median is an availability-adjusted median-based estimate, not an expected value.")
+
+
+def iso_us(t: datetime) -> str:
+    """Microsecond UTC stamp for the record's own clock readings (snapshot source stamps are whole seconds)."""
+    return t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
 class InferenceRefused(Exception):
@@ -211,8 +217,16 @@ def input_hash(values: Dict[str, Any]) -> str:
 def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
                  schedules: Dict[str, Optional[List[Dict[str, Any]]]], inferred_at: datetime,
                  frozen: Dict[str, Any], runtime: Dict[str, Any], *, replay: bool = False,
-                 provenance: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """`replay=True` (offline re-run) may execute after tip-off; such a record is never labelled pregame."""
+                 provenance: Optional[Dict[str, Any]] = None,
+                 clock: Optional[Callable[[], datetime]] = None,
+                 extra_source_times: Optional[Dict[str, Optional[str]]] = None) -> Dict[str, Any]:
+    """`replay=True` (offline re-run) may execute after tip-off; such a record is never labelled pregame.
+
+    `inferred_at` is when inference started. `clock` (default: the UTC wall clock) is read once when
+    inference completes and once when the record is created; creation must be strictly later than
+    every source retrieval, the feature cutoff and inference completion, and (pregame) before tip-off.
+    """
+    clock = clock or (lambda: datetime.now(timezone.utc))
     if not snaps.verify(snapshot):
         raise InferenceRefused("snapshot hash does not verify")
     g = snapshot["game"]
@@ -305,6 +319,21 @@ def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
                    opponent_features_available=all(v is not None for v in opp_feats.values()))
         players.append(out)
 
+    completed_at = clock()
+    created_at = clock()
+    if created_at <= completed_at:              # a coarse wall clock: re-read once before failing closed
+        created_at = clock()
+    sources = source_times(snapshot)
+    sources.update({f"extra:{k}": v for k, v in sorted((extra_source_times or {}).items())})
+    timing = {"snapshot_captured_at_utc": snapshot["captured_at_utc"],
+              "source_retrieved_at": sources,
+              "feature_cutoff_utc": snaps.iso(usable_until),
+              "warehouse_latest_fetched_at": runtime.get("warehouse_latest_fetched_at"),
+              "inference_started_at_utc": iso_us(inferred_at),
+              "inference_completed_at_utc": iso_us(completed_at)}
+    violations = timing_violations(timing, iso_us(created_at), tipoff)
+    if not replay and violations:
+        raise InferenceRefused("timing: " + ", ".join(violations))
     rec = {
         "schema_version": RECORD_SCHEMA, "label": LABEL, "inference_version": VERSION,
         "snapshot": {"sha256": snapshot["snapshot_sha256"], "window": snapshot["window"],
@@ -314,7 +343,9 @@ def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
         "inferred_at_utc": snaps.iso(inferred_at),
         "provenance": {"mode": "offline_replay" if replay else "pregame", **(provenance or {}),
                        "authentic_pregame": (not replay) and (provenance or {}).get("all_sources_before_tipoff", True)
-                       and inferred_at < tipoff},
+                       and inferred_at < tipoff and created_at < tipoff and not violations},
+        "timing": timing, "timing_violations": violations,
+        "record_created_at_utc": iso_us(created_at),
         "minutes_before_tipoff": round((tipoff - inferred_at).total_seconds() / 60, 2),
         "freshness": fresh, "frozen_models": frozen, "runtime": runtime,
         "feature_schema": {"source_schema": "player-features-1", "participation": list(pp.FEATURES),
@@ -330,8 +361,52 @@ def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
     return rec
 
 
+def source_times(snapshot: Dict[str, Any]) -> Dict[str, Optional[str]]:
+    """Every `retrieved_at` in the snapshot's source provenance, keyed by its path (None = not retrieved)."""
+    out: Dict[str, Optional[str]] = {}
+
+    def walk(node: Any, path: str) -> None:
+        if isinstance(node, dict):
+            if "retrieved_at" in node:
+                out[path] = node["retrieved_at"]
+            for k, v in sorted(node.items()):
+                if isinstance(v, dict):
+                    walk(v, f"{path}.{k}" if path else k)
+    walk(snapshot.get("sources") or {}, "")
+    return out
+
+
+def timing_violations(timing: Dict[str, Any], created_at: Optional[str], tipoff: datetime) -> List[str]:
+    """Strict clock order: every input < record creation; inference start <= completion < creation < tip-off.
+    A missing required timestamp is a violation. A source with retrieved_at None was not read, so it
+    supplied nothing and is not checked."""
+    if not created_at:
+        return ["record_created_at_missing"]
+    created = snaps.parse_time(created_at)
+    v: List[str] = []
+    if not created < tipoff:
+        v.append("record_created_not_before_tipoff")
+    required = ("snapshot_captured_at_utc", "feature_cutoff_utc", "inference_started_at_utc", "inference_completed_at_utc")
+    stamps = {k: timing.get(k) for k in required}
+    stamps.update({f"source:{k}": t for k, t in (timing.get("source_retrieved_at") or {}).items() if t is not None})
+    if timing.get("warehouse_latest_fetched_at") is not None:
+        stamps["warehouse_latest_fetched_at"] = timing["warehouse_latest_fetched_at"]
+    for k, t in stamps.items():
+        if t is None:
+            v.append(f"{k}:missing")
+        elif not snaps.parse_time(t) < created:
+            v.append(f"{k}:not_before_record_creation")
+    s, c = timing.get("inference_started_at_utc"), timing.get("inference_completed_at_utc")
+    if s and c and snaps.parse_time(c) < snaps.parse_time(s):
+        v.append("inference_completed_before_started")
+    return v
+
+
 def verify_record(rec: Dict[str, Any]) -> bool:
-    return rec.get("schema_version") == RECORD_SCHEMA and rec.get("record_sha256") == snaps.hashlib.sha256(
+    schema = rec.get("schema_version")
+    if schema == RECORD_SCHEMA and not rec.get("record_created_at_utc"):
+        return False
+    return schema in (RECORD_SCHEMA, *LEGACY_SCHEMAS) and rec.get("record_sha256") == snaps.hashlib.sha256(
         snaps.canonical({k: v for k, v in rec.items() if k != "record_sha256"}).encode()).hexdigest()
 
 

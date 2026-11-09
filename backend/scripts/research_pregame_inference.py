@@ -159,7 +159,7 @@ def infer_store(store: Path, wh: Dict[str, Any], models, frozen, now=lambda: dat
             schedules[t] = fetch_schedule(t, season)
             time.sleep(0.2)
         try:
-            rec = pi.predict_game(snap, models, hist, schedules, now(), frozen, runtime)
+            rec = pi.predict_game(snap, models, hist, schedules, now(), frozen, runtime, clock=now)
             path = pi.write_record(store, rec)
         except (pi.InferenceRefused, FileExistsError) as exc:
             written.append({"snapshot": str(f.relative_to(store)), "refused": str(exc)})

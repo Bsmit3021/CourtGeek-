@@ -244,7 +244,10 @@ def run_pipeline(snapshot: Path, store_root: Path, base: Path, work: Path, sourc
                "topup": {"base_warehouse_sha256": base_sha, "temp_warehouse_sha256": res.record["temp_warehouse_sha256"],
                          "topup_record_sha256": res.record["record_sha256"]}}
     try:
-        rec = pi.predict_game(snap, models, histx, schedules, now, frozen_info, runtime, replay=replay, provenance=audit)
+        topup_times = {f"topup:{g}.{k}": (x or {}).get("retrieved_at") for g, src in sorted(res.record["sources"].items())
+                       for k, x in sorted(src.items())}
+        rec = pi.predict_game(snap, models, histx, schedules, now, frozen_info, runtime, replay=replay, provenance=audit,
+                              clock=clock, extra_source_times=topup_times)
     except pi.InferenceRefused as exc:
         return stop("inference_refused", reason=str(exc))
     report = availability(rec)
