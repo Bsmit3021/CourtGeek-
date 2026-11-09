@@ -1,0 +1,261 @@
+{
+  "decision": {
+    "GO": [
+      "every gate passes",
+      "participation log loss is better",
+      "no primary endpoint is worse",
+      "at least 3 of the 4 unconditional RMSE endpoints are better",
+      "participation ECE <= 0.03",
+      "every stat's max decile gap <= 0.1 x mean observed",
+      "no reliable subgroup degrades RMSE by more than 5%",
+      "80% interval coverage within +/-0.03 of nominal overall for every stat"
+    ],
+    "NO_GO": [
+      "any gate other than the sample target fails",
+      "any primary endpoint is worse",
+      "participation log loss is not better"
+    ],
+    "endpoint_states": {
+      "better": "upper bound < 0",
+      "not_shown": "otherwise",
+      "worse": "lower bound > 0"
+    },
+    "gates": [
+      "protocol hash recorded before the first scored game",
+      "frozen model, schema and offset hashes equal frozen_inputs in every record",
+      "capture rate >= 0.95 of eligible game-windows in the primary window",
+      "no unresolved timing violation among scored records",
+      "paired populations identical for every endpoint",
+      "sample target met (otherwise at most INCONCLUSIVE)"
+    ],
+    "order": "NO_GO first, then GO; anything else is INCONCLUSIVE"
+  },
+  "fail_closed": {
+    "hash_mismatch": "run aborts before inference",
+    "incomplete_roster": "no record for that team; logged",
+    "missed_window": "counted as missed; never back-filled",
+    "quarantine_exception": "affected team and its opponents' PTS/REB/AST abstain until a reviewed manifest entry exists",
+    "source_failure": "no snapshot or record is written; logged with the source and error class",
+    "stale_history": "abstain (own_team_history_*); never predicted from stale features"
+  },
+  "frozen_inputs": {
+    "baseline_selection": "P(play) 8B logistic x 8B selected conditional ({'participation': 'logistic', 'minutes': 'minutes_l5', 'pts': 'pts_l10', 'reb': 'reb_rate_l10_x_minutes', 'ast': 'ast_rate_l10_x_minutes'})",
+    "challenger": "P(play) 8C.3 lightgbm_none x conditional (minutes: 8C.1; PTS/REB/AST: 8C.2 lightgbm_l2_full fed the 8C.1 projection and the full-train blend)",
+    "feature_schemas_sha256": {
+      "8b": "b4b6e09669e45f179ef3c455ab84bb44d4982d3231b1479e92ca47ae54efdc3f",
+      "8c1": "ea7c7d5150b2bea38a7f21f0a33ef2630373531017de95eb503560a1ee8ece84",
+      "8c2": "245f67da0abf978e5a5a0ac4183915c96376b11c0a86cab94628c96f3b85a199",
+      "8c3": "ea4a69caa5c799311d292333cf787ec2bea5c3e9b69d983a75f067bf4b4a433b"
+    },
+    "interval_method": "frozen_val_early_abs_conformal",
+    "interval_offsets": {
+      "ast": {
+        "0.5": [
+          -1.0585355953907545,
+          1.0585355953907545
+        ],
+        "0.8": [
+          -2.008480060776826,
+          2.008480060776826
+        ],
+        "0.9": [
+          -2.853414917743976,
+          2.853414917743976
+        ]
+      },
+      "minutes": {
+        "0.5": [
+          -3.754878045758712,
+          3.754878045758712
+        ],
+        "0.8": [
+          -7.430712968199959,
+          7.430712968199959
+        ],
+        "0.9": [
+          -10.256635375237472,
+          10.256635375237472
+        ]
+      },
+      "pts": {
+        "0.5": [
+          -3.6839370512442455,
+          3.6839370512442455
+        ],
+        "0.8": [
+          -7.075167173817743,
+          7.075167173817743
+        ],
+        "0.9": [
+          -9.460930132763384,
+          9.460930132763384
+        ]
+      },
+      "reb": {
+        "0.5": [
+          -1.5351939849761163,
+          1.5351939849761163
+        ],
+        "0.8": [
+          -2.945640014877962,
+          2.945640014877962
+        ],
+        "0.9": [
+          -4.0164650083287965,
+          4.0164650083287965
+        ]
+      }
+    },
+    "interval_source_sha256": "72d0a5004c91f517a42584ca29362f5a9991fb2e8735409a8151fdd551543fe7",
+    "model_files_sha256": {
+      "8b/logistic_model.json": "9e1dbca98457a37e90130917f238b8d5e85283b8e57845b30f21ea3e25f59c9d",
+      "8c1/model.txt": "f3f7bfa4f95151ef52987cd076c934f9de2122b00886b817256fc959d496aa41",
+      "8c2/ast/model_l2_full.txt": "52bea7e48f387ee164e0008eecd5cf13e334897e51155766d2d17fb700a4755e",
+      "8c2/minutes_projection.json": "08c9de84bb53cd6c036522c9e3038db44febd918b2de3b10a4dc89ea075a2f58",
+      "8c2/pts/model_l2_full.txt": "cbcec550d4e431964884921a8e09a2dd0fd05c38ca072e015fc7f2342aaf70cd",
+      "8c2/reb/model_l2_full.txt": "1ceb2f0353a443aa55d6805f551ad594885559bd89585291ea1dca049cdb84da",
+      "8c3/calibrator.json": "3c59ccc9659fcdbdb57bb1a6bf3ddb1c85c25a2482cf10d02dd5ecbf38478845",
+      "8c3/model.txt": "9d452a3a48f27158d28e40b890a4cf85f9d85b977f28ac1f0374ea0e83cff05f"
+    },
+    "protocol_v2_sha256": "6bc92675a97c3ae936998e4dea3ad26324dd4a10b558c672a290511c8a7272b4",
+    "protocol_v2_version": "step8d-protocol-2",
+    "record_schemas": {
+      "outcome": "prospective-outcome-1",
+      "prediction_current": "pregame-prediction-1 (lacks record_created_at_utc and 8B values; not eligible)",
+      "prediction_required": "pregame-prediction-2",
+      "snapshot": "pregame-snapshot-2"
+    }
+  },
+  "label": "RESEARCH_ONLY",
+  "metrics": {
+    "conditional": {
+      "minutes": "MAE (median model)",
+      "pts_reb_ast": "RMSE"
+    },
+    "intervals": {
+      "construction": "conditional point prediction + frozen 8D.2 offsets (hash-pinned), evaluated on played rows",
+      "levels": [
+        0.5,
+        0.8,
+        0.9
+      ],
+      "method": "frozen_val_early_abs_conformal",
+      "secondary": [
+        "mean width",
+        "interval score"
+      ],
+      "tolerance": 0.03
+    },
+    "participation": {
+      "primary": "log loss",
+      "secondary": [
+        "Brier",
+        "ECE (10 equal-width bins)",
+        "AUC",
+        "reliability table"
+      ]
+    },
+    "unconditional": {
+      "primary": "RMSE (minutes, PTS, REB, AST)",
+      "secondary": [
+        "MAE",
+        "bias",
+        "decile calibration"
+      ]
+    }
+  },
+  "models": {
+    "challenger": "8C pipeline: 8C.3 lightgbm_none P(play) x conditional (8C.1 minutes median; 8C.2 l2_full PTS/REB/AST)",
+    "reference": "8B pipeline: logistic P(play) x minutes_l5, pts_l10, reb_rate_l10_x_minutes, ast_rate_l10_x_minutes",
+    "rules": [
+      "no retraining, retuning, recalibration or refitting during or after the window",
+      "any change to a model, feature schema, calibrator or interval offset ends this protocol; a new protocol version and a new window are required",
+      "both pipelines are scored only from values written in the immutable pregame record"
+    ]
+  },
+  "outcomes": {
+    "corrections": "if a later retrieval differs, a new outcome file is written; the analysis uses the latest outcome file finalized before the analysis date and reports every difference",
+    "labels": {
+      "dnp": "authoritative evidence only: a box-score row flagged did-not-play, or the official inactive list",
+      "excluded_postponed": "game postponed, suspended or cancelled",
+      "pending": "game not final, or settle delay not elapsed",
+      "played": "the athlete has a box-score row for this game with a positive or verified-zero minutes value",
+      "unknown": "no box-score row and no authoritative DNP evidence; excluded from scoring and reported"
+    },
+    "rule": "labels are finalized no earlier than game end + 24 h, from a fresh read-only retrieval",
+    "settle_delay_hours": 24.0,
+    "storage": "outcomes/<game>/<finalized stamp>.json, O_EXCL + 0444, own SHA-256, referencing the record SHA-256s; outcome files never contain prediction values and prediction records are never edited",
+    "unconditional_outcome": "the stat if played, 0 if dnp"
+  },
+  "population": {
+    "abstentions": "a candidate the record abstains on is counted per abstention reason and excluded from scoring; the abstention rate is reported overall and per reason",
+    "candidate_eligible": [
+      "team_membership == verified_pregame_roster in the snapshot",
+      "record provenance.mode == pregame and provenance.authentic_pregame == true",
+      "every timing check passes",
+      "record and snapshot hashes verify",
+      "outcome label is played or dnp (unknown, pending and excluded_postponed are never scored)"
+    ],
+    "game_eligible": [
+      "NBA regular season, play-in or playoff game (preseason, All-Star and exhibitions excluded)",
+      "scheduled tip-off later than the protocol freeze time",
+      "not postponed, suspended or cancelled; a rescheduled game is a new game only if new snapshots are taken before its new tip-off",
+      "final status confirmed after the settle delay"
+    ],
+    "paired_rule": "for each endpoint the scored set is the keys (game, athlete, window) for which BOTH pipelines have a value in the record; the two key sets must be identical before any metric is computed, otherwise the endpoint is not scored and the decision gate fails",
+    "players_absent_from_box_score": "never labelled DNP from absence alone; see outcomes"
+  },
+  "relationship_to_8d1": "step8d-protocol-2 stays frozen; its 8D.1 verdict (INCONCLUSIVE) is final and unchanged",
+  "rules": [
+    "every metric is reported, including failures",
+    "no sportsbook data as an input",
+    "no public predictions; records stay in private research storage",
+    "a bug found after the analysis is reported with both results; nothing is re-selected"
+  ],
+  "sample": {
+    "max_observation_days": 84,
+    "min_observation_days": 42,
+    "observation_unit": "a scored participation row in the primary window",
+    "stopping_rule": "one analysis only, after the first day on which both the day count and the observation count are met (counts only; no metric is looked at before then). If the target is not met by max_observation_days the analysis runs once and the verdict can be at best INCONCLUSIVE",
+    "target_observations": 4000
+  },
+  "scope": "Prospective, pregame-timestamped comparison of the frozen 8C LightGBM pipeline against the frozen 8B baseline pipeline on NBA games played after this protocol's hash is recorded. Nothing is published; predictions stay private research records.",
+  "status": "frozen before any prospective game is scored",
+  "subgroups": {
+    "groups": [
+      "home/away",
+      "back-to-back",
+      "low vs rotation minutes (L10 < 15)",
+      "DNP in last 10 (0, 1-3, 4+)",
+      "team changed in last 10",
+      "ESPN injury status (none, Day-To-Day, Questionable/Doubtful, Out)",
+      "season type",
+      "window (T-90, T-30)"
+    ],
+    "reliable_min_n": 200
+  },
+  "timing": {
+    "actual_tipoff": "earliest of the scheduled tip-off and the first play-by-play wall clock, when available",
+    "rule": "every feature timestamp (warehouse fetched_at maximum, history usable-until), every source retrieval timestamp and the model inference timestamp must be strictly earlier than the record's creation time, and the record creation time must be strictly earlier than the actual tip-off",
+    "violation": "the record is excluded from the prospective population and counted as a timing failure"
+  },
+  "uncertainty": {
+    "difference": "LightGBM minus 8B (negative is better)",
+    "interval": "95% percentile",
+    "method": "paired bootstrap resampling whole games",
+    "reps": 2000,
+    "seed": 8036
+  },
+  "version": "prospective-protocol-1",
+  "windows": {
+    "missed_window": "no record is back-filled or replayed into the prospective population; the window is counted as missed and lowers the capture rate",
+    "names": [
+      "T-90",
+      "T-30"
+    ],
+    "primary": "T-90",
+    "secondary_note": "T-30 is analysed separately with the same rules and reported; it does not enter the decision",
+    "target": "scheduled tip-off minus the lead (90 or 30 minutes)",
+    "tolerance_minutes": 10.0
+  }
+}
