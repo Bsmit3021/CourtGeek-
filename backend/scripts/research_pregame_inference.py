@@ -44,6 +44,20 @@ import report_training_eligibility as report  # noqa: E402
 import validate_warehouse_integrity as v  # noqa: E402
 
 PROTOCOL = ROOT / "backend/data/research/player_pipeline/step8d0-8d54345b/protocol.json"
+PROSPECTIVE = ROOT / "backend/data/research/prospective/protocol-1"
+UNCERTAINTY = ROOT / "backend/data/research/player_uncertainty/step8d2-8d54345b"
+
+
+def interval_calibration(prospective: Path = PROSPECTIVE, uncertainty: Path = UNCERTAINTY) -> Dict[str, Any]:
+    """Verified frozen 8D.2 offsets (tracked files only). A missing file raises: never regenerated."""
+    for f in (prospective / "protocol.json", prospective / "PROTOCOL_SHA256", uncertainty / "intervals.json",
+              uncertainty / "artifact_hashes.json"):
+        if not f.is_file():
+            raise pi.InferenceRefused(f"interval calibration artifact missing: {f.name}")
+    return pi.verify_intervals((uncertainty / "intervals.json").read_bytes(),
+                               json.loads((prospective / "protocol.json").read_text()),
+                               (prospective / "PROTOCOL_SHA256").read_text(),
+                               json.loads((uncertainty / "artifact_hashes.json").read_text()))
 
 
 def load_warehouse(path: Path, manifest, specs) -> Dict[str, Any]:
@@ -74,8 +88,10 @@ def load_warehouse(path: Path, manifest, specs) -> Dict[str, Any]:
 def frozen_models():
     # Generated validation exports are optional here; every model, calibrator and schema hash is still checked.
     models = pr.load_models(rs.DEFAULT_DIRS, require_generated_exports=False)
-    schemas = {k: json.loads((rs.DEFAULT_DIRS[k] / "feature_schema.json").read_text()) for k in ("8c1", "8c2", "8c3")}
-    return models, pi.verify_frozen(models, json.loads(PROTOCOL.read_text()), schemas)
+    schemas = {k: json.loads((rs.DEFAULT_DIRS[k] / "feature_schema.json").read_text()) for k in ("8b", "8c1", "8c2", "8c3")}
+    frozen = pi.verify_frozen(models, json.loads(PROTOCOL.read_text()), schemas)
+    frozen["intervals"] = interval_calibration()
+    return models, frozen
 
 
 def git_sha() -> Optional[str]:
@@ -125,7 +141,90 @@ def validate(wh: Dict[str, Any], models, config: pb.Config = pb.Config()) -> Dic
                   for r, a, b in zip(rows, models.minutes.predict(rows), ps_.apply_blend(models.blend_weights, rows))}
         keyed = {k.split("|", 1)[1]: x for k, x in stored["8c2"].items() if k.startswith(f"{s}|")}
         out[s] = pr.reproduce(keyed, rows, models.stats[s].predict(rows, extras), f"lightgbm_{pr.STAT_VARIANT}")
-    out["all_ok"] = feat_diff == 0 and opp_diff == 0 and all(out[k]["ok"] for k in ("participation", "minutes", *ps_.TARGETS))
+    out["baseline_8b"] = validate_8b(models, prow, rebuilt, data, config)
+    out["intervals"] = validate_intervals(models, rebuilt, data, config)
+    out["all_ok"] = (feat_diff == 0 and opp_diff == 0 and all(out[k]["ok"] for k in ("participation", "minutes", *ps_.TARGETS))
+                     and out["baseline_8b"]["ok"] and out["intervals"]["ok"])
+    return out
+
+
+STEP8B_METRICS = rs.DEFAULT_DIRS["8b"] / "metrics.json"
+
+
+def validate_8b(models, prow, rebuilt, data, config: pb.Config, tol: float = 1e-9) -> Dict[str, Any]:
+    """Frozen 8B on the pregame path == 8B on the training path, and == Step 8B's stored validation metrics.
+
+    The reference is metrics.json["validation"] (tracked). 8b/predictions.csv.gz holds test rows and is not read.
+    """
+    ref = json.loads(STEP8B_METRICS.read_text())["validation"]
+    by_key = {r.key: r for r in rebuilt}
+    out: Dict[str, Any] = {}
+    y = np.array([i.y("participation") for i in prow])
+    train_path = pr.participation_8b(models, prow, config)
+    pre_path = np.array([pi.baseline_8b(models, by_key[i.key], True, False, False)["predictions"]["participation_probability"]
+                         for i in prow])
+    m = pb.classification_metrics(y, pre_path, config.calibration_bins)
+    r = ref["participation"][pr.BASELINE_8B["participation"]]
+    out["participation"] = {"n": len(prow), "max_abs_diff_vs_training_path": float(np.max(np.abs(pre_path - train_path))),
+                            "log_loss": m["log_loss"], "stored_log_loss": r["log_loss"], "stored_n": r.get("n", len(prow)),
+                            "brier": m["brier"], "stored_brier": r["brier"]}
+    out["participation"]["ok"] = (out["participation"]["max_abs_diff_vs_training_path"] <= tol
+                                  and abs(m["log_loss"] - r["log_loss"]) <= tol and abs(m["brier"] - r["brier"]) <= tol)
+    for st in ("minutes", *ps_.TARGETS):
+        rows = data[st]["validation"]
+        yv = np.array([i.y(st) for i in rows])
+        train_path = pr.conditional_8b(st, rows)
+        pre_path = np.array([pi.baseline_8b(models, by_key[i.key], False, True, True)["predictions"]["conditional_on_playing"]
+                             [pi.BASELINE_NAMES[st]] for i in rows])
+        m = pb.regression_metrics(yv, pre_path)
+        r = ref[st][pr.BASELINE_8B[st]]
+        o = {"n": len(rows), "stored_n": r["n"], "max_abs_diff_vs_training_path": float(np.max(np.abs(pre_path - train_path))),
+             **{k: m[k] for k in ("mae", "rmse", "bias")}, **{f"stored_{k}": r[k] for k in ("mae", "rmse", "bias")}}
+        o["ok"] = (o["n"] == o["stored_n"] and o["max_abs_diff_vs_training_path"] <= tol
+                   and all(abs(m[k] - r[k]) <= tol for k in ("mae", "rmse", "bias")))
+        out[st] = o
+    out["ok"] = all(v["ok"] for v in out.values())
+    return out
+
+
+def validate_intervals(models, rebuilt, data, config: pb.Config, tol: float = 1e-9) -> Dict[str, Any]:
+    """Pregame interval path on 8D.2's own val_late played rows == intervals.json's stored coverage/width/score.
+
+    Development validation only (val_late, after the val_early calibration window). No refit, no test rows.
+    """
+    from backend.services.research import player_uncertainty as pu
+    cal = interval_calibration()
+    ref = json.loads((UNCERTAINTY / "intervals.json").read_text())["stats"]
+    by_key = {r.key: r for r in rebuilt}
+    out: Dict[str, Any] = {}
+    for st in pi.INTERVAL_STATS:
+        played = [i for i in data[st]["validation"] if not i.verdict.observation.did_not_play]
+        late = pu.validation_halves(played, config)["val_late"]
+        rows = [by_key[i.key] for i in late]
+        if st == "minutes":
+            pts = models.minutes.predict(rows)
+        else:
+            extras = {r.key: {"pred_minutes_lgbm": float(a), "pred_minutes_blend": float(b), **r.sample.features_opponent}
+                      for r, a, b in zip(rows, models.minutes.predict(rows), ps_.apply_blend(models.blend_weights, rows))}
+            pts = models.stats[st].predict(rows, extras)
+        y = np.array([i.y(st) for i in late])
+        ivs = [pi.conditional_intervals(cal, {pi.LGBM_NAMES[st]: float(p)})[st] for p in pts]
+        o: Dict[str, Any] = {"n": len(late), "stored_n": ref[st]["n"]["val_late"],
+                             "all_valid_nested_nonnegative": all(pi.intervals_valid(iv) for iv in ivs)}
+        ok = o["n"] == o["stored_n"] and o["all_valid_nested_nonnegative"]
+        for lvl in pi.INTERVAL_LEVELS:
+            lo = np.array([iv["levels"][lvl]["lower"] for iv in ivs])
+            hi = np.array([iv["levels"][lvl]["upper"] for iv in ivs])
+            a = 1 - float(lvl)
+            got = {"coverage": float(np.mean((y >= lo) & (y <= hi))), "mean_width": float(np.mean(hi - lo)),
+                   "interval_score": float(np.mean((hi - lo) + 2 / a * np.clip(lo - y, 0, None)
+                                                   + 2 / a * np.clip(y - hi, 0, None)))}
+            r = ref[st]["methods"][pi.INTERVAL_METHOD][lvl]
+            o[lvl] = {**got, **{f"stored_{k}": r[k] for k in got}}
+            ok = ok and all(abs(got[k] - r[k]) <= tol for k in got)
+        o["ok"] = ok
+        out[st] = o
+    out["ok"] = all(v["ok"] for v in out.values())
     return out
 
 

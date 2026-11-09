@@ -39,9 +39,30 @@ from backend.services.research import player_pipeline_readiness as pr
 from backend.services.research import player_stats_lgbm as ps_
 from backend.services.research import pregame_snapshots as snaps
 
-VERSION = "pregame-inference-8d3c.2"
-RECORD_SCHEMA = "pregame-prediction-2"          # adds record_created_at_utc and the timing block
-LEGACY_SCHEMAS = ("pregame-prediction-1",)      # existing records still verify; never rewritten
+VERSION = "pregame-inference-8d3c.4"
+RECORD_SCHEMA = "pregame-prediction-4"          # v3 + frozen 8D.2 conditional prediction intervals
+LEGACY_SCHEMAS = ("pregame-prediction-1", "pregame-prediction-2", "pregame-prediction-3")   # still verify; never rewritten
+CREATION_STAMPED = ("pregame-prediction-2", "pregame-prediction-3", "pregame-prediction-4")
+INTERVAL_METHOD = "frozen_val_early_abs_conformal"
+INTERVAL_LEVELS = ("0.5", "0.8", "0.9")
+INTERVAL_STATS = ("minutes", "pts", "reb", "ast")
+INTERVAL_CALIBRATION_VERSION = "step8d2-8d54345b"
+INTERVAL_POSTPROCESSING = ("8D.2 evaluate(): lower = max(point - q, 0); upper = max(max(point + q, 0), lower). "
+                           "No other adjustment.")
+INTERVAL_NOTE = ("Conditional on playing: frozen LightGBM conditional point (minutes = 8C.1 L1 median; PTS/REB/AST = "
+                 "8C.2) +/- the frozen 8D.2 split-conformal |residual| quantile fitted on val_early. Not multiplied by "
+                 "P(play). No unconditional (availability-mixed) interval was validated, so none is recorded.")
+UNCONDITIONAL_INTERVALS = {"status": "unavailable",
+                           "reason": "no unconditional (P(play)-mixed) predictive distribution was fitted or validated in 8D.2"}
+BASELINE_NOTE = ("Step 8B frozen baselines (selection.json, chosen on validation; no refit): P(play) = train-split "
+                 "logistic; minutes = mean of the last 5 appearances; PTS = mean of the last 10; REB/AST = "
+                 "(L10 stat mean / L10 minutes mean) x the L5 minutes mean. The conditional values are window "
+                 "means, so P(play) x value is an availability-adjusted mean-based estimate. The LightGBM minutes "
+                 "value is a conditional MEDIAN and is not comparable as a mean.")
+BASELINE_NAMES = {"minutes": "minutes_l5_mean", "pts": "pts_l10_mean",
+                  "reb": "reb_rate_l10_x_minutes_l5", "ast": "ast_rate_l10_x_minutes_l5"}
+LGBM_NAMES = {"minutes": "minutes_conditional_median_l1", "pts": "pts_conditional",
+              "reb": "reb_conditional", "ast": "ast_conditional"}
 LABEL = "RESEARCH_ONLY"
 FRANCHISE_SEASON_TYPES = (2, 3, 5)
 MINUTES_NOTE = ("8C.1 minutes is an L1 model: a conditional MEDIAN given that he plays, not a conditional mean. "
@@ -68,19 +89,114 @@ def verify_frozen(models: pr.Models, protocol: Dict[str, Any], schemas: Dict[str
     """Model file hashes must equal the protocol's; model input names must equal the frozen schemas."""
     frozen = protocol["frozen_inputs"]["model_files_sha256"]
     loaded = {k: v for k, v in models.hashes.items()}
-    hash_ok = all(loaded.get(k) == v for k, v in frozen.items() if not k.startswith("8b/"))
+    hash_ok = all(loaded.get(k) == v for k, v in frozen.items())
+    s8b = schemas.get("8b") or {}
     names = {
+        "8b/logistic": tuple(models.logistic.inputs) == tuple(s8b.get("logistic_inputs") or ()) == pb.LOGISTIC_INPUTS,
         "8c3": tuple(models.participation.booster.feature_name()) == tuple(schemas["8c3"]["inputs"]) == pp.FEATURES,
         "8c1": tuple(models.minutes.booster.feature_name()) == tuple(schemas["8c1"]["inputs"]) == pm.FEATURES,
         **{f"8c2/{s}": tuple(models.stats[s].names) == ps_.inputs(s, "full") for s in ps_.TARGETS},
     }
     lag_ok = all(schemas[k]["postgame_lag_hours"] == pf.POSTGAME_LAG.total_seconds() / 3600 for k in schemas)
     out = {"model_hashes_match_protocol": hash_ok, "input_names_match_schema": names,
-           "postgame_lag_matches": lag_ok, "hashes": {k: loaded.get(k) for k in sorted(frozen) if not k.startswith("8b/")}}
+           "postgame_lag_matches": lag_ok, "hashes": {k: loaded.get(k) for k in sorted(frozen)},
+           "baseline_8b_selection": dict(pr.BASELINE_8B)}
     out["ok"] = hash_ok and all(names.values()) and lag_ok
     if not out["ok"]:
         raise InferenceRefused(f"frozen model verification failed: {out}")
     return out
+
+
+# --------------------------------------------------------------------------- intervals
+
+
+def verify_intervals(intervals_doc_bytes: bytes, prospective: Dict[str, Any], prospective_sha256_file: str,
+                     artifact_hashes: Dict[str, Any]) -> Dict[str, Any]:
+    """The frozen 8D.2 offsets, verified three ways before any record may carry them.
+
+    intervals.json SHA-256 == the prospective protocol's interval_source_sha256 == 8D.2 artifact_hashes.json;
+    the protocol's own hash == its PROTOCOL_SHA256 file; the protocol's offsets == the source's offsets
+    for the frozen method; each offset pair is symmetric, finite and widens with the level (nested).
+    Any failure raises InferenceRefused: nothing is regenerated.
+    """
+    from backend.services.research import prospective_protocol as pp_
+    digest = hashlib.sha256(intervals_doc_bytes).hexdigest()
+    fi = prospective.get("frozen_inputs") or {}
+    proto_sha = pp_.protocol_sha256(prospective)
+    errs = []
+    if proto_sha != prospective_sha256_file.strip():
+        errs.append("prospective_protocol_hash_mismatch")
+    if fi.get("interval_method") != INTERVAL_METHOD or pp_.INTERVAL_METHOD != INTERVAL_METHOD:
+        errs.append("interval_method_mismatch")
+    if digest != fi.get("interval_source_sha256"):
+        errs.append("intervals_json_hash_mismatch_protocol")
+    if digest != (artifact_hashes.get("sha256") or {}).get("intervals.json"):
+        errs.append("intervals_json_hash_mismatch_8d2_artifact_hashes")
+    try:
+        src = json.loads(intervals_doc_bytes)["stats"]
+    except Exception:
+        src, errs = {}, errs + ["intervals_json_unreadable"]
+    offsets: Dict[str, Dict[str, List[float]]] = {}
+    for st in INTERVAL_STATS:
+        prev = 0.0
+        for lvl in INTERVAL_LEVELS:
+            try:
+                a = list(src[st]["methods"][INTERVAL_METHOD][lvl]["offsets"])
+                b = list(fi["interval_offsets"][st][lvl])
+            except (KeyError, TypeError):
+                errs.append(f"offsets_missing:{st}:{lvl}")
+                continue
+            if a != b:
+                errs.append(f"offsets_differ_from_protocol:{st}:{lvl}")
+            if not (len(a) == 2 and all(np.isfinite(a)) and a[0] == -a[1] and a[1] > prev):
+                errs.append(f"offsets_not_symmetric_nested:{st}:{lvl}")
+            else:
+                prev = a[1]
+            offsets.setdefault(st, {})[lvl] = a
+    if errs:
+        raise InferenceRefused(f"interval calibration verification failed: {errs}")
+    return {"method": INTERVAL_METHOD, "calibration_version": INTERVAL_CALIBRATION_VERSION,
+            "artifact": "player_uncertainty/step8d2-8d54345b/intervals.json", "artifact_sha256": digest,
+            "prospective_protocol_sha256": proto_sha, "postprocessing": INTERVAL_POSTPROCESSING,
+            "offsets": offsets}
+
+
+def conditional_intervals(cal: Optional[Dict[str, Any]], cond: Dict[str, float]) -> Dict[str, Any]:
+    """Per stat: 50/80/90% conditional-on-playing intervals, or an explicit abstention. No fabricated bounds."""
+    out: Dict[str, Any] = {}
+    for st in INTERVAL_STATS:
+        point = cond.get(LGBM_NAMES[st])
+        if cal is None:
+            out[st] = {"status": "abstained", "abstention_reason": "interval_calibration_unavailable"}
+            continue
+        if point is None or not np.isfinite(point):
+            out[st] = {"status": "abstained", "abstention_reason": "no_conditional_prediction"}
+            continue
+        offs = (cal.get("offsets") or {}).get(st) or {}
+        if any(lvl not in offs for lvl in INTERVAL_LEVELS):
+            out[st] = {"status": "abstained", "abstention_reason": "interval_calibration_missing_for_stat"}
+            continue
+        levels = {}
+        for lvl in INTERVAL_LEVELS:
+            a, b = offs[lvl]
+            lo = max(point + a, 0.0)
+            hi = max(max(point + b, 0.0), lo)
+            levels[lvl] = {"nominal_coverage": float(lvl), "lower": lo, "upper": hi,
+                           "offsets": [a, b], "lower_clipped_at_zero": point + a < 0}
+        out[st] = {"status": "predicted", "point": point, "point_name": LGBM_NAMES[st],
+                   "method": cal["method"], "calibration_version": cal["calibration_version"],
+                   "artifact_sha256": cal["artifact_sha256"], "levels": levels}
+        if not intervals_valid(out[st]):
+            raise InferenceRefused(f"interval invariants failed for {st}")
+    return out
+
+
+def intervals_valid(iv: Dict[str, Any]) -> bool:
+    """0 <= lower <= upper, all finite, and 50% inside 80% inside 90%."""
+    ls = [iv["levels"][l] for l in INTERVAL_LEVELS]
+    if not all(np.isfinite(x["lower"]) and np.isfinite(x["upper"]) and 0 <= x["lower"] <= x["upper"] for x in ls):
+        return False
+    return all(o["lower"] <= i["lower"] and i["upper"] <= o["upper"] for i, o in zip(ls, ls[1:]))
 
 
 # --------------------------------------------------------------------------- history
@@ -269,7 +385,11 @@ def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
             if f["status"] != "usable":
                 reasons.append(f"previous_team_espn_{et}_history_{f['status']}")
         if reasons:
-            out.update(status="abstained", abstention_reasons=reasons)
+            out.update(status="abstained", abstention_reasons=reasons,
+                       baseline_8b={"status": "abstained", "abstention_reasons": list(reasons), "predictions": {}},
+                       paired_eligible={k: False for k in PAIRED_ENDPOINTS},
+                       intervals_conditional=conditional_intervals(frozen.get("intervals"), {}),
+                       intervals_unconditional=dict(UNCONDITIONAL_INTERVALS))
             players.append(out)
             continue
         item = assemble(p["athlete_id"], w_team, w_opp, gid, w_home, w_away, tipoff, season_type, history, cutoff)
@@ -317,6 +437,10 @@ def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
                    feature_window_reasons={str(n): s.window_reasons[n] for n in pf.WINDOWS},
                    input_values_sha256=input_hash(values) if values else None,
                    opponent_features_available=all(v is not None for v in opp_feats.values()))
+        out["baseline_8b"] = baseline_8b(models, item, part_ok, stats_ok, cond_ok)
+        out["intervals_conditional"] = conditional_intervals(frozen.get("intervals"), cond)
+        out["intervals_unconditional"] = dict(UNCONDITIONAL_INTERVALS)
+        out["paired_eligible"] = paired_eligible(out)
         players.append(out)
 
     completed_at = clock()
@@ -350,15 +474,75 @@ def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
         "freshness": fresh, "frozen_models": frozen, "runtime": runtime,
         "feature_schema": {"source_schema": "player-features-1", "participation": list(pp.FEATURES),
                            "minutes": list(pm.FEATURES), "stats": {s: list(ps_.inputs(s, "full")) for s in ps_.TARGETS}},
-        "notes": {"minutes": MINUTES_NOTE,
+        "notes": {"minutes": MINUTES_NOTE, "baseline_8b": BASELINE_NOTE,
+                  "intervals": INTERVAL_NOTE,
+                  "paired": "paired_eligible[endpoint] is true only when BOTH pipelines produced a valid value",
                   "availability": "participation_probability is model-estimated from box-score history only; "
                                   "ESPN status is carried alongside and does not alter any model value"},
         "counts": {"candidates": len(players), "predicted": sum(p["status"] == "predicted" for p in players),
-                   "abstained": sum(p["status"] == "abstained" for p in players)},
+                   "abstained": sum(p["status"] == "abstained" for p in players),
+                   "baseline_8b_predicted": sum(p["baseline_8b"]["status"] == "predicted" for p in players),
+                   "paired_eligible": {k: sum(p["paired_eligible"][k] for p in players) for k in PAIRED_ENDPOINTS},
+                   "intervals_predicted": {st: sum(p["intervals_conditional"][st]["status"] == "predicted"
+                                                   for p in players) for st in INTERVAL_STATS}},
+        "interval_calibration": ({k: v for k, v in frozen["intervals"].items() if k != "offsets"}
+                                 if frozen.get("intervals") else {"status": "unavailable"}),
         "players": players,
     }
     rec["record_sha256"] = snaps.content_sha256({k: v for k, v in rec.items()})
     return rec
+
+
+PAIRED_ENDPOINTS = ("participation", "minutes", "pts", "reb", "ast")
+
+
+def baseline_8b(models: pr.Models, item: pb.Item, part_ok: bool, stats_ok: bool, cond_ok: bool) -> Dict[str, Any]:
+    """Frozen Step 8B predictions from the SAME assembled pregame item, cutoff and gates as LightGBM.
+
+    Participation uses 8B's own eligibility (identical to the LightGBM participation gate); the
+    conditional baselines need a valid L10 window (8B's value eligibility); PTS/REB/AST also take
+    the same opponent-history freshness gate as LightGBM so the two are scored on one population.
+    """
+    reasons: List[str] = []
+    pred: Dict[str, Any] = {}
+    values: Dict[str, Any] = {}
+    if part_ok:
+        row = pb.logistic_row(item, pb.Config().frequency_alpha)
+        pred["participation_probability"] = float(models.logistic.predict([row])[0])
+        values.update({f"logistic:{k}": v for k, v in zip(pb.LOGISTIC_INPUTS, row)})
+    else:
+        reasons.append("participation_ineligible:" + "+".join(sorted(set(item.sample.window_reasons[10])) or ["no_earlier_listing"]))
+    cond: Dict[str, float] = {}
+    if cond_ok:
+        targets = ("minutes", "pts", "reb", "ast") if stats_ok else ("minutes",)
+        for st in targets:
+            try:
+                cond[BASELINE_NAMES[st]] = float(pr.conditional_8b(st, [item])[0])
+            except ValueError as exc:            # a window mean missing on a window flagged valid
+                reasons.append(f"8b_{st}_feature_missing:{exc}")
+        for n in (5, 10):
+            for st in ("minutes", "pts", "reb", "ast"):
+                values[f"{st}_l{n}_mean"] = item.sample.features.get(f"{st}_l{n}_mean")
+        if not stats_ok:
+            reasons.append("stats_abstained:same_gate_as_lightgbm")
+    else:
+        reasons.append("conditional_ineligible:" + "+".join(sorted(item.sample.window_reasons[10])))
+    pred["conditional_on_playing"] = cond
+    if "participation_probability" in pred and cond:
+        p = pred["participation_probability"]
+        pred["availability_adjusted"] = {f"{k}_x_p_play": p * v for k, v in cond.items()}
+    return {"status": "predicted" if cond or "participation_probability" in pred else "abstained",
+            "selection": dict(pr.BASELINE_8B), "predictions": pred, "abstention_reasons": reasons,
+            "input_values_sha256": input_hash(values) if values else None}
+
+
+def paired_eligible(player: Dict[str, Any]) -> Dict[str, bool]:
+    lg, b8 = player.get("predictions") or {}, (player.get("baseline_8b") or {}).get("predictions") or {}
+    lc, bc = lg.get("conditional_on_playing") or {}, b8.get("conditional_on_playing") or {}
+    out = {"participation": "participation_probability" in lg and "participation_probability" in b8}
+    for st in ("minutes", "pts", "reb", "ast"):
+        out[st] = LGBM_NAMES[st] in lc and BASELINE_NAMES[st] in bc
+    return out
 
 
 def source_times(snapshot: Dict[str, Any]) -> Dict[str, Optional[str]]:
@@ -404,7 +588,7 @@ def timing_violations(timing: Dict[str, Any], created_at: Optional[str], tipoff:
 
 def verify_record(rec: Dict[str, Any]) -> bool:
     schema = rec.get("schema_version")
-    if schema == RECORD_SCHEMA and not rec.get("record_created_at_utc"):
+    if schema in CREATION_STAMPED and not rec.get("record_created_at_utc"):
         return False
     return schema in (RECORD_SCHEMA, *LEGACY_SCHEMAS) and rec.get("record_sha256") == snaps.hashlib.sha256(
         snaps.canonical({k: v for k, v in rec.items() if k != "record_sha256"}).encode()).hexdigest()

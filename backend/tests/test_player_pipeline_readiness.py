@@ -8,6 +8,7 @@ from __future__ import annotations
 import dataclasses
 import os
 import gzip
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -633,7 +634,8 @@ class TestPregameInference:
         assert fz["ok"] and fz["model_hashes_match_protocol"] and all(fz["input_names_match_schema"].values())
         bad = json.loads(infer_script.PROTOCOL.read_text())
         bad["frozen_inputs"]["model_files_sha256"]["8c1/model.txt"] = "0" * 64
-        schemas = {k: json.loads((script.DEFAULT_DIRS[k] / "feature_schema.json").read_text()) for k in ("8c1", "8c2", "8c3")}
+        schemas = {k: json.loads((script.DEFAULT_DIRS[k] / "feature_schema.json").read_text())
+                   for k in ("8b", "8c1", "8c2", "8c3")}
         with pytest.raises(pi.InferenceRefused):
             pi.verify_frozen(models, bad, schemas)
         schemas["8c3"]["inputs"] = schemas["8c3"]["inputs"][::-1]
@@ -1185,7 +1187,7 @@ class TestRecordCreationTimestamp:
         at = TARGET_TIP - _dt.timedelta(minutes=85)
         rec = _predict(frozen, _history(wh, rows), snap=_with_sources(_snapshot(), snaps.iso(at - _dt.timedelta(minutes=6))))
         t = rec["timing"]
-        assert rec["schema_version"] == "pregame-prediction-2" and rec["timing_violations"] == []
+        assert rec["schema_version"] == pi.RECORD_SCHEMA and rec["timing_violations"] == []
         created = snaps.parse_time(rec["record_created_at_utc"])
         started, done = snaps.parse_time(t["inference_started_at_utc"]), snaps.parse_time(t["inference_completed_at_utc"])
         assert started < done < created < TARGET_TIP
@@ -1250,3 +1252,297 @@ class TestRecordCreationTimestamp:
         with pytest.raises(pi.DuplicateRecord):                      # same snapshot: v2 record refused, v1 kept
             pi.write_record(tmp_path, rec)
         assert p.read_bytes() == before and not os.access(p, os.W_OK)
+
+
+# --------------------------------------------------------------------------- Step 8D.3F-B2: frozen 8B baselines in the record
+
+
+def _pregame_item(hist, i):
+    o = i.verdict.observation
+    fx = hist.fixtures[o.game_id]
+    return pi.assemble(o.athlete_id, o.team_id, o.opponent_team_id, o.game_id, fx.home_team_id, fx.away_team_id,
+                       i.sample.start, o.season_type, hist)
+
+
+def _strip_v3(rec, schema):
+    old = {k: v for k, v in rec.items() if k != "record_sha256"}
+    old.pop("interval_calibration", None)
+    old["players"] = [{k: v for k, v in p.items() if k not in ("baseline_8b", "paired_eligible", "intervals_conditional",
+                                                                  "intervals_unconditional")} for p in rec["players"]]
+    old["schema_version"] = schema
+    old["record_sha256"] = snaps.content_sha256(old)
+    return old
+
+
+class TestBaseline8B:
+    def test_reproduces_training_path_and_formulas(self, wh, rows, frozen):
+        models, _ = frozen
+        hist = _history(wh, rows)
+        cfg = pb.Config()
+        part = [i for i in rows if pb.eligible(i, "participation")][-60:]
+        assert part
+        train = pr.participation_8b(models, part, cfg)
+        pre = [pi.baseline_8b(models, _pregame_item(hist, i), True, False, False)["predictions"]["participation_probability"]
+               for i in part]
+        assert np.max(np.abs(np.array(pre) - train)) < 1e-12
+        vals = [i for i in rows if pb.eligible(i, "pts")][-60:]
+        for i in vals:
+            b = pi.baseline_8b(models, _pregame_item(hist, i), False, True, True)["predictions"]["conditional_on_playing"]
+            f = i.sample.features
+            assert b["minutes_l5_mean"] == f["minutes_l5_mean"] == pr.conditional_8b("minutes", [i])[0]
+            assert b["pts_l10_mean"] == f["pts_l10_mean"] == pr.conditional_8b("pts", [i])[0]
+            for st in ("reb", "ast"):
+                rate = f[f"{st}_l10_mean"] / f["minutes_l10_mean"] if f["minutes_l10_mean"] > 0 else 0.0
+                assert b[f"{st}_rate_l10_x_minutes_l5"] == pytest.approx(rate * f["minutes_l5_mean"], abs=1e-12)
+                assert b[f"{st}_rate_l10_x_minutes_l5"] == pr.conditional_8b(st, [i])[0]
+
+    def test_same_inputs_and_cutoff_as_lightgbm(self, wh, rows, frozen):
+        models, _ = frozen
+        hist = _history(wh, rows)
+        rec = _predict(frozen, hist)
+        s1 = _by(rec)["s1"]
+        item = pi.assemble("s1", hist.wh("1"), hist.wh("2"), TARGET, hist.wh("1"), hist.wh("2"), TARGET_TIP, 2, hist)
+        assert s1["baseline_8b"]["predictions"] == pi.baseline_8b(models, item, True, True, True)["predictions"]
+        assert s1["baseline_8b"]["predictions"]["participation_probability"] == pytest.approx(
+            float(models.logistic.predict([pb.logistic_row(item, 1.0)])[0]))
+        assert rec["history_usable_until_utc"] == snaps.iso(TARGET_TIP - pf.POSTGAME_LAG)
+        assert s1["baseline_8b"]["selection"] == {"participation": "logistic", "minutes": "minutes_l5", "pts": "pts_l10",
+                                                  "reb": "reb_rate_l10_x_minutes", "ast": "ast_rate_l10_x_minutes"}
+        p = s1["baseline_8b"]["predictions"]
+        assert p["availability_adjusted"]["pts_l10_mean_x_p_play"] == pytest.approx(
+            p["participation_probability"] * p["conditional_on_playing"]["pts_l10_mean"])
+        lg = s1["predictions"]
+        assert "minutes_conditional_median_l1" in lg["conditional_on_playing"] and "median" in rec["notes"]["baseline_8b"].lower()
+        assert s1["paired_eligible"] == {k: True for k in pi.PAIRED_ENDPOINTS}
+
+    def test_model_hash_and_schema_mismatch_refused(self, frozen, frozen_copy):
+        models, _ = frozen
+        schemas = {k: json.loads((script.DEFAULT_DIRS[k] / "feature_schema.json").read_text())
+                   for k in ("8b", "8c1", "8c2", "8c3")}
+        protocol = json.loads(infer_script.PROTOCOL.read_text())
+        assert pi.verify_frozen(models, protocol, schemas)["hashes"]["8b/logistic_model.json"] == \
+            protocol["frozen_inputs"]["model_files_sha256"]["8b/logistic_model.json"]
+        bad = json.loads(json.dumps(protocol))
+        bad["frozen_inputs"]["model_files_sha256"]["8b/logistic_model.json"] = "0" * 64
+        with pytest.raises(pi.InferenceRefused):
+            pi.verify_frozen(models, bad, schemas)
+        s2 = json.loads(json.dumps(schemas))
+        s2["8b"]["logistic_inputs"] = s2["8b"]["logistic_inputs"][::-1]
+        with pytest.raises(pi.InferenceRefused):
+            pi.verify_frozen(models, protocol, s2)
+        with pytest.raises(pi.InferenceRefused):                         # missing 8B schema fails closed
+            pi.verify_frozen(models, protocol, {k: v for k, v in schemas.items() if k != "8b"})
+        f = frozen_copy["8b"] / "logistic_model.json"
+        doc = json.loads(f.read_text())
+        doc["train"]["weights"][0] += 1e-6                                # tampered frozen logistic
+        f.write_text(json.dumps(doc))
+        with pytest.raises(pi.InferenceRefused):
+            pi.verify_frozen(pr.load_models(frozen_copy, require_generated_exports=False), protocol, schemas)
+
+    def test_missing_history_and_stale_team_abstain_for_both(self, wh, rows, frozen):
+        g = _by(_predict(frozen, _history(wh, rows)))["ghost"]
+        assert g["baseline_8b"]["status"] == "abstained"
+        assert "participation_ineligible:insufficient_history" in g["baseline_8b"]["abstention_reasons"]
+        assert not any(g["paired_eligible"].values())
+        rec = _predict(frozen, _history(wh, rows, drop_rows={"g089"}))
+        for p in rec["players"]:
+            assert p["baseline_8b"]["status"] == "abstained" and "own_team_history_stale" in p["baseline_8b"]["abstention_reasons"]
+        assert rec["counts"]["baseline_8b_predicted"] == 0 and not any(rec["counts"]["paired_eligible"].values())
+
+    def test_window_mean_missing_is_a_baseline_only_abstention(self, wh, rows, frozen):
+        models, _ = frozen
+        hist = _history(wh, rows)
+        item = pi.assemble("s1", hist.wh("1"), hist.wh("2"), TARGET, hist.wh("1"), hist.wh("2"), TARGET_TIP, 2, hist)
+        item.sample.features["pts_l10_mean"] = None
+        b = pi.baseline_8b(models, item, True, True, True)
+        assert "pts_l10_mean" not in b["predictions"]["conditional_on_playing"]
+        assert any(r.startswith("8b_pts_feature_missing") for r in b["abstention_reasons"])
+        player = {"predictions": {"participation_probability": 0.9, "conditional_on_playing": {
+            "minutes_conditional_median_l1": 20.0, "pts_conditional": 9.0, "reb_conditional": 3.0, "ast_conditional": 2.0}},
+            "baseline_8b": b}
+        assert pi.paired_eligible(player) == {"participation": True, "minutes": True, "pts": False, "reb": True, "ast": True}
+
+    def test_opponent_gate_applies_to_both(self, wh, rows, frozen):
+        hist = _history(wh, rows)
+        sched2 = [x for x in _schedule() if x["game_id"] != "g089"] + [
+            {"game_id": "g_opp", "start": TARGET_TIP - _dt.timedelta(days=1), "state": "post",
+             "status_name": "STATUS_FINAL", "season_type": 2, "teams": ["2", "3"]}]
+        rec = _predict(frozen, hist, schedules={"1": _schedule(), "2": sched2})
+        if rec["freshness"]["2"]["status"] == "usable":
+            pytest.skip("synthetic opponent stayed usable")
+        checked = [p for p in _by(rec).values() if p["team_id"] == "1" and p["status"] == "predicted"]
+        assert checked
+        for p in checked:
+            assert "pts_l10_mean" not in p["baseline_8b"]["predictions"].get("conditional_on_playing", {})
+            assert "pts_conditional" not in p["predictions"]["conditional_on_playing"]
+            assert p["paired_eligible"]["pts"] is False and p["paired_eligible"]["participation"] is True
+
+    def test_record_hash_covers_baselines(self, wh, rows, frozen, tmp_path):
+        rec = _predict(frozen, _history(wh, rows))
+        assert rec["schema_version"] == pi.RECORD_SCHEMA and rec["record_created_at_utc"] and pi.verify_record(rec)
+        tampered = json.loads(json.dumps(rec))
+        _by(tampered)["s1"]["baseline_8b"]["predictions"]["participation_probability"] = 0.5
+        assert not pi.verify_record(tampered)
+        p = pi.write_record(tmp_path, rec)
+        assert not os.access(p, os.W_OK)
+        with pytest.raises(pi.DuplicateRecord):
+            pi.write_record(tmp_path, rec)
+
+    def test_v1_and_v2_records_still_verify(self, wh, rows, frozen):
+        rec = _predict(frozen, _history(wh, rows))
+        assert pi.verify_record(_strip_v3(rec, "pregame-prediction-2"))
+        v2_no_stamp = _strip_v3({k: v for k, v in rec.items() if k != "record_created_at_utc"}, "pregame-prediction-2")
+        assert not pi.verify_record(v2_no_stamp)
+        v1 = _strip_v3({k: v for k, v in rec.items() if k not in ("record_created_at_utc", "timing", "timing_violations")},
+                       "pregame-prediction-1")
+        assert pi.verify_record(v1)
+
+    def test_clean_checkout_without_exports(self, frozen_copy, monkeypatch, wh, rows, frozen):
+        reference = _predict(frozen, _history(wh, rows))
+        monkeypatch.setattr(script, "DEFAULT_DIRS", frozen_copy)
+        assert not list(frozen_copy["8b"].glob("predictions*.csv.gz"))
+        clean = _predict(infer_script.frozen_models(), _history(wh, rows))
+        assert [p["baseline_8b"] for p in clean["players"]] == [p["baseline_8b"] for p in reference["players"]]
+
+
+# --------------------------------------------------------------------------- B3: frozen conditional intervals
+
+UNC = infer_script.UNCERTAINTY
+PROSP = infer_script.PROSPECTIVE
+
+
+def _cal_inputs():
+    return ((UNC / "intervals.json").read_bytes(), json.loads((PROSP / "protocol.json").read_text()),
+            (PROSP / "PROTOCOL_SHA256").read_text(), json.loads((UNC / "artifact_hashes.json").read_text()))
+
+
+class TestConditionalIntervals:
+    def test_formula_offsets_and_provenance(self, wh, rows, frozen):
+        _, fz = frozen
+        cal = fz["intervals"]
+        src = json.loads((UNC / "intervals.json").read_text())["stats"]
+        rec = _predict(frozen, _history(wh, rows))
+        s1 = _by(rec)["s1"]
+        cond = s1["predictions"]["conditional_on_playing"]
+        assert cal["artifact_sha256"] == hashlib.sha256((UNC / "intervals.json").read_bytes()).hexdigest()
+        assert cal["prospective_protocol_sha256"] == (PROSP / "PROTOCOL_SHA256").read_text().strip()
+        assert rec["interval_calibration"]["method"] == pi.INTERVAL_METHOD == "frozen_val_early_abs_conformal"
+        for st in pi.INTERVAL_STATS:
+            iv = s1["intervals_conditional"][st]
+            point = cond[pi.LGBM_NAMES[st]]
+            assert iv["status"] == "predicted" and iv["point"] == point
+            assert (iv["method"], iv["calibration_version"], iv["artifact_sha256"]) == (
+                pi.INTERVAL_METHOD, "step8d2-8d54345b", cal["artifact_sha256"])
+            for lvl in pi.INTERVAL_LEVELS:
+                q = src[st]["methods"][pi.INTERVAL_METHOD][lvl]["offsets"][1]
+                x = iv["levels"][lvl]
+                assert x["nominal_coverage"] == float(lvl)
+                assert x["lower"] == max(point - q, 0.0) and x["upper"] == max(point + q, 0.0)
+            assert pi.intervals_valid(iv)
+        assert s1["intervals_unconditional"]["status"] == "unavailable"
+        assert "interval" not in json.dumps(s1["predictions"].get("availability_adjusted", {}))
+
+    def test_clipping_and_nesting_rules(self, frozen):
+        cal = frozen[1]["intervals"]
+        out = pi.conditional_intervals(cal, {"ast_conditional": 0.3, "minutes_conditional_median_l1": 30.0})
+        a = out["ast"]["levels"]
+        assert all(a[l]["lower"] == 0.0 and a[l]["lower_clipped_at_zero"] for l in pi.INTERVAL_LEVELS)
+        assert a["0.5"]["upper"] < a["0.8"]["upper"] < a["0.9"]["upper"]
+        m = out["minutes"]["levels"]
+        assert m["0.9"]["lower"] < m["0.8"]["lower"] < m["0.5"]["lower"] < 30 < m["0.5"]["upper"]
+        bad = {"status": "predicted", "levels": {"0.5": {"lower": 1, "upper": 5}, "0.8": {"lower": 2, "upper": 6},
+                                                 "0.9": {"lower": 0, "upper": 7}}}
+        assert not pi.intervals_valid(bad)
+        assert not pi.intervals_valid({"levels": {l: {"lower": -1, "upper": 1} for l in pi.INTERVAL_LEVELS}})
+
+    def test_artifact_verification(self, tmp_path):
+        b, proto, sha, ah = _cal_inputs()
+        assert pi.verify_intervals(b, proto, sha, ah)["method"] == pi.INTERVAL_METHOD
+        with pytest.raises(pi.InferenceRefused, match="hash_mismatch_protocol"):
+            pi.verify_intervals(b + b" ", proto, sha, ah)
+        p2 = json.loads(json.dumps(proto))
+        p2["frozen_inputs"]["interval_offsets"]["pts"]["0.8"][1] += 0.1
+        with pytest.raises(pi.InferenceRefused, match="prospective_protocol_hash_mismatch"):
+            pi.verify_intervals(b, p2, sha, ah)
+        with pytest.raises(pi.InferenceRefused, match="artifact_hashes"):
+            pi.verify_intervals(b, proto, sha, {"sha256": {"intervals.json": "0" * 64}})
+        src = json.loads(b)
+        src["stats"]["reb"]["methods"][pi.INTERVAL_METHOD]["0.9"]["offsets"] = [-1.0, 1.0]
+        with pytest.raises(pi.InferenceRefused, match="not_symmetric_nested"):
+            pi.verify_intervals(json.dumps(src).encode(), proto, sha, ah)
+        for missing in ("intervals.json", "artifact_hashes.json"):
+            d = tmp_path / missing
+            d.mkdir()
+            for f in ("intervals.json", "artifact_hashes.json"):
+                if f != missing:
+                    (d / f).write_bytes((UNC / f).read_bytes())
+            with pytest.raises(pi.InferenceRefused, match="artifact missing"):
+                infer_script.interval_calibration(PROSP, d)
+
+    def test_missing_calibration_abstains_explicitly(self, wh, rows, frozen):
+        models, fz = frozen
+        no_cal = {k: v for k, v in fz.items() if k != "intervals"}
+        rec = _predict((models, no_cal), _history(wh, rows))
+        assert pi.verify_record(rec) and rec["interval_calibration"] == {"status": "unavailable"}
+        for p in rec["players"]:
+            assert all(v == {"status": "abstained", "abstention_reason": "interval_calibration_unavailable"}
+                       for v in p["intervals_conditional"].values())
+        partial = json.loads(json.dumps(fz["intervals"]))
+        del partial["offsets"]["reb"]
+        out = pi.conditional_intervals(partial, {"reb_conditional": 5.0, "pts_conditional": 10.0})
+        assert out["reb"]["abstention_reason"] == "interval_calibration_missing_for_stat"
+        assert out["pts"]["status"] == "predicted"
+
+    def test_no_conditional_prediction_abstains(self, wh, rows, frozen):
+        rec = _predict(frozen, _history(wh, rows))
+        ghost = _by(rec)["ghost"]
+        assert ghost["status"] == "abstained"
+        assert all(v["abstention_reason"] == "no_conditional_prediction" for v in ghost["intervals_conditional"].values())
+        out = pi.conditional_intervals(frozen[1]["intervals"], {"minutes_conditional_median_l1": 20.0})
+        assert out["minutes"]["status"] == "predicted"
+        assert {out[s]["abstention_reason"] for s in ("pts", "reb", "ast")} == {"no_conditional_prediction"}
+        assert rec["counts"]["intervals_predicted"] == {
+            st: sum(p["intervals_conditional"][st]["status"] == "predicted" for p in rec["players"]) for st in pi.INTERVAL_STATS}
+
+    def test_intervals_computed_before_completion_and_creation(self, wh, rows, frozen, monkeypatch):
+        reads = []
+        at = TARGET_TIP - _dt.timedelta(minutes=85)
+        tick = _ticking(at)
+
+        def clock():
+            reads.append("clock")
+            return tick()
+        orig = pi.conditional_intervals
+        monkeypatch.setattr(pi, "conditional_intervals", lambda *a: reads.append("interval") or orig(*a))
+        rec = _predict(frozen, _history(wh, rows), clock=clock)
+        assert reads.count("clock") == 2 and reads[-2:] == ["clock", "clock"] and "clock" not in reads[:-2]
+        assert rec["timing_violations"] == [] and rec["provenance"]["authentic_pregame"]
+
+    def test_replay_labelled_and_record_integrity(self, wh, rows, frozen, tmp_path):
+        hist = _history(wh, rows)
+        late = TARGET_TIP + _dt.timedelta(hours=2)
+        rep = _predict(frozen, hist, at=late, replay=True)
+        assert rep["provenance"]["mode"] == "offline_replay" and rep["provenance"]["authentic_pregame"] is False
+        assert _by(rep)["s1"]["intervals_conditional"]["pts"]["status"] == "predicted" and pi.verify_record(rep)
+        rec = _predict(frozen, hist)
+        again = _predict(frozen, hist)
+        assert [p["intervals_conditional"] for p in rec["players"]] == [p["intervals_conditional"] for p in again["players"]]
+        t = json.loads(json.dumps(rec))
+        _by(t)["s1"]["intervals_conditional"]["pts"]["levels"]["0.8"]["upper"] += 1
+        assert not pi.verify_record(t)
+        p = pi.write_record(tmp_path, rec)
+        assert not os.access(p, os.W_OK)
+        with pytest.raises(pi.DuplicateRecord):
+            pi.write_record(tmp_path, rec)
+
+    def test_v1_v2_v3_still_verify(self, wh, rows, frozen):
+        rec = _predict(frozen, _history(wh, rows))
+        assert rec["schema_version"] == "pregame-prediction-4"
+        v3 = {k: v for k, v in rec.items() if k not in ("record_sha256", "interval_calibration")}
+        v3["players"] = [{k: v for k, v in p.items() if not k.startswith("intervals_")} for p in rec["players"]]
+        v3["schema_version"] = "pregame-prediction-3"
+        v3["record_sha256"] = snaps.content_sha256(v3)
+        assert pi.verify_record(v3)
+        assert pi.verify_record(_strip_v3(rec, "pregame-prediction-2"))
+        assert not pi.verify_record(_strip_v3({k: v for k, v in rec.items() if k != "record_created_at_utc"},
+                                              "pregame-prediction-4"))
