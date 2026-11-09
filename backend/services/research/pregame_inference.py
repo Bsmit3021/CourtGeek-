@@ -1,0 +1,363 @@
+"""Step 8D.3C: frozen-model pregame inference from pregame snapshots. RESEARCH_ONLY, never published.
+
+Features are built by the SAME code that built every training/validation
+feature (`player_features._sample`, `opponent_features.features`); the only
+difference is that the target game has no warehouse row yet, so a minimal
+pregame observation (game id, team, opponent, season type, scheduled start)
+stands in for it. Nothing of the target game's result is ever read.
+
+Gates, in order, each producing explicit abstentions instead of silent output:
+  1. snapshot integrity and pregame timing (snapshot and inference before tip-off)
+  2. frozen model files == the hashes frozen in the Step 8D protocol; model
+     input names == the frozen feature schemas
+  3. historical-data freshness: every completed team game (start + 4 h <= cutoff)
+     must be in the warehouse with its player rows; otherwise the affected
+     predictions abstain (stale or missing history)
+  4. historical eligibility rules (Step 8B/8C): participation needs a defect-free
+     L10 window and an earlier listing; conditional predictions need a full valid L10
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import platform
+import re
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+
+import numpy as np
+
+from backend.services.data import opponent_features as of
+from backend.services.data import player_features as pf
+from backend.services.research import player_baselines as pb
+from backend.services.research import player_minutes_lgbm as pm
+from backend.services.research import player_participation_lgbm as pp
+from backend.services.research import player_pipeline_readiness as pr
+from backend.services.research import player_stats_lgbm as ps_
+from backend.services.research import pregame_snapshots as snaps
+
+VERSION = "pregame-inference-8d3c.1"
+RECORD_SCHEMA = "pregame-prediction-1"
+LABEL = "RESEARCH_ONLY"
+FRANCHISE_SEASON_TYPES = (2, 3, 5)
+MINUTES_NOTE = ("8C.1 minutes is an L1 model: a conditional MEDIAN given that he plays, not a conditional mean. "
+                "P(play) x median is an availability-adjusted median-based estimate, not an expected value.")
+
+
+class InferenceRefused(Exception):
+    pass
+
+
+class DuplicateRecord(FileExistsError):
+    """This snapshot already has a prediction record (distinct from any other file-system error)."""
+
+
+# --------------------------------------------------------------------------- frozen models
+
+
+def verify_frozen(models: pr.Models, protocol: Dict[str, Any], schemas: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    """Model file hashes must equal the protocol's; model input names must equal the frozen schemas."""
+    frozen = protocol["frozen_inputs"]["model_files_sha256"]
+    loaded = {k: v for k, v in models.hashes.items()}
+    hash_ok = all(loaded.get(k) == v for k, v in frozen.items() if not k.startswith("8b/"))
+    names = {
+        "8c3": tuple(models.participation.booster.feature_name()) == tuple(schemas["8c3"]["inputs"]) == pp.FEATURES,
+        "8c1": tuple(models.minutes.booster.feature_name()) == tuple(schemas["8c1"]["inputs"]) == pm.FEATURES,
+        **{f"8c2/{s}": tuple(models.stats[s].names) == ps_.inputs(s, "full") for s in ps_.TARGETS},
+    }
+    lag_ok = all(schemas[k]["postgame_lag_hours"] == pf.POSTGAME_LAG.total_seconds() / 3600 for k in schemas)
+    out = {"model_hashes_match_protocol": hash_ok, "input_names_match_schema": names,
+           "postgame_lag_matches": lag_ok, "hashes": {k: loaded.get(k) for k in sorted(frozen) if not k.startswith("8b/")}}
+    out["ok"] = hash_ok and all(names.values()) and lag_ok
+    if not out["ok"]:
+        raise InferenceRefused(f"frozen model verification failed: {out}")
+    return out
+
+
+# --------------------------------------------------------------------------- history
+
+
+@dataclass(frozen=True)
+class PregameObservation:
+    """The target game as known before tip-off. Carries no statistic of the target game."""
+    game_id: str
+    athlete_id: str
+    team_id: int
+    opponent_team_id: int
+    season_type: int
+    date_utc: str
+
+
+@dataclass
+class History:
+    """Read-only warehouse view: athlete rows, unstored-appearance gaps, team games, fixtures."""
+    by_athlete: Dict[str, List[Any]]              # athlete -> franchise RowVerdicts sorted by start
+    gaps: Dict[str, List[Tuple[str, str]]]
+    home_team: Dict[str, int]
+    team_games: Dict[int, List[of.TeamGame]]
+    fixtures: Dict[str, of.Fixture]
+    games_with_player_rows: Dict[str, set]        # game_id -> warehouse team ids with stored player rows
+    warehouse_game_ids: set
+    #: Snapshots and ESPN schedules use ESPN team ids; the warehouse has its own team_id (teams.espn_id maps them).
+    espn_to_wh: Dict[str, int]
+
+    def wh(self, espn_team: str) -> Optional[int]:
+        return self.espn_to_wh.get(str(espn_team))
+
+    def espn(self, wh_team: int) -> Optional[str]:
+        return next((e for e, w in self.espn_to_wh.items() if w == wh_team), None)
+
+
+def build_history(verdicts: Sequence[Any], unknown, home_team, opponent, player_team_rows,
+                  espn_to_wh: Dict[str, int]) -> History:
+    by: Dict[str, List[Any]] = {}
+    for v in verdicts:
+        if v.observation.franchise_game:
+            by.setdefault(v.observation.athlete_id, []).append(v)
+    for rows in by.values():
+        rows.sort(key=lambda v: (pf.parse_time(v.observation.date_utc), v.observation.game_id))
+    games, fixtures = opponent
+    if len(set(espn_to_wh.values())) != len(espn_to_wh):
+        raise InferenceRefused("ESPN -> warehouse team map is not one-to-one")
+    return History(by, unknown, home_team, games, fixtures, player_team_rows, set(fixtures), dict(espn_to_wh))
+
+
+# --------------------------------------------------------------------------- freshness gate
+
+
+def schedule_games(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+    out = []
+    for ev in (payload or {}).get("events") or []:
+        comp = (ev.get("competitions") or [{}])[0]
+        status = ((comp.get("status") or ev.get("status") or {}).get("type") or {})
+        st = ev.get("seasonType") or {}
+        out.append({"game_id": str(ev.get("id")), "start": snaps.parse_time(comp.get("date") or ev["date"]),
+                    "state": status.get("state"), "status_name": status.get("name") or "",
+                    "season_type": int(st.get("type") or st.get("id") or 0),
+                    "teams": sorted(str((c.get("team") or {}).get("id")) for c in comp.get("competitors") or [])})
+    return out
+
+
+def team_freshness(team: str, schedule: Optional[List[Dict[str, Any]]], history: History,
+                   cutoff: datetime, since: Optional[datetime] = None) -> Dict[str, Any]:
+    """usable | stale | missing | unknown for one team's completed games before cutoff - lag."""
+    if schedule is None:
+        return {"team_id": team, "status": "unknown", "reason": "team schedule unavailable"}
+    wh_team = history.wh(team)
+    if wh_team is None:
+        return {"team_id": team, "status": "unknown", "reason": "ESPN team id not in the warehouse team map"}
+    usable_until = cutoff - pf.POSTGAME_LAG
+    missing, stale, unsettled = [], [], []
+    for g in schedule:
+        if g["start"] > usable_until or (since is not None and g["start"] < since):
+            continue
+        if g["season_type"] not in FRANCHISE_SEASON_TYPES:
+            continue
+        if any(x in g["status_name"].upper() for x in ("POSTPONED", "CANCELED", "CANCELLED")):
+            continue
+        if g["state"] != "post":
+            unsettled.append(g["game_id"])
+        elif g["game_id"] not in history.warehouse_game_ids:
+            missing.append(g["game_id"])
+        elif wh_team not in history.games_with_player_rows.get(g["game_id"], set()):
+            stale.append(g["game_id"])
+    status = "missing" if missing else "stale" if stale or unsettled else "usable"
+    return {"team_id": team, "warehouse_team_id": wh_team, "status": status, "missing_games": missing, "stale_games": stale,
+            "unsettled_games": unsettled, "usable_until": snaps.iso(usable_until)}
+
+
+# --------------------------------------------------------------------------- features
+
+
+def assemble(athlete: str, team: int, opponent: int, game_id: str, home_team_id: int, away_team_id: int,
+             tipoff: datetime, season_type: int, history: History, cutoff: Optional[datetime] = None) -> pb.Item:
+    """Approved L3/L5/L10 + context features for a pregame candidate, via the training feature code."""
+    cutoff = tipoff if cutoff is None else cutoff
+    if cutoff > tipoff:
+        raise pf.LeakageError("cutoff after tip-off")
+    usable_until = cutoff - pf.POSTGAME_LAG
+    rows = history.by_athlete.get(athlete, [])
+    prior = [v for v in rows if pf.parse_time(v.observation.date_utc) <= usable_until
+             and v.observation.game_id != game_id]
+    gaps = sorted(pf.parse_time(d) for d, g in history.gaps.get(athlete, ()) if g != game_id)
+    o = PregameObservation(game_id, athlete, team, opponent, season_type, snaps.iso(tipoff))
+    sample = pf._sample(o, athlete, tipoff, cutoff, prior, gaps, usable_until, {**history.home_team, game_id: home_team_id})
+    fixtures = {**history.fixtures, game_id: of.Fixture(home_team_id, away_team_id)}
+    sample.features_opponent = of.features(sample, team, opponent, history.team_games, fixtures)  # type: ignore[attr-defined]
+    return pb.Item(sample, None)  # type: ignore[arg-type]
+
+
+def prior_teams(athlete: str, history: History, team: int, usable_until: datetime) -> Dict[int, datetime]:
+    """Other teams in his last 10 listed games, with the time of his last listing for each."""
+    rows = [v for v in history.by_athlete.get(athlete, []) if pf.parse_time(v.observation.date_utc) <= usable_until][-10:]
+    out: Dict[int, datetime] = {}
+    for v in rows:
+        if v.observation.team_id != team:
+            out[v.observation.team_id] = pf.parse_time(v.observation.date_utc)
+    return out
+
+
+def input_hash(values: Dict[str, Any]) -> str:
+    clean = {k: (None if v is None or (isinstance(v, float) and np.isnan(v)) else round(float(v), 9)) for k, v in values.items()}
+    return hashlib.sha256(snaps.canonical(clean).encode()).hexdigest()
+
+
+# --------------------------------------------------------------------------- inference
+
+
+def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
+                 schedules: Dict[str, Optional[List[Dict[str, Any]]]], inferred_at: datetime,
+                 frozen: Dict[str, Any], runtime: Dict[str, Any], *, replay: bool = False,
+                 provenance: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """`replay=True` (offline re-run) may execute after tip-off; such a record is never labelled pregame."""
+    if not snaps.verify(snapshot):
+        raise InferenceRefused("snapshot hash does not verify")
+    g = snapshot["game"]
+    tipoff = snaps.parse_time(g["scheduled_tipoff_utc"])
+    if snaps.parse_time(snapshot["captured_at_utc"]) >= tipoff:
+        raise InferenceRefused("snapshot is not before tip-off")
+    if inferred_at >= tipoff and not replay:
+        raise InferenceRefused("inference is not before tip-off")
+    gid, home, away = g["game_id"], g["home_team_id"], g["away_team_id"]
+    cutoff = tipoff                                     # the original Step 8B/8C prediction cutoff
+    usable_until = cutoff - pf.POSTGAME_LAG
+    sched = schedules.get(home) or schedules.get(away) or []
+    entry = next((x for x in sched if x["game_id"] == gid), None)
+    season_type = entry["season_type"] if entry else None
+    fresh = {t: team_freshness(t, schedules.get(t), history, cutoff) for t in (home, away)}
+
+    players = []
+    for p in snapshot["players"]:
+        team = p["team_id"]
+        opp = away if team == home else home
+        reasons: List[str] = []
+        w_team, w_opp, w_home, w_away = (history.wh(x) for x in (team, opp, home, away))
+        out: Dict[str, Any] = {"athlete_id": p["athlete_id"], "team_id": team,
+                               "source_status": {"espn_injury_status": p["injury_status"], "match": p["injury_match"],
+                                                 "espn_date": p["injury_espn_date"],
+                                                 "note": "ESPN report, not the official NBA inactive list; not a DNP label"}}
+        if None in (w_team, w_opp, w_home, w_away):
+            reasons.append("team_identity_unmapped")
+        if p["team_membership"] != "verified_pregame_roster":
+            reasons.append(f"team_membership_{p['team_membership']}")
+        if season_type not in FRANCHISE_SEASON_TYPES:
+            reasons.append("season_type_unknown_or_not_franchise")
+        if fresh[team]["status"] != "usable":
+            reasons.append(f"own_team_history_{fresh[team]['status']}")
+        for t, last in sorted(prior_teams(p["athlete_id"], history, w_team, usable_until).items() if w_team else []):
+            # a traded player's earlier team: its games up to his last listing there must be complete
+            et = history.espn(t)
+            f = team_freshness(et, schedules.get(et), history, min(cutoff, last + pf.POSTGAME_LAG)) if et else \
+                {"status": "unknown"}
+            if f["status"] != "usable":
+                reasons.append(f"previous_team_espn_{et}_history_{f['status']}")
+        if reasons:
+            out.update(status="abstained", abstention_reasons=reasons)
+            players.append(out)
+            continue
+        item = assemble(p["athlete_id"], w_team, w_opp, gid, w_home, w_away, tipoff, season_type, history, cutoff)
+        s = item.sample
+        part_ok = not (set(s.window_reasons[10]) & pb.WINDOW_DEFECTS) and (s.features["listed_last_10"] or 0) >= 1
+        cond_ok = s.window_ok(10)
+        opp_feats = s.features_opponent  # type: ignore[attr-defined]
+        stats_ok = cond_ok and fresh[opp]["status"] == "usable"
+        values: Dict[str, Any] = {}
+        pred: Dict[str, Any] = {}
+        if part_ok:
+            pred["participation_probability"] = float(pr.participation_lgbm(models, [item])[0])
+            values.update({k: s.features[k] for k in pp.FEATURES})
+        else:
+            reasons.append("participation_ineligible:" + "+".join(sorted(set(s.window_reasons[10])) or ["no_earlier_listing"]))
+        cond: Dict[str, Any] = {}
+        if cond_ok:
+            mins = float(models.minutes.predict([item])[0])
+            cond["minutes_conditional_median_l1"] = mins
+            values.update({k: s.features[k] for k in pm.FEATURES})
+            if stats_ok:
+                extra = {item.key: {"pred_minutes_lgbm": mins,
+                                    "pred_minutes_blend": float(ps_.apply_blend(models.blend_weights, [item])[0]),
+                                    **opp_feats}}
+                for st in ps_.TARGETS:
+                    cond[f"{st}_conditional"] = float(models.stats[st].predict([item], extra)[0])
+                values.update({f"extra:{k}": v for k, v in extra[item.key].items()})
+            else:
+                reasons.append(f"stats_abstained:opponent_history_{fresh[opp]['status']}")
+        else:
+            reasons.append("conditional_ineligible:" + "+".join(sorted(s.window_reasons[10])))
+        pred["conditional_on_playing"] = cond
+        if "participation_probability" in pred and cond:
+            pp_ = pred["participation_probability"]
+            names = {"minutes_conditional_median_l1": "minutes_median_x_p_play", "pts_conditional": "pts_x_p_play",
+                     "reb_conditional": "reb_x_p_play", "ast_conditional": "ast_x_p_play"}
+            pred["availability_adjusted"] = {names[k]: pp_ * v for k, v in cond.items()}
+        flags = []
+        if p["injury_status"] == "Out" and pred.get("participation_probability", 0) > 0.5:
+            flags.append("espn_out_but_model_p_play_above_0.5")
+        if p["injury_match"] == "report_unavailable":
+            flags.append("injury_report_unavailable")
+        out.update(status="predicted" if cond or "participation_probability" in pred else "abstained",
+                   predictions=pred, abstention_reasons=reasons, flags=flags,
+                   feature_window_reasons={str(n): s.window_reasons[n] for n in pf.WINDOWS},
+                   input_values_sha256=input_hash(values) if values else None,
+                   opponent_features_available=all(v is not None for v in opp_feats.values()))
+        players.append(out)
+
+    rec = {
+        "schema_version": RECORD_SCHEMA, "label": LABEL, "inference_version": VERSION,
+        "snapshot": {"sha256": snapshot["snapshot_sha256"], "window": snapshot["window"],
+                     "captured_at_utc": snapshot["captured_at_utc"], "schema_version": snapshot["schema_version"]},
+        "game": {**g, "season_type": season_type},
+        "prediction_cutoff_utc": snaps.iso(cutoff), "history_usable_until_utc": snaps.iso(usable_until),
+        "inferred_at_utc": snaps.iso(inferred_at),
+        "provenance": {"mode": "offline_replay" if replay else "pregame", **(provenance or {}),
+                       "authentic_pregame": (not replay) and (provenance or {}).get("all_sources_before_tipoff", True)
+                       and inferred_at < tipoff},
+        "minutes_before_tipoff": round((tipoff - inferred_at).total_seconds() / 60, 2),
+        "freshness": fresh, "frozen_models": frozen, "runtime": runtime,
+        "feature_schema": {"source_schema": "player-features-1", "participation": list(pp.FEATURES),
+                           "minutes": list(pm.FEATURES), "stats": {s: list(ps_.inputs(s, "full")) for s in ps_.TARGETS}},
+        "notes": {"minutes": MINUTES_NOTE,
+                  "availability": "participation_probability is model-estimated from box-score history only; "
+                                  "ESPN status is carried alongside and does not alter any model value"},
+        "counts": {"candidates": len(players), "predicted": sum(p["status"] == "predicted" for p in players),
+                   "abstained": sum(p["status"] == "abstained" for p in players)},
+        "players": players,
+    }
+    rec["record_sha256"] = snaps.content_sha256({k: v for k, v in rec.items()})
+    return rec
+
+
+def verify_record(rec: Dict[str, Any]) -> bool:
+    return rec.get("schema_version") == RECORD_SCHEMA and rec.get("record_sha256") == snaps.hashlib.sha256(
+        snaps.canonical({k: v for k, v in rec.items() if k != "record_sha256"}).encode()).hexdigest()
+
+
+def write_record(root: Path, rec: Dict[str, Any]) -> Path:
+    """predictions/<game>/<window>/<inferred stamp>.json, O_EXCL + 0444; one record per snapshot."""
+    if not verify_record(rec):
+        raise ValueError("record hash does not verify")
+    gid, w = rec["game"]["game_id"], rec["snapshot"]["window"]
+    if not re.fullmatch(r"\d+", gid) or not re.fullmatch(r"[A-Za-z0-9_-]+", w):
+        raise ValueError("bad identifiers")
+    d = root / "predictions" / gid / w
+    for f in d.glob("*.json") if d.exists() else []:
+        if json.loads(f.read_text())["snapshot"]["sha256"] == rec["snapshot"]["sha256"]:
+            raise DuplicateRecord("this snapshot already has a prediction record")
+    d.mkdir(parents=True, exist_ok=True)
+    p = d / f"{snaps.parse_time(rec['inferred_at_utc']).strftime('%Y%m%dT%H%M%SZ')}.json"
+    try:
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o444)
+    except FileExistsError:
+        raise DuplicateRecord(f"{p.name} already exists")
+    with os.fdopen(fd, "w") as f:
+        f.write(json.dumps(rec, indent=2, sort_keys=True) + "\n")
+    return p
+
+
+def runtime_info(git_sha: Optional[str] = None) -> Dict[str, Any]:
+    import lightgbm
+    return {"python": platform.python_version(), "lightgbm": lightgbm.__version__, "numpy": np.__version__,
+            "code_commit": git_sha}

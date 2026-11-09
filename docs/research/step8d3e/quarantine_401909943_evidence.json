@@ -1,0 +1,124 @@
+{
+  "decision_status": "QUARANTINED - no exception approved, no statistic changed",
+  "findings": [
+    "parser and an independent raw-JSON sum agree (45): not a parsing error",
+    "scoreboard and summary team totals agree (46): not a scoreboard/summary mismatch",
+    "ESPN's own totals row (46 / 15 OREB) exceeds its athlete lines (45 / 14 OREB) by one offensive rebound",
+    "the play-by-play has 8 unattributed HOU team offensive rebounds; the team box counts exactly one more than the athletes, so the extra rebound has no player line",
+    "classification: provider inconsistency in ESPN's published team box, not incomplete source data and not a CourtGeek ingestion error"
+  ],
+  "game_id": "401909943",
+  "games_row_as_built_by_ESPNLoader": {
+    "away_ast": 16.0,
+    "away_reb": 46.0,
+    "away_score": 99,
+    "away_team_id": 11,
+    "home_ast": 29.0,
+    "home_reb": 44.0,
+    "home_score": 102,
+    "home_team_id": 24
+  },
+  "hou_defensive_rebounds": {
+    "sum_of_athlete_lines": 31,
+    "team_box": 31
+  },
+  "hou_offensive_rebounds": {
+    "espn_totals_row_reb_oreb": [
+      46,
+      15
+    ],
+    "of_which_attributed_to_an_athlete": 14,
+    "of_which_unattributed_team_rebounds": 8,
+    "play_by_play_offensive_rebound_plays": 22,
+    "sum_of_athlete_lines": 14,
+    "team_box": 15
+  },
+  "label": "RESEARCH_ONLY",
+  "matchup": "HOU (ESPN 10, away) at PHX (ESPN 21, home), 2026-11-08T02:00Z, final 99-102",
+  "phx_reconciles": true,
+  "resolution": "Not technically resolvable without changing data. Using this game requires a separate, evidence-based reconciliation_exceptions entry (human review of the coverage manifest). Until then HOU predictions abstain (own history) and HOU opponents abstain for PTS/REB/AST.",
+  "scoreboard_team_totals": {
+    "10": {
+      "homeAway": "away",
+      "score": "99",
+      "stats": {
+        "assists": "16",
+        "rebounds": "46"
+      }
+    },
+    "21": {
+      "homeAway": "home",
+      "score": "102",
+      "stats": {
+        "assists": "29",
+        "rebounds": "44"
+      }
+    }
+  },
+  "sources": {
+    "scoreboard_event": {
+      "payload_sha256": "b8583ffe9e7da2f2b8f71d30369ca7dc483a93421de711cd0428c51b42a77f61",
+      "retrieved_at": "2026-11-09T00:36:41Z"
+    },
+    "summary": {
+      "payload_sha256": "7c4383a82356f8593a17f9b9ae3ae88a238c23dc099a628c2d1354cc29d0d5d0",
+      "retrieved_at": "2026-11-09T00:36:28Z"
+    }
+  },
+  "summary_player_sums_independent_raw_json": {
+    "10": {
+      "ast": 16,
+      "pts": 99,
+      "reb": 45,
+      "rows": 10
+    },
+    "21": {
+      "ast": 29,
+      "pts": 102,
+      "reb": 44,
+      "rows": 9
+    }
+  },
+  "summary_player_sums_parser": {
+    "10": {
+      "ast": 16.0,
+      "dnp": 5,
+      "lines": 15,
+      "minutes": 240.0,
+      "pts": 99.0,
+      "reb": 45.0
+    },
+    "21": {
+      "ast": 29.0,
+      "dnp": 5,
+      "lines": 14,
+      "minutes": 239.0,
+      "pts": 102.0,
+      "reb": 44.0
+    }
+  },
+  "summary_team_totals": {
+    "10": {
+      "assists": "16",
+      "totalRebounds": "46"
+    },
+    "21": {
+      "assists": "29",
+      "totalRebounds": "44"
+    }
+  },
+  "validator_finding": [
+    {
+      "classification": "unexplained",
+      "differences": {
+        "reb": {
+          "players": 45.0,
+          "team": 46.0
+        }
+      },
+      "game_id": "401909943",
+      "reason": null,
+      "team_espn_id": "10"
+    }
+  ]
+}

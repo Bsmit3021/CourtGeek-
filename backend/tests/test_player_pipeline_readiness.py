@@ -6,6 +6,7 @@ Step 8B split code. Needs the research extra; see research_env.
 from __future__ import annotations
 
 import dataclasses
+import os
 import gzip
 import json
 import re
@@ -441,3 +442,654 @@ class TestGates:
         (tmp_path / "out").mkdir()
         with pytest.raises(SystemExit, match="runs once"):
             escript.run(tmp_path / "w", tmp_path / "out", "x", "ci", {}, [])
+
+
+# --------------------------------------------------------------------------- Step 8D.2 uncertainty research
+
+from backend.services.research import player_uncertainty as pu  # noqa: E402
+
+SYN_CUT = "2026-01-09T12:00:00+00:00"           # inside the synthetic validation window
+
+
+class TestUncertaintyTemporalIsolation:
+    def test_spent_test_rows_are_refused_everywhere(self, rows):
+        late = [i for i in rows if i.sample.start >= CONFIG.boundaries[1]]
+        with pytest.raises(pf.LeakageError, match="spent"):
+            pu.assert_development(late[:1], CONFIG)
+        with pytest.raises(pf.LeakageError):
+            pu.validation_halves(late[:1], CONFIG, SYN_CUT)
+        with pytest.raises(pf.LeakageError):
+            pu.fit_candidate("minutes", late, {}, pm.Config().params(SMALL), 5, {"objective": "quantile", "alpha": 0.5},
+                             CONFIG)
+
+    def test_candidates_fit_on_training_rows_only(self, rows):
+        val = parts(rows)["minutes"]["validation"]
+        with pytest.raises(pf.LeakageError, match="training rows only"):
+            pu.fit_candidate("minutes", val, {}, pm.Config().params(SMALL), 5, {"objective": "regression"}, CONFIG)
+
+    def test_validation_halves_are_ordered_and_embargoed(self, rows):
+        val = parts(rows)["minutes"]["validation"]
+        h = pu.validation_halves(val, CONFIG, SYN_CUT)
+        assert h["val_early"] and h["val_late"]
+        pu.assert_before(h["val_early"], h["val_late"], "halves")
+        gap = min(i.sample.start for i in h["val_late"]) - max(i.sample.start for i in h["val_early"])
+        assert gap >= pu.EMBARGO
+        with pytest.raises(pf.LeakageError, match="validation rows only"):
+            pu.validation_halves(parts(rows)["minutes"]["train"], CONFIG, SYN_CUT)
+
+
+class TestCalibrationLeakage:
+    def test_fit_after_or_overlapping_evaluation_is_refused(self, rows):
+        h = pu.validation_halves(parts(rows)["minutes"]["validation"], CONFIG, SYN_CUT)
+        with pytest.raises(pf.LeakageError, match="fit rows reach"):
+            pu.assert_before(h["val_late"], h["val_early"], "reversed")
+        with pytest.raises(pf.LeakageError):
+            pu.assert_before(h["val_early"], h["val_early"][:1], "overlap")
+
+    def test_evaluation_labels_do_not_move_calibration_objects(self):
+        rng = np.random.default_rng(0)
+        cal_r = rng.normal(size=500)
+        a = pu.residual_offsets(cal_r, 0.8)
+        # evaluation residuals never enter: offsets depend on the calibration scores alone
+        assert pu.residual_offsets(cal_r.copy(), 0.8) == a
+        p, y = rng.uniform(0, 10, 300), rng.uniform(0, 10, 300)
+        assert pu.fit_linear(p, y) == pu.fit_linear(p.copy(), y.copy())
+
+
+class TestIntervalArithmetic:
+    def test_coverage_counts_closed_intervals(self):
+        c = pu.coverage(np.array([0, 1, 2, 3]), np.array([0, 2, 0, 4]), np.array([1, 3, 2, 5]))
+        assert c["coverage"] == 0.5 and c["below"] == 0.5 and c["above"] == 0.0 and c["mean_width"] == 1.25
+        with pytest.raises(ValueError):
+            pu.coverage(np.array([1.0]), np.array([2.0]), np.array([1.0]))
+
+    def test_conformal_quantile_finite_sample_rank(self):
+        s = np.arange(1, 10, dtype=float)                   # n = 9
+        assert pu.conformal_quantile(s, 0.5) == 5.0         # ceil(10*0.5) = 5
+        assert pu.conformal_quantile(s, 0.9) == 9.0         # ceil(10*0.9) = 9
+        assert pu.conformal_quantile(s, 0.95) == float("inf")
+
+    def test_split_conformal_reaches_nominal_coverage_on_exchangeable_data(self):
+        rng = np.random.default_rng(1)
+        r = rng.standard_t(4, size=4000)
+        cal, ev = r[:2000], r[2000:]
+        for level in pu.LEVELS:
+            q = pu.absolute_offset(cal, level)
+            assert abs(pu.coverage(ev, -q * np.ones_like(ev), q * np.ones_like(ev))["coverage"] - level) < 0.03
+            lo, hi = pu.residual_offsets(cal, level)
+            assert abs(pu.coverage(ev, lo * np.ones_like(ev), hi * np.ones_like(ev))["coverage"] - level) < 0.03
+
+    def test_cqr_widens_an_undercovering_band(self):
+        y = np.linspace(-3, 3, 101)
+        e = pu.cqr_offset(y, -np.ones_like(y), np.ones_like(y), 0.9)
+        assert e > 0 and pu.coverage(y, -1 - e + 0 * y, 1 + e + 0 * y)["coverage"] >= 0.9
+
+    def test_quantile_columns_and_sorting(self):
+        assert pu.quantile_columns(0.8) == (0.1, 0.9) and pu.quantile_columns(0.5) == (0.25, 0.75)
+        assert (pu.sort_quantiles(np.array([[3.0, 1.0, 2.0]])) == [[1.0, 2.0, 3.0]]).all()
+
+    def test_isotonic_and_platt_are_monotone_and_deterministic(self):
+        rng = np.random.default_rng(2)
+        p = rng.uniform(0.05, 0.95, 400)
+        y = (rng.uniform(size=400) < p ** 1.5).astype(float)
+        kx, ky = pu.pav(p, y)
+        assert (np.diff(ky) >= -1e-12).all()
+        ab = pu.fit_platt(p, y)
+        assert ab == pu.fit_platt(p, y) and np.all(np.diff(pu.apply_platt(ab, np.sort(p))) >= 0)
+
+
+class TestUncertaintyReproducibility:
+    def test_quantile_candidate_is_bitwise_reproducible(self, rows):
+        train = parts(rows)["minutes"]["train"]
+        params = pm.Config().params(SMALL)
+        fit = lambda: pu.fit_candidate("minutes", train, {}, params, 10, {"objective": "quantile", "alpha": 0.9}, CONFIG)
+        a, b = fit(), fit()
+        assert a.model_to_string() == b.model_to_string()
+        assert np.array_equal(pu.predict(a, "minutes", train, {}), pu.predict(b, "minutes", train, {}))
+
+    def test_coverage_bootstrap_is_seeded(self, rows):
+        val = parts(rows)["minutes"]["validation"]
+        y = np.array([i.y("minutes") for i in val])
+        lo, hi = y - 1, y + (np.arange(len(y)) % 2) - 0.5
+        hi = np.maximum(hi, lo)
+        assert pu.coverage_ci(val, y, lo, hi, 50, 7) == pu.coverage_ci(val, y, lo, hi, 50, 7)
+
+
+# --------------------------------------------------------------------------- Step 8D.3C pregame inference
+
+import datetime as _dt  # noqa: E402
+
+from backend.scripts import research_pregame_inference as infer_script  # noqa: E402
+from backend.services.research import pregame_inference as pi  # noqa: E402
+from backend.services.research import pregame_snapshots as snaps  # noqa: E402
+
+TARGET_TIP = _dt.datetime(2026, 1, 30, 0, 0, tzinfo=_dt.timezone.utc)   # day 90, after the synthetic season
+TARGET = "999000"
+
+
+@pytest.fixture(scope="module")
+def frozen():
+    return infer_script.frozen_models()
+
+
+def _history(wh, rs_, drop_games=(), drop_rows=()):
+    verdicts = [i.verdict for i in rs_ if i.verdict.observation.game_id not in drop_rows]
+    home = {str(r[0]): int(r[1]) for r in wh.conn.execute("SELECT game_id, home_team_id FROM games")}
+    games, fixtures = of.load(wh.conn)
+    fixtures = {g: f for g, f in fixtures.items() if g not in drop_games}
+    rows_by: dict = {}
+    for v in verdicts:
+        rows_by.setdefault(v.observation.game_id, set()).add(v.observation.team_id)
+    a, b = (int(r[0]) for r in wh.conn.execute("SELECT team_id FROM teams WHERE espn_id IN ('1','2') ORDER BY espn_id"))
+    return pi.build_history(verdicts, {}, home, (games, fixtures), rows_by, {"1": a, "2": b})
+
+
+def _schedule(extra=()):
+    out = [{"game_id": f"g{d:03d}", "start": _dt.datetime(2025, 11, 1, tzinfo=_dt.timezone.utc) + _dt.timedelta(days=d),
+            "state": "post", "status_name": "STATUS_FINAL", "season_type": 2, "teams": ["1", "2"]} for d in range(90)]
+    out.append({"game_id": TARGET, "start": TARGET_TIP, "state": "pre", "status_name": "STATUS_SCHEDULED",
+                "season_type": 2, "teams": ["1", "2"]})
+    return out + list(extra)
+
+
+def _snapshot(players=None, status=None):
+    plist = players or [("s1", "1"), ("s2", "1"), ("r1", "1"), ("ghost", "1")]
+    snap = {"schema_version": snaps.SCHEMA_VERSION, "window": "T-90",
+            "captured_at_utc": snaps.iso(TARGET_TIP - _dt.timedelta(minutes=90)),
+            "game": {"game_id": TARGET, "home_team_id": "1", "away_team_id": "2",
+                     "scheduled_tipoff_utc": snaps.iso(TARGET_TIP), "state": "pre", "status_name": "STATUS_SCHEDULED"},
+            "players": [{"athlete_id": a, "team_id": t, "team_membership": m if len(x) > 2 else "verified_pregame_roster",
+                         "injury_status": (status or {}).get(a), "injury_match": "verified_id" if (status or {}).get(a) else "none_reported",
+                         "injury_espn_date": None} for x in plist for a, t, *rest in [x] for m in [rest[0] if rest else None]]}
+    snap["snapshot_sha256"] = snaps.content_sha256(snap)
+    return snap
+
+
+def _predict(frozen, hist, snap=None, schedules=None, at=None):
+    models, fz = frozen
+    sched = schedules or {"1": _schedule(), "2": _schedule()}
+    return pi.predict_game(snap or _snapshot(), models, hist, sched,
+                           at or TARGET_TIP - _dt.timedelta(minutes=85), fz, {"python": "test"})
+
+
+def _by(rec):
+    return {p["athlete_id"]: p for p in rec["players"]}
+
+
+class TestPregameInference:
+    def test_frozen_hashes_and_schemas_verified(self, frozen):
+        models, fz = frozen
+        assert fz["ok"] and fz["model_hashes_match_protocol"] and all(fz["input_names_match_schema"].values())
+        bad = json.loads(infer_script.PROTOCOL.read_text())
+        bad["frozen_inputs"]["model_files_sha256"]["8c1/model.txt"] = "0" * 64
+        schemas = {k: json.loads((script.DEFAULT_DIRS[k] / "feature_schema.json").read_text()) for k in ("8c1", "8c2", "8c3")}
+        with pytest.raises(pi.InferenceRefused):
+            pi.verify_frozen(models, bad, schemas)
+        schemas["8c3"]["inputs"] = schemas["8c3"]["inputs"][::-1]
+        with pytest.raises(pi.InferenceRefused):
+            pi.verify_frozen(models, json.loads(infer_script.PROTOCOL.read_text()), schemas)
+
+    def test_assembler_equals_training_features(self, wh, rows):
+        hist = _history(wh, rows)
+        for i in rows[-40:]:
+            o = i.verdict.observation
+            fx = hist.fixtures[o.game_id]
+            r = pi.assemble(o.athlete_id, o.team_id, o.opponent_team_id, o.game_id, fx.home_team_id, fx.away_team_id,
+                            i.sample.start, o.season_type, hist)
+            assert r.sample.features == i.sample.features and r.sample.window_reasons == i.sample.window_reasons
+
+    def test_candidates_come_only_from_the_snapshot(self, wh, rows, frozen):
+        rec = _predict(frozen, _history(wh, rows))
+        assert set(_by(rec)) == {"s1", "s2", "r1", "ghost"}            # b1, b2, z have history but are not candidates
+        assert _by(rec)["s1"]["status"] == "predicted"
+        conflict = _snapshot([("s1", "1", "roster_conflict")])
+        assert _by(_predict(frozen, _history(wh, rows), conflict))["s1"]["abstention_reasons"] == ["team_membership_roster_conflict"]
+
+    def test_missing_history_abstains(self, wh, rows, frozen):
+        g = _by(_predict(frozen, _history(wh, rows)))["ghost"]
+        assert g["status"] == "abstained" and "participation_ineligible:insufficient_history" in g["abstention_reasons"]
+
+    def test_missing_completed_game_abstains(self, wh, rows, frozen):
+        hist = _history(wh, rows, drop_games={"g089"}, drop_rows={"g089"})
+        hist.warehouse_game_ids.discard("g089")
+        rec = _predict(frozen, hist)
+        assert rec["freshness"]["1"]["status"] == "missing" and rec["freshness"]["1"]["missing_games"] == ["g089"]
+        assert all(p["status"] == "abstained" for p in rec["players"])
+
+    def test_back_to_back_box_score_not_ingested_is_stale(self, wh, rows, frozen):
+        # yesterday's game (a back-to-back) is in `games` but its player rows have not been ingested
+        hist = _history(wh, rows, drop_rows={"g089"})
+        rec = _predict(frozen, hist)
+        assert rec["freshness"]["1"]["status"] == "stale" and rec["freshness"]["1"]["stale_games"] == ["g089"]
+        assert "own_team_history_stale" in _by(rec)["s1"]["abstention_reasons"]
+
+    def test_game_inside_the_postgame_lag_is_not_required(self, wh, rows, frozen):
+        late = {"game_id": "g_late", "start": TARGET_TIP - _dt.timedelta(hours=3), "state": "post",
+                "status_name": "STATUS_FINAL", "season_type": 2, "teams": ["1", "3"]}
+        rec = _predict(frozen, _history(wh, rows), schedules={"1": _schedule([late]), "2": _schedule()})
+        assert rec["freshness"]["1"]["status"] == "usable"
+
+    def test_unavailable_schedule_or_unmapped_team_abstains(self, wh, rows, frozen):
+        rec = _predict(frozen, _history(wh, rows), schedules={"1": None, "2": _schedule()})
+        assert rec["freshness"]["1"]["status"] == "unknown" and _by(rec)["s1"]["status"] == "abstained"
+        hist = _history(wh, rows)
+        hist.espn_to_wh.pop("2")
+        assert "team_identity_unmapped" in _by(_predict(frozen, hist))["s1"]["abstention_reasons"]
+
+    def test_target_and_future_rows_never_change_features(self, wh, rows):
+        hist = _history(wh, rows)
+        a = pi.assemble("s1", hist.wh("1"), hist.wh("2"), TARGET, hist.wh("1"), hist.wh("2"), TARGET_TIP, 2, hist)
+        fake = dataclasses.replace(rows[-1].verdict.observation, game_id=TARGET, athlete_id="s1",
+                                   date_utc=snaps.iso(TARGET_TIP), minutes=99.0, pts=99.0)
+        future = dataclasses.replace(fake, game_id="g200", date_utc="2026-02-05T00:00:00+00:00")
+        hist.by_athlete["s1"] = hist.by_athlete["s1"] + [
+            dataclasses.replace(rows[-1].verdict, observation=fake), dataclasses.replace(rows[-1].verdict, observation=future)]
+        b = pi.assemble("s1", hist.wh("1"), hist.wh("2"), TARGET, hist.wh("1"), hist.wh("2"), TARGET_TIP, 2, hist)
+        assert a.sample.features == b.sample.features
+        with pytest.raises(pf.LeakageError):
+            pi.assemble("s1", 1, 2, TARGET, 1, 2, TARGET_TIP, 2, hist, cutoff=TARGET_TIP + _dt.timedelta(minutes=1))
+
+    def test_injury_status_is_carried_not_applied(self, wh, rows, frozen):
+        hist = _history(wh, rows)
+        plain = _by(_predict(frozen, hist))["s1"]
+        out = _by(_predict(frozen, hist, _snapshot(status={"s1": "Out"})))["s1"]
+        assert out["predictions"] == plain["predictions"]              # ESPN status never edits a model value
+        assert out["source_status"]["espn_injury_status"] == "Out"
+        assert out["flags"] == ["espn_out_but_model_p_play_above_0.5"]
+
+    def test_post_tipoff_inference_and_bad_snapshot_are_refused(self, wh, rows, frozen):
+        hist = _history(wh, rows)
+        with pytest.raises(pi.InferenceRefused):
+            _predict(frozen, hist, at=TARGET_TIP)
+        bad = _snapshot()
+        bad["players"][0]["team_id"] = "2"
+        with pytest.raises(pi.InferenceRefused, match="hash"):
+            _predict(frozen, hist, bad)
+
+    def test_record_is_reproducible_and_immutable(self, wh, rows, frozen, tmp_path):
+        hist = _history(wh, rows)
+        a, b = _predict(frozen, hist), _predict(frozen, hist)
+        assert a["record_sha256"] == b["record_sha256"] and pi.verify_record(a)
+        p = pi.write_record(tmp_path, a)
+        assert not os.access(p, os.W_OK)
+        with pytest.raises(FileExistsError):
+            pi.write_record(tmp_path, _predict(frozen, hist, at=TARGET_TIP - _dt.timedelta(minutes=80)))
+        with pytest.raises(ValueError, match="verify"):
+            pi.write_record(tmp_path / "x", dict(a, inferred_at_utc=snaps.iso(TARGET_TIP - _dt.timedelta(minutes=80))))
+        tampered = json.loads(p.read_text())
+        tampered["players"][0]["status"] = "predicted_x"
+        assert not pi.verify_record(tampered)
+
+    def test_minutes_is_labelled_a_conditional_median(self, wh, rows, frozen):
+        rec = _predict(frozen, _history(wh, rows))
+        s1 = _by(rec)["s1"]["predictions"]
+        assert "minutes_conditional_median_l1" in s1["conditional_on_playing"]
+        assert "minutes_median_x_p_play" in s1["availability_adjusted"] and "median" in rec["notes"]["minutes"]
+
+
+# --------------------------------------------------------------------------- Step 8D.3D warehouse top-up
+
+import shutil  # noqa: E402
+import sqlite3  # noqa: E402
+
+from backend.services.research import warehouse_topup as wt  # noqa: E402
+import validate_warehouse_integrity as wvi  # noqa: E402
+
+FIXTURE = ROOT / "backend/tests/fixtures/espn_summary_final_401909876.json"
+TOP_GID = "401909876"
+TOP_START = _dt.datetime(2026, 1, 13, 2, 0, tzinfo=_dt.timezone.utc)      # the night before the target: a back-to-back
+
+
+def _remap(obj, ids):
+    if isinstance(obj, dict):
+        return {k: (ids.get(v, v) if k == "id" and isinstance(v, str) else _remap(v, ids)) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_remap(x, ids) for x in obj]
+    return obj
+
+
+def _top_payloads(start=TOP_START, score_delta=0):
+    s = json.loads(FIXTURE.read_text())
+    s = {**s, "header": _remap(s["header"], {"7": "1", "9": "2"}), "boxscore": _remap(s["boxscore"], {"7": "1", "9": "2"})}
+    comp = s["header"]["competitions"][0]
+    comp["date"] = start.strftime("%Y-%m-%dT%H:%MZ")
+    s["header"]["season"] = {"year": 2026, "type": 2}
+    ev = {"id": TOP_GID, "season": {"year": 2026, "type": 2},
+          "competitions": [{"date": comp["date"], "status": comp["status"],
+                            "competitors": [{**c, "score": str(int(c["score"]) + (score_delta if c["homeAway"] == "home" else 0)),
+                                             "statistics": []} for c in comp["competitors"]],
+                            "odds": [{"spread": -3.5}]}]}
+    return ev, s
+
+
+def _top_validator(base):
+    """The real validator. Synthetic scope only: 2 franchises (not 30), this warehouse's own zero-minute baseline."""
+    w = wvi.open_read_only(base)
+    zero = [f"{g}:{a}:{h}" for g, a, h in w.conn.execute(
+        "SELECT game_id, athlete_id, source_hash FROM courtgeek_player_games WHERE did_not_play = 0 AND minutes = 0")]
+    w.conn.close()
+    m = {**wvi.load_coverage_manifest(), "unavailable_games": [], "identity_omissions": [], "reconciliation_exceptions": [],
+         "verified_zero_minute_appearances": zero}
+    return wt.Validator(wvi.open_read_only, lambda w: [c for c in wvi.run_checks(w) if c.name != "conference_cover"],
+                        wvi.run_player_checks, m)
+
+
+TOP_DAYS = 12
+TOP_TIP = _dt.datetime(2026, 1, 14, 0, 0, tzinfo=_dt.timezone.utc)
+TOP_GAMES_START = _dt.datetime(2026, 1, 1, 0, 0, tzinfo=_dt.timezone.utc)
+
+
+@pytest.fixture()
+def top_base(wh, tmp_path):
+    """A small warehouse that passes the real validator: 12 reconciling games between ESPN teams 1 and 2."""
+    a, b = team(wh, "1", "West"), team(wh, "2", "West")
+    for d in range(TOP_DAYS):
+        gid = f"g{d:03d}"
+        day = (TOP_GAMES_START + _dt.timedelta(days=d)).date().isoformat()
+        with wh.transaction() as c:
+            c.execute("INSERT INTO games (game_id, source, competition_id, season, season_type, date_utc, home_team_id, "
+                      "away_team_id, home_score, away_score, fetched_at) VALUES (?, 'espn', 'nba', 2026, 2, ?, ?, ?, 10, 10, "
+                      "'2026-01-20T00:00:00+00:00')", (gid, f"{day}T00:00:00+00:00", a, b))
+        for k in range(5):
+            row(wh, gid, f"p{k}", a, b, minutes=48.0, pts=2.0, reb=1.0, ast=1.0)
+            row(wh, gid, f"q{k}", b, a, minutes=48.0, pts=2.0, reb=1.0, ast=1.0)
+    row(wh, "g000", "z", a, b, minutes=0.0, pts=0.0, reb=0.0, ast=0.0)
+    wh.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    wh.close()
+    base = tmp_path / "base.sqlite"
+    shutil.copyfile(wh.path, base)
+    return base
+
+
+def _top_snapshot():
+    snap = {"schema_version": snaps.SCHEMA_VERSION, "window": "T-90",
+            "captured_at_utc": snaps.iso(TOP_TIP - _dt.timedelta(minutes=90)),
+            "game": {"game_id": TARGET, "home_team_id": "1", "away_team_id": "2",
+                     "scheduled_tipoff_utc": snaps.iso(TOP_TIP), "state": "pre", "status_name": "STATUS_SCHEDULED"},
+            "players": [{"athlete_id": a, "team_id": t, "team_membership": "verified_pregame_roster", "injury_status": None,
+                         "injury_match": "none_reported", "injury_espn_date": None} for a, t in (("p0", "1"), ("q0", "2"))]}
+    snap["snapshot_sha256"] = snaps.content_sha256(snap)
+    return snap
+
+
+def _top_schedule(team_extra=()):
+    out = [{"game_id": f"g{d:03d}", "start": TOP_GAMES_START + _dt.timedelta(days=d), "state": "post",
+            "status_name": "STATUS_FINAL", "season_type": 2, "teams": ["1", "2"]} for d in range(TOP_DAYS)]
+    out.append({"game_id": TARGET, "start": TOP_TIP, "state": "pre", "status_name": "STATUS_SCHEDULED",
+                "season_type": 2, "teams": ["1", "2"]})
+    return out + list(team_extra)
+
+
+def _top_sched(extra=(), state="post", start=TOP_START):
+    g = {"game_id": TOP_GID, "start": start, "state": state, "status_name": "STATUS_FINAL", "season_type": 2,
+         "teams": ["1", "2"]}
+    return {"1": _top_schedule([g, *extra]), "2": _top_schedule([g])}
+
+
+def _run_topup(base, tmp_path, *, ev=None, sm=None, sched=None, name="work"):
+    e, s = _top_payloads()
+    return wt.topup(base, tmp_path / name, expected_base_sha=wt.sha256_file(base), schedules=sched or _top_sched(),
+                    cutoff=TOP_TIP, target_game=TARGET,
+                    fetch_event=lambda g: wt.Fetched(ev if ev is not None else e, "2026-01-29T08:00:00Z"),
+                    fetch_summary=lambda g: None if sm is False else wt.Fetched(sm or s, "2026-01-29T08:00:05Z"),
+                    v=_top_validator(base))
+
+
+def _hist_from(path):
+    wh2 = infer_script.load_warehouse(path, _top_validator(path).manifest, [])
+    return pi.build_history(wh2["verdicts"], wh2["unknown"], wh2["home"], wh2["opponent"], wh2["rows"], wh2["espn_to_wh"])
+
+
+class TestWarehouseTopup:
+    def test_base_validates_and_missing_game_is_planned(self, top_base, tmp_path):
+        assert wt.validate(top_base, _top_validator(top_base))["ok"]
+        r = _run_topup(top_base, tmp_path)
+        assert r.record["plan"][TOP_GID] == {"state": "absent"}
+        assert r.record["games_added"] == 1 and r.record["player_rows_added"] == 28 and not r.record["quarantined"]
+        assert r.record["final_validation"]["ok"] and r.temp_path is not None
+
+    def test_production_base_is_unchanged(self, top_base, tmp_path):
+        before, mtime = wt.sha256_file(top_base), top_base.stat().st_mtime_ns
+        r = _run_topup(top_base, tmp_path)
+        assert wt.sha256_file(top_base) == before and top_base.stat().st_mtime_ns == mtime and r.record["base_unchanged"]
+        assert r.record["base_warehouse_sha256"] == before != r.record["temp_warehouse_sha256"]
+
+    def test_temp_copy_is_read_only_validated_and_has_no_odds(self, top_base, tmp_path):
+        r = _run_topup(top_base, tmp_path)
+        assert not os.access(r.temp_path, os.W_OK)
+        assert wt.validate(r.temp_path, _top_validator(top_base), added=[TOP_GID], cutoff=TOP_TIP, target_game=TARGET)["ok"]
+        w = wvi.open_read_only(r.temp_path)
+        assert tuple(w.conn.execute("SELECT spread_home, ml_home FROM games WHERE game_id = ?", (TOP_GID,)).fetchone()) == (None, None)
+        assert w.conn.execute("SELECT fetched_at FROM games WHERE game_id = ?", (TOP_GID,)).fetchone()[0] == "2026-01-29T08:00:00Z"
+
+    def test_idempotent_and_deterministic(self, top_base, tmp_path):
+        a, b = _run_topup(top_base, tmp_path, name="a"), _run_topup(top_base, tmp_path, name="b")
+        c = _run_topup(top_base, tmp_path, name="a")                          # rerun into the same work dir
+        assert a.record["temp_warehouse_sha256"] == b.record["temp_warehouse_sha256"] == c.record["temp_warehouse_sha256"]
+        assert a.record["record_sha256"] == b.record["record_sha256"]
+        w = wvi.open_read_only(c.temp_path)
+        assert w.conn.execute("SELECT COUNT(*) FROM courtgeek_player_games WHERE game_id = ?", (TOP_GID,)).fetchone()[0] == 28
+
+    def test_base_sha_mismatch_and_bad_base_are_refused(self, top_base, tmp_path):
+        with pytest.raises(wt.TopupRefused, match="not the verified snapshot"):
+            wt.topup(top_base, tmp_path / "w", expected_base_sha="0" * 64, schedules=_top_sched(), cutoff=TOP_TIP,
+                     target_game=TARGET, fetch_event=lambda g: None, fetch_summary=lambda g: None,
+                     v=_top_validator(top_base))
+
+    def test_back_to_back_game_inside_the_lag_is_not_required(self, top_base, tmp_path):
+        inside = TOP_TIP - _dt.timedelta(hours=3)
+        need, _ = wt.required_games(_top_sched(start=inside), TOP_TIP, TARGET)
+        assert TOP_GID not in need
+        ev, sm = _top_payloads(start=inside)
+        with pytest.raises(wt.TopupRefused, match="lag"):
+            stage = tmp_path / "s.sqlite"
+            shutil.copyfile(top_base, stage)
+            wt.apply_game(stage, TOP_GID, wt.Fetched(ev, "x"), wt.Fetched(sm, "x"), TOP_TIP, TARGET, {"1": 1, "2": 2})
+
+    def test_target_and_unsettled_games_are_never_ingested(self, top_base, tmp_path):
+        need, unsettled = wt.required_games(_top_sched(state="in"), TOP_TIP, TARGET)
+        assert TOP_GID not in need and unsettled[0]["game_id"] == TOP_GID and TARGET not in need
+        with pytest.raises(wt.TopupRefused, match="target"):
+            wt.apply_game(top_base, TARGET, None, wt.Fetched({}, "x"), TOP_TIP, TARGET, {})
+
+    def test_incorrect_team_mapping_is_quarantined(self, top_base, tmp_path):
+        ev, sm = _top_payloads()
+        bad = _remap(ev, {"2": "99"})
+        r = _run_topup(top_base, tmp_path, ev=bad)
+        assert r.record["games_added"] == 0 and "team map" in r.record["quarantined"][0]["reason"]
+        need = {TOP_GID: {"teams": ["1", "99"]}}
+        w = wvi.open_read_only(top_base)
+        assert wt.classify(w.conn, need, {"1": 1, "2": 2})[TOP_GID]["state"] == "unmapped"
+
+    def test_missing_source_and_partial_rows_are_quarantined_not_inferred(self, top_base, tmp_path):
+        r = _run_topup(top_base, tmp_path, sm=False)
+        assert r.record["quarantined"] == [{"game_id": TOP_GID, "reason": "source unavailable"}] and r.record["games_added"] == 0
+        w = wvi.open_read_only(top_base)
+        g = w.conn.execute("SELECT game_id, home_team_id, away_team_id FROM games WHERE game_id = 'g010'").fetchone()
+        w.conn.close()
+        part = tmp_path / "partial.sqlite"
+        shutil.copyfile(top_base, part)
+        c = sqlite3.connect(part)
+        c.execute("DELETE FROM courtgeek_player_games WHERE game_id = 'g010' AND team_id = ?", (int(g[2]),))
+        c.commit(); c.close()
+        w = wvi.open_read_only(part)
+        state = wt.classify(w.conn, {"g010": {"teams": ["1", "2"]}}, {"1": int(g[1]), "2": int(g[2])})["g010"]["state"]
+        assert state == "partial"                       # one side's rows only: never topped up, never completed by guess
+
+    def test_reconciliation_failure_is_quarantined(self, top_base, tmp_path):
+        ev, _ = _top_payloads(score_delta=7)            # team score disagrees with the players' points
+        r = _run_topup(top_base, tmp_path, ev=ev)
+        assert r.record["games_added"] == 0 and "stage validation failed" in r.record["quarantined"][0]["reason"]
+        assert r.record["temp_warehouse_sha256"] == r.record["base_warehouse_sha256"]   # temp left exactly as base
+
+    def test_source_data_change_for_existing_game_is_refused(self, top_base, tmp_path):
+        r1 = _run_topup(top_base, tmp_path, name="one")
+        ev, sm = _top_payloads(score_delta=1)
+        stage = tmp_path / "stage2.sqlite"
+        shutil.copyfile(r1.temp_path, stage)
+        os.chmod(stage, 0o644)
+        with pytest.raises(wt.TopupRefused, match="source data changed"):
+            wt.apply_game(stage, TOP_GID, wt.Fetched(ev, "x"), wt.Fetched(sm, "x"), TOP_TIP, TARGET,
+                          {"1": 1, "2": 2} | _hist_from(r1.temp_path).espn_to_wh)
+
+    def test_duplicate_observations_are_not_created(self, top_base, tmp_path):
+        r1 = _run_topup(top_base, tmp_path, name="one")
+        stage = tmp_path / "again.sqlite"
+        shutil.copyfile(r1.temp_path, stage)
+        os.chmod(stage, 0o644)
+        _, sm = _top_payloads()
+        with pytest.raises(wt.TopupRefused):           # same game again: ingest writes nothing new -> refused
+            wt.apply_game(stage, TOP_GID, None, wt.Fetched(sm, "x"), TOP_TIP, TARGET, _hist_from(r1.temp_path).espn_to_wh)
+        val = wt.validate(stage, _top_validator(top_base))
+        assert not val["duplicate_player_rows"] and not val["duplicate_games"]
+
+    def test_new_unverified_zero_minute_rows_are_quarantined(self, top_base, tmp_path):
+        ev, sm = _top_payloads()
+        line = sm["boxscore"]["players"][0]["statistics"][0]["athletes"][0]
+        keys = sm["boxscore"]["players"][0]["statistics"][0]["keys"]
+        line["stats"] = ["0" if k == "minutes" else x for k, x in zip(keys, line["stats"])]
+        r = _run_topup(top_base, tmp_path, sm=sm)
+        assert r.record["games_added"] == 0 and r.record["quarantined"]
+
+    def test_inference_abstains_then_recovers_after_verified_topup(self, top_base, tmp_path, frozen):
+        models, fz = frozen
+        at = TOP_TIP - _dt.timedelta(minutes=85)
+        before = pi.predict_game(_top_snapshot(), models, _hist_from(top_base), _top_sched(), at, fz, {})
+        assert before["freshness"]["1"]["status"] == "missing" and before["counts"]["predicted"] == 0
+        assert _by(before)["p0"]["abstention_reasons"] == ["own_team_history_missing"]
+        r = _run_topup(top_base, tmp_path)
+        after = pi.predict_game(_top_snapshot(), models, _hist_from(r.temp_path), _top_sched(), at, fz, {})
+        assert {t: x["status"] for t, x in after["freshness"].items()} == {"1": "usable", "2": "usable"}
+        assert _by(after)["p0"]["status"] == "predicted" and _by(after)["q0"]["status"] == "predicted"
+        assert "minutes_conditional_median_l1" in _by(after)["p0"]["predictions"]["conditional_on_playing"]
+
+
+# --------------------------------------------------------------------------- Step 8D.3E end-to-end pipeline
+
+from backend.scripts import research_pregame_pipeline as e2e  # noqa: E402
+
+
+def _raw_schedule(parsed):
+    """8D.3C `schedule_games` input shape, from the parsed test schedule."""
+    return {"events": [{"id": g["game_id"], "date": snaps.iso(g["start"]), "seasonType": {"type": g["season_type"]},
+                        "competitions": [{"date": snaps.iso(g["start"]),
+                                          "status": {"type": {"state": g["state"], "name": g["status_name"]}},
+                                          "competitors": [{"team": {"id": t}} for t in g["teams"]]}]} for g in parsed]}
+
+
+def _e2e_sources(*, ev=None, sm=None, sched_at="2026-01-13T22:00:00Z", fail_summary=False, schedule=None):
+    e, s = _top_payloads()
+    sch = schedule or _top_sched()
+    def summary(g):
+        if fail_summary:
+            raise ConnectionError("ESPN 503")
+        return wt.Fetched(sm or s, "2026-01-13T22:00:05Z")
+    return e2e.Sources(schedule=lambda t: wt.Fetched(_raw_schedule(sch[t]), sched_at) if t in sch else None,
+                       event=lambda g: wt.Fetched(ev or e, "2026-01-13T22:00:01Z"), summary=summary)
+
+
+@pytest.fixture()
+def e2e_env(top_base, tmp_path, frozen):
+    snap = tmp_path / "snap.json"
+    snap.write_text(json.dumps(_top_snapshot()))
+    v_ = _top_validator(top_base)
+
+    def run(store="store", *, at=TOP_TIP - _dt.timedelta(minutes=85), replay=False, base=top_base, sha="auto", **src):
+        return e2e.run_pipeline(snap, tmp_path / store, base, tmp_path / f"work-{store}", _e2e_sources(**src),
+                                expected_base_sha=wt.sha256_file(top_base) if sha == "auto" else sha, replay=replay,
+                                clock=lambda: at, validator=v_, manifest=v_.manifest, specs=[], frozen=frozen)
+    return run, tmp_path
+
+
+class TestEndToEndPipeline:
+    def test_complete_path_with_topup_is_authentic_and_immutable(self, e2e_env, top_base):
+        run, tmp = e2e_env
+        before = wt.sha256_file(top_base)
+        r = run()
+        assert r["status"] == "ok" and r["provenance"]["authentic_pregame"] is True
+        assert r["counts"]["abstained"] == 0 and r["counts"]["complete"] + r["counts"]["partial"] == 2
+        assert [a["game_id"] for a in r["topup_record"]["added_games"]] == [TOP_GID]
+        assert r["prediction_record"].startswith("predictions/") and wt.sha256_file(top_base) == before
+        rec = tmp / "store" / r["prediction_record"]
+        assert not os.access(rec, os.W_OK) and pi.verify_record(json.loads(rec.read_text()))
+        events = [e["event"] for e in snaps.Store(tmp / "store").events()]
+        assert events[0] == "pipeline_started" and "topup_done" in events and events[-1] == "pipeline_done"
+        assert list((tmp / "store" / "ops").glob("*.json"))
+
+    def test_reproducible_values_across_stores(self, e2e_env):
+        run, _ = e2e_env
+        a, b = run("s1"), run("s2")
+        assert a["prediction_values_sha256"] == b["prediction_values_sha256"]
+        assert a["temp_warehouse_sha256"] == b["temp_warehouse_sha256"]
+
+    def test_duplicate_prediction_is_skipped(self, e2e_env):
+        run, _ = e2e_env
+        assert run()["status"] == "ok" and run()["status"] == "duplicate_prediction_skipped"
+
+    def test_post_tipoff_is_refused_and_replay_is_labelled(self, e2e_env):
+        run, tmp = e2e_env
+        assert run(at=TOP_TIP + _dt.timedelta(minutes=1))["status"] == "post_tipoff_refused"
+        r = run(at=TOP_TIP + _dt.timedelta(hours=2), replay=True)
+        assert r["status"] == "ok" and r["provenance"]["mode"] == "offline_replay"
+        assert r["provenance"]["authentic_pregame"] is False and r["prediction_record"].startswith("replays/")
+
+    def test_source_retrieved_after_tipoff_never_supports_a_pregame_record(self, e2e_env):
+        run, _ = e2e_env
+        late = snaps.iso(TOP_TIP + _dt.timedelta(minutes=5))
+        assert run(sched_at=late)["status"] == "source_after_tipoff_refused"
+        r = run("replay", replay=True, sched_at=late, at=TOP_TIP + _dt.timedelta(hours=1))
+        assert r["provenance"]["all_sources_before_tipoff"] is False and r["provenance"]["authentic_pregame"] is False
+
+    def test_unreconciled_game_gives_targeted_abstention(self, e2e_env):
+        run, _ = e2e_env
+        ev, _ = _top_payloads(score_delta=5)
+        r = run(ev=ev)
+        assert r["status"] == "ok" and r["topup_record"]["quarantined"] and r["counts"]["abstained"] == 2
+        assert all("own_team_history_missing" in p["reasons"] for p in r["players"])
+
+    def test_failed_source_request_abstains(self, e2e_env):
+        run, tmp = e2e_env
+        r = run(fail_summary=True)
+        assert r["status"] == "ok" and r["topup_record"]["quarantined"][0]["reason"] == "source unavailable"
+        assert "source_failure" in [e["event"] for e in snaps.Store(tmp / "store").events()]
+        r2 = run("s2", schedule={"2": _top_sched()["2"]})          # team 1 schedule unavailable
+        assert r2["freshness"]["1"]["status"] == "unknown"
+
+    def test_missing_or_wrong_warehouse_release(self, e2e_env, tmp_path):
+        run, _ = e2e_env
+        assert run(base=tmp_path / "nope.sqlite", sha=None)["status"] == "warehouse_release_unavailable"
+        assert run("s2", sha="0" * 64)["status"] == "warehouse_sha_mismatch"
+
+    def test_interrupted_ingestion_never_reaches_inference(self, e2e_env, top_base, monkeypatch):
+        run, tmp = e2e_env
+        before = wt.sha256_file(top_base)
+        monkeypatch.setattr(wt, "apply_game", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("killed mid-ingest")))
+        r = run()
+        assert r["status"] == "ingestion_interrupted" and r["base_unchanged"] and wt.sha256_file(top_base) == before
+        assert not (tmp / "store" / "predictions").exists() and not list((tmp / "work-store").glob("stage-*"))
+
+    def test_storage_failure_is_reported(self, e2e_env):
+        run, tmp = e2e_env
+        (tmp / "store").mkdir()
+        (tmp / "store" / "predictions").write_text("not a directory")
+        assert run()["status"] == "storage_failure"
+
+    def test_incomplete_roster_is_logged(self, e2e_env):
+        run, tmp = e2e_env
+        snap = _top_snapshot()
+        snap["coverage"] = {"rosters_missing": ["2"], "injury_report": "unavailable"}
+        snap["snapshot_sha256"] = snaps.content_sha256({k: v for k, v in snap.items() if k != "snapshot_sha256"})
+        (tmp / "snap.json").write_text(json.dumps(snap))
+        run()
+        ev = [e["event"] for e in snaps.Store(tmp / "store").events()]
+        assert "roster_incomplete" in ev and "injury_report_unavailable" in ev
+
+    def test_availability_classification(self):
+        rec = {"freshness": {"1": {"status": "usable"}}, "players": [
+            {"athlete_id": "a", "team_id": "1", "source_status": {"espn_injury_status": None},
+             "predictions": {"participation_probability": 0.9, "conditional_on_playing": {
+                 "minutes_conditional_median_l1": 30, "pts_conditional": 1, "reb_conditional": 1, "ast_conditional": 1}}},
+            {"athlete_id": "b", "team_id": "1", "source_status": {"espn_injury_status": "Out"},
+             "predictions": {"participation_probability": 0.2, "conditional_on_playing": {}}, "abstention_reasons": ["x"]},
+            {"athlete_id": "c", "team_id": "1", "source_status": {"espn_injury_status": None}, "abstention_reasons": ["y"]}]}
+        assert [r["availability"] for r in e2e.availability(rec)] == ["complete", "partial", "abstained"]
