@@ -1,0 +1,1120 @@
+{
+  "expected_value": {
+    "ast": {
+      "fitted": {
+        "conditional_shift": -0.0004436786183106902,
+        "isotonic_knots": 121,
+        "linear_intercept_slope": [
+          -0.0370837776664259,
+          1.0064967909569658
+        ]
+      },
+      "n": {
+        "val_early": 7979,
+        "val_late": 10052
+      },
+      "val_early_raw_reference": {
+        "max_decile_abs_gap": 0.10114263029971579,
+        "mean_observed": 2.0639177841834817,
+        "ols_slope": 1.0064967909569658,
+        "ratio": 0.04900516438920526
+      },
+      "val_late": {
+        "conditional_mean_shift_val_early": {
+          "bias": 0.009335815858663193,
+          "deciles": [
+            {
+              "mean_observed": 0.341948310139165,
+              "mean_predicted": 0.3324454825573661,
+              "n": 1006
+            },
+            {
+              "mean_observed": 0.5248508946322068,
+              "mean_predicted": 0.536224664316549,
+              "n": 1006
+            },
+            {
+              "mean_observed": 0.8139303482587065,
+              "mean_predicted": 0.8606275655409346,
+              "n": 1005
+            },
+            {
+              "mean_observed": 1.1472636815920398,
+              "mean_predicted": 1.1961528900663327,
+              "n": 1005
+            },
+            {
+              "mean_observed": 1.3840796019900496,
+              "mean_predicted": 1.481369483690596,
+              "n": 1005
+            },
+            {
+              "mean_observed": 1.7492537313432837,
+              "mean_predicted": 1.7677207953203757,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.2756218905472636,
+              "mean_predicted": 2.2221240084764844,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.9502487562189055,
+              "mean_predicted": 2.9186713151043815,
+              "n": 1005
+            },
+            {
+              "mean_observed": 3.9402985074626864,
+              "mean_predicted": 3.9105092322488306,
+              "n": 1005
+            },
+            {
+              "mean_observed": 5.937313432835821,
+              "mean_predicted": 5.932338593389004,
+              "n": 1005
+            }
+          ],
+          "mae": 1.3420003951024917,
+          "max_decile_abs_gap": 0.09728988170054631,
+          "mean_observed": 2.106148030242738,
+          "n": 10052,
+          "ols_slope": 1.0144519114312187,
+          "ratio": 0.0461932781093898,
+          "rmse": 1.8760997877775862
+        },
+        "frozen_pipeline_raw": {
+          "bias": 0.009707859433644724,
+          "deciles": [
+            {
+              "mean_observed": 0.341948310139165,
+              "mean_predicted": 0.3326586506124358,
+              "n": 1006
+            },
+            {
+              "mean_observed": 0.5218687872763419,
+              "mean_predicted": 0.5364981511452485,
+              "n": 1006
+            },
+            {
+              "mean_observed": 0.8169154228855722,
+              "mean_predicted": 0.8609728319430495,
+              "n": 1005
+            },
+            {
+              "mean_observed": 1.1472636815920398,
+              "mean_predicted": 1.1965366925235539,
+              "n": 1005
+            },
+            {
+              "mean_observed": 1.3840796019900496,
+              "mean_predicted": 1.4817747362994176,
+              "n": 1005
+            },
+            {
+              "mean_observed": 1.7492537313432837,
+              "mean_predicted": 1.768134460591454,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.2756218905472636,
+              "mean_predicted": 2.22253817940336,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.9502487562189055,
+              "mean_predicted": 2.9190914359328244,
+              "n": 1005
+            },
+            {
+              "mean_observed": 3.9402985074626864,
+              "mean_predicted": 3.9109313295414103,
+              "n": 1005
+            },
+            {
+              "mean_observed": 5.937313432835821,
+              "mean_predicted": 5.9327682546194245,
+              "n": 1005
+            }
+          ],
+          "mae": 1.3420676713727915,
+          "max_decile_abs_gap": 0.09769513430936794,
+          "mean_observed": 2.106148030242738,
+          "n": 10052,
+          "ols_slope": 1.0144237674115015,
+          "ratio": 0.04638569222416355,
+          "rmse": 1.8761015388130018
+        },
+        "isotonic_val_early": {
+          "bias": -0.08844322720533423,
+          "deciles": [
+            {
+              "mean_observed": 0.341948310139165,
+              "mean_predicted": 0.21055819269313136,
+              "n": 1006
+            },
+            {
+              "mean_observed": 0.5218687872763419,
+              "mean_predicted": 0.47792399625239734,
+              "n": 1006
+            },
+            {
+              "mean_observed": 0.8169154228855722,
+              "mean_predicted": 0.7306900583634313,
+              "n": 1005
+            },
+            {
+              "mean_observed": 1.1472636815920398,
+              "mean_predicted": 1.0838856669494934,
+              "n": 1005
+            },
+            {
+              "mean_observed": 1.3840796019900496,
+              "mean_predicted": 1.4086844194346435,
+              "n": 1005
+            },
+            {
+              "mean_observed": 1.7492537313432837,
+              "mean_predicted": 1.697842913597793,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.2756218905472636,
+              "mean_predicted": 2.205656564538666,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.9502487562189055,
+              "mean_predicted": 2.8479443076843785,
+              "n": 1005
+            },
+            {
+              "mean_observed": 3.9402985074626864,
+              "mean_predicted": 3.730026513490846,
+              "n": 1005
+            },
+            {
+              "mean_observed": 5.937313432835821,
+              "mean_predicted": 5.787165673406201,
+              "n": 1005
+            }
+          ],
+          "mae": 1.3239399965819296,
+          "max_decile_abs_gap": 0.2102719939718405,
+          "mean_observed": 2.106148030242738,
+          "n": 10052,
+          "ols_slope": 1.0269533227027052,
+          "ratio": 0.0998372341129347,
+          "rmse": 1.8827611030224791
+        },
+        "linear_val_early": {
+          "bias": -0.013629644822488912,
+          "deciles": [
+            {
+              "mean_observed": 0.341948310139165,
+              "mean_predicted": 0.29773608665906526,
+              "n": 1006
+            },
+            {
+              "mean_observed": 0.5218687872763419,
+              "mean_predicted": 0.5028998898156117,
+              "n": 1006
+            },
+            {
+              "mean_observed": 0.8169154228855722,
+              "mean_predicted": 0.8294826147853844,
+              "n": 1005
+            },
+            {
+              "mean_observed": 1.1472636815920398,
+              "mean_predicted": 1.1672265636207926,
+              "n": 1005
+            },
+            {
+              "mean_observed": 1.3840796019900496,
+              "mean_predicted": 1.4543177393400422,
+              "n": 1005
+            },
+            {
+              "mean_observed": 1.7492537313432837,
+              "mean_predicted": 1.7425378828992981,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.2756218905472636,
+              "mean_predicted": 2.1998937676823926,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.9502487562189055,
+              "mean_predicted": 2.900972385109923,
+              "n": 1005
+            },
+            {
+              "mean_observed": 3.9402985074626864,
+              "mean_predicted": 3.899256055170064,
+              "n": 1005
+            },
+            {
+              "mean_observed": 5.937313432835821,
+              "mean_predicted": 5.934228432099384,
+              "n": 1005
+            }
+          ],
+          "mae": 1.3357355387573329,
+          "max_decile_abs_gap": 0.07572812286487096,
+          "mean_observed": 2.106148030242738,
+          "n": 10052,
+          "ols_slope": 1.0078758089700401,
+          "ratio": 0.03595574564440428,
+          "rmse": 1.8760146273700207
+        }
+      }
+    },
+    "minutes": {
+      "fitted": {
+        "conditional_shift": -0.059011828028179523,
+        "isotonic_knots": 79,
+        "linear_intercept_slope": [
+          0.8210875614210007,
+          0.943438487879547
+        ]
+      },
+      "n": {
+        "val_early": 7979,
+        "val_late": 10052
+      },
+      "val_early_raw_reference": {
+        "max_decile_abs_gap": 1.1419987456504437,
+        "mean_observed": 18.753853866399297,
+        "ols_slope": 0.943438487879547,
+        "ratio": 0.060894083626007546
+      },
+      "val_late": {
+        "conditional_mean_shift_val_early": {
+          "bias": 0.2398396044782658,
+          "deciles": [
+            {
+              "mean_observed": 3.923459244532803,
+              "mean_predicted": 2.531980367153561,
+              "n": 1006
+            },
+            {
+              "mean_observed": 5.9105367793240555,
+              "mean_predicted": 5.639438105323211,
+              "n": 1006
+            },
+            {
+              "mean_observed": 11.069651741293532,
+              "mean_predicted": 10.63411050869556,
+              "n": 1005
+            },
+            {
+              "mean_observed": 15.030845771144278,
+              "mean_predicted": 15.16679760901448,
+              "n": 1005
+            },
+            {
+              "mean_observed": 17.87462686567164,
+              "mean_predicted": 18.62374926240042,
+              "n": 1005
+            },
+            {
+              "mean_observed": 20.906467661691543,
+              "mean_predicted": 21.525171622300363,
+              "n": 1005
+            },
+            {
+              "mean_observed": 23.78905472636816,
+              "mean_predicted": 24.137551407319553,
+              "n": 1005
+            },
+            {
+              "mean_observed": 26.34726368159204,
+              "mean_predicted": 27.017736317001113,
+              "n": 1005
+            },
+            {
+              "mean_observed": 29.114427860696516,
+              "mean_predicted": 30.077264604934015,
+              "n": 1005
+            },
+            {
+              "mean_observed": 32.4,
+              "mean_predicted": 33.41306217172146,
+              "n": 1005
+            }
+          ],
+          "mae": 6.2007801360634796,
+          "max_decile_abs_gap": 1.3914788773792424,
+          "mean_observed": 18.63390370075607,
+          "n": 10052,
+          "ols_slope": 0.9333132643135321,
+          "ratio": 0.07467457703577073,
+          "rmse": 8.451065211753352
+        },
+        "frozen_pipeline_raw": {
+          "bias": 0.2893235565095704,
+          "deciles": [
+            {
+              "mean_observed": 3.9194831013916502,
+              "mean_predicted": 2.5597446638209203,
+              "n": 1006
+            },
+            {
+              "mean_observed": 5.914512922465208,
+              "mean_predicted": 5.67400132248416,
+              "n": 1006
+            },
+            {
+              "mean_observed": 11.074626865671641,
+              "mean_predicted": 10.679037386582056,
+              "n": 1005
+            },
+            {
+              "mean_observed": 15.025870646766169,
+              "mean_predicted": 15.21758910004956,
+              "n": 1005
+            },
+            {
+              "mean_observed": 17.87462686567164,
+              "mean_predicted": 18.677442500418575,
+              "n": 1005
+            },
+            {
+              "mean_observed": 20.902487562189055,
+              "mean_predicted": 21.58008849936827,
+              "n": 1005
+            },
+            {
+              "mean_observed": 23.8,
+              "mean_predicted": 24.193769431978748,
+              "n": 1005
+            },
+            {
+              "mean_observed": 26.340298507462688,
+              "mean_predicted": 27.074612911323907,
+              "n": 1005
+            },
+            {
+              "mean_observed": 29.113432835820895,
+              "mean_predicted": 30.13456117690408,
+              "n": 1005
+            },
+            {
+              "mean_observed": 32.40099502487562,
+              "mean_predicted": 33.47089096134624,
+              "n": 1005
+            }
+          ],
+          "mae": 6.199862409226088,
+          "max_decile_abs_gap": 1.35973843757073,
+          "mean_observed": 18.63390370075607,
+          "n": 10052,
+          "ols_slope": 0.9324488549142587,
+          "ratio": 0.07297120664606412,
+          "rmse": 8.453200538375244
+        },
+        "isotonic_val_early": {
+          "bias": -0.19985027423381138,
+          "deciles": [
+            {
+              "mean_observed": 3.9194831013916502,
+              "mean_predicted": 2.900577853356384,
+              "n": 1006
+            },
+            {
+              "mean_observed": 5.914512922465208,
+              "mean_predicted": 5.724736786577181,
+              "n": 1006
+            },
+            {
+              "mean_observed": 11.074626865671641,
+              "mean_predicted": 10.572992247270504,
+              "n": 1005
+            },
+            {
+              "mean_observed": 15.025870646766169,
+              "mean_predicted": 15.241899182824012,
+              "n": 1005
+            },
+            {
+              "mean_observed": 17.87462686567164,
+              "mean_predicted": 18.92939750503807,
+              "n": 1005
+            },
+            {
+              "mean_observed": 20.902487562189055,
+              "mean_predicted": 20.45664190346325,
+              "n": 1005
+            },
+            {
+              "mean_observed": 23.8,
+              "mean_predicted": 23.589203696877604,
+              "n": 1005
+            },
+            {
+              "mean_observed": 26.340298507462688,
+              "mean_predicted": 26.1169768923239,
+              "n": 1005
+            },
+            {
+              "mean_observed": 29.113432835820895,
+              "mean_predicted": 28.88305741456092,
+              "n": 1005
+            },
+            {
+              "mean_observed": 32.40099502487562,
+              "mean_predicted": 31.953153063739805,
+              "n": 1005
+            }
+          ],
+          "mae": 6.268833649929946,
+          "max_decile_abs_gap": 1.0547706393664313,
+          "mean_observed": 18.63390370075607,
+          "n": 10052,
+          "ols_slope": 0.985386373069841,
+          "ratio": 0.05660492059555047,
+          "rmse": 8.444490686348626
+        },
+        "linear_val_early": {
+          "bias": 0.040084770060653876,
+          "deciles": [
+            {
+              "mean_observed": 3.9194831013916502,
+              "mean_predicted": 3.236049196413949,
+              "n": 1006
+            },
+            {
+              "mean_observed": 5.914512922465208,
+              "mean_predicted": 6.174158789332006,
+              "n": 1006
+            },
+            {
+              "mean_observed": 11.074626865671641,
+              "mean_predicted": 10.896102445427125,
+              "n": 1005
+            },
+            {
+              "mean_observed": 15.025870646766169,
+              "mean_predicted": 15.177946811144036,
+              "n": 1005
+            },
+            {
+              "mean_observed": 17.87462686567164,
+              "mean_predicted": 18.442105671473083,
+              "n": 1005
+            },
+            {
+              "mean_observed": 20.902487562189055,
+              "mean_predicted": 21.1805736235718,
+              "n": 1005
+            },
+            {
+              "mean_observed": 23.8,
+              "mean_predicted": 23.646420810433437,
+              "n": 1005
+            },
+            {
+              "mean_observed": 26.340298507462688,
+              "mean_predicted": 26.364319426404485,
+              "n": 1005
+            },
+            {
+              "mean_observed": 29.113432835820895,
+              "mean_predicted": 29.251192391073083,
+              "n": 1005
+            },
+            {
+              "mean_observed": 32.40099502487562,
+              "mean_predicted": 32.3988143179747,
+              "n": 1005
+            }
+          ],
+          "mae": 6.266215692657655,
+          "max_decile_abs_gap": 0.6834339049777012,
+          "mean_observed": 18.63390370075607,
+          "n": 10052,
+          "ols_slope": 0.9883515108759371,
+          "ratio": 0.036676904418582505,
+          "rmse": 8.422673854826389
+        }
+      }
+    },
+    "pts": {
+      "fitted": {
+        "conditional_shift": -0.03867355218292201,
+        "isotonic_knots": 66,
+        "linear_intercept_slope": [
+          0.005008308179987829,
+          0.9838978560796741
+        ]
+      },
+      "n": {
+        "val_early": 7979,
+        "val_late": 10052
+      },
+      "val_early_raw_reference": {
+        "max_decile_abs_gap": 0.8161943366193647,
+        "mean_observed": 8.864644692317333,
+        "ols_slope": 0.9838978560796741,
+        "ratio": 0.09207298938069462
+      },
+      "val_late": {
+        "conditional_mean_shift_val_early": {
+          "bias": -0.042755024031871924,
+          "deciles": [
+            {
+              "mean_observed": 1.389662027833002,
+              "mean_predicted": 1.3354609013325753,
+              "n": 1006
+            },
+            {
+              "mean_observed": 2.216699801192843,
+              "mean_predicted": 2.302622892703135,
+              "n": 1006
+            },
+            {
+              "mean_observed": 4.109452736318408,
+              "mean_predicted": 3.9328176942849282,
+              "n": 1005
+            },
+            {
+              "mean_observed": 6.097512437810945,
+              "mean_predicted": 5.8835558977693205,
+              "n": 1005
+            },
+            {
+              "mean_observed": 7.356218905472637,
+              "mean_predicted": 7.394857784157891,
+              "n": 1005
+            },
+            {
+              "mean_observed": 8.75323383084577,
+              "mean_predicted": 8.958581862529098,
+              "n": 1005
+            },
+            {
+              "mean_observed": 10.913432835820895,
+              "mean_predicted": 10.440795143534215,
+              "n": 1005
+            },
+            {
+              "mean_observed": 12.612935323383084,
+              "mean_predicted": 12.437055926818626,
+              "n": 1005
+            },
+            {
+              "mean_observed": 15.345273631840795,
+              "mean_predicted": 15.532670694590237,
+              "n": 1005
+            },
+            {
+              "mean_observed": 21.45273631840796,
+              "mean_predicted": 21.601072162118367,
+              "n": 1005
+            }
+          ],
+          "mae": 4.725656790274575,
+          "max_decile_abs_gap": 0.4726376922866802,
+          "mean_observed": 9.023278949462794,
+          "n": 10052,
+          "ols_slope": 0.9949353649774373,
+          "ratio": 0.05237981613267303,
+          "rmse": 6.300346740041455
+        },
+        "frozen_pipeline_raw": {
+          "bias": -0.010325589712602567,
+          "deciles": [
+            {
+              "mean_observed": 1.3926441351888668,
+              "mean_predicted": 1.353617688331711,
+              "n": 1006
+            },
+            {
+              "mean_observed": 2.213717693836978,
+              "mean_predicted": 2.3259788877819676,
+              "n": 1006
+            },
+            {
+              "mean_observed": 4.097512437810945,
+              "mean_predicted": 3.9624681792608665,
+              "n": 1005
+            },
+            {
+              "mean_observed": 6.107462686567164,
+              "mean_predicted": 5.9173381389105995,
+              "n": 1005
+            },
+            {
+              "mean_observed": 7.358208955223881,
+              "mean_predicted": 7.430156407466635,
+              "n": 1005
+            },
+            {
+              "mean_observed": 8.756218905472636,
+              "mean_predicted": 8.994669740499589,
+              "n": 1005
+            },
+            {
+              "mean_observed": 10.9044776119403,
+              "mean_predicted": 10.477314872848368,
+              "n": 1005
+            },
+            {
+              "mean_observed": 12.618905472636817,
+              "mean_predicted": 12.473629112012972,
+              "n": 1005
+            },
+            {
+              "mean_observed": 15.345273631840795,
+              "mean_predicted": 15.569873964023206,
+              "n": 1005
+            },
+            {
+              "mean_observed": 21.45273631840796,
+              "mean_predicted": 21.63876154183205,
+              "n": 1005
+            }
+          ],
+          "mae": 4.729170647678357,
+          "max_decile_abs_gap": 0.4271627390919317,
+          "mean_observed": 9.023278949462794,
+          "n": 10052,
+          "ols_slope": 0.99414964440782,
+          "ratio": 0.04734007908703333,
+          "rmse": 6.300157378206268
+        },
+        "isotonic_val_early": {
+          "bias": -0.3609861984348908,
+          "deciles": [
+            {
+              "mean_observed": 1.3926441351888668,
+              "mean_predicted": 1.1015349033059516,
+              "n": 1006
+            },
+            {
+              "mean_observed": 2.213717693836978,
+              "mean_predicted": 1.8206856947026033,
+              "n": 1006
+            },
+            {
+              "mean_observed": 4.097512437810945,
+              "mean_predicted": 3.897766510734926,
+              "n": 1005
+            },
+            {
+              "mean_observed": 6.107462686567164,
+              "mean_predicted": 5.469613862125618,
+              "n": 1005
+            },
+            {
+              "mean_observed": 7.358208955223881,
+              "mean_predicted": 7.645591632349784,
+              "n": 1005
+            },
+            {
+              "mean_observed": 8.756218905472636,
+              "mean_predicted": 8.810895189743517,
+              "n": 1005
+            },
+            {
+              "mean_observed": 10.9044776119403,
+              "mean_predicted": 10.284760331589819,
+              "n": 1005
+            },
+            {
+              "mean_observed": 12.618905472636817,
+              "mean_predicted": 12.10151320199985,
+              "n": 1005
+            },
+            {
+              "mean_observed": 15.345273631840795,
+              "mean_predicted": 14.631290904717206,
+              "n": 1005
+            },
+            {
+              "mean_observed": 21.45273631840796,
+              "mean_predicted": 20.87360599035706,
+              "n": 1005
+            }
+          ],
+          "mae": 4.704569672835151,
+          "max_decile_abs_gap": 0.7139827271235895,
+          "mean_observed": 9.023278949462794,
+          "n": 10052,
+          "ols_slope": 1.0217753574552673,
+          "ratio": 0.07912674883736104,
+          "rmse": 6.323007945441152
+        },
+        "linear_val_early": {
+          "bias": -0.1504451536784974,
+          "deciles": [
+            {
+              "mean_observed": 1.3926441351888668,
+              "mean_predicted": 1.3368298496810826,
+              "n": 1006
+            },
+            {
+              "mean_observed": 2.213717693836978,
+              "mean_predicted": 2.293533949155251,
+              "n": 1006
+            },
+            {
+              "mean_observed": 4.097512437810945,
+              "mean_predicted": 3.9036722545386846,
+              "n": 1005
+            },
+            {
+              "mean_observed": 6.107462686567164,
+              "mean_predicted": 5.827064616752614,
+              "n": 1005
+            },
+            {
+              "mean_observed": 7.358208955223881,
+              "mean_predicted": 7.315523267823063,
+              "n": 1005
+            },
+            {
+              "mean_observed": 8.756218905472636,
+              "mean_predicted": 8.854844582002254,
+              "n": 1005
+            },
+            {
+              "mean_observed": 10.9044776119403,
+              "mean_predicted": 10.31361594904718,
+              "n": 1005
+            },
+            {
+              "mean_observed": 12.618905472636817,
+              "mean_predicted": 12.277785249022562,
+              "n": 1005
+            },
+            {
+              "mean_observed": 15.345273631840795,
+              "mean_predicted": 15.324173920813154,
+              "n": 1005
+            },
+            {
+              "mean_observed": 21.45273631840796,
+              "mean_predicted": 21.295339397407847,
+              "n": 1005
+            }
+          ],
+          "mae": 4.7218944590455605,
+          "max_decile_abs_gap": 0.5908616628931185,
+          "mean_observed": 9.023278949462794,
+          "n": 10052,
+          "ols_slope": 1.0104195656742212,
+          "ratio": 0.06548192361140467,
+          "rmse": 6.302152595036282
+        }
+      }
+    },
+    "reb": {
+      "fitted": {
+        "conditional_shift": -0.026806793769952715,
+        "isotonic_knots": 62,
+        "linear_intercept_slope": [
+          0.020748339130197874,
+          0.9763157518969273
+        ]
+      },
+      "n": {
+        "val_early": 7979,
+        "val_late": 10052
+      },
+      "val_early_raw_reference": {
+        "max_decile_abs_gap": 0.20179790478121795,
+        "mean_observed": 3.411956385511969,
+        "ols_slope": 0.9763157518969273,
+        "ratio": 0.05914433890131274
+      },
+      "val_late": {
+        "conditional_mean_shift_val_early": {
+          "bias": 0.021724099842137693,
+          "deciles": [
+            {
+              "mean_observed": 0.5755467196819085,
+              "mean_predicted": 0.5812969383379979,
+              "n": 1006
+            },
+            {
+              "mean_observed": 1.0646123260437377,
+              "mean_predicted": 1.0607230298345418,
+              "n": 1006
+            },
+            {
+              "mean_observed": 1.644776119402985,
+              "mean_predicted": 1.7520652777968946,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.2666666666666666,
+              "mean_predicted": 2.3062683136949813,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.801990049751244,
+              "mean_predicted": 2.7902150114628697,
+              "n": 1005
+            },
+            {
+              "mean_observed": 3.4298507462686567,
+              "mean_predicted": 3.3099149801042667,
+              "n": 1005
+            },
+            {
+              "mean_observed": 3.901492537313433,
+              "mean_predicted": 3.88544525104437,
+              "n": 1005
+            },
+            {
+              "mean_observed": 4.332338308457712,
+              "mean_predicted": 4.525454791255243,
+              "n": 1005
+            },
+            {
+              "mean_observed": 5.560199004975124,
+              "mean_predicted": 5.4911328257507,
+              "n": 1005
+            },
+            {
+              "mean_observed": 8.012935323383084,
+              "mean_predicted": 8.105173761459422,
+              "n": 1005
+            }
+          ],
+          "mae": 1.903542083852637,
+          "max_decile_abs_gap": 0.19311648279753157,
+          "mean_observed": 3.3585356148030243,
+          "n": 10052,
+          "ols_slope": 0.9938153205653684,
+          "ratio": 0.05750020394196645,
+          "rmse": 2.565060391021223
+        },
+        "frozen_pipeline_raw": {
+          "bias": 0.04420274762088416,
+          "deciles": [
+            {
+              "mean_observed": 0.5864811133200796,
+              "mean_predicted": 0.5941023004199433,
+              "n": 1006
+            },
+            {
+              "mean_observed": 1.0556660039761432,
+              "mean_predicted": 1.0769450936078482,
+              "n": 1006
+            },
+            {
+              "mean_observed": 1.644776119402985,
+              "mean_predicted": 1.7728559071086791,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.2786069651741294,
+              "mean_predicted": 2.329606644858776,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.8,
+              "mean_predicted": 2.8149699720954287,
+              "n": 1005
+            },
+            {
+              "mean_observed": 3.418905472636816,
+              "mean_predicted": 3.334714149037126,
+              "n": 1005
+            },
+            {
+              "mean_observed": 3.900497512437811,
+              "mean_predicted": 3.910636287051066,
+              "n": 1005
+            },
+            {
+              "mean_observed": 4.332338308457712,
+              "mean_predicted": 4.5508296472966405,
+              "n": 1005
+            },
+            {
+              "mean_observed": 5.560199004975124,
+              "mean_predicted": 5.516820396431497,
+              "n": 1005
+            },
+            {
+              "mean_observed": 8.012935323383084,
+              "mean_predicted": 8.131012111238368,
+              "n": 1005
+            }
+          ],
+          "mae": 1.9068335101445963,
+          "max_decile_abs_gap": 0.21849133883892868,
+          "mean_observed": 3.3585356148030243,
+          "n": 10052,
+          "ols_slope": 0.9923662254931928,
+          "ratio": 0.06505553726329713,
+          "rmse": 2.565377920581354
+        },
+        "isotonic_val_early": {
+          "bias": -0.09448141386754133,
+          "deciles": [
+            {
+              "mean_observed": 0.5864811133200796,
+              "mean_predicted": 0.4589631824385652,
+              "n": 1006
+            },
+            {
+              "mean_observed": 1.0556660039761432,
+              "mean_predicted": 0.991272670717721,
+              "n": 1006
+            },
+            {
+              "mean_observed": 1.644776119402985,
+              "mean_predicted": 1.641037924031918,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.2786069651741294,
+              "mean_predicted": 2.3475411197210065,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.8,
+              "mean_predicted": 2.7543715669944913,
+              "n": 1005
+            },
+            {
+              "mean_observed": 3.418905472636816,
+              "mean_predicted": 3.1755619978226397,
+              "n": 1005
+            },
+            {
+              "mean_observed": 3.900497512437811,
+              "mean_predicted": 3.728684681942184,
+              "n": 1005
+            },
+            {
+              "mean_observed": 4.332338308457712,
+              "mean_predicted": 4.449704860967525,
+              "n": 1005
+            },
+            {
+              "mean_observed": 5.560199004975124,
+              "mean_predicted": 5.350975153659581,
+              "n": 1005
+            },
+            {
+              "mean_observed": 8.012935323383084,
+              "mean_predicted": 7.747481460560406,
+              "n": 1005
+            }
+          ],
+          "mae": 1.8962863298885213,
+          "max_decile_abs_gap": 0.26545386282267813,
+          "mean_observed": 3.3585356148030243,
+          "n": 10052,
+          "ols_slope": 1.0164248841363026,
+          "ratio": 0.0790385731366576,
+          "rmse": 2.576740338750394
+        },
+        "linear_val_early": {
+          "bias": -0.015640212854409044,
+          "deciles": [
+            {
+              "mean_observed": 0.5864811133200796,
+              "mean_predicted": 0.600779773268389,
+              "n": 1006
+            },
+            {
+              "mean_observed": 1.0556660039761432,
+              "mean_predicted": 1.072186797947651,
+              "n": 1006
+            },
+            {
+              "mean_observed": 1.644776119402985,
+              "mean_predicted": 1.7516154870839173,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.2786069651741294,
+              "mean_predicted": 2.2951800022295727,
+              "n": 1005
+            },
+            {
+              "mean_observed": 2.8,
+              "mean_predicted": 2.769047864003819,
+              "n": 1005
+            },
+            {
+              "mean_observed": 3.418905472636816,
+              "mean_predicted": 3.276482290908702,
+              "n": 1005
+            },
+            {
+              "mean_observed": 3.900497512437811,
+              "mean_predicted": 3.8387641461178665,
+              "n": 1005
+            },
+            {
+              "mean_observed": 4.332338308457712,
+              "mean_predicted": 4.463795007985445,
+              "n": 1005
+            },
+            {
+              "mean_observed": 5.560199004975124,
+              "mean_predicted": 5.40690699255252,
+              "n": 1005
+            },
+            {
+              "mean_observed": 8.012935323383084,
+              "mean_predicted": 7.959183542196906,
+              "n": 1005
+            }
+          ],
+          "mae": 1.9026120651999114,
+          "max_decile_abs_gap": 0.15329201242260382,
+          "mean_observed": 3.3585356148030243,
+          "n": 10052,
+          "ols_slope": 1.016439838817596,
+          "ratio": 0.04564251507322315,
+          "rmse": 2.565233382016148
+        }
+      }
+    }
+  },
+  "label": "RESEARCH_ONLY",
+  "participation": {
+    "n": {
+      "val_early": 8101,
+      "val_late": 10072
+    },
+    "observed_rate_val_late": 0.8273431294678316,
+    "platt_ab": [
+      -0.08533079188779993,
+      0.9886768929343045
+    ],
+    "val_early_raw_ece": 0.01467840492156229,
+    "val_late": {
+      "frozen_8c3_calibrated": {
+        "auc": 0.8269594268532099,
+        "brier": 0.1106753647546371,
+        "ece": 0.015042670527301943,
+        "log_loss": 0.3535664153600977,
+        "mean_predicted": 0.8386678912927861
+      },
+      "isotonic_on_top_val_early": {
+        "auc": 0.8269569080635566,
+        "brier": 0.11099098336486055,
+        "ece": 0.010275889148160283,
+        "log_loss": 0.35408935571036054,
+        "mean_predicted": 0.8230628835038739
+      },
+      "platt_on_top_val_early": {
+        "auc": 0.8269594268532099,
+        "brier": 0.1105965160170129,
+        "ece": 0.010909449851424367,
+        "log_loss": 0.3527882623421916,
+        "mean_predicted": 0.8285054344475934
+      }
+    }
+  }
+}

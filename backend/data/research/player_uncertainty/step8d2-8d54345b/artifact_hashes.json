@@ -1,0 +1,11 @@
+{
+  "label": "RESEARCH_ONLY",
+  "sha256": {
+    "REPORT.md": "a4ff867775a7f7728778025a2cf168fb3eb206019926c4fd85d2cc94432f1357",
+    "calibration.json": "cfb5399214bb651eb0889ab74ab244abb6f784f71bcd5313324f8d1be91c9fd4",
+    "config.json": "34113c21e4e817ea5f1f29a3686a5144f85a7eea2e92cfbccfe281168085fb2a",
+    "integrity.json": "97f3fc75562c368ff437bd4f7155d75fc26880e6006fc931fa9f53b4885a3498",
+    "intervals.json": "72d0a5004c91f517a42584ca29362f5a9991fb2e8735409a8151fdd551543fe7",
+    "minutes_median.json": "d1fdbd7c5c2f1988c7118b01f44c6e8a41db2544372cb6a550c89088a225eaed"
+  }
+}

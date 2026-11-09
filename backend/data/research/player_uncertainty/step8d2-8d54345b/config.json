@@ -1,0 +1,168 @@
+{
+  "baseline_config": {
+    "calibration_bins": 10,
+    "early_season_days": 30,
+    "embargo_days": 1,
+    "frequency_alpha": 1.0,
+    "logistic_iterations": 100,
+    "logistic_l2": 1.0,
+    "low_minutes_threshold": 15.0,
+    "min_reliable_subgroup": 200,
+    "train_end": "2026-01-01T12:00:00+00:00",
+    "validation_end": "2026-04-13T12:00:00+00:00"
+  },
+  "coverage_ci": {
+    "reps": 1000,
+    "seed": 8032,
+    "unit": "game"
+  },
+  "embargo_days": 1,
+  "frozen_hyperparameters_reused": {
+    "ast": {
+      "l1_params": {
+        "deterministic": true,
+        "feature_fraction": 0.8,
+        "feature_fraction_seed": 8031,
+        "force_row_wise": true,
+        "lambda_l2": 1.0,
+        "learning_rate": 0.03,
+        "max_bin": 255,
+        "metric": "l1",
+        "min_data_in_leaf": 400,
+        "num_leaves": 15,
+        "num_threads": 1,
+        "objective": "regression_l1",
+        "seed": 8031,
+        "verbose": -1
+      },
+      "l1_rounds": 139,
+      "params": {
+        "deterministic": true,
+        "feature_fraction": 0.8,
+        "feature_fraction_seed": 8031,
+        "force_row_wise": true,
+        "lambda_l2": 1.0,
+        "learning_rate": 0.03,
+        "max_bin": 255,
+        "metric": "l1",
+        "min_data_in_leaf": 100,
+        "num_leaves": 15,
+        "num_threads": 1,
+        "objective": "regression",
+        "seed": 8031,
+        "verbose": -1
+      },
+      "rounds": 116
+    },
+    "minutes": {
+      "params": {
+        "deterministic": true,
+        "feature_fraction": 0.8,
+        "feature_fraction_seed": 8031,
+        "force_row_wise": true,
+        "lambda_l2": 1.0,
+        "learning_rate": 0.03,
+        "max_bin": 255,
+        "metric": "l1",
+        "min_data_in_leaf": 400,
+        "num_leaves": 15,
+        "num_threads": 1,
+        "objective": "regression_l1",
+        "seed": 8031,
+        "verbose": -1
+      },
+      "rounds": 192
+    },
+    "pts": {
+      "l1_params": {
+        "deterministic": true,
+        "feature_fraction": 0.8,
+        "feature_fraction_seed": 8031,
+        "force_row_wise": true,
+        "lambda_l2": 1.0,
+        "learning_rate": 0.03,
+        "max_bin": 255,
+        "metric": "l1",
+        "min_data_in_leaf": 400,
+        "num_leaves": 15,
+        "num_threads": 1,
+        "objective": "regression_l1",
+        "seed": 8031,
+        "verbose": -1
+      },
+      "l1_rounds": 177,
+      "params": {
+        "deterministic": true,
+        "feature_fraction": 0.8,
+        "feature_fraction_seed": 8031,
+        "force_row_wise": true,
+        "lambda_l2": 1.0,
+        "learning_rate": 0.03,
+        "max_bin": 255,
+        "metric": "l1",
+        "min_data_in_leaf": 100,
+        "num_leaves": 15,
+        "num_threads": 1,
+        "objective": "regression",
+        "seed": 8031,
+        "verbose": -1
+      },
+      "rounds": 151
+    },
+    "reb": {
+      "l1_params": {
+        "deterministic": true,
+        "feature_fraction": 0.8,
+        "feature_fraction_seed": 8031,
+        "force_row_wise": true,
+        "lambda_l2": 1.0,
+        "learning_rate": 0.03,
+        "max_bin": 255,
+        "metric": "l1",
+        "min_data_in_leaf": 400,
+        "num_leaves": 31,
+        "num_threads": 1,
+        "objective": "regression_l1",
+        "seed": 8031,
+        "verbose": -1
+      },
+      "l1_rounds": 158,
+      "params": {
+        "deterministic": true,
+        "feature_fraction": 0.8,
+        "feature_fraction_seed": 8031,
+        "force_row_wise": true,
+        "lambda_l2": 1.0,
+        "learning_rate": 0.03,
+        "max_bin": 255,
+        "metric": "l1",
+        "min_data_in_leaf": 100,
+        "num_leaves": 15,
+        "num_threads": 1,
+        "objective": "regression",
+        "seed": 8031,
+        "verbose": -1
+      },
+      "rounds": 181
+    }
+  },
+  "label": "RESEARCH_ONLY",
+  "levels": [
+    0.5,
+    0.8,
+    0.9
+  ],
+  "lightgbm": "4.7.0",
+  "quantiles": [
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.95
+  ],
+  "scope": "development data only (train < 2026-01-01, validation < 2026-04-13); test split spent and unread",
+  "validation_cut": "2026-02-20T12:00:00+00:00",
+  "version": "player-uncertainty-8d2.1"
+}
