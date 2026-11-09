@@ -10,10 +10,10 @@
  },
  "statistics_source": "espn:summary via CourtGeek warehouse",
  "roster_source": "espn:team-roster",
- "roster_retrieved_at": "2026-11-06T05:33:44Z",
- "as_of": "2026-11-08T03:00:00+00:00",
- "generated_at": "2026-11-08T16:18:10Z",
- "completed_games": 139,
+ "roster_retrieved_at": "2026-11-08T16:18:48Z",
+ "as_of": "2026-11-09T02:00:00+00:00",
+ "generated_at": "2026-11-09T20:01:57Z",
+ "completed_games": 146,
  "contenders": [
   {
    "rank": 1,
@@ -57,7 +57,7 @@
    "reb": 7.8,
    "ast": 7.7,
    "last_game": "2026-11-07T03:00:00+00:00",
-   "team_wins": 8,
+   "team_wins": 9,
    "team_losses": 2
   },
   {
@@ -82,12 +82,12 @@
    "expert_points": 8,
    "team_abbreviation": "MIA",
    "team_espn_id": "14",
-   "games_played": 9,
-   "pts": 27.3,
-   "reb": 12.7,
-   "ast": 5.6,
-   "last_game": "2026-11-06T03:00:00+00:00",
-   "team_wins": 3,
+   "games_played": 10,
+   "pts": 27.5,
+   "reb": 12.8,
+   "ast": 5.3,
+   "last_game": "2026-11-09T02:00:00+00:00",
+   "team_wins": 4,
    "team_losses": 6
   }
  ]
