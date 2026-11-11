@@ -33,10 +33,11 @@ export interface AthleteImageAttribution {
 /** Availability on a provider's CDN is not a permission record. */
 /**
  * Where a photo may appear. Each is approved separately on the photo's final
- * publication record. `player-profile` and `mvp-watchlist` sit beside
- * sportsbook lines and prop history, so roster approval never implies them.
+ * publication record. `player-profile`, `mvp-watchlist` and `today-props`
+ * sit beside sportsbook lines and prop history, so roster approval never
+ * implies them. `award-watchlist` is the Projections page's award lists.
  */
-export const DISPLAY_CONTEXTS = ['team-roster', 'game-roster', 'player-profile', 'mvp-watchlist'] as const
+export const DISPLAY_CONTEXTS = ['team-roster', 'game-roster', 'player-profile', 'mvp-watchlist', 'today-props', 'award-watchlist'] as const
 export type DisplayContext = typeof DISPLAY_CONTEXTS[number]
 
 export interface AthleteImageAsset {

@@ -24,13 +24,14 @@ import { cn } from '@/lib/utils'
 
 const NAV = [
   { href: '/', label: 'Today', short: 'Today' },
-  { href: '/season', label: 'Current season', short: 'Season' },
   { href: '/games', label: 'Games', short: 'Games' },
+  { href: '/season', label: 'Current season', short: 'Season' },
+  { href: '/projections', label: 'Projections', short: 'Proj.' },
   { href: '/predict', label: 'Head to head', short: 'H2H' },
   { href: '/about', label: 'How it works', short: 'About' },
 ]
 
-const MOBILE_BAR = ['/', '/season', '/games', '/predict']
+const MOBILE_BAR = ['/', '/games', '/season', '/projections']
 const MOBILE_NAV = NAV.filter((item) => MOBILE_BAR.includes(item.href))
 const MOBILE_MORE = NAV.filter((item) => !MOBILE_BAR.includes(item.href))
 

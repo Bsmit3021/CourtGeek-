@@ -37,8 +37,8 @@ export function MvpWatchlist({ watchlist }: { watchlist: Watchlist | null }) {
 
   return <section id="home-mvp" aria-labelledby="home-mvp-title" className="mb-8 scroll-mt-20">
     <h2 id="home-mvp-title" className="text-sm">Top 5 MVP Contenders</h2>
-    <p className="mb-3 mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-      {watchlist && ok ? <>These five candidates and their order come from ESPN&apos;s {longDate(watchlist.rankingSource.publishedOn, 'UTC')} expert forecast. Their statistics are from actual {seasonLabel(watchlist.season)} games.</> : 'ESPN expert forecast candidates with their current-season statistics.'}
+    <p className="mb-3 mt-1 font-numeric text-[11px] text-[var(--text-tertiary)]">
+      {watchlist && ok ? <>Order: {watchlist.rankingSource.publisher} preseason expert forecast, {longDate(watchlist.rankingSource.publishedOn, 'UTC')} · stats from {seasonLabel(watchlist.season)} games</> : 'ESPN expert forecast candidates'}
     </p>
     {ok ? <>
       <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
@@ -59,12 +59,12 @@ export function MvpWatchlist({ watchlist }: { watchlist: Watchlist | null }) {
                 </div>)}
               </dl>
               <p className="font-numeric text-[11px] text-[var(--text-tertiary)]">{c.gamesPlayed} {c.gamesPlayed === 1 ? 'game' : 'games'} played</p>
-            </> : <p className="mt-auto border-t border-[var(--border-color)] pt-2 text-xs text-[var(--text-secondary)]">Statistics unavailable: no qualifying {seasonLabel(watchlist.season)} games recorded.</p>}
+            </> : <p className="mt-auto border-t border-[var(--border-color)] pt-2 text-xs text-[var(--text-secondary)]">No qualifying {seasonLabel(watchlist.season)} games yet.</p>}
           </Link>
         </li>)}
       </ol>
-      <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-        {seasonLabel(watchlist.season)} regular season. {watchlist.asOf ? <>Per-game averages and team records as of games through {longDate(watchlist.asOf, 'America/New_York')}, so a record may trail the live standings below.</> : 'No completed games are recorded yet.'} Ranking source: <a href={watchlist.rankingSource.url} target="_blank" rel="noopener noreferrer" className="underline">{watchlist.rankingSource.publisher} expert forecast</a>, published {longDate(watchlist.rankingSource.publishedOn, 'UTC')}. A dated preseason forecast, not official MVP voting or a real-time NBA ranking.{stale ? <strong className="font-medium text-[var(--text-primary)]"> Stale: these statistics may be out of date.</strong> : null}
+      <p className="mt-3 font-numeric text-[11px] text-[var(--text-tertiary)]" data-mvp-freshness>
+        {watchlist.asOf ? <>Stats through {longDate(watchlist.asOf, 'America/New_York')}</> : 'No completed games yet'} · <a href={watchlist.rankingSource.url} target="_blank" rel="noopener noreferrer" className="underline">{watchlist.rankingSource.publisher} expert forecast</a> · not official voting{stale ? <strong className="font-medium text-[var(--accent-warn)]"> · Stale</strong> : null}
       </p>
       <details className="mt-1 text-xs text-[var(--text-secondary)]">
         <summary className="min-h-[44px] cursor-pointer py-3">How the watchlist works</summary>

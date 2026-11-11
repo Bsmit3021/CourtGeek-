@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import HomePage from '@/app/(app)/page'
+import ProjectionsPage from '@/app/(app)/projections/page'
 import { MvpWatchlist } from '@/components/today/MvpWatchlist'
 import { getMvpWatchlist, parseMvpWatchlist, type MvpWatchlist as List } from '@/lib/courtgeekMvpWatchlist'
 import { permittedAthleteImage } from '@/lib/athleteIdentity'
@@ -74,7 +74,7 @@ describe('MvpWatchlist', () => {
   test('cards link to profiles, with stats, team, rank, points and labels', () => {
     const view = render(<MvpWatchlist watchlist={list} />)
     expect(screen.getByRole('heading', { name: 'Top 5 MVP Contenders' })).toBeInTheDocument()
-    expect(screen.getByText(/come from ESPN's August 26, 2026 expert forecast/)).toBeInTheDocument()
+    expect(view.container).toHaveTextContent("Order: ESPN preseason expert forecast, August 26, 2026 · stats from 2026–27 games")
     const links = within(view.container.querySelector('ol')!).getAllByRole('link')
     expect(links).toHaveLength(5)
     list.contenders.forEach((c, i) => {
@@ -86,8 +86,7 @@ describe('MvpWatchlist', () => {
       expect(links[i]).toHaveTextContent(c.pts!.toFixed(1))
       expect(links[i]).toHaveTextContent(`${c.gamesPlayed} games played`)
     })
-    expect(view.container).toHaveTextContent('not official MVP voting or a real-time NBA ranking')
-    expect(view.container).toHaveTextContent('2026–27 regular season')
+    expect(view.container).toHaveTextContent('not official voting')
     expect(view.container.textContent).not.toMatch(/watchlist score|win percentage|multiplied|\d% (chance|to win)/i)
     expect(screen.getByRole('link', { name: 'ESPN expert forecast' })).toHaveAttribute('href', list.rankingSource.url)
     expect(screen.getByText('How the watchlist works').closest('details')).not.toHaveAttribute('open')
@@ -96,7 +95,7 @@ describe('MvpWatchlist', () => {
     const view = render(<MvpWatchlist watchlist={withEmpty()} />)
     const card = view.container.querySelector(`[data-mvp-card="${list.contenders[1].athleteId}"]`)!
     expect(view.container.querySelectorAll('[data-mvp-card]')).toHaveLength(5)
-    expect(card).toHaveTextContent('Statistics unavailable')
+    expect(card).toHaveTextContent('No qualifying 2026–27 games yet')
     expect(card).not.toHaveTextContent('0.0')
   })
   test('no athlete image renders or is requested', () => {
@@ -109,7 +108,7 @@ describe('MvpWatchlist', () => {
     expect(fresh.container).not.toHaveTextContent('Stale')
     fresh.unmount()
     const old = render(<MvpWatchlist watchlist={{ ...list, asOf: '2026-10-25T03:30:00Z' }} />)
-    expect(old.container).toHaveTextContent('Stale: these statistics may be out of date')
+    expect(old.container).toHaveTextContent('Stale')
     expect(old.container.querySelectorAll('[data-mvp-card]')).toHaveLength(5)
   })
   test.each([
@@ -122,10 +121,12 @@ describe('MvpWatchlist', () => {
   })
 })
 
-test('sits after Next Games, and games still render', () => {
+test('leads the Projections page, before the other awards, with no standings tables', () => {
   global.fetch = jest.fn().mockRejectedValue(new Error('x')) as any
-  const view = render(<HomePage />)
-  const [games, mvp] = ['#home-games', '#home-mvp'].map(s => view.container.querySelector(s)!)
-  expect(games.compareDocumentPosition(mvp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  const view = render(<ProjectionsPage />)
+  const [mvp, awards] = ['#home-mvp', '#awards-title'].map(s => view.container.querySelector(s)!)
+  expect(mvp.compareDocumentPosition(awards) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  // Standings live on /season only.
+  expect(view.container).not.toHaveTextContent('Proj. W-L')
   expect(global.fetch).not.toHaveBeenCalledWith(expect.stringContaining('athletes'), expect.anything())
 })

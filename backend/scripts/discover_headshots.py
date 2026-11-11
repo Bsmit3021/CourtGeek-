@@ -67,7 +67,7 @@ REVIEW_FIELDS = ("copyright_review", "likeness_review", "approval")
 # Must match DISPLAY_CONTEXTS in src/lib/athleteIdentity.ts. The final
 # `approval` record lists where a photo may appear; nothing is implied.
 # `player-profile` and `mvp-watchlist` sit beside sportsbook lines.
-DISPLAY_CONTEXTS = ("team-roster", "game-roster", "player-profile", "mvp-watchlist")
+DISPLAY_CONTEXTS = ("team-roster", "game-roster", "player-profile", "mvp-watchlist", "today-props", "award-watchlist")
 
 Fetch = Callable[[str, Dict[str, str]], Any]
 
