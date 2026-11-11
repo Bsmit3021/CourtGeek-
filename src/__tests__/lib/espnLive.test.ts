@@ -1,5 +1,6 @@
 import {
   POLL_IN_GAME_MS,
+  MAX_IDLE_SLEEP_MS,
   POLL_PRE_GAME_MS,
   nextPollDelayMs,
   parseLiveSummary,
@@ -366,11 +367,14 @@ describe('nextPollDelayMs — the entire cost model of live mode', () => {
     )
   })
 
-  it('stops entirely when nothing is close — the offseason case', () => {
+  it('stops entirely when nothing is within a week — the offseason case', () => {
     const tomorrow = new Date(NOW + 24 * 3_600_000).toISOString()
+    const nextMonth = new Date(NOW + 30 * 24 * 3_600_000).toISOString()
     expect(nextPollDelayMs([], [], NOW)).toBeNull()
-    expect(nextPollDelayMs([row({ startUtc: tomorrow })], [], NOW)).toBeNull()
-    expect(nextPollDelayMs([], [slateGame(tomorrow)], NOW)).toBeNull()
+    expect(nextPollDelayMs([row({ startUtc: nextMonth })], [], NOW)).toBeNull()
+    expect(nextPollDelayMs([], [slateGame(nextMonth)], NOW)).toBeNull()
+    // Tomorrow is not the offseason: sleep in a 6h leg rather than stop.
+    expect(nextPollDelayMs([], [slateGame(tomorrow)], NOW)).toBe(MAX_IDLE_SLEEP_MS)
     // Finished games hold nothing open.
     expect(
       nextPollDelayMs([row({ state: 'post', completed: true })], [], NOW),
@@ -407,5 +411,20 @@ describe('nextPollDelayMs — the entire cost model of live mode', () => {
       nextPollDelayMs([row({ startUtc: fiveHoursAgo })], [], NOW),
     ).toBeNull()
     expect(nextPollDelayMs(null, [slateGame(fiveHoursAgo)], NOW)).toBeNull()
+  })
+
+  it('a page opened hours before tip-off wakes 30 minutes before the next game, however far away', () => {
+    // 25h out (a tab opened at 1 AM for tomorrow night): no horizon; sleeps in 6h legs.
+    expect(nextPollDelayMs([], [slateGame('2026-10-22T00:30:00Z')], NOW)).toBe(MAX_IDLE_SLEEP_MS)
+    // The last leg lands exactly 30 minutes before tip-off.
+    const tip = Date.parse('2026-10-22T00:30:00Z')
+    expect(nextPollDelayMs([], [slateGame('2026-10-22T00:30:00Z')], tip - 4 * 3_600_000)).toBe(3.5 * 3_600_000)
+    // Six hours out: wake 5h30m from now.
+    expect(nextPollDelayMs([], [slateGame('2026-10-21T05:30:00Z')], NOW)).toBe(5.5 * 3_600_000)
+    // The earliest future game decides; a finished one on the board does not.
+    expect(nextPollDelayMs([row({ id: 'done', state: 'post' })],
+      [slateGame('2026-10-21T05:30:00Z'), slateGame('2026-10-21T02:30:00Z', 's2')], NOW)).toBe(2.5 * 3_600_000)
+    // A failed fetch still wakes for tonight's games instead of stopping for good.
+    expect(nextPollDelayMs(null, [slateGame('2026-10-21T02:30:00Z')], NOW)).toBe(2.5 * 3_600_000)
   })
 })

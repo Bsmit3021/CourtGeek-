@@ -81,6 +81,11 @@ def eastern_day(moment: datetime) -> str:
     return moment.astimezone(EASTERN).strftime("%Y-%m-%d")
 
 
+def nba_day(moment: datetime) -> str:
+    """The site's slate day: the Eastern date one hour earlier (1:00 AM ET switch)."""
+    return eastern_day(moment - timedelta(hours=1))
+
+
 def paced_events(remaining: Optional[int], reserve: int, now: datetime) -> int:
     """Events this run may request so one run a day lasts to month end."""
     if remaining is None:
@@ -161,7 +166,7 @@ def pair_props(payload: Dict[str, Any], lookup: Dict[str, List[str]]) -> Tuple[L
 
 def build(games: List[Dict[str, Any]], roster: Dict[str, Any], events: List[Dict[str, Any]],
           fetch_odds: Callable[[str], Optional[Dict[str, Any]]], now: datetime, max_events: int,
-          slate_day: Optional[str] = None) -> Dict[str, Any]:
+          slate_day: Optional[str] = None, skip_game_ids: frozenset = frozenset()) -> Dict[str, Any]:
     out_games: List[Dict[str, Any]] = []
     props: Dict[str, List[Dict[str, Any]]] = {}
     totals = {"unmatched_events": 0, "unmatched_players": 0, "unpaired_prices": 0, "provider_errors": 0}
@@ -174,6 +179,8 @@ def build(games: List[Dict[str, Any]], roster: Dict[str, Any], events: List[Dict
         game = match_event(event, games)
         if not game:
             totals["unmatched_events"] += 1
+            continue
+        if game["game_id"] in skip_game_ids:
             continue
         if len(out_games) + totals["provider_errors"] >= max_events:
             skipped_budget += 1
@@ -195,7 +202,7 @@ def build(games: List[Dict[str, Any]], roster: Dict[str, Any], events: List[Dict
         for row in rows:
             props.setdefault(row.pop("athlete_id"), []).append({"game_id": game["game_id"], **row})
     return {"schema_version": SCHEMA_VERSION, "source": SOURCE, "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "status": status, "slate_date": slate_day, "skipped_for_budget": skipped_budget, "markets": list(MARKETS), "games": out_games, "dropped": totals, "players": props}
+            "status": status, "slate_date": slate_day, "events_requested": len(out_games) + totals["provider_errors"], "skipped_for_budget": skipped_budget, "markets": list(MARKETS), "games": out_games, "dropped": totals, "players": props}
 
 
 class Client:
@@ -234,6 +241,17 @@ def fresh(path: Path, now: datetime, max_age: timedelta, slate_day: Optional[str
     return bool(stamp) and same_slate and now - stamp < max_age
 
 
+def merge(current: Dict[str, Any], new: Dict[str, Any]) -> Dict[str, Any]:
+    """Add newly fetched games to today's file; existing games keep their rows."""
+    players = {k: list(v) for k, v in current.get("players", {}).items()}
+    for athlete, rows in new["players"].items():
+        players.setdefault(athlete, []).extend(rows)
+    dropped = {k: current.get("dropped", {}).get(k, 0) + v for k, v in new["dropped"].items()}
+    return {**new, "games": sorted(current.get("games", []) + new["games"], key=lambda g: (g["commence_time"], g["game_id"])),
+            "players": players, "dropped": dropped,
+            "events_requested": current.get("events_requested", len(current.get("games", []))) + new["events_requested"]}
+
+
 def publish(path: Path, payload: Dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".json.tmp")
@@ -246,7 +264,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--out", default=str(OUT))
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--max-events", type=int, default=15, help="hard ceiling; the budget usually binds first")
-    parser.add_argument("--slate-date", help="Eastern date YYYY-MM-DD; default today ET")
+    parser.add_argument("--slate-date", help="Eastern date YYYY-MM-DD; default the NBA day (1:00 AM ET switch)")
+    parser.add_argument("--fill-missing", action="store_true",
+                        help="request only slate games missing from today's file and merge them in, "
+                             "within what is left of today's paced allowance")
     parser.add_argument("--reserve", type=int, default=30, help="credits never spent by scheduled runs")
     parser.add_argument("--max-age-minutes", type=int, default=60)
     parser.add_argument("--min-remaining", type=int, default=20)
@@ -257,8 +278,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         logger.error("ODDS_API_KEY is not set; the published file is unchanged")
         return 1
     out, now = Path(args.out), datetime.now(timezone.utc)
-    slate_day = args.slate_date or eastern_day(now)
-    if fresh(out, now, timedelta(minutes=args.max_age_minutes), slate_day):
+    slate_day = args.slate_date or nba_day(now)
+    current = None
+    if args.fill_missing:
+        try:
+            current = json.loads(out.read_text())
+        except (OSError, json.JSONDecodeError):
+            current = None
+        if not current or current.get("slate_date") != slate_day or current.get("schema_version") != SCHEMA_VERSION:
+            current = None  # another day's file is never merged into; a full run replaces it
+    if current is None and fresh(out, now, timedelta(minutes=args.max_age_minutes), slate_day):
         logger.info("published props are under %d minutes old; no request made", args.max_age_minutes)
         return 0
     games = json.loads(FORECASTS.read_text())["games"]
@@ -276,13 +305,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         except (httpx.HTTPError, ValueError):
             return None
 
-    budget = min(args.max_events, paced_events(client.remaining, max(args.reserve, args.min_remaining), now))
-    logger.info("slate %s: budget allows %d event(s) of %d credits", slate_day, budget, CREDITS_PER_EVENT)
-    payload = build(games, roster, events, fetch, now, budget, slate_day)
+    reserve = max(args.reserve, args.min_remaining)
+    spent = current.get("events_requested", len(current.get("games", []))) if current else 0
+    # Today's allowance is computed as if today's earlier requests had not been
+    # made, then reduced by them, so extra runs never raise the daily spend.
+    remaining = None if client.remaining is None else client.remaining + spent * CREDITS_PER_EVENT
+    budget = max(0, min(args.max_events, paced_events(remaining, reserve, now)) - spent)
+    skip = frozenset(g["game_id"] for g in current.get("games", [])) if current else frozenset()
+    logger.info("slate %s: budget allows %d event(s) of %d credits%s", slate_day, budget, CREDITS_PER_EVENT,
+                f" after {spent} already requested today; {len(skip)} game(s) already published" if current else "")
+    payload = build(games, roster, events, fetch, now, budget, slate_day, skip)
     if not payload["games"]:
         logger.warning("no odds fetched (status %s, %s skipped for budget); the published file is unchanged",
                        payload["status"], payload["skipped_for_budget"])
         return 0
+    if current:
+        payload = merge(current, payload)
     payload["quota_remaining"] = client.remaining
     logger.info("%d games, %d players, dropped %s, quota remaining %s",
                 len(payload["games"]), len(payload["players"]), payload["dropped"], client.remaining)

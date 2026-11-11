@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import HomePage from '@/app/(app)/page'
 import SeasonPage from '@/app/(app)/season/page'
 import openingSlate from '@/components/schedule/__tests__/fixtures/opening-slate.json'
@@ -23,54 +23,46 @@ beforeEach(() => {
 })
 afterEach(() => jest.useRealTimers())
 
-test('preseason publication and zero settled regular-season forecasts are honest context', () => {
+test('Today is the props view: no game cards, no MVP, a link to the games', () => {
+  global.fetch = jest.fn().mockRejectedValue(new Error('offline')) as any
   const view = render(<HomePage />)
-  expect(screen.getByText(/preseason publication/)).toHaveTextContent('No settled regular-season forecasts yet.')
-  expect(screen.getByText(/Preseason exhibition forecasts are unavailable/)).toBeInTheDocument()
-  expect(view.container.querySelectorAll('#home-games article')).toHaveLength(3)
-  expect(view.container.querySelector('#home-season-outlook')).not.toHaveAttribute('open')
-  expect(screen.queryByRole('navigation', { name: 'Explore CourtGeek' })).not.toBeInTheDocument()
-  expect(screen.queryByRole('heading', { name: /Players & box scores/i })).not.toBeInTheDocument()
-  expect(screen.getByText(/preseason publication/).closest('details')).not.toHaveAttribute('open')
-  expect(screen.queryByRole('article', { name: 'Selected matchup' })).not.toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 1, name: "Today's player props" })).toBeInTheDocument()
+  expect(view.container.querySelector('[data-game-id]')).toBeNull()
+  expect(view.container.querySelector('#home-games')).toBeNull()
+  expect(view.container.querySelector('#home-mvp')).toBeNull()
+  expect(view.container.querySelector('#home-season-outlook')).toBeNull()
+  expect(view.container.querySelector('#all-players')).toBeInTheDocument()
+  expect(view.container.querySelector('[data-trending-props]')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /3 games · scores & matchups/ })).toHaveAttribute('href', '/games?date=2026-10-20')
 })
 
-test('missing and empty publications show useful browsing links without manufactured games', () => {
+test('section order is search, then All Players, then Trending; NBA Teams is on Season', () => {
+  global.fetch = jest.fn().mockRejectedValue(new Error('offline')) as any
+  const view = render(<HomePage />)
+  const search = screen.getAllByRole('combobox')[0]
+  const [all, trending] = ['#all-players', '[data-trending-props]'].map(s => view.container.querySelector(s)!)
+  expect(search.compareDocumentPosition(all) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(all.compareDocumentPosition(trending) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(view.container.querySelector('#home-teams')).toBeNull()
+})
+
+test('a missing or empty publication shows an honest empty state and no players', () => {
   jest.mocked(getGameForecasts).mockReturnValue(null)
   const view = render(<HomePage />)
-  expect(screen.getByRole('heading', { name: 'Published schedule unavailable' })).toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: 'Completed seasons →' })).not.toBeInTheDocument()
-  expect(view.container.querySelector('[data-game-id]')).toBeNull()
+  expect(screen.getByRole('heading', { name: 'No slate published' })).toBeInTheDocument()
+  expect(view.container.querySelector('[data-slate-player]')).toBeNull()
   jest.mocked(getGameForecasts).mockReturnValue({ ...forecast, games: [] })
   view.rerender(<HomePage />)
-  expect(screen.getByRole('heading', { name: 'Published schedule unavailable' })).toBeInTheDocument()
-  expect(view.container.querySelector('[data-game-id]')).toBeNull()
+  expect(screen.getByRole('heading', { name: 'No slate published' })).toBeInTheDocument()
 })
 
-test('date chip computed names retain the visible short label with month and year context', () => {
-  render(<HomePage />)
-  const dates = screen.getByRole('navigation', { name: 'Published game dates' })
-  const chip = within(dates).getByRole('link', { name: 'Tue 20, October 2026' })
-  expect(chip).toHaveAccessibleName('Tue 20, October 2026')
-  expect(chip).toHaveTextContent('Tue 20')
-  expect(chip).toHaveAttribute('href', '/games?date=2026-10-20')
-})
-
-test('a different season or absent live record does not invent a zero settled count', () => {
-  jest.mocked(getLiveRecord).mockReturnValue({ season: 2026, n: 0 } as LiveRecord)
-  const view = render(<HomePage />)
-  expect(screen.queryByText(/No settled regular-season forecasts yet/)).not.toBeInTheDocument()
-  jest.mocked(getLiveRecord).mockReturnValue(null)
-  view.rerender(<HomePage />)
-  expect(screen.queryByText(/No settled regular-season forecasts yet/)).not.toBeInTheDocument()
-})
-
-test('section order is search then games, and NBA Teams has moved to Season', () => {
-  const view = render(<HomePage />)
-  const search = screen.getByRole('combobox')
-  const games = view.container.querySelector('#home-games')!
-  expect(search.compareDocumentPosition(games) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(view.container.querySelector('#home-teams')).toBeNull()
+test('Season keeps teams and conference standings; projection charts moved to Projections', () => {
+  const view = render(<SeasonPage />)
+  expect(screen.getByRole('heading', { level: 2, name: 'Eastern Conference' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 2, name: 'Western Conference' })).toBeInTheDocument()
+  expect(screen.queryByText('Where the season finishes')).not.toBeInTheDocument()
+  expect(screen.queryByText(/title race/i)).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Projections →' })).toHaveAttribute('href', '/projections')
 })
 
 test('NBA Teams leads the Season page', () => {

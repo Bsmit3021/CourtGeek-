@@ -1,0 +1,156 @@
+name: Slate Refresh
+
+# Publishes the new NBA day's slate and rosters just after 1:00 AM Eastern (the
+# browser itself switches Today and Games at 1:00 exactly), and fills
+# in sportsbook player props that were not posted yet by the morning run.
+#
+# Pages are prebuilt; a push to main is what redeploys them. So this job
+# commits only when something actually changed, in ONE commit per run:
+#
+#   01:07 ET  slate.json (changes once per NBA day) + roster index
+#   11:37 ET  player props for slate games still missing lines
+#   16:37 ET  the same, before the evening tip-offs
+#
+# The heavy daily forecast (daily_forecast.yml, 04:30 ET) still runs later:
+# it needs last night's finished games. Nothing here touches forecasts,
+# models, the warehouse or research artifacts.
+#
+# Manual recovery: Actions → Slate Refresh → Run workflow. `mode` picks the
+# step; both are idempotent, so a rerun of a successful run commits nothing.
+
+on:
+  schedule:
+    - cron: '7 1 * * *'
+      timezone: 'America/New_York'
+    - cron: '37 11 * * *'
+      timezone: 'America/New_York'
+    - cron: '37 16 * * *'
+      timezone: 'America/New_York'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'slate (slate day + rosters) or props (fill missing lines)'
+        required: true
+        default: 'slate'
+        type: choice
+        options: [slate, props]
+
+# Shares the daily forecast's group so the two never push at the same time.
+concurrency:
+  group: daily-forecast
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Choose the step
+        id: mode
+        # The 01:07 schedule (and a manual "slate") publishes the slate; the
+        # afternoon schedules fill props. Decided by the Eastern hour of the
+        # schedule, not the start time, so a delayed run still does its job.
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT: ${{ github.event.inputs.mode }}
+        run: |
+          if [ -n "$INPUT" ]; then MODE="$INPUT"
+          elif [ "$SCHEDULE" = "7 1 * * *" ]; then MODE=slate
+          else MODE=props; fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "Mode: $MODE"
+
+      - name: Warn when the scheduled run started late
+        # GitHub can delay scheduled runs at busy times. A late 01:07 run
+        # still switches the slate, just later; this makes the delay visible.
+        if: github.event_name == 'schedule' && steps.mode.outputs.mode == 'slate'
+        run: |
+          HOUR=$(TZ=America/New_York date +%H)
+          if [ "$HOUR" -ge 2 ] && [ "$HOUR" -lt 23 ]; then
+            echo "::warning::Slate refresh started at $(TZ=America/New_York date +%H:%M) ET, more than an hour after 01:07."
+          fi
+
+      - name: Publish the slate day
+        if: steps.mode.outputs.mode == 'slate'
+        run: python -m backend.scripts.publish_slate
+
+      - name: Publish the roster index
+        id: roster_index
+        if: steps.mode.outputs.mode == 'slate'
+        # All or nothing, as in the daily job; a refusal keeps the last
+        # committed index and must not block the slate switch.
+        continue-on-error: true
+        run: python -m backend.scripts.build_roster_index
+
+      - name: Fill missing player props
+        id: player_props
+        if: steps.mode.outputs.mode == 'props'
+        # Only slate games without lines are requested, inside what is left
+        # of today's paced Odds API allowance, so this never raises daily
+        # spend. Another day's file is replaced, never merged into.
+        continue-on-error: true
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: |
+          if [ -z "$ODDS_API_KEY" ]; then
+            echo "::warning::ODDS_API_KEY secret is not set; sportsbook props were not refreshed."
+            exit 0
+          fi
+          python -m backend.scripts.build_player_props --fill-missing
+
+      - name: Commit refreshed artifacts
+        # One commit and push per run, and none when nothing changed, so an
+        # idle rerun never redeploys.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          FILES="backend/data/courtgeek/slate.json backend/data/courtgeek/roster_index.json backend/data/courtgeek/player_props.json"
+          for f in $FILES; do if [ -f "$f" ]; then git add "$f"; fi; done
+          if git diff --cached --quiet; then
+            echo "nothing changed; no commit, no deploy"
+            exit 0
+          fi
+          git commit -m "chore: refresh slate [automated]"
+          git pull --rebase --autostash origin main
+          git push
+
+      - name: Report a refused roster index
+        if: steps.roster_index.outcome == 'failure'
+        run: echo "::warning::Roster index refused; the last committed index is still served and dated."
+
+      - name: Report a failed props refresh
+        if: steps.player_props.outcome == 'failure'
+        run: echo "::warning::Player props were not refreshed; the site keeps today's published lines, and lines for other dates are never shown."
+
+      - name: Open an issue if this run failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="Slate refresh failed"
+          EXISTING=$(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[0].number' || true)
+          BODY="Run failed: $RUN_URL
+
+          Today and Games may still show the previous NBA day until the 04:30 ET daily forecast pushes. Recover with Actions → Slate Refresh → Run workflow (mode: slate)."
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY" --label automated || gh issue create --title "$TITLE" --body "$BODY"
+          fi

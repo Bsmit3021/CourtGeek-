@@ -185,3 +185,74 @@ def test_the_daily_workflow_runs_the_budgeted_publisher_and_commits_only_its_fil
     assert "--max-events" not in publish["run"] and "--force" not in publish["run"]
     commit = next(s for s in steps if s.get("name") == "Commit sportsbook player props")
     assert "-- backend/data/courtgeek/player_props.json" in commit["run"]
+
+
+class _FakeClient:
+    """Events and odds from the recorded fixtures; counts odds requests."""
+
+    def __init__(self, key, min_remaining, http=None):
+        self.remaining, self.calls = None, []
+
+    def events(self):
+        self.remaining = _FakeClient.start
+        return EVENTS
+
+    def odds(self, event_id):
+        self.calls.append(event_id)
+        _FakeClient.requests.append(event_id)
+        self.remaining -= 3
+        return ODDS
+
+
+def _setup_fill(tmp_path, monkeypatch, current):
+    out = tmp_path / "player_props.json"
+    if current is not None:
+        out.write_text(json.dumps(current))
+    monkeypatch.setenv("ODDS_API_KEY", "test-key")
+    monkeypatch.setattr(script, "Client", _FakeClient)
+    _FakeClient.requests = []
+    return out
+
+
+def test_nba_day_switches_at_one_am_eastern():
+    assert script.nba_day(datetime(2026, 11, 12, 5, 59, tzinfo=timezone.utc)) == "2026-11-11"
+    assert script.nba_day(datetime(2026, 11, 12, 6, 0, tzinfo=timezone.utc)) == "2026-11-12"
+
+
+def test_fill_missing_never_merges_into_another_days_file_and_never_exceeds_the_days_allowance(tmp_path, monkeypatch):
+    # A file from another slate is replaced by a normal run, never merged into.
+    yesterday = {"schema_version": 1, "slate_date": "2000-01-01", "generated_at": "2000-01-01T00:00:00Z",
+                 "games": [{"game_id": "old", "commence_time": "2000-01-01T00:00:00Z"}], "players": {"1": [{"game_id": "old"}]}}
+    out = _setup_fill(tmp_path, monkeypatch, yesterday)
+    _FakeClient.start = 0  # no credits: nothing fetched, the old file is left alone (and never shown for today)
+    assert script.main(["--out", str(out), "--fill-missing", "--slate-date", "2099-01-01"]) == 0
+    assert json.loads(out.read_text()) == yesterday and _FakeClient.requests == []
+
+
+def test_fill_missing_budget_subtracts_requests_already_made_today(tmp_path, monkeypatch):
+    now = datetime.now(timezone.utc)
+    day = script.nba_day(now)
+    spent_today = {"schema_version": 1, "slate_date": day, "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                   "events_requested": 5, "games": [], "players": {}}
+    out = _setup_fill(tmp_path, monkeypatch, spent_today)
+    # Credits for exactly five events today (plus the reserve) were the whole
+    # day's allowance, and five were already requested: nothing more is spent.
+    import calendar
+    from zoneinfo import ZoneInfo
+    local = now.astimezone(ZoneInfo("America/New_York"))
+    days_left = calendar.monthrange(local.year, local.month)[1] - local.day + 1
+    _FakeClient.start = 30 + 5 * 3 * days_left - 5 * 3
+    assert script.main(["--out", str(out), "--fill-missing"]) == 0
+    assert _FakeClient.requests == []
+    assert json.loads(out.read_text()) == spent_today
+
+
+def test_merge_keeps_existing_games_and_adds_new_ones():
+    current = {"games": [{"game_id": "g1", "commence_time": "2026-11-12T00:00:00Z"}], "players": {"1": [{"game_id": "g1", "line": 20.5}]},
+               "dropped": {"unmatched_players": 1}, "events_requested": 1}
+    new = {"games": [{"game_id": "g2", "commence_time": "2026-11-12T03:00:00Z"}], "players": {"1": [{"game_id": "g2", "line": 18.5}], "2": [{"game_id": "g2"}]},
+           "dropped": {"unmatched_players": 2}, "events_requested": 2, "status": "ok", "slate_date": "2026-11-11"}
+    merged = script.merge(current, new)
+    assert [g["game_id"] for g in merged["games"]] == ["g1", "g2"]
+    assert merged["players"]["1"] == [{"game_id": "g1", "line": 20.5}, {"game_id": "g2", "line": 18.5}]
+    assert merged["dropped"]["unmatched_players"] == 3 and merged["events_requested"] == 3

@@ -15,7 +15,14 @@ on:
   schedule:
     # 04:30 Eastern year-round, late enough for the previous night's games to
     # finish, overtime included. An unfinished game is picked up the next day.
+    # Today and Games switch to the new NBA day earlier, at 01:00 ET, in
+    # the browser; this run brings results, forecasts and odds.
     - cron: '30 4 * * *'
+      timezone: 'America/New_York'
+    # Fallback: GitHub creates scheduled runs hours late. Whichever of the two
+    # runs second finds today's publication already pushed (the `gate` job)
+    # and stops before any API call or commit.
+    - cron: '7 6 * * *'
       timezone: 'America/New_York'
   workflow_dispatch:
     inputs:
@@ -40,7 +47,32 @@ permissions:
   issues: write
 
 jobs:
+  # Inside the shared `daily-forecast` concurrency group, so this reads main
+  # only after any earlier run has finished pushing. A manual run always
+  # proceeds (recovery); a scheduled one skips when today is already published.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Check today's publication
+        id: check
+        run: |
+          python3 -m backend.scripts.daily_published | tee -a "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "schedule" ] && grep -q '^published=true' "$GITHUB_OUTPUT"; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Today's forecast and player stats are already published; skipping (no API calls, no commit)."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
   forecast:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -164,6 +196,26 @@ jobs:
             echo "forecast unchanged"
           else
             git commit -m "chore: refresh forecast [automated]"
+            git pull --rebase --autostash origin main || true
+            git push
+          fi
+
+      - name: Publish the slate day
+        # Normally a no-op: slate_refresh.yml switched the NBA day at 01:00 ET.
+        # If that run was missed or delayed, this catches up and records the
+        # new forecast's games for the slate day. Idempotent; its own commit,
+        # because the forecast commit never carries CourtGeek artifacts.
+        id: slate_day
+        continue-on-error: true
+        run: |
+          python -m backend.scripts.publish_slate
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add backend/data/courtgeek/slate.json
+          if git diff --cached --quiet -- backend/data/courtgeek/slate.json; then
+            echo "slate day unchanged"
+          else
+            git commit -m "chore: refresh slate [automated]" -- backend/data/courtgeek/slate.json
             git pull --rebase --autostash origin main || true
             git push
           fi
@@ -407,8 +459,10 @@ jobs:
           echo "::warning::MVP watchlist refused; the last committed list is still served and dated."
 
       - name: Publish sportsbook player props
-        # Today's Eastern slate only, paced so one run a day stays inside the
-        # Odds API monthly quota (build_player_props.paced_events). Fails soft:
+        # Today's slate only (NBA day, 1:00 AM ET switch), paced so the day's
+        # requests stay inside the Odds API monthly quota
+        # (build_player_props.paced_events). `--fill-missing` makes this and
+        # slate_refresh.yml's afternoon runs share one daily allowance. Fails soft:
         # a missing key, a provider error or an exhausted budget leaves the
         # previously committed file in place, and the site labels its age.
         id: player_props
@@ -420,7 +474,7 @@ jobs:
             echo "::warning::ODDS_API_KEY secret is not set; sportsbook props were not refreshed."
             exit 0
           fi
-          python -m backend.scripts.build_player_props
+          python -m backend.scripts.build_player_props --fill-missing
 
       - name: Commit sportsbook player props
         # Its own commit and push, like the MVP watchlist. The push is also

@@ -66,7 +66,8 @@ export function useLiveScores(
     return nextPollDelayMs(scores, slateRef.current, Date.now())
   }, [])
 
-  useVisibilityPolling(tick)
+  // Another day's games (the 1:00 AM switch, or a date pick) restart the loop.
+  useVisibilityPolling(tick, slate.map((game) => game.id).join(','))
 
   return live
 }

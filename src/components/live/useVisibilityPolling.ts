@@ -30,11 +30,15 @@ const hidden = () => document.visibilityState === 'hidden'
  * and conflating them would turn every offseason tab-switch into a refetch
  * loop.
  *
+ * `restartKey` changes only when what is being polled changes (another
+ * day's games, as at the 1:00 AM ET switch); then the loop restarts with an
+ * immediate tick, even if it had stopped.
+ *
  * The tick is kept in a ref so a re-render with a new closure never
  * restarts the loop — the same pattern `AnimatedNumber` uses for its
  * formatter.
  */
-export function useVisibilityPolling(tick: () => Promise<number | null>): void {
+export function useVisibilityPolling(tick: () => Promise<number | null>, restartKey = ''): void {
   const tickRef = useRef(tick)
   tickRef.current = tick
 
@@ -43,6 +47,9 @@ export function useVisibilityPolling(tick: () => Promise<number | null>): void {
     let stopped = false
     let disposed = false
     let running = false
+    // When the pending timer is due. Timers pause or fire late across machine
+    // sleep, so a wake, refocus or reconnect runs an overdue tick at once.
+    let dueAt = 0
 
     const run = async () => {
       if (disposed || stopped || running) return
@@ -62,7 +69,15 @@ export function useVisibilityPolling(tick: () => Promise<number | null>): void {
       // If the tab went hidden while the fetch was in flight, schedule
       // nothing — the visibility handler restarts the loop on return.
       if (hidden()) return
-      timer = setTimeout(run, delay)
+      dueAt = Date.now() + delay
+      timer = setTimeout(() => { timer = null; void run() }, delay)
+    }
+
+    const onResume = () => {
+      if (stopped || running || hidden() || timer === null || Date.now() < dueAt) return
+      clearTimeout(timer)
+      timer = null
+      void run()
     }
 
     const onVisibility = () => {
@@ -77,12 +92,16 @@ export function useVisibilityPolling(tick: () => Promise<number | null>): void {
     }
 
     document.addEventListener('visibilitychange', onVisibility)
+    for (const event of ['focus', 'online', 'pageshow'] as const) window.addEventListener(event, onResume)
     void run()
 
     return () => {
       disposed = true
       if (timer !== null) clearTimeout(timer)
       document.removeEventListener('visibilitychange', onVisibility)
+      for (const event of ['focus', 'online', 'pageshow'] as const) window.removeEventListener(event, onResume)
     }
-  }, [])
+    // A new restartKey (a different slate) restarts the loop, including one
+    // that had stopped: the new games deserve their own cadence decision.
+  }, [restartKey])
 }

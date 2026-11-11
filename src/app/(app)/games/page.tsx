@@ -4,8 +4,10 @@ import { SeasonCalendar } from '@/components/schedule/SeasonCalendar'
 import {
   getGameForecasts,
   getSeasonProjections,
+  groupByDay,
   groupByWeek,
 } from '@/lib/artifacts'
+import { selectSlateIndex } from '@/lib/slate'
 import { stamp } from '@/lib/format'
 import { easternDay } from '@/lib/courtside'
 import Link from 'next/link'
@@ -29,6 +31,10 @@ export default function GamesPage() {
     )
   }
 
+  // Open on the same Eastern-date slate Today shows (lib/slate.ts); ?date= still overrides.
+  const days = groupByDay(forecasts.games)
+  const slateIndex = selectSlateIndex(days, new Date())
+  const initialDay = slateIndex === -1 ? easternDay(forecasts.games[0].date_utc) : days[slateIndex][0]
   const weeks = groupByWeek(forecasts.games, forecasts.season_start)
   const anchored = weeks[0]?.anchored ?? false
 
@@ -36,12 +42,11 @@ export default function GamesPage() {
     <div>
       <header className="mb-6">
         <p className="eyebrow">Season {forecasts.season - 1}–{String(forecasts.season).slice(-2)}</p>
-        <h1 className="mt-1 text-2xl sm:text-3xl">Games, one night at a time.</h1>
-        <p className="mt-3 text-sm text-[var(--text-secondary)]">Choose a slate. Open a matchup. Compare the published forecast with its evidence.</p>
-        <p className="mt-3 font-numeric text-xs text-[var(--text-tertiary)]">Forecast published {stamp(forecasts.generated_at)} · {forecasts.n_games.toLocaleString()} scheduled games</p>
+        <h1 className="mt-1 text-2xl sm:text-3xl">Games</h1>
+        <p className="mt-2 font-numeric text-xs text-[var(--text-tertiary)]">Forecast published {stamp(forecasts.generated_at)} · {forecasts.n_games.toLocaleString()} scheduled games</p>
       </header>
 
-      <DailySlate games={forecasts.games} initialDay={easternDay(forecasts.games[0].date_utc)} />
+      <DailySlate games={forecasts.games} initialDay={initialDay} />
 
       <SeasonCalendar weeks={weeks} />
 

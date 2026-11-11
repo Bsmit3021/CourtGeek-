@@ -48,6 +48,19 @@ export const SOON_WINDOW_MS = 30 * 60_000
  * for it forever would be the offseason leak this constant exists to stop.
  */
 export const PLAUSIBLY_LIVE_MS = 4 * 3_600_000
+/**
+ * Longest single sleep of an idle page waiting for a distant tip-off. A long
+ * timer drifts across machine sleep and must stay under setTimeout's 24.8-day
+ * ceiling, so the page re-checks at most every 6 hours (four light scoreboard
+ * reads a day) and re-plans from the real clock each time.
+ */
+export const MAX_IDLE_SLEEP_MS = 6 * 3_600_000
+
+/**
+ * Beyond this, an idle page stops instead of waking (the offseason case).
+ * A week covers any slate a reader can open from the Games week strip.
+ */
+export const IDLE_WAKE_LIMIT_MS = 7 * 24 * 3_600_000
 
 const TIMEOUT_MS = 8_000
 
@@ -295,6 +308,7 @@ export async function fetchLiveSummary(
  *
  * - any event `in`                        → 30 seconds
  * - a tip-off within ~30 minutes          → 5 minutes
+ * - a slate tip-off within 18 hours        → one wake-up 30 minutes before it
  * - otherwise                             → stop. One fetch, then silence —
  *   in the offseason the component asks once, finds nothing, and goes
  *   quiet for the life of the page.
@@ -339,7 +353,13 @@ export function nextPollDelayMs(
   const soon = starts.some(
     (t) => t - now <= SOON_WINDOW_MS && now - t <= PLAUSIBLY_LIVE_MS,
   )
-  return soon ? POLL_PRE_GAME_MS : null
+  if (soon) return POLL_PRE_GAME_MS
+  // A page opened hours before tip-off: wake once when the next game comes
+  // within the soon window, so tonight's scores arrive without a reload.
+  // Up to a week away; a long wait is split into {@link MAX_IDLE_SLEEP_MS} legs.
+  const next = starts.filter((t) => t > now && t - now <= IDLE_WAKE_LIMIT_MS).sort((a, b) => a - b)[0]
+  if (next === undefined) return null
+  return Math.min(Math.max(next - SOON_WINDOW_MS - now, POLL_PRE_GAME_MS), MAX_IDLE_SLEEP_MS)
 }
 
 /* ------------------------------------------------------------ labelling */

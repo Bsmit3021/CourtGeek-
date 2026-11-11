@@ -3,10 +3,12 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 
-import { GameCard } from '@/components/forecast/GameCard'
+import { ScoreCard, scorePhase, type ScorePhase } from './ScoreCard'
 import { useLiveScores } from '@/components/live/LiveScores'
 import type { GameForecast } from '@/lib/artifacts'
 import { easternDay } from '@/lib/courtside'
+import { nbaDay } from '@/lib/slate'
+import { useNbaDay } from '@/components/today/SlateRollover'
 import { dayLabel } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -17,6 +19,22 @@ export function validSlateDay(value: string | null): value is string {
   const date = new Date(`${value}T12:00:00Z`)
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
+
+/**
+ * The day to open with no `?date=`: the reader's current NBA day (1:00 AM ET
+ * switch), or the next published game day after it. Falls back to the
+ * build's choice when the file holds nothing that late, so a page built
+ * before 1 AM still opens on today once the reader's clock has moved on.
+ */
+export function defaultSlateDay(games: ReadonlyArray<{ date_utc: string }>, now: Date, fallback: string): string {
+  const today = nbaDay(now)
+  const days = Array.from(new Set(games.map(game => easternDay(game.date_utc)))).sort()
+  return days.find(day => day >= today) ?? fallback
+}
+
+const PHASES: Array<{ phase: ScorePhase; label: string }> = [
+  { phase: 'live', label: 'Live' }, { phase: 'upcoming', label: 'Upcoming' }, { phase: 'final', label: 'Final' },
+]
 
 function offsetDay(day: string, offset: number) {
   const date = new Date(`${day}T12:00:00Z`)
@@ -42,10 +60,17 @@ export function DailySlate({ games, initialDay }: { games: GameForecast[]; initi
     const params = new URLSearchParams(window.location.search)
     const day = params.get('date')
     const team = params.get('team') ?? ''
-    setSelection({ day: validSlateDay(day) ? day : initialDay,
+    setSelection({ day: validSlateDay(day) ? day : defaultSlateDay(games, new Date(), initialDay),
       team: teams.some(side => side.abbreviation === team) ? team : '' })
     setReady(true)
-  }, [initialDay, teams])
+  }, [games, initialDay, teams])
+
+  // A page with no chosen date follows the reader's NBA day, so an open tab
+  // moves to the new day's games at 1:00 AM ET exactly. A chosen ?date stays.
+  const readerDay = useNbaDay()
+  useEffect(() => {
+    if (readerDay && !new URLSearchParams(window.location.search).get('date')) restore()
+  }, [readerDay, restore])
 
   useEffect(() => {
     restore()
@@ -101,7 +126,7 @@ export function DailySlate({ games, initialDay }: { games: GameForecast[]; initi
         <div className="mt-3 grid grid-cols-[1fr_auto_1fr] gap-2 sm:flex">
           <button type="button" aria-label="Previous published slate" className={control} disabled={!previous}
             onClick={() => previous && select(previous)}>← Previous</button>
-          <button type="button" className={control} onClick={() => select(easternDay(new Date().toISOString()))}>Today</button>
+          <button type="button" className={control} onClick={() => select(nbaDay(new Date()))}>Today</button>
           <button type="button" aria-label="Next published slate" className={control} disabled={!next}
             onClick={() => next && select(next)}>Next →</button>
         </div>
@@ -127,8 +152,16 @@ export function DailySlate({ games, initialDay }: { games: GameForecast[]; initi
         <h2 className="text-lg">{dayLabel(selection.day)}</h2>
         <p className="font-numeric text-xs text-[var(--text-secondary)]">{slate.length} published {slate.length === 1 ? 'game' : 'games'}{selection.team ? ` · ${selection.team}` : ''}</p>
       </div>
-      {slate.length ? <div className="grid gap-4 lg:grid-cols-2">
-        {slate.map(game => <GameCard key={game.game_id} game={game} live={live[game.game_id]} />)}
+      {slate.length ? <div className="flex flex-col gap-6">
+        {PHASES.map(({ phase, label }) => {
+          const games = slate.filter(game => scorePhase(live[game.game_id]) === phase)
+          return games.length ? <div key={phase} data-phase-group={phase}>
+            <h3 className="eyebrow mb-3">{label}</h3>
+            <div className="grid gap-4 lg:grid-cols-2">
+              {games.map(game => <ScoreCard key={game.game_id} game={game} live={live[game.game_id]} />)}
+            </div>
+          </div> : null
+        })}
       </div> : <div className="card p-6">
         <h3 className="text-sm">No published games in this view</h3>
         <p className="mt-2 text-sm text-[var(--text-secondary)]">This snapshot has no {selection.team ? `${selection.team} ` : ''}fixtures for this date.</p>
