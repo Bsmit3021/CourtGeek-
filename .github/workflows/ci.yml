@@ -62,6 +62,7 @@ jobs:
           backend/tests/test_player_stats_lgbm.py
           backend/tests/test_player_participation_lgbm.py
           backend/tests/test_player_pipeline_readiness.py
+          backend/tests/test_warehouse_release.py
           -q -rs
 
   frontend:

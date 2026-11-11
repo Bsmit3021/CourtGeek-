@@ -1,0 +1,383 @@
+"""Step 8D.3F-B4.2: immutable research warehouse releases. RESEARCH_ONLY, offline infrastructure.
+
+Manifest, packaging, verification, a fail-closed resolver and a local content-addressed cache
+for dated, never-overwritten GitHub Release assets (see docs/research/step8d3f/B4_WAREHOUSE_RELEASE.md).
+
+Nothing here uploads. Network access goes through an injected `Transport`, so the logic is tested
+with a mocked transport and synthetic SQLite files only. The production `warehouse-latest`
+release is never a source: its tag matches neither the prospective nor the frozen naming.
+
+Two roles never mix:
+  * `frozen_modeling`: exactly one release, tag FROZEN_TAG, SQLite SHA-256 == FROZEN_SQLITE_SHA256
+    (the 8B–8D.2 modeling warehouse). It is never chosen as a prospective base.
+  * `prospective_base`: dated releases `research-warehouse-YYYYMMDDTHHMMZ-<sha12>`. A prospective
+    manifest that carries the frozen SHA is refused.
+"""
+from __future__ import annotations
+
+import gzip
+import hashlib
+import io
+import json
+import os
+import re
+import sqlite3
+import tempfile
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Protocol, Sequence
+
+SCHEMA = "research-warehouse-manifest-1"
+REFERENCE_SCHEMA = "research-warehouse-reference-1"
+LABEL = "RESEARCH_ONLY"
+ROLES = ("prospective_base", "frozen_modeling")
+FROZEN_SQLITE_SHA256 = "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa"
+FROZEN_TAG = "research-warehouse-frozen-8d54345b"
+PROSPECTIVE_TAG = re.compile(r"^research-warehouse-(\d{8}T\d{4}Z)-([0-9a-f]{12})$")
+DB_ASSET = "warehouse.sqlite.gz"
+MANIFEST_ASSET = "manifest.json"
+#: Latest completed game must be at most this long before tip-off (B4 decision 5).
+MAX_STALENESS = timedelta(hours=36)
+REQUIRED = ("schema_version", "label", "release_tag", "role", "sqlite_sha256", "gzip_sha256", "sqlite_size_bytes",
+            "gzip_size_bytes", "generated_at_utc", "parent_release", "source", "coverage", "validation",
+            "manifest_sha256")
+
+
+class ReleaseRefused(Exception):
+    """Fail-closed refusal. `reason` is a stable machine code; `halt` marks possible tampering."""
+
+    def __init__(self, reason: str, detail: str = "", *, halt: bool = False):
+        super().__init__(f"{reason}: {detail}" if detail else reason)
+        self.reason, self.detail, self.halt = reason, detail, halt
+
+
+# --------------------------------------------------------------------------- primitives
+
+
+def canonical(doc: Any) -> str:
+    return json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+
+
+def sha256_bytes(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def iso(t: datetime) -> str:
+    return t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_time(s: str) -> datetime:
+    t = datetime.fromisoformat(s.strip().replace("Z", "+00:00"))
+    if t.tzinfo is None:
+        raise ValueError(f"naive timestamp {s!r}")
+    return t.astimezone(timezone.utc)
+
+
+def manifest_sha256(m: Dict[str, Any]) -> str:
+    return sha256_bytes(canonical({k: v for k, v in m.items() if k != "manifest_sha256"}).encode())
+
+
+def prospective_tag(generated_at: datetime, sqlite_sha: str) -> str:
+    return f"research-warehouse-{generated_at.astimezone(timezone.utc).strftime('%Y%m%dT%H%MZ')}-{sqlite_sha[:12]}"
+
+
+def _ro(path: Path) -> sqlite3.Connection:
+    """Immutable read-only open: SQLite never writes, not even a -wal or -shm file."""
+    return sqlite3.connect(f"file:{Path(path).resolve()}?immutable=1", uri=True)
+
+
+def sqlite_ok(path: Path) -> bool:
+    try:
+        with _ro(path) as c:
+            return c.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+    except sqlite3.DatabaseError:
+        return False
+
+
+def coverage(path: Path) -> Dict[str, Any]:
+    """Completed-game coverage measured from the file (the `games` table holds final games only)."""
+    with _ro(path) as c:
+        tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if "games" not in tables:
+            raise ReleaseRefused("warehouse_schema_invalid", "no games table")
+        n, latest, fetched = c.execute("SELECT count(*), max(date_utc), max(fetched_at) FROM games").fetchone()
+        seasons = [r[0] for r in c.execute("SELECT DISTINCT season FROM games ORDER BY season")]
+        rows = pfetched = None
+        if "courtgeek_player_games" in tables:
+            rows, pfetched = c.execute("SELECT count(*), max(fetched_at) FROM courtgeek_player_games").fetchone()
+    if not n:
+        raise ReleaseRefused("warehouse_empty")
+    return {"games": n, "latest_completed_game_utc": iso(parse_time(latest)), "latest_game_fetched_at": fetched,
+            "player_rows": rows, "latest_player_fetched_at": pfetched, "seasons": seasons}
+
+
+# --------------------------------------------------------------------------- manifest
+
+
+def build_manifest(db: Path, gz_bytes: bytes, *, role: str, generated_at: datetime, parent_release: Optional[str],
+                   source: Dict[str, Any], validation: Dict[str, Any]) -> Dict[str, Any]:
+    """A manifest for a package that has passed validation. Never built for a failed validation."""
+    if role not in ROLES:
+        raise ReleaseRefused("role_invalid", role)
+    if validation.get("status") != "pass":
+        raise ReleaseRefused("validation_not_passed", canonical(validation))
+    sha = sha256_file(db)
+    if gzip.decompress(gz_bytes) != Path(db).read_bytes():
+        raise ReleaseRefused("gzip_does_not_match_sqlite")
+    if role == "frozen_modeling":
+        if sha != FROZEN_SQLITE_SHA256:
+            raise ReleaseRefused("frozen_sha_mismatch", sha)
+        tag = FROZEN_TAG
+    else:
+        if sha == FROZEN_SQLITE_SHA256:
+            raise ReleaseRefused("frozen_warehouse_is_not_a_prospective_base")
+        tag = prospective_tag(generated_at, sha)
+    m = {"schema_version": SCHEMA, "label": LABEL, "release_tag": tag, "role": role,
+         "sqlite_sha256": sha, "gzip_sha256": sha256_bytes(gz_bytes),
+         "sqlite_size_bytes": Path(db).stat().st_size, "gzip_size_bytes": len(gz_bytes),
+         "generated_at_utc": iso(generated_at), "parent_release": parent_release,
+         "source": dict(source), "coverage": coverage(db), "validation": dict(validation)}
+    m["manifest_sha256"] = manifest_sha256(m)
+    if verify_manifest(m):
+        raise ReleaseRefused("manifest_invalid", canonical(verify_manifest(m)))
+    return m
+
+
+def verify_manifest(m: Dict[str, Any]) -> List[str]:
+    """Structural and hash checks that need no data file. Empty list = valid."""
+    errs = [f"missing:{k}" for k in REQUIRED if k not in m]
+    if errs:
+        return errs
+    if m["schema_version"] != SCHEMA:
+        errs.append("schema_version")
+    if m["label"] != LABEL:
+        errs.append("label")
+    if m["manifest_sha256"] != manifest_sha256(m):
+        errs.append("manifest_sha256")
+    for k in ("sqlite_sha256", "gzip_sha256"):
+        if not re.fullmatch(r"[0-9a-f]{64}", str(m[k])):
+            errs.append(f"{k}_format")
+    if m["validation"].get("status") != "pass":
+        errs.append("validation_not_passed")
+    try:
+        parse_time(m["generated_at_utc"])
+        parse_time(m["coverage"]["latest_completed_game_utc"])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        errs.append("timestamps")
+    role, tag, sha = m["role"], m["release_tag"], m["sqlite_sha256"]
+    if role == "frozen_modeling":
+        if tag != FROZEN_TAG or sha != FROZEN_SQLITE_SHA256:
+            errs.append("frozen_identity")
+    elif role == "prospective_base":
+        mt = PROSPECTIVE_TAG.match(str(tag))
+        if not mt or mt.group(2) != sha[:12]:
+            errs.append("tag_does_not_name_sqlite_sha")
+        elif "timestamps" not in errs and mt.group(1) != parse_time(m["generated_at_utc"]).strftime("%Y%m%dT%H%MZ"):
+            errs.append("tag_does_not_name_generation_time")
+        if sha == FROZEN_SQLITE_SHA256:
+            errs.append("frozen_warehouse_is_not_a_prospective_base")
+    else:
+        errs.append("role")
+    return errs
+
+
+def package(db: Path, out_dir: Path, **kw) -> Dict[str, Path]:
+    """Write warehouse.sqlite.gz (deterministic: mtime 0) and manifest.json into a NEW directory. No upload."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=False)
+    buf = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=buf, mtime=0) as g:
+        g.write(Path(db).read_bytes())
+    gz = buf.getvalue()
+    m = build_manifest(db, gz, **kw)
+    (out_dir / DB_ASSET).write_bytes(gz)
+    (out_dir / MANIFEST_ASSET).write_text(json.dumps(m, indent=2, sort_keys=True) + "\n")
+    return {"dir": out_dir, "gzip": out_dir / DB_ASSET, "manifest": out_dir / MANIFEST_ASSET, "tag": m["release_tag"]}
+
+
+# --------------------------------------------------------------------------- transport + resolver
+
+
+class Transport(Protocol):
+    """`list_releases()` -> [{"tag": str, "assets": [{"name", "digest": "sha256:<hex>", "size"}]}];
+    `fetch(tag, asset_name)` -> bytes. A real implementation wraps `gh release`; tests use a fake."""
+
+    def list_releases(self) -> List[Dict[str, Any]]: ...
+
+    def fetch(self, tag: str, name: str) -> bytes: ...
+
+
+@dataclass(frozen=True)
+class Resolved:
+    tag: str
+    path: Path
+    manifest: Dict[str, Any]
+    from_cache: bool
+    checks: Dict[str, Any] = field(default_factory=dict)
+
+    def reference(self, topup: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """The exact-version block a future prediction record would carry (not wired into any schema yet)."""
+        m = self.manifest
+        ref = {"schema_version": REFERENCE_SCHEMA, "release_tag": self.tag, "role": m["role"],
+               "manifest_sha256": m["manifest_sha256"], "sqlite_sha256": m["sqlite_sha256"],
+               "gzip_sha256": m["gzip_sha256"], "generated_at_utc": m["generated_at_utc"],
+               "parent_release": m["parent_release"],
+               "latest_completed_game_utc": m["coverage"]["latest_completed_game_utc"],
+               "quarantined_games": list(m["validation"].get("quarantined_games") or []),
+               "unreconciled_games": list(m["validation"].get("unreconciled_games") or []),
+               "topup": dict(topup) if topup else None}
+        ref["reference_sha256"] = sha256_bytes(canonical(ref).encode())
+        return ref
+
+
+def verify_reference(ref: Dict[str, Any], sqlite_path: Path) -> bool:
+    """A stored reference still names this exact file (used when replaying or auditing a record)."""
+    body = {k: v for k, v in ref.items() if k != "reference_sha256"}
+    return (ref.get("schema_version") == REFERENCE_SCHEMA
+            and ref.get("reference_sha256") == sha256_bytes(canonical(body).encode())
+            and sha256_file(sqlite_path) == ref.get("sqlite_sha256"))
+
+
+class Resolver:
+    """Download, verify and cache a release. Every failure raises ReleaseRefused; nothing falls back.
+
+    `validator(path) -> {"status": "pass" | ...}` re-runs the project's warehouse checks locally
+    (in production: validate_warehouse_integrity + the 8D.3D research validator).
+    """
+
+    def __init__(self, transport: Transport, cache_dir: Path, *,
+                 validator: Optional[Callable[[Path], Dict[str, Any]]] = None,
+                 clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc)):
+        self.t, self.cache, self.validator, self.clock = transport, Path(cache_dir), validator, clock
+
+    # ---- selection
+
+    def _releases(self) -> Dict[str, Dict[str, Any]]:
+        try:
+            rel = self.t.list_releases()
+        except Exception as exc:                       # network/auth failure: no release, no record
+            raise ReleaseRefused("release_list_unavailable", str(exc)) from exc
+        return {r["tag"]: r for r in rel}
+
+    def resolve_prospective(self, tipoff: datetime, *, pinned_tag: Optional[str] = None) -> Resolved:
+        """Newest dated prospective release generated before tip-off, or the pinned T−90 tag for T−30."""
+        rel = self._releases()
+        if pinned_tag is not None:
+            if not PROSPECTIVE_TAG.match(pinned_tag):
+                raise ReleaseRefused("pinned_tag_not_prospective", pinned_tag)
+            tag = pinned_tag
+        else:
+            dated = sorted((PROSPECTIVE_TAG.match(t).group(1), t) for t in rel if PROSPECTIVE_TAG.match(t))
+            dated = [(s, t) for s, t in dated
+                     if datetime.strptime(s, "%Y%m%dT%H%MZ").replace(tzinfo=timezone.utc) < tipoff]
+            if not dated:
+                raise ReleaseRefused("no_prospective_release_before_tipoff")
+            tag = dated[-1][1]                         # newest only: a bad newest release never falls back
+        r = self._get(rel, tag, "prospective_base")
+        gen = parse_time(r.manifest["generated_at_utc"])
+        if not gen < tipoff or not gen < self.clock():
+            raise ReleaseRefused("release_generated_after_use", r.manifest["generated_at_utc"], halt=True)
+        latest = parse_time(r.manifest["coverage"]["latest_completed_game_utc"])
+        if tipoff - latest > MAX_STALENESS:
+            raise ReleaseRefused("release_stale", f"latest completed game {iso(latest)}; tip-off {iso(tipoff)}")
+        return r
+
+    def resolve_frozen(self) -> Resolved:
+        return self._get(self._releases(), FROZEN_TAG, "frozen_modeling")
+
+    # ---- verification
+
+    def _get(self, rel: Dict[str, Dict[str, Any]], tag: str, role: str) -> Resolved:
+        if tag not in rel:
+            raise ReleaseRefused("release_missing", tag)
+        assets = {a["name"]: a for a in rel[tag].get("assets") or []}
+        for name in (DB_ASSET, MANIFEST_ASSET):
+            if name not in assets:
+                raise ReleaseRefused("asset_missing", f"{tag}/{name}")
+        mbytes = self._fetch(tag, MANIFEST_ASSET)
+        if _digest(assets[MANIFEST_ASSET]) not in (None, sha256_bytes(mbytes)):
+            raise ReleaseRefused("manifest_digest_mismatch", tag, halt=True)
+        try:
+            m = json.loads(mbytes)
+        except ValueError as exc:
+            raise ReleaseRefused("manifest_unreadable", tag, halt=True) from exc
+        errs = verify_manifest(m) if isinstance(m, dict) else ["not_an_object"]
+        if errs:
+            raise ReleaseRefused("manifest_invalid", ",".join(errs), halt=True)
+        if m["release_tag"] != tag or m["role"] != role:
+            raise ReleaseRefused("manifest_identity_mismatch", f"{m['release_tag']}/{m['role']} != {tag}/{role}", halt=True)
+        if _digest(assets[DB_ASSET]) != m["gzip_sha256"]:
+            raise ReleaseRefused("asset_digest_mismatch", tag, halt=True)
+
+        entry = self.cache / m["sqlite_sha256"]
+        db = entry / "warehouse.sqlite"
+        from_cache = db.exists()
+        if from_cache and sha256_file(db) != m["sqlite_sha256"]:
+            _discard(entry)                            # corrupt cache entry: re-download once, never trust it
+            from_cache = False
+        if not from_cache:
+            self._download(tag, m, entry)
+        checks = self._local_checks(db, m)
+        return Resolved(tag=tag, path=db, manifest=m, from_cache=from_cache, checks=checks)
+
+    def _fetch(self, tag: str, name: str) -> bytes:
+        try:
+            return self.t.fetch(tag, name)
+        except Exception as exc:
+            raise ReleaseRefused("download_failed", f"{tag}/{name}: {exc}") from exc
+
+    def _download(self, tag: str, m: Dict[str, Any], entry: Path) -> None:
+        gz = self._fetch(tag, DB_ASSET)
+        if sha256_bytes(gz) != m["gzip_sha256"] or len(gz) != m["gzip_size_bytes"]:
+            raise ReleaseRefused("gzip_sha_mismatch", tag, halt=True)
+        try:
+            raw = gzip.decompress(gz)
+        except (OSError, EOFError) as exc:
+            raise ReleaseRefused("gzip_corrupt", tag, halt=True) from exc
+        if sha256_bytes(raw) != m["sqlite_sha256"] or len(raw) != m["sqlite_size_bytes"]:
+            raise ReleaseRefused("sqlite_sha_mismatch", tag, halt=True)
+        entry.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=entry, prefix=".partial-")
+        with os.fdopen(fd, "wb") as f:
+            f.write(raw)
+        os.chmod(tmp, 0o444)
+        os.replace(tmp, entry / "warehouse.sqlite")    # atomic: a partial file is never at the cache path
+        (entry / MANIFEST_ASSET).write_text(canonical(m))
+
+    def _local_checks(self, db: Path, m: Dict[str, Any]) -> Dict[str, Any]:
+        if sha256_file(db) != m["sqlite_sha256"]:
+            raise ReleaseRefused("sqlite_sha_mismatch", "cache", halt=True)
+        if not sqlite_ok(db):
+            raise ReleaseRefused("sqlite_integrity_failed", m["release_tag"], halt=True)
+        cov = coverage(db)
+        if cov != m["coverage"]:
+            raise ReleaseRefused("coverage_mismatch", canonical({"file": cov, "manifest": m["coverage"]}), halt=True)
+        out = {"sqlite_integrity": "ok", "coverage_matches_manifest": True}
+        if self.validator is not None:
+            v = self.validator(db)
+            if (v or {}).get("status") != "pass":
+                raise ReleaseRefused("local_validation_failed", canonical(v), halt=True)
+            out["local_validation"] = v
+        if sha256_file(db) != m["sqlite_sha256"]:         # nothing above may have touched the file
+            raise ReleaseRefused("sqlite_changed_during_checks", halt=True)
+        return out
+
+
+def _digest(asset: Dict[str, Any]) -> Optional[str]:
+    d = asset.get("digest")
+    return d.split(":", 1)[1] if isinstance(d, str) and d.startswith("sha256:") else None
+
+
+def _discard(entry: Path) -> None:
+    for p in entry.glob("*"):
+        os.chmod(p, 0o644)
+        p.unlink()
