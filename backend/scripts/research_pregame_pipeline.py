@@ -41,6 +41,7 @@ from backend.services.data import player_features as pf  # noqa: E402
 from backend.services.espn.client import current_season  # noqa: E402
 from backend.services.research import pregame_inference as pi  # noqa: E402
 from backend.services.research import pregame_snapshots as snaps  # noqa: E402
+from backend.services.research import warehouse_release as wr  # noqa: E402
 from backend.services.research import warehouse_topup as wt  # noqa: E402
 import validate_warehouse_integrity as v  # noqa: E402
 
@@ -137,7 +138,10 @@ def _write_once(path: Path, doc: Dict[str, Any]) -> None:
 def run_pipeline(snapshot: Path, store_root: Path, base: Path, work: Path, sources: Sources, *,
                  expected_base_sha: Optional[str], replay: bool = False,
                  clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
-                 validator: Optional[wt.Validator] = None, manifest=None, specs=None, frozen=None) -> Dict[str, Any]:
+                 validator: Optional[wt.Validator] = None, manifest=None, specs=None, frozen=None,
+                 release: Optional[wr.Resolved] = None, window_pin: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """`release` (from `run_pipeline_release`) makes the record pregame-prediction-5; `base` must then be
+    the release's verified cache file. Without it the record is the B1–B3 pregame-prediction-4."""
     t0 = time.time()
     started = clock()
     validator = validator or rt.validator()
@@ -174,6 +178,9 @@ def run_pipeline(snapshot: Path, store_root: Path, base: Path, work: Path, sourc
         ledger.log("injury_report_unavailable")
 
     # verified base warehouse
+    if release is not None and (Path(base).resolve() != release.path.resolve()
+                                or expected_base_sha != release.manifest["sqlite_sha256"]):
+        return stop("warehouse_release_base_mismatch", base=str(base), release=release.tag)
     if not Path(base).is_file():
         return stop("warehouse_release_unavailable", base=str(base))
     base_sha = wt.sha256_file(base)
@@ -246,8 +253,15 @@ def run_pipeline(snapshot: Path, store_root: Path, base: Path, work: Path, sourc
     try:
         topup_times = {f"topup:{g}.{k}": (x or {}).get("retrieved_at") for g, src in sorted(res.record["sources"].items())
                        for k, x in sorted(src.items())}
+        prov = None
+        if release is not None:
+            if wt.sha256_file(release.path) != release.manifest["sqlite_sha256"]:
+                return stop("warehouse_release_changed", release=release.tag)
+            prov = pi.warehouse_provenance(release.reference(), res.record, whx["sha256"], window_pin or {})
+            ledger.log("warehouse_release", tag=release.tag, provenance_sha=prov["provenance_sha256"],
+                       available_at=release.publication["available_at_utc"])
         rec = pi.predict_game(snap, models, histx, schedules, now, frozen_info, runtime, replay=replay, provenance=audit,
-                              clock=clock, extra_source_times=topup_times)
+                              clock=clock, extra_source_times=topup_times, warehouse_release=prov)
     except pi.InferenceRefused as exc:
         return stop("inference_refused", reason=str(exc))
     report = availability(rec)
@@ -272,6 +286,59 @@ def run_pipeline(snapshot: Path, store_root: Path, base: Path, work: Path, sourc
         return stop("storage_failure", error=f"ops record: {exc}", prediction_record=rel)
     ledger.log("pipeline_done", record=rel, counts=op["counts"], authentic_pregame=rec["provenance"]["authentic_pregame"])
     return op
+
+
+# --------------------------------------------------------------------------- release-based run (B4.3)
+
+
+def t90_pin(store_root: Path, snap: Dict[str, Any]) -> Dict[str, Any]:
+    """For T−30: the base release tag of this game's T−90 record. A T−90 record that exists but cannot be
+    read or verified, or that carries no verified release, fails closed; no T−90 record means none to reuse."""
+    window, gid = snap.get("window"), snap["game"]["game_id"]
+    if window != "T-30":
+        return {"window": window, "pinned_release_tag": None, "reason": "primary_window_selects_newest"}
+    recs = sorted((Path(store_root) / "predictions" / gid / "T-90").glob("*.json"))
+    if not recs:
+        return {"window": window, "pinned_release_tag": None, "reason": "no_t90_record"}
+    tags = set()
+    for f in recs:
+        try:
+            r = json.loads(f.read_text())
+        except (OSError, ValueError) as exc:
+            raise wr.ReleaseRefused("t90_record_unreadable", f.name, halt=True) from exc
+        if not pi.verify_record(r) or r.get("schema_version") != pi.RECORD_SCHEMA:
+            raise wr.ReleaseRefused("t90_record_not_verified_v5", f.name, halt=True)
+        tags.add(r["warehouse_release"]["base"]["release_tag"])
+    if len(tags) != 1:
+        raise wr.ReleaseRefused("t90_release_ambiguous", ",".join(sorted(tags)), halt=True)
+    tag = tags.pop()
+    return {"window": window, "pinned_release_tag": tag, "reason": "reuses_t90_base_release",
+            "t90_records": [f.name for f in recs]}
+
+
+def run_pipeline_release(snapshot: Path, store_root: Path, resolver: wr.Resolver, work: Path, sources: Sources, *,
+                         clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc), **kw) -> Dict[str, Any]:
+    """The prospective entry point: resolve the immutable base release (T−30 pinned to T−90), then run.
+
+    Any ReleaseRefused stops before inference: no fallback to warehouse-latest, a local file or an
+    older release. The release cache file is read-only and only ever copied by the top-up.
+    """
+    base_out = {"version": VERSION, "label": "RESEARCH_ONLY", "status": None}
+    try:
+        snap = json.loads(Path(snapshot).read_text())
+        if not snaps.verify(snap):
+            return {**base_out, "status": "snapshot_invalid"}
+        tip = snaps.parse_time(snap["game"]["scheduled_tipoff_utc"])
+        pin = t90_pin(store_root, snap)
+        release = resolver.resolve_prospective(tip, pinned_tag=pin["pinned_release_tag"])
+    except (OSError, ValueError) as exc:
+        return {**base_out, "status": "snapshot_unreadable", "error": str(exc)}
+    except wr.ReleaseRefused as exc:
+        return {**base_out, "status": "warehouse_release_refused", "reason": exc.reason, "detail": exc.detail,
+                "halt": exc.halt}
+    return {**run_pipeline(snapshot, store_root, release.path, work, sources,
+                           expected_base_sha=release.manifest["sqlite_sha256"], clock=clock, release=release,
+                           window_pin=pin, **kw), "warehouse_release_tag": release.tag}
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

@@ -1187,7 +1187,7 @@ class TestRecordCreationTimestamp:
         at = TARGET_TIP - _dt.timedelta(minutes=85)
         rec = _predict(frozen, _history(wh, rows), snap=_with_sources(_snapshot(), snaps.iso(at - _dt.timedelta(minutes=6))))
         t = rec["timing"]
-        assert rec["schema_version"] == pi.RECORD_SCHEMA and rec["timing_violations"] == []
+        assert rec["schema_version"] == pi.UNRELEASED_SCHEMA and rec["timing_violations"] == []
         created = snaps.parse_time(rec["record_created_at_utc"])
         started, done = snaps.parse_time(t["inference_started_at_utc"]), snaps.parse_time(t["inference_completed_at_utc"])
         assert started < done < created < TARGET_TIP
@@ -1379,7 +1379,7 @@ class TestBaseline8B:
 
     def test_record_hash_covers_baselines(self, wh, rows, frozen, tmp_path):
         rec = _predict(frozen, _history(wh, rows))
-        assert rec["schema_version"] == pi.RECORD_SCHEMA and rec["record_created_at_utc"] and pi.verify_record(rec)
+        assert rec["schema_version"] == pi.UNRELEASED_SCHEMA and rec["record_created_at_utc"] and pi.verify_record(rec)
         tampered = json.loads(json.dumps(rec))
         _by(tampered)["s1"]["baseline_8b"]["predictions"]["participation_probability"] = 0.5
         assert not pi.verify_record(tampered)
@@ -1546,3 +1546,224 @@ class TestConditionalIntervals:
         assert pi.verify_record(_strip_v3(rec, "pregame-prediction-2"))
         assert not pi.verify_record(_strip_v3({k: v for k, v in rec.items() if k != "record_created_at_utc"},
                                               "pregame-prediction-4"))
+
+
+# --------------------------------------------------------------------------- B4.3: warehouse release provenance (v5)
+# Offline fixture only: the "release" is the synthetic top_base packaged locally and served by a fake
+# transport whose publication metadata is set by the test. No real release is read or published.
+
+from backend.services.research import warehouse_release as wrel  # noqa: E402
+from backend.tests.test_warehouse_release import FakeTransport  # noqa: E402
+
+REL_GEN = _dt.datetime(2026, 1, 13, 9, 30, tzinfo=_dt.timezone.utc)
+
+
+def _package(base, out, gen=REL_GEN, parent=None):
+    return wrel.package(base, out, role="prospective_base", generated_at=gen, parent_release=parent,
+                        source={"builder": "offline_fixture", "workflow_run_id": None, "commit": None,
+                                "production_asset_digest": None},
+                        validation={"status": "pass", "fixture": "offline_test_only",
+                                    "quarantined_games": [], "unreconciled_games": []})
+
+
+def _snap_window(tmp, window):
+    s = _top_snapshot()
+    s["window"] = window
+    s["captured_at_utc"] = snaps.iso(TOP_TIP - _dt.timedelta(minutes=90 if window == "T-90" else 30))
+    s.pop("snapshot_sha256")
+    s["snapshot_sha256"] = snaps.content_sha256(s)
+    p = tmp / f"snap-{window}.json"
+    p.write_text(json.dumps(s))
+    return p
+
+
+@pytest.fixture()
+def rel_env(top_base, tmp_path, frozen, monkeypatch):
+    # fixture base ends 2026-01-12; the back-to-back game is topped up, so allow 48 h here only
+    monkeypatch.setattr(wrel, "MAX_STALENESS", _dt.timedelta(hours=72))
+    pkg = _package(top_base, tmp_path / "pkgA")
+    t = FakeTransport()
+    t.add(pkg)
+    v_ = _top_validator(top_base)
+
+    def run(window="T-90", *, store="store", minutes=85, transport=t, replay=False, **src):
+        at = TOP_TIP - _dt.timedelta(minutes=minutes)
+        res = wrel.Resolver(transport, tmp_path / "cache", clock=lambda: at)
+        return e2e.run_pipeline_release(_snap_window(tmp_path, window), tmp_path / store, res,
+                                        tmp_path / f"work-{store}-{window}", _e2e_sources(**src),
+                                        clock=_ticking(at, _dt.timedelta(milliseconds=1)), replay=replay,
+                                        validator=v_, manifest=v_.manifest, specs=[], frozen=frozen)
+    return {"run": run, "t": t, "pkg": pkg, "tmp": tmp_path, "base": top_base}
+
+
+def _record(env, r, store="store"):
+    return json.loads((env["tmp"] / store / r["prediction_record"]).read_text())
+
+
+class TestWarehouseReleaseProvenance:
+    def test_v5_record_carries_sealed_verified_chain(self, rel_env):
+        before = wt.sha256_file(rel_env["base"])
+        r = rel_env["run"]()
+        assert r["status"] == "ok", r
+        rec = _record(rel_env, r)
+        w = rec["warehouse_release"]
+        assert rec["schema_version"] == "pregame-prediction-5" and pi.verify_record(rec)
+        assert rec["provenance"]["authentic_pregame"] is True and rec["timing_violations"] == []
+        assert w["base"]["release_tag"] == rel_env["pkg"]["tag"] == r["warehouse_release_tag"]
+        assert w["base"]["sqlite_sha256"] == before == w["topup"]["base_sqlite_sha256"]
+        assert w["final_sqlite_sha256"] == w["topup"]["final_sqlite_sha256"] == rec["runtime"]["warehouse_sha256"]
+        assert w["final_sqlite_sha256"] != before and w["topup"]["added_games"] == [TOP_GID]
+        assert w["topup"]["record_verifies"] and w["window_pin"]["reason"] == "primary_window_selects_newest"
+        assert w["base"]["publication"]["available_at_utc"] == "2026-01-13T09:35:00Z"
+        assert w["base"]["generated_at_utc"] == "2026-01-13T09:30:00Z"
+        assert rec["timing"]["warehouse_release"]["available_at_utc"] == "2026-01-13T09:35:00Z"
+        assert snaps.parse_time(rec["timing"]["warehouse_release"]["available_at_utc"]) < snaps.parse_time(
+            rec["record_created_at_utc"]) < TOP_TIP
+        assert wt.sha256_file(rel_env["base"]) == before
+        cached = rel_env["tmp"] / "cache" / before / "warehouse.sqlite"
+        assert wt.sha256_file(cached) == before and not os.access(cached, os.W_OK)
+
+    def test_missing_publication_evidence_or_mutable_release_refused(self, rel_env):
+        tag = rel_env["pkg"]["tag"]
+        rel_env["t"].releases[tag]["published_at"] = None
+        r = rel_env["run"]()
+        assert (r["status"], r["reason"]) == ("warehouse_release_refused", "publication_evidence_missing")
+        rel_env["t"].add(rel_env["pkg"], immutable=False)
+        r = rel_env["run"]()
+        assert (r["status"], r["reason"]) == ("warehouse_release_refused", "release_not_immutable")
+        assert not (rel_env["tmp"] / "store" / "predictions").exists()
+
+    def test_generated_at_is_not_publication(self, rel_env):
+        # generated well before use, but only readable AFTER the inference time: refused
+        rel_env["t"].add(rel_env["pkg"], published_at="2026-01-13T23:00:00Z")
+        r = rel_env["run"]()
+        assert (r["status"], r["reason"]) == ("warehouse_release_refused", "release_not_available_before_use")
+        v = pi.timing_violations({"snapshot_captured_at_utc": "2026-01-13T22:30:00Z",
+                                  "feature_cutoff_utc": "2026-01-13T20:00:00Z",
+                                  "inference_started_at_utc": "2026-01-13T22:35:00Z",
+                                  "inference_completed_at_utc": "2026-01-13T22:35:01Z",
+                                  "warehouse_release": {"generated_at_utc": "2026-01-13T09:30:00Z",
+                                                        "available_at_utc": "2026-01-13T22:40:00Z"}},
+                                 "2026-01-13T22:35:02Z", TOP_TIP)
+        assert v == ["warehouse_release.available_at_utc:not_before_record_creation"]
+        v = pi.timing_violations({"snapshot_captured_at_utc": "2026-01-13T22:30:00Z",
+                                  "feature_cutoff_utc": "2026-01-13T20:00:00Z",
+                                  "inference_started_at_utc": "2026-01-13T22:35:00Z",
+                                  "inference_completed_at_utc": "2026-01-13T22:35:01Z",
+                                  "warehouse_release": {"generated_at_utc": "2026-01-13T09:30:00Z",
+                                                        "available_at_utc": None}},
+                                 "2026-01-13T22:35:02Z", TOP_TIP)
+        assert v == ["warehouse_release.available_at_utc:missing"]
+
+    def test_corrupt_release_and_no_fallback(self, rel_env, top_base):
+        alt = rel_env["tmp"] / "alt.sqlite"
+        shutil.copyfile(top_base, alt)
+        c = sqlite3.connect(alt)
+        c.execute("UPDATE games SET fetched_at = '2026-01-20T00:00:01+00:00' WHERE game_id = 'g000'")
+        c.commit()
+        c.close()
+        pkg_b = _package(alt, rel_env["tmp"] / "pkgB", gen=REL_GEN + _dt.timedelta(hours=1), parent=rel_env["pkg"]["tag"])
+        rel_env["t"].add(pkg_b)
+        rel_env["t"].blobs[(pkg_b["tag"], wrel.DB_ASSET)] = gzip.compress(b"tampered")
+        r = rel_env["run"]()
+        assert (r["status"], r["reason"], r["halt"]) == ("warehouse_release_refused", "gzip_sha_mismatch", True)
+        assert not (rel_env["tmp"] / "store" / "predictions").exists()       # the valid older release is NOT used
+
+    def test_record_and_block_tampering(self, rel_env):
+        r = rel_env["run"]()
+        rec = _record(rel_env, r)
+        t = json.loads(json.dumps(rec))
+        t["warehouse_release"]["base"]["release_tag"] = "research-warehouse-20260113T0930Z-aaaaaaaaaaaa"
+        assert not pi.verify_record(t)
+        resealed = dict(t)
+        resealed["record_sha256"] = snaps.content_sha256({k: v for k, v in t.items() if k != "record_sha256"})
+        assert not pi.verify_record(resealed)                    # inner provenance seal still broken
+        stripped = {k: v for k, v in rec.items() if k not in ("warehouse_release", "record_sha256")}
+        stripped["record_sha256"] = snaps.content_sha256(stripped)
+        assert not pi.verify_record(stripped)                    # v5 without its block
+        v4_with_block = {**{k: v for k, v in rec.items() if k != "record_sha256"}, "schema_version": "pregame-prediction-4"}
+        v4_with_block["record_sha256"] = snaps.content_sha256(v4_with_block)
+        assert not pi.verify_record(v4_with_block)               # no legacy record may carry a block
+
+    def test_t30_reuses_t90_release_and_records_its_own_topup(self, rel_env, top_base):
+        a = rel_env["run"]("T-90")
+        assert a["status"] == "ok"
+        alt = rel_env["tmp"] / "alt2.sqlite"
+        shutil.copyfile(top_base, alt)
+        c = sqlite3.connect(alt)
+        c.execute("UPDATE games SET fetched_at = '2026-01-20T00:00:02+00:00' WHERE game_id = 'g001'")
+        c.commit()
+        c.close()
+        rel_env["t"].add(_package(alt, rel_env["tmp"] / "pkgC", gen=REL_GEN + _dt.timedelta(hours=2)))
+        b = rel_env["run"]("T-30", minutes=25)
+        assert b["status"] == "ok", b
+        ra, rb = _record(rel_env, a), _record(rel_env, b)
+        assert rb["warehouse_release"]["base"]["release_tag"] == ra["warehouse_release"]["base"]["release_tag"]
+        assert rb["warehouse_release"]["window_pin"]["pinned_release_tag"] == rel_env["pkg"]["tag"]
+        assert rb["warehouse_release"]["window_pin"]["reason"] == "reuses_t90_base_release"
+        assert rb["warehouse_release"]["topup"]["record_sha256"]                    # its own top-up, recorded
+        assert pi.verify_record(rb) and rb["provenance"]["authentic_pregame"]
+        fresh = rel_env["run"]("T-30", store="other", minutes=25)                   # no T−90 record in this store
+        assert _record(rel_env, fresh, "other")["warehouse_release"]["window_pin"]["reason"] == "no_t90_record"
+        assert fresh["warehouse_release_tag"] != rel_env["pkg"]["tag"]
+
+    def test_t30_fails_closed_on_unverifiable_t90(self, rel_env, e2e_env):
+        run_v4, tmp = e2e_env
+        assert run_v4("store")["status"] == "ok"                  # a v4 (release-less) T−90 record in this store
+        r = rel_env["run"]("T-30", minutes=25)
+        assert (r["status"], r["reason"]) == ("warehouse_release_refused", "t90_record_not_verified_v5")
+
+    def test_topup_provenance_rules(self, rel_env):
+        r = rel_env["run"]()
+        rec = _record(rel_env, r)
+        good = rec["warehouse_release"]
+        cutoff, usable = TOP_TIP, TOP_TIP - _dt.timedelta(hours=4)
+        rt_ = {"warehouse_sha256": good["final_sqlite_sha256"]}
+        assert pi.warehouse_release_errors(good, rt_, cutoff, usable) == []
+
+        def mutate(fn):
+            b = json.loads(json.dumps(good))
+            fn(b)
+            b["provenance_sha256"] = snaps.content_sha256({k: v for k, v in b.items() if k != "provenance_sha256"})
+            return pi.warehouse_release_errors(b, rt_, cutoff, usable)
+        assert "provenance_seal" in pi.warehouse_release_errors({**good, "final_sqlite_sha256": "x"}, rt_, cutoff, usable)
+        assert mutate(lambda b: b["topup"]["quarantined"].append({"game_id": TOP_GID})) == \
+            [f"topup_added_unresolved_game:{TOP_GID}"]
+        assert mutate(lambda b: b["topup"]["sources"][TOP_GID]["summary"].update(retrieved_at=None)) == \
+            [f"topup_source_provenance_missing:{TOP_GID}.summary"]
+        assert mutate(lambda b: b["topup"]["plan_states"].update({TOP_GID: "present"})) == \
+            [f"topup_added_unplanned_game:{TOP_GID}"]
+        assert mutate(lambda b: b["topup"].update(feature_cutoff_utc="2026-01-14T01:00:00Z")) == ["topup_cutoff_mismatch"]
+        assert mutate(lambda b: b["topup"].update(record_verifies=False)) == ["topup_record_hash"]
+        assert "final_warehouse_sha_chain" in mutate(lambda b: b.update(final_sqlite_sha256="0" * 64))
+        assert "base_reference_seal" in mutate(lambda b: b["base"].update(unreconciled_games=["g5"]))
+        assert "window_pin_mismatch" in mutate(lambda b: b["window_pin"].update(pinned_release_tag="other"))
+        assert pi.warehouse_release_errors(good, {"warehouse_sha256": "local-unverified"}, cutoff, usable) == \
+            ["final_warehouse_sha_chain"]
+
+    def test_unreconciled_base_and_frozen_base_refused(self, rel_env):
+        r = rel_env["run"]()
+        good = _record(rel_env, r)["warehouse_release"]
+        base = {k: v for k, v in good["base"].items() if k != "reference_sha256"}
+        for patch, err in (({"unreconciled_games": ["g5"]}, "base_has_unreconciled_games"),
+                           ({"sqlite_sha256": wrel.FROZEN_SQLITE_SHA256}, "frozen_warehouse_used_as_base"),
+                           ({"role": "frozen_modeling"}, "base_not_a_prospective_release")):
+            b = {**base, **patch}
+            b["reference_sha256"] = wrel.sha256_bytes(wrel.canonical(b).encode())
+            blk = {**good, "base": b}
+            blk = {k: v for k, v in blk.items() if k != "provenance_sha256"}
+            blk["provenance_sha256"] = snaps.content_sha256(blk)
+            assert err in pi.warehouse_release_errors(blk, {"warehouse_sha256": good["final_sqlite_sha256"]},
+                                                      TOP_TIP, TOP_TIP - _dt.timedelta(hours=4))
+
+    def test_v4_path_unchanged_and_legacy_records_read(self, e2e_env):
+        run, tmp = e2e_env
+        r = run()
+        rec = json.loads((tmp / "store" / r["prediction_record"]).read_text())
+        assert rec["schema_version"] == "pregame-prediction-4" and "warehouse_release" not in rec
+        assert pi.verify_record(rec) and "warehouse_release" not in rec["timing"]
+        for old in ("pregame-prediction-1", "pregame-prediction-2", "pregame-prediction-3"):
+            x = {k: v for k, v in rec.items() if k != "record_sha256"}
+            x["schema_version"] = old
+            x["record_sha256"] = snaps.content_sha256(x)
+            assert pi.verify_record(x)

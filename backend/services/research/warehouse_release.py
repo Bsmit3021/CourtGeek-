@@ -29,7 +29,8 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Protocol, Sequence
 
 SCHEMA = "research-warehouse-manifest-1"
-REFERENCE_SCHEMA = "research-warehouse-reference-1"
+REFERENCE_SCHEMA = "research-warehouse-reference-2"     # -1 + publication evidence (B4.3)
+REFERENCE_SCHEMAS = ("research-warehouse-reference-1", REFERENCE_SCHEMA)
 LABEL = "RESEARCH_ONLY"
 ROLES = ("prospective_base", "frozen_modeling")
 FROZEN_SQLITE_SHA256 = "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa"
@@ -208,7 +209,8 @@ def package(db: Path, out_dir: Path, **kw) -> Dict[str, Path]:
 
 
 class Transport(Protocol):
-    """`list_releases()` -> [{"tag": str, "assets": [{"name", "digest": "sha256:<hex>", "size"}]}];
+    """`list_releases()` -> [{"tag": str, "published_at": ISO, "immutable": bool,
+    "assets": [{"name", "digest": "sha256:<hex>", "size", "updated_at": ISO}]}] (the GitHub release API fields);
     `fetch(tag, asset_name)` -> bytes. A real implementation wraps `gh release`; tests use a fake."""
 
     def list_releases(self) -> List[Dict[str, Any]]: ...
@@ -223,6 +225,7 @@ class Resolved:
     manifest: Dict[str, Any]
     from_cache: bool
     checks: Dict[str, Any] = field(default_factory=dict)
+    publication: Dict[str, Any] = field(default_factory=dict)
 
     def reference(self, topup: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """The exact-version block a future prediction record would carry (not wired into any schema yet)."""
@@ -234,16 +237,45 @@ class Resolved:
                "latest_completed_game_utc": m["coverage"]["latest_completed_game_utc"],
                "quarantined_games": list(m["validation"].get("quarantined_games") or []),
                "unreconciled_games": list(m["validation"].get("unreconciled_games") or []),
+               "publication": dict(self.publication),
                "topup": dict(topup) if topup else None}
         ref["reference_sha256"] = sha256_bytes(canonical(ref).encode())
         return ref
 
 
+def reference_sealed(ref: Dict[str, Any]) -> bool:
+    body = {k: v for k, v in ref.items() if k != "reference_sha256"}
+    return ref.get("reference_sha256") == sha256_bytes(canonical(body).encode())
+
+
+def publication_evidence(release: Dict[str, Any]) -> Dict[str, Any]:
+    """When the release became readable, from the hosting platform's own metadata (never `generated_at`).
+
+    available_at = the latest of the release's `published_at` and each required asset's `updated_at`:
+    before that instant the content a consumer reads could still have changed.
+    """
+    assets = {a["name"]: a for a in release.get("assets") or []}
+    stamps = {"release_published_at": release.get("published_at")}
+    for name in (DB_ASSET, MANIFEST_ASSET):
+        stamps[f"{name}:updated_at"] = (assets.get(name) or {}).get("updated_at")
+    missing = sorted(k for k, v in stamps.items() if not v)
+    if missing:
+        raise ReleaseRefused("publication_evidence_missing", ",".join(missing))
+    try:
+        parsed = {k: parse_time(v) for k, v in stamps.items()}
+    except ValueError as exc:
+        raise ReleaseRefused("publication_evidence_invalid", str(exc)) from exc
+    return {"source": "release_api_metadata", "immutable": release.get("immutable"),
+            **{k: iso(v) for k, v in parsed.items()},
+            "asset_digests": {n: (assets[n].get("digest")) for n in (DB_ASSET, MANIFEST_ASSET)},
+            "available_at_utc": iso(max(parsed.values()))}
+
+
 def verify_reference(ref: Dict[str, Any], sqlite_path: Path) -> bool:
     """A stored reference still names this exact file (used when replaying or auditing a record)."""
     body = {k: v for k, v in ref.items() if k != "reference_sha256"}
-    return (ref.get("schema_version") == REFERENCE_SCHEMA
-            and ref.get("reference_sha256") == sha256_bytes(canonical(body).encode())
+    return (ref.get("schema_version") in REFERENCE_SCHEMAS
+            and reference_sealed(ref)
             and sha256_file(sqlite_path) == ref.get("sqlite_sha256"))
 
 
@@ -256,8 +288,11 @@ class Resolver:
 
     def __init__(self, transport: Transport, cache_dir: Path, *,
                  validator: Optional[Callable[[Path], Dict[str, Any]]] = None,
-                 clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc)):
+                 clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
+                 require_immutable: bool = True):
         self.t, self.cache, self.validator, self.clock = transport, Path(cache_dir), validator, clock
+        #: Owner decision pending (repository immutable-releases setting). True = refuse a mutable release.
+        self.require_immutable = require_immutable
 
     # ---- selection
 
@@ -286,6 +321,9 @@ class Resolver:
         gen = parse_time(r.manifest["generated_at_utc"])
         if not gen < tipoff or not gen < self.clock():
             raise ReleaseRefused("release_generated_after_use", r.manifest["generated_at_utc"], halt=True)
+        avail = parse_time(r.publication["available_at_utc"])
+        if not avail < tipoff or not avail < self.clock():
+            raise ReleaseRefused("release_not_available_before_use", r.publication["available_at_utc"])
         latest = parse_time(r.manifest["coverage"]["latest_completed_game_utc"])
         if tipoff - latest > MAX_STALENESS:
             raise ReleaseRefused("release_stale", f"latest completed game {iso(latest)}; tip-off {iso(tipoff)}")
@@ -303,6 +341,9 @@ class Resolver:
         for name in (DB_ASSET, MANIFEST_ASSET):
             if name not in assets:
                 raise ReleaseRefused("asset_missing", f"{tag}/{name}")
+        publication = publication_evidence(rel[tag])
+        if self.require_immutable and publication["immutable"] is not True:
+            raise ReleaseRefused("release_not_immutable", tag)
         mbytes = self._fetch(tag, MANIFEST_ASSET)
         if _digest(assets[MANIFEST_ASSET]) not in (None, sha256_bytes(mbytes)):
             raise ReleaseRefused("manifest_digest_mismatch", tag, halt=True)
@@ -317,6 +358,8 @@ class Resolver:
             raise ReleaseRefused("manifest_identity_mismatch", f"{m['release_tag']}/{m['role']} != {tag}/{role}", halt=True)
         if _digest(assets[DB_ASSET]) != m["gzip_sha256"]:
             raise ReleaseRefused("asset_digest_mismatch", tag, halt=True)
+        if parse_time(publication["available_at_utc"]) < parse_time(m["generated_at_utc"]):
+            raise ReleaseRefused("published_before_generated", tag, halt=True)
 
         entry = self.cache / m["sqlite_sha256"]
         db = entry / "warehouse.sqlite"
@@ -327,7 +370,7 @@ class Resolver:
         if not from_cache:
             self._download(tag, m, entry)
         checks = self._local_checks(db, m)
-        return Resolved(tag=tag, path=db, manifest=m, from_cache=from_cache, checks=checks)
+        return Resolved(tag=tag, path=db, manifest=m, from_cache=from_cache, checks=checks, publication=publication)
 
     def _fetch(self, tag: str, name: str) -> bytes:
         try:

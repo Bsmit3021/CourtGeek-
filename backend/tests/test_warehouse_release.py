@@ -35,7 +35,9 @@ class FakeTransport:
     def __init__(self):
         self.releases, self.blobs, self.fetches, self.fail = {}, {}, [], set()
 
-    def add(self, pkg, *, tag=None, digest_override=None, drop=None):
+    def add(self, pkg, *, tag=None, digest_override=None, drop=None, published_at=None, immutable=True):
+        m = json.loads(pkg["manifest"].read_text())
+        pub = published_at or wr.iso(wr.parse_time(m["generated_at_utc"]) + timedelta(minutes=5))
         tag = tag or pkg["tag"]
         assets = []
         for name, p in ((wr.DB_ASSET, pkg["gzip"]), (wr.MANIFEST_ASSET, pkg["manifest"])):
@@ -43,9 +45,9 @@ class FakeTransport:
                 continue
             b = p.read_bytes()
             self.blobs[(tag, name)] = b
-            assets.append({"name": name, "size": len(b),
+            assets.append({"name": name, "size": len(b), "updated_at": pub,
                            "digest": "sha256:" + ((digest_override or {}).get(name) or wr.sha256_bytes(b))})
-        self.releases[tag] = {"tag": tag, "assets": assets}
+        self.releases[tag] = {"tag": tag, "assets": assets, "published_at": pub, "immutable": immutable}
         return tag
 
     def list_releases(self):
@@ -281,7 +283,8 @@ class TestRecordReference:
     def test_reference_names_exact_file(self, env, tmp_path):
         r = env["r"].resolve_prospective(TIP)
         ref = r.reference(topup={"base_sha256": r.manifest["sqlite_sha256"], "temp_sha256": "t", "topup_record_sha256": "u"})
-        assert ref["schema_version"] == "research-warehouse-reference-1" and ref["release_tag"] == r.tag
+        assert ref["schema_version"] == "research-warehouse-reference-2" and ref["release_tag"] == r.tag
+        assert ref["publication"]["available_at_utc"] == "2026-12-01T09:35:00Z"
         assert ref["quarantined_games"] == ["g9"] and ref["latest_completed_game_utc"] == "2026-12-01T01:00:00Z"
         assert wr.verify_reference(ref, r.path)
         assert ref == env["r"].resolve_prospective(TIP).reference(topup=ref["topup"])     # deterministic
@@ -290,5 +293,6 @@ class TestRecordReference:
 
     def test_historical_records_untouched(self):
         from backend.services.research import pregame_inference as pi
-        assert pi.RECORD_SCHEMA == "pregame-prediction-4"
-        assert pi.LEGACY_SCHEMAS == ("pregame-prediction-1", "pregame-prediction-2", "pregame-prediction-3")
+        assert pi.RECORD_SCHEMA == "pregame-prediction-5"
+        assert pi.LEGACY_SCHEMAS == ("pregame-prediction-1", "pregame-prediction-2", "pregame-prediction-3",
+                                     "pregame-prediction-4")

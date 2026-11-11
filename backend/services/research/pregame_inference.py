@@ -39,10 +39,14 @@ from backend.services.research import player_pipeline_readiness as pr
 from backend.services.research import player_stats_lgbm as ps_
 from backend.services.research import pregame_snapshots as snaps
 
-VERSION = "pregame-inference-8d3c.4"
-RECORD_SCHEMA = "pregame-prediction-4"          # v3 + frozen 8D.2 conditional prediction intervals
-LEGACY_SCHEMAS = ("pregame-prediction-1", "pregame-prediction-2", "pregame-prediction-3")   # still verify; never rewritten
-CREATION_STAMPED = ("pregame-prediction-2", "pregame-prediction-3", "pregame-prediction-4")
+VERSION = "pregame-inference-8d3c.5"
+RECORD_SCHEMA = "pregame-prediction-5"          # v4 + sealed, verified warehouse release provenance (B4.3)
+#: Written when no verified warehouse release is supplied (B1–B3 path, offline dry runs). Never prospective-eligible.
+UNRELEASED_SCHEMA = "pregame-prediction-4"
+LEGACY_SCHEMAS = ("pregame-prediction-1", "pregame-prediction-2", "pregame-prediction-3",
+                  "pregame-prediction-4")       # still verify; never rewritten
+CREATION_STAMPED = ("pregame-prediction-2", "pregame-prediction-3", "pregame-prediction-4", "pregame-prediction-5")
+WAREHOUSE_PROVENANCE_SCHEMA = "pregame-warehouse-provenance-1"
 INTERVAL_METHOD = "frozen_val_early_abs_conformal"
 INTERVAL_LEVELS = ("0.5", "0.8", "0.9")
 INTERVAL_STATS = ("minutes", "pts", "reb", "ast")
@@ -335,12 +339,18 @@ def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
                  frozen: Dict[str, Any], runtime: Dict[str, Any], *, replay: bool = False,
                  provenance: Optional[Dict[str, Any]] = None,
                  clock: Optional[Callable[[], datetime]] = None,
-                 extra_source_times: Optional[Dict[str, Optional[str]]] = None) -> Dict[str, Any]:
+                 extra_source_times: Optional[Dict[str, Optional[str]]] = None,
+                 warehouse_release: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """`replay=True` (offline re-run) may execute after tip-off; such a record is never labelled pregame.
 
     `inferred_at` is when inference started. `clock` (default: the UTC wall clock) is read once when
     inference completes and once when the record is created; creation must be strictly later than
     every source retrieval, the feature cutoff and inference completion, and (pregame) before tip-off.
+
+    `warehouse_release` (from `warehouse_provenance`) makes the record `pregame-prediction-5`: its
+    sealed base-release reference, publication evidence and top-up chain are checked here, and the
+    release's availability time joins the strict timing rule. Without it the record is
+    `pregame-prediction-4`, exactly as in B1–B3, and is never prospective-eligible.
     """
     clock = clock or (lambda: datetime.now(timezone.utc))
     if not snaps.verify(snapshot):
@@ -358,6 +368,10 @@ def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
     entry = next((x for x in sched if x["game_id"] == gid), None)
     season_type = entry["season_type"] if entry else None
     fresh = {t: team_freshness(t, schedules.get(t), history, cutoff) for t in (home, away)}
+    if warehouse_release is not None:
+        errs = warehouse_release_errors(warehouse_release, runtime, cutoff, usable_until)
+        if errs:                                    # provenance is never a replay-tolerated defect
+            raise InferenceRefused("warehouse_release: " + ", ".join(errs))
 
     players = []
     for p in snapshot["players"]:
@@ -455,11 +469,16 @@ def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
               "warehouse_latest_fetched_at": runtime.get("warehouse_latest_fetched_at"),
               "inference_started_at_utc": iso_us(inferred_at),
               "inference_completed_at_utc": iso_us(completed_at)}
+    if warehouse_release is not None:
+        b = warehouse_release["base"]
+        timing["warehouse_release"] = {"generated_at_utc": b["generated_at_utc"],
+                                       "available_at_utc": (b.get("publication") or {}).get("available_at_utc")}
     violations = timing_violations(timing, iso_us(created_at), tipoff)
     if not replay and violations:
         raise InferenceRefused("timing: " + ", ".join(violations))
     rec = {
-        "schema_version": RECORD_SCHEMA, "label": LABEL, "inference_version": VERSION,
+        "schema_version": RECORD_SCHEMA if warehouse_release is not None else UNRELEASED_SCHEMA,
+        "label": LABEL, "inference_version": VERSION,
         "snapshot": {"sha256": snapshot["snapshot_sha256"], "window": snapshot["window"],
                      "captured_at_utc": snapshot["captured_at_utc"], "schema_version": snapshot["schema_version"]},
         "game": {**g, "season_type": season_type},
@@ -489,6 +508,8 @@ def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
                                  if frozen.get("intervals") else {"status": "unavailable"}),
         "players": players,
     }
+    if warehouse_release is not None:
+        rec["warehouse_release"] = warehouse_release
     rec["record_sha256"] = snaps.content_sha256({k: v for k, v in rec.items()})
     return rec
 
@@ -573,6 +594,10 @@ def timing_violations(timing: Dict[str, Any], created_at: Optional[str], tipoff:
     required = ("snapshot_captured_at_utc", "feature_cutoff_utc", "inference_started_at_utc", "inference_completed_at_utc")
     stamps = {k: timing.get(k) for k in required}
     stamps.update({f"source:{k}": t for k, t in (timing.get("source_retrieved_at") or {}).items() if t is not None})
+    wr_t = timing.get("warehouse_release")
+    if wr_t is not None:                          # v5: the release must be readable before the record exists
+        stamps["warehouse_release.generated_at_utc"] = wr_t.get("generated_at_utc")
+        stamps["warehouse_release.available_at_utc"] = wr_t.get("available_at_utc")
     if timing.get("warehouse_latest_fetched_at") is not None:
         stamps["warehouse_latest_fetched_at"] = timing["warehouse_latest_fetched_at"]
     for k, t in stamps.items():
@@ -590,8 +615,99 @@ def verify_record(rec: Dict[str, Any]) -> bool:
     schema = rec.get("schema_version")
     if schema in CREATION_STAMPED and not rec.get("record_created_at_utc"):
         return False
+    if schema == RECORD_SCHEMA and not _provenance_sealed(rec.get("warehouse_release")):
+        return False
+    if schema in LEGACY_SCHEMAS and "warehouse_release" in rec:
+        return False
     return schema in (RECORD_SCHEMA, *LEGACY_SCHEMAS) and rec.get("record_sha256") == snaps.hashlib.sha256(
         snaps.canonical({k: v for k, v in rec.items() if k != "record_sha256"}).encode()).hexdigest()
+
+
+# --------------------------------------------------------------------------- warehouse provenance (v5)
+
+
+def warehouse_provenance(base_reference: Dict[str, Any], topup_record: Dict[str, Any], final_sqlite_sha256: str,
+                         window_pin: Dict[str, Any]) -> Dict[str, Any]:
+    """The sealed `warehouse_release` block of a v5 record (checked again by predict_game)."""
+    tr = topup_record
+    block = {
+        "schema_version": WAREHOUSE_PROVENANCE_SCHEMA,
+        "base": dict(base_reference),
+        "window_pin": dict(window_pin),
+        "topup": {"record_sha256": tr.get("record_sha256"), "version": tr.get("version"),
+                  "base_sqlite_sha256": tr.get("base_warehouse_sha256"),
+                  "final_sqlite_sha256": tr.get("temp_warehouse_sha256"),
+                  "feature_cutoff_utc": tr.get("feature_cutoff_utc"),
+                  "history_usable_until_utc": tr.get("history_usable_until_utc"),
+                  "added_games": [a.get("game_id") for a in tr.get("added_games") or []],
+                  "quarantined": list(tr.get("quarantined") or []),
+                  "unsettled_games": list(tr.get("unsettled_games") or []),
+                  "plan_states": {g: (p or {}).get("state") for g, p in sorted((tr.get("plan") or {}).items())},
+                  "sources": tr.get("sources") or {},
+                  "record_verifies": _topup_record_verifies(tr)},
+        "final_sqlite_sha256": final_sqlite_sha256,
+    }
+    block["provenance_sha256"] = snaps.content_sha256({k: v for k, v in block.items() if k != "provenance_sha256"})
+    return block
+
+
+def _topup_record_verifies(tr: Dict[str, Any]) -> bool:
+    from backend.services.research import warehouse_topup as wt
+    return bool(tr.get("record_sha256")) and tr["record_sha256"] == wt.payload_sha(
+        {k: v for k, v in tr.items() if k != "record_sha256"})
+
+
+def _provenance_sealed(block: Any) -> bool:
+    return (isinstance(block, dict) and block.get("schema_version") == WAREHOUSE_PROVENANCE_SCHEMA
+            and block.get("provenance_sha256") == snaps.content_sha256(
+                {k: v for k, v in block.items() if k != "provenance_sha256"}))
+
+
+def warehouse_release_errors(block: Dict[str, Any], runtime: Dict[str, Any], cutoff: datetime,
+                             usable_until: datetime) -> List[str]:
+    """Every reason the warehouse behind this inference cannot be established exactly. Empty = verified."""
+    from backend.services.research import warehouse_release as wr
+    if not _provenance_sealed(block):
+        return ["provenance_seal"]
+    base, top = block.get("base") or {}, block.get("topup") or {}
+    e: List[str] = []
+    if base.get("schema_version") != wr.REFERENCE_SCHEMA or not wr.reference_sealed(base):
+        e.append("base_reference_seal")
+    if base.get("role") != "prospective_base" or not wr.PROSPECTIVE_TAG.match(str(base.get("release_tag"))):
+        e.append("base_not_a_prospective_release")
+    if base.get("sqlite_sha256") == wr.FROZEN_SQLITE_SHA256:
+        e.append("frozen_warehouse_used_as_base")
+    pub = base.get("publication") or {}
+    if not pub.get("available_at_utc") or not pub.get("release_published_at"):
+        e.append("publication_evidence_missing")
+    if base.get("unreconciled_games"):
+        e.append("base_has_unreconciled_games")
+    if not top.get("record_verifies"):
+        e.append("topup_record_hash")
+    if top.get("base_sqlite_sha256") != base.get("sqlite_sha256"):
+        e.append("topup_base_is_not_the_release")
+    if not (top.get("final_sqlite_sha256") == block.get("final_sqlite_sha256") == runtime.get("warehouse_sha256")):
+        e.append("final_warehouse_sha_chain")
+    if top.get("feature_cutoff_utc") != snaps.iso(cutoff) or top.get("history_usable_until_utc") != snaps.iso(usable_until):
+        e.append("topup_cutoff_mismatch")
+    unresolved = {q.get("game_id") for q in top.get("quarantined") or []} | {
+        u.get("game_id") for u in top.get("unsettled_games") or [] if u.get("game_id")}
+    for gid in top.get("added_games") or []:
+        if gid in unresolved:
+            e.append(f"topup_added_unresolved_game:{gid}")
+        state = (top.get("plan_states") or {}).get(gid)
+        if state not in ("absent", "games_row_only"):
+            e.append(f"topup_added_unplanned_game:{gid}")
+        src = (top.get("sources") or {}).get(gid) or {}
+        needed = ("summary", "scoreboard_event") if state == "absent" else ("summary",)
+        for k in needed:
+            x = src.get(k) or {}
+            if not x.get("sha256") or not x.get("retrieved_at"):
+                e.append(f"topup_source_provenance_missing:{gid}.{k}")
+    pin = block.get("window_pin") or {}
+    if pin.get("pinned_release_tag") and pin["pinned_release_tag"] != base.get("release_tag"):
+        e.append("window_pin_mismatch")
+    return e
 
 
 def write_record(root: Path, rec: Dict[str, Any]) -> Path:
