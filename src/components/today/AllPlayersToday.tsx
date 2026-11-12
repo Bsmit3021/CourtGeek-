@@ -4,13 +4,20 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 
 import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
-import type { AllPlayersToday as Data, SlatePlayer, SlatePropMarket } from '@/lib/allPlayersToday'
+import type { AllPlayersToday as Data, GameLines, SlatePlayer, SlatePropMarket } from '@/lib/allPlayersToday'
 import { getEspnInjuries, type InjuryEntry } from '@/lib/espn'
+import { moneyline } from '@/lib/format'
 import { PROPS, propResult, RESULT_FILL, type HitRate, type PropKey } from '@/lib/propObservation'
 
 const STALE_AFTER_MS = 3 * 3_600_000
 const PAGE = 24
 const control = 'min-h-[44px] rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-4 text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)]'
+const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'
+const NO_LINES: Record<Exclude<GameLines, 'published'>, string> = {
+  not_posted: 'Sportsbooks have not posted lines for this game yet',
+  tipped_before_fetch: 'Lines were not captured before tip-off',
+  no_file: 'No sportsbook lines are published for this slate',
+}
 const time = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'
 
 type Availability = { status: 'loading' } | { status: 'unavailable' } | { status: 'available'; byTeam: Map<string, Map<string, InjuryEntry>>; fetchedAt: string }
@@ -58,6 +65,7 @@ export function AllPlayersToday({ data, teamNames }: { data: Data; teamNames: Re
 
   const stale = now !== null && !!data.oddsGeneratedAt && now - Date.parse(data.oddsGeneratedAt) > STALE_AFTER_MS
   const label = PROPS.find((p) => p.key === stat)!.label
+  const gameLines = useMemo(() => new Map(data.games.map((g) => [g.gameId, g.lines])), [data.games])
 
   return (
     <section id="all-players" aria-labelledby="all-players-title" className="min-w-0 scroll-mt-20">
@@ -104,9 +112,9 @@ export function AllPlayersToday({ data, teamNames }: { data: Data; teamNames: Re
         </div>
 
         {filtered.length ? (
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="grid gap-2 xl:grid-cols-2">
             {filtered.slice(0, shown).map((p) => <li key={p.athleteId}>
-              <PlayerCard player={p} stat={stat} availability={availability} />
+              <PlayerCard player={p} stat={stat} availability={availability} lines={gameLines.get(p.gameId) ?? 'not_posted'} />
             </li>)}
           </ul>
         ) : <p role="status" className="card p-4 text-sm text-[var(--text-secondary)]">No players match these filters.</p>}
@@ -119,11 +127,15 @@ export function AllPlayersToday({ data, teamNames }: { data: Data; teamNames: Re
         <details className="mt-2 text-xs text-[var(--text-secondary)]">
           <summary className="min-h-[44px] cursor-pointer py-3">About these numbers</summary>
           <p className="max-w-2xl pb-2 leading-relaxed">
-            Line: the one listed by the most sportsbooks for this game (ties: the lower line). Hit rates count the player&apos;s
+            Players are ordered by recent role from published box scores (average minutes over the last 10 completed games,
+            then points + rebounds + assists), never by odds or a model. Line: the one listed by the most sportsbooks for this
+            game (ties: the lower line); the price shown is the most recently updated book at that line, and every book is on the
+            player&apos;s page. Hit rates count the player&apos;s
             last 5 and 10 completed games against that line; a push is in the sample but is neither over nor under. They are
             past results, not probabilities, and CourtGeek publishes no model probability for player props. Status is
             ESPN&apos;s injury report{availability.status === 'available' ? `, fetched ${time(availability.fetchedAt)}` : ''}; a
-            player not on it is shown as &ldquo;Not listed&rdquo;, which does not confirm the player will play. Players come from the ESPN
+            player not on it is shown as &ldquo;No injury listed&rdquo;, which does not confirm the player will play. A rostered
+            player may not appear in the game. Players come from the ESPN
             roster{data.rosterRetrievedAt ? ` retrieved ${time(data.rosterRetrievedAt)}` : ''}.
           </p>
         </details>
@@ -134,9 +146,10 @@ export function AllPlayersToday({ data, teamNames }: { data: Data; teamNames: Re
   )
 }
 
-function PlayerCard({ player, stat, availability }: { player: SlatePlayer; stat: PropKey; availability: Availability }) {
+function PlayerCard({ player, stat, availability, lines }: { player: SlatePlayer; stat: PropKey; availability: Availability; lines: GameLines }) {
   const m = player.markets[stat]
   const label = PROPS.find((p) => p.key === stat)!.label
+  const anyLine = PROPS.some(({ key }) => player.markets[key].line !== null)
   return (
     <Link href={`/players/espn/${player.athleteId}?from=${player.gameId}#prop-observation`} prefetch={false}
       data-slate-player={player.athleteId}
@@ -147,7 +160,11 @@ function PlayerCard({ player, stat, availability }: { player: SlatePlayer; stat:
         <span className="block truncate font-numeric text-[10px] text-[var(--text-tertiary)]">
           {player.team} {player.home ? 'vs' : '@'} {player.opponent}{player.position ? ` · ${player.position}` : ''} · <Status player={player} availability={availability} />
         </span>
-        <Market m={m} label={label} gamesObserved={player.gamesObserved} />
+        {anyLine
+          ? PROPS.map(({ key, label: l }) => <Market key={key} m={player.markets[key]} label={l} selected={key === stat} />)
+          : <span className="mt-1 block text-[11px] text-[var(--text-secondary)]" data-line="none" data-no-lines={lines}>
+              {lines === 'published' ? 'No PTS, REB or AST line for this player' : NO_LINES[lines]}{player.gamesObserved ? '' : ' · no completed games'}
+            </span>}
       </span>
       <Bars m={m} name={player.name} dates={player.dates} label={label} />
     </Link>
@@ -160,24 +177,30 @@ function Status({ player, availability }: { player: SlatePlayer; availability: A
   const entry = availability.byTeam.get(player.team)?.get(player.name.toLowerCase())
   return entry
     ? <span data-availability="listed" className="text-[var(--accent-warn)]" title={entry.detail ?? undefined}>{entry.status}</span>
-    : <span data-availability="not-listed" title="Not on ESPN's injury report">Not listed</span>
+    : <span data-availability="not-listed" title="Not on ESPN's injury report; this does not confirm the player will play">No injury listed</span>
 }
 
 function rate(h: HitRate | null, side: 'over' | 'under') {
   return h && h.sample ? `${h[side]}/${h.sample}` : '—'
 }
 
-function Market({ m, label, gamesObserved }: { m: SlatePropMarket; label: string; gamesObserved: number }) {
+function Market({ m, label, selected }: { m: SlatePropMarket; label: string; selected: boolean }) {
   if (m.line === null) {
-    return <span className="mt-1 block text-[11px] text-[var(--text-secondary)]" data-line="none">
-      No {label} line published{gamesObserved ? '' : ' · no completed games'}
+    return <span className="mt-1 block font-numeric text-[11px] text-[var(--text-tertiary)]" data-market={label} data-line="none">
+      {label} · no line
     </span>
   }
-  return <span className="mt-1 block font-numeric text-[11px] text-[var(--text-primary)]" data-line={m.line}>
-    {label} {m.line} <span className="text-[var(--text-tertiary)]">· {m.books} {m.books === 1 ? 'book' : 'books'}</span>
-    <span className="block text-[10px] text-[var(--text-secondary)]" data-hit>
-      L5 O {rate(m.l5, 'over')} U {rate(m.l5, 'under')} · L10 O {rate(m.l10, 'over')} U {rate(m.l10, 'under')}
+  return <span className={`mt-1 block font-numeric text-[11px] ${selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
+    data-market={label} data-line={m.line}>
+    <span className="block truncate">
+      {label} {m.line}
+      {m.price ? <> · O {moneyline(m.price.over)} · U {moneyline(m.price.under)}
+        <span className="text-[var(--text-tertiary)]" data-price-source> · {m.price.bookmaker}{m.price.lastUpdate ? ` ${clock(m.price.lastUpdate)}` : ''}</span></> : null}
+      <span className="text-[var(--text-tertiary)]"> · {m.books} {m.books === 1 ? 'book' : 'books'}</span>
     </span>
+    {selected ? <span className="block text-[10px] text-[var(--text-secondary)]" data-hit>
+      L5 O {rate(m.l5, 'over')} U {rate(m.l5, 'under')} · L10 O {rate(m.l10, 'over')} U {rate(m.l10, 'under')}
+    </span> : null}
   </span>
 }
 
