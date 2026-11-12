@@ -1,15 +1,15 @@
 {
   "season": 2027,
   "season_start": "2026-10-20T19:00:00+00:00",
-  "generated_at": "2026-11-11T17:26:42+00:00",
+  "generated_at": "2026-11-12T00:13:49+00:00",
   "ingestion": {
     "source": "espn",
     "status": "ok",
-    "attempted_at": "2026-11-11T17:26:33+00:00",
+    "attempted_at": "2026-11-12T00:13:41+00:00",
     "seasons": [
       2027
     ],
-    "last_success_at": "2026-11-11T17:26:33+00:00",
+    "last_success_at": "2026-11-12T00:13:41+00:00",
     "event_count": 1273,
     "warehouse_updated": true,
     "error": null,
