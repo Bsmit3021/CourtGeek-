@@ -372,6 +372,10 @@ def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
         errs = warehouse_release_errors(warehouse_release, runtime, cutoff, usable_until)
         if errs:                                    # provenance is never a replay-tolerated defect
             raise InferenceRefused("warehouse_release: " + ", ".join(errs))
+        scope = exception_scope(warehouse_release["base"]["unreconciled_games"], history)
+        if scope["unscoped"]:                       # impact cannot be established: refuse the game
+            raise InferenceRefused("warehouse_release: " + ", ".join(
+                f"unreconciled_game_not_scoped:{g}" for g in scope["unscoped"]))
 
     players = []
     for p in snapshot["players"]:
@@ -400,6 +404,7 @@ def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
                 reasons.append(f"previous_team_espn_{et}_history_{f['status']}")
         if reasons:
             out.update(status="abstained", abstention_reasons=reasons,
+                       subgroup_labels={"schema": SUBGROUP_LABEL_SCHEMA, "status": "not_assembled"},
                        baseline_8b={"status": "abstained", "abstention_reasons": list(reasons), "predictions": {}},
                        paired_eligible={k: False for k in PAIRED_ENDPOINTS},
                        intervals_conditional=conditional_intervals(frozen.get("intervals"), {}),
@@ -408,6 +413,7 @@ def predict_game(snapshot: Dict[str, Any], models: pr.Models, history: History,
             continue
         item = assemble(p["athlete_id"], w_team, w_opp, gid, w_home, w_away, tipoff, season_type, history, cutoff)
         s = item.sample
+        out["subgroup_labels"] = subgroup_labels(s)       # analysis-only; the SAME sample both pipelines use
         part_ok = not (set(s.window_reasons[10]) & pb.WINDOW_DEFECTS) and (s.features["listed_last_10"] or 0) >= 1
         cond_ok = s.window_ok(10)
         opp_feats = s.features_opponent  # type: ignore[attr-defined]
@@ -663,6 +669,70 @@ def _provenance_sealed(block: Any) -> bool:
                 {k: v for k, v in block.items() if k != "provenance_sha256"}))
 
 
+SUBGROUP_LABEL_SCHEMA = "pregame-subgroup-labels-1"
+INDETERMINATE = "indeterminate"
+
+
+def subgroup_labels(sample: Any) -> Dict[str, Any]:
+    """Protocol-1 subgroup labels from the pregame feature sample (analysis-only metadata, sealed in the record).
+
+    Definitions are protocol v2 / Step 8D.1's (`player_pipeline_readiness.groups`, `player_baselines.subgroups`):
+      back_to_back      rest_days < 1.5. rest_days = days since the player's PREVIOUS BOX-SCORE LISTING
+                        (played or DNP), not the team's calendar schedule. No prior listing: indeterminate.
+      low_minutes_l10   minutes_l10_mean < 15 ("low") else "rotation". No minutes in the window: indeterminate.
+      dnp_l10           dnp_last_10_team_games: 0 | 1-3 | 4+. No prior listing at all: indeterminate (a zero
+                        count of nothing is not "no DNPs").
+      team_changed_l10  team_changed_l10 over the last 10 stored appearances. No appearance: indeterminate; a
+                        "no change" with an unstored appearance (history gap) in the window: indeterminate,
+                        because the gap's team is unknown.
+    Nothing here is a model input or alters a prediction. Values are copied with the labels for audit.
+    """
+    f, w = sample.features, sample.window_reasons
+    listed = f.get("listed_last_10") or 0.0
+    rest, mins, dnp, changed = f.get("rest_days"), f.get("minutes_l10_mean"), f.get("dnp_last_10_team_games"), \
+        f.get("team_changed_l10")
+    gap = pf.FEATURE_HISTORY_GAP in (w.get(10) or [])
+    labels = {
+        "back_to_back": INDETERMINATE if rest is None else ("back_to_back" if rest < 1.5 else "rested"),
+        "low_minutes_l10": INDETERMINATE if mins is None else ("low" if mins < 15 else "rotation"),
+        "dnp_l10": INDETERMINATE if not listed or dnp is None else
+                   ("0" if dnp == 0 else "1-3" if dnp <= 3 else "4+"),
+        "team_changed_l10": INDETERMINATE if not (f.get("appearances_l10") or 0) or changed is None else
+                            ("changed" if changed else (INDETERMINATE if gap else "same")),
+    }
+    return {"schema": SUBGROUP_LABEL_SCHEMA, "status": "assembled", "labels": labels,
+            "values": {"rest_days": rest, "minutes_l10_mean": mins, "dnp_last_10_team_games": dnp,
+                       "team_changed_l10": changed, "listed_last_10": listed,
+                       "appearances_l10": f.get("appearances_l10"), "l10_window_reasons": list(w.get(10) or [])}}
+
+
+def exception_scope(listed: Sequence[str], history: "History") -> Dict[str, Any]:
+    """B5 scoping of the unreconciled games a base release lists (never filtered, never removed).
+
+    The frozen Step 8B/8C eligibility rules (`player_eligibility.evaluate_rows`, identical for the
+    LightGBM and 8B pipelines) already act on every classified team side, per player row:
+      * open, explained (known_unresolved, provider_inconsistency): value labels excluded, rows still
+        usable as feature history (each line was verified; a teammate line or totals row is missing);
+      * unknown cause (unexplained, mismatched, regressed): rows unusable as history, so any feature
+        window containing them is FEATURE_WINDOW_UNUSABLE and that player abstains (own team,
+        earlier teams of traded players, every window length alike).
+    Opponent features read team totals from `games` only, the frozen feature definition.
+    A listed game is SCOPED when this inference's own reconciliation classified at least one of its
+    sides that way. Anything else (not in the warehouse, no player rows, classified clean although
+    the release says unreconciled) cannot be established, so the game must be refused.
+    """
+    from backend.services.data import player_eligibility as pe_
+    seen: Dict[str, Dict[str, Optional[str]]] = {}
+    for rows in history.by_athlete.values():
+        for v in rows:
+            o = v.observation
+            if o.game_id in listed:
+                seen.setdefault(o.game_id, {})[o.team_espn_id] = v.team_game_status
+    known = pe_.OPEN_EXPLAINED | pe_.UNRECONCILED
+    scoped = {g: sides for g, sides in seen.items() if any(st in known for st in sides.values())}
+    return {"scoped": scoped, "unscoped": sorted(g for g in set(listed) if g not in scoped)}
+
+
 def warehouse_release_errors(block: Dict[str, Any], runtime: Dict[str, Any], cutoff: datetime,
                              usable_until: datetime) -> List[str]:
     """Every reason the warehouse behind this inference cannot be established exactly. Empty = verified."""
@@ -680,8 +750,11 @@ def warehouse_release_errors(block: Dict[str, Any], runtime: Dict[str, Any], cut
     pub = base.get("publication") or {}
     if not pub.get("available_at_utc") or not pub.get("release_published_at"):
         e.append("publication_evidence_missing")
-    if base.get("unreconciled_games"):
-        e.append("base_has_unreconciled_games")
+    # Listed unreconciled games are historical completeness, not provenance: they are scoped per player
+    # by `exception_scope` in predict_game. Only a malformed list is an integrity failure here.
+    listed = base.get("unreconciled_games")
+    if not isinstance(listed, list) or not all(isinstance(g, str) and re.fullmatch(r"[A-Za-z0-9_-]+", g) for g in listed):
+        e.append("base_unreconciled_list_invalid")
     if not top.get("record_verifies"):
         e.append("topup_record_hash")
     if top.get("base_sqlite_sha256") != base.get("sqlite_sha256"):
