@@ -1,4 +1,4 @@
-{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-12T15:03:13Z","team_count":30,"player_count":521,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
+{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-13T14:28:47Z","team_count":30,"player_count":522,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
 ["1966","LeBron James","20","PHI","F"],
 ["3195","Mike Conley","2","BOS","G"],
 ["3202","Kevin Durant","10","HOU","F"],
@@ -424,6 +424,7 @@
 ["5060701","Christian Anderson","30","CHA","G"],
 ["5061568","Carter Bryant","24","SA","F"],
 ["5061575","Kon Knueppel","30","CHA","G"],
+["5061585","Isaiah Evans","16","MIN","F"],
 ["5061589","Yves Missi","3","NO","C"],
 ["5061603","Thomas Sorber","25","OKC","C"],
 ["5075626","Baba Miller","12","LAC","F"],
