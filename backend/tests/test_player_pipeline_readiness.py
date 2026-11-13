@@ -10,6 +10,7 @@ import os
 import gzip
 import hashlib
 import json
+import subprocess
 import re
 from pathlib import Path
 
@@ -1745,7 +1746,8 @@ class TestWarehouseReleaseProvenance:
         r = rel_env["run"]()
         good = _record(rel_env, r)["warehouse_release"]
         base = {k: v for k, v in good["base"].items() if k != "reference_sha256"}
-        for patch, err in (({"unreconciled_games": ["g5"]}, "base_has_unreconciled_games"),
+        for patch, err in (({"unreconciled_games": ["g 5; x"]}, "base_unreconciled_list_invalid"),
+                           ({"unreconciled_games": None}, "base_unreconciled_list_invalid"),
                            ({"sqlite_sha256": wrel.FROZEN_SQLITE_SHA256}, "frozen_warehouse_used_as_base"),
                            ({"role": "frozen_modeling"}, "base_not_a_prospective_release")):
             b = {**base, **patch}
@@ -1767,3 +1769,567 @@ class TestWarehouseReleaseProvenance:
             x["schema_version"] = old
             x["record_sha256"] = snaps.content_sha256(x)
             assert pi.verify_record(x)
+
+
+# --------------------------------------------------------------------------- 8D.3B task 2: release CLI
+# Synthetic only: recorded sources are the offline fixture payloads, the GitHub API is a fake `gh api`
+# runner (FakeGitHubAPI), the clock is fixed. Nothing reaches GitHub or ESPN.
+
+from backend.tests.test_warehouse_release import FakeGitHubAPI  # noqa: E402
+
+
+def _write_fixtures(d, *, sched_at="2026-01-13T22:00:00Z"):
+    d.mkdir(parents=True)
+    e, s = _top_payloads()
+    for t, games in _top_sched().items():
+        (d / f"schedule_{t}.json").write_text(json.dumps({"retrieved_at": sched_at, "payload": _raw_schedule(games)}))
+    (d / f"event_{TOP_GID}.json").write_text(json.dumps({"retrieved_at": "2026-01-13T22:00:01Z", "payload": e}))
+    (d / f"summary_{TOP_GID}.json").write_text(json.dumps({"retrieved_at": "2026-01-13T22:00:05Z", "payload": s}))
+    return d
+
+
+@pytest.fixture()
+def cli_env(top_base, tmp_path, frozen, monkeypatch):
+    monkeypatch.setattr(wrel, "MAX_STALENESS", _dt.timedelta(hours=72))
+    api = FakeGitHubAPI()
+    pkg = _package(top_base, tmp_path / "pkg")
+    api.add(pkg)
+    v_ = _top_validator(top_base)
+    fixtures = _write_fixtures(tmp_path / "fixtures")
+    snap = json.loads(_snap_window(tmp_path, "T-90").read_text())
+
+    def run(*extra, window="T-90", minutes=85, game=None, tipoff=None, store="store", transport="api", out=None):
+        at = TOP_TIP - _dt.timedelta(minutes=minutes)
+        snap_path = _snap_window(tmp_path, window)
+        argv = ["--snapshot", str(snap_path), "--fixtures", str(fixtures), "--store", str(tmp_path / store),
+                "--work", str(tmp_path / f"work-{store}-{window}-{minutes}"), "--cache", str(tmp_path / "cache"),
+                "--repo", "o/r", "--game-id", game or snap["game"]["game_id"],
+                "--tipoff", tipoff or snap["game"]["scheduled_tipoff_utc"], "--window", window, *extra]
+        if out:
+            argv += ["--github-output", str(out)]
+        t = wrel.GitHubTransport("o/r", runner=api) if transport == "api" else transport
+        return e2e.release_main(argv, transport=t, clock=_ticking(at, _dt.timedelta(milliseconds=1)),
+                                validator=v_, manifest=v_.manifest, specs=[], frozen=frozen)
+    return {"run": run, "api": api, "pkg": pkg, "tmp": tmp_path, "snap": snap}
+
+
+def _summary(capsys):
+    return json.loads(capsys.readouterr().out)
+
+
+class TestReleaseCli:
+    def test_writes_a_verified_v5_record_and_reports_it(self, cli_env, capsys):
+        out = cli_env["tmp"] / "gh_output"
+        assert cli_env["run"](out=out) == e2e.EXIT_OK
+        s = _summary(capsys)
+        assert s["status"] == "ok" and s["exit_code"] == 0 and s["warehouse_release_tag"] == cli_env["pkg"]["tag"]
+        rec = json.loads((cli_env["tmp"] / "store" / s["prediction_record"]).read_text())
+        assert rec["schema_version"] == "pregame-prediction-5" and pi.verify_record(rec)
+        assert rec["provenance"]["authentic_pregame"] is True and rec["timing_violations"] == []
+        assert snaps.parse_time(rec["record_created_at_utc"]) < TOP_TIP
+        assert rec["warehouse_release"]["base"]["publication"]["asset_ids"]
+        predicted = [p for p in rec["players"] if p.get("status") == "predicted"]
+        assert predicted
+        p = predicted[0]
+        assert {"athlete_id", "team_id"} <= set(p) and rec["game"]["game_id"] == cli_env["snap"]["game"]["game_id"]
+        assert "participation_probability" in p["predictions"]
+        assert any(k in rec for k in ("frozen_inputs", "frozen", "models")) or rec.get("runtime")
+        assert "status=ok\nexit_code=0\nrecord=" in out.read_text()
+        assert all(c[:3] == ["api", "--method", "GET"] for c in cli_env["api"].calls)   # read-only GitHub
+
+    def test_same_window_twice_is_a_duplicate_never_an_overwrite(self, cli_env, capsys):
+        assert cli_env["run"]() == e2e.EXIT_OK
+        first = _summary(capsys)
+        path = cli_env["tmp"] / "store" / first["prediction_record"]
+        before = path.read_bytes()
+        assert cli_env["run"](minutes=80) == e2e.EXIT_DUPLICATE
+        assert _summary(capsys)["status"] == "duplicate_prediction_skipped"
+        assert path.read_bytes() == before and not os.access(path, os.W_OK)
+
+    @pytest.mark.parametrize("kw,reason", [
+        ({"game": "999"}, "snapshot_mismatch:game_id"),
+        ({"tipoff": "2026-01-14T03:00:00Z"}, "snapshot_mismatch:tipoff"),
+        ({"tipoff": "tonight"}, "tipoff_unparseable"),
+        ({"window": "T-30", "game": None}, None),
+    ])
+    def test_request_must_match_the_verified_snapshot(self, cli_env, capsys, kw, reason):
+        if reason is None:                    # a T-30 request against the T-90 snapshot file
+            snap = cli_env["tmp"] / "snap-T-90.json"
+            _snap_window(cli_env["tmp"], "T-90")
+            argv = ["--snapshot", str(snap), "--fixtures", str(cli_env["tmp"] / "fixtures"), "--store",
+                    str(cli_env["tmp"] / "s"), "--work", str(cli_env["tmp"] / "w"), "--cache", str(cli_env["tmp"] / "c"),
+                    "--repo", "o/r", "--game-id", cli_env["snap"]["game"]["game_id"],
+                    "--tipoff", cli_env["snap"]["game"]["scheduled_tipoff_utc"], "--window", "T-30"]
+            assert e2e.release_main(argv, transport=object()) == e2e.EXIT_REFUSED
+            assert _summary(capsys)["reason"] == "snapshot_mismatch:window"
+            return
+        assert cli_env["run"](**kw) == e2e.EXIT_REFUSED
+        s = _summary(capsys)
+        assert (s["status"], s["reason"]) == ("request_refused", reason)
+        assert cli_env["api"].calls == [] and not (cli_env["tmp"] / "store").exists()
+
+    def test_malformed_arguments_are_usage_errors(self, cli_env, capsys):
+        with pytest.raises(SystemExit) as e:
+            e2e.release_main(["--snapshot", "x"])
+        assert e.value.code == 2
+        with pytest.raises(SystemExit) as e:
+            cli_env["run"](window="T-60")
+        assert e.value.code == 2
+        with pytest.raises(SystemExit) as e:
+            e2e.release_main(["--snapshot", "s", "--fixtures", "f", "--store", "st", "--work", "w", "--cache", "c",
+                              "--repo", "bad repo", "--game-id", "1", "--tipoff", "2026-01-14T00:30:00Z",
+                              "--window", "T-90"])
+        assert e.value.code == 2
+
+    def test_unreadable_or_tampered_snapshot_refused(self, cli_env, capsys):
+        bad = cli_env["tmp"] / "bad.json"
+        bad.write_text("{not json")
+        argv = ["--snapshot", str(bad), "--fixtures", str(cli_env["tmp"] / "fixtures"), "--store", str(cli_env["tmp"] / "s"),
+                "--work", str(cli_env["tmp"] / "w"), "--cache", str(cli_env["tmp"] / "c"), "--repo", "o/r",
+                "--game-id", "1", "--tipoff", "2026-01-14T00:30:00Z", "--window", "T-90"]
+        assert e2e.release_main(argv, transport=object()) == e2e.EXIT_REFUSED
+        assert _summary(capsys)["reason"].startswith("snapshot_unreadable")
+        s = dict(cli_env["snap"], window="T-90")
+        s["game"] = dict(s["game"], game_id="tampered")                    # hash no longer matches
+        bad.write_text(json.dumps(s))
+        assert e2e.release_main(argv, transport=object()) == e2e.EXIT_REFUSED
+        assert _summary(capsys)["reason"] == "snapshot_invalid"
+
+    @pytest.mark.parametrize("mutate,reason,code", [
+        (lambda rel: rel.update(immutable=False), "release_not_immutable", e2e.EXIT_REFUSED),
+        (lambda rel: rel["assets"][0].update(digest=None), "asset_digest_missing", e2e.EXIT_REFUSED),
+        (lambda rel: rel.update(published_at="2026-01-14T00:00:00Z"), "release_not_available_before_use", e2e.EXIT_REFUSED),
+        (lambda rel: rel["assets"][0].update(digest="sha256:" + "0" * 64), "asset_digest_mismatch", e2e.EXIT_HALT),
+        (lambda rel: rel.update(tag_name="warehouse-latest"), "no_prospective_release_before_tipoff", e2e.EXIT_REFUSED),
+    ])
+    def test_invalid_releases_fail_closed(self, cli_env, capsys, mutate, reason, code):
+        mutate(cli_env["api"].releases[0])
+        assert cli_env["run"]() == code
+        s = _summary(capsys)
+        assert (s["status"], s["reason"]) == ("warehouse_release_refused", reason)
+        assert not (cli_env["tmp"] / "store" / "predictions").exists()
+
+    def test_corrupted_download_halts(self, cli_env, capsys):
+        rel = cli_env["api"].releases[0]
+        b = bytearray(cli_env["api"].blobs[rel["assets"][0]["id"]])
+        b[20] ^= 0xFF
+        cli_env["api"].blobs[rel["assets"][0]["id"]] = bytes(b)
+        assert cli_env["run"]() == e2e.EXIT_HALT
+        s = _summary(capsys)
+        assert (s["reason"], s["halt"]) == ("gzip_sha_mismatch", True)
+
+    def test_github_unreachable_fails_closed(self, cli_env, capsys):
+        def down(args):
+            raise wrel.TransportError("gh api failed (1): HTTP 503")
+        assert cli_env["run"](transport=wrel.GitHubTransport("o/r", runner=down)) == e2e.EXIT_REFUSED
+        assert _summary(capsys)["reason"] == "release_list_unavailable"
+
+    def test_at_or_after_tipoff_nothing_is_written(self, cli_env, capsys):
+        assert cli_env["run"](minutes=0) != e2e.EXIT_OK
+        s = _summary(capsys)
+        assert s["status"] in ("post_tipoff_refused", "warehouse_release_refused")
+        assert not (cli_env["tmp"] / "store" / "predictions").exists()
+
+    def test_source_retrieved_after_tipoff_refused(self, cli_env, capsys):
+        f = cli_env["tmp"] / "fixtures" / f"summary_{TOP_GID}.json"
+        x = json.loads(f.read_text())
+        x["retrieved_at"] = snaps.iso(TOP_TIP + _dt.timedelta(minutes=1))
+        f.write_text(json.dumps(x))
+        assert cli_env["run"]() == e2e.EXIT_REFUSED
+        assert _summary(capsys)["status"] == "source_after_tipoff_refused"
+        assert not (cli_env["tmp"] / "store" / "predictions").exists()
+
+    def test_mismatched_frozen_models_refuse_before_inference(self, cli_env, capsys, monkeypatch):
+        def broken():
+            raise pi.InferenceRefused("frozen model hash mismatch")
+        monkeypatch.setattr(pi, "predict_game", lambda *a, **k: broken())
+        assert cli_env["run"]() == e2e.EXIT_REFUSED
+        assert _summary(capsys)["status"] == "inference_refused"
+        assert not (cli_env["tmp"] / "store" / "predictions").exists()
+
+    def test_existing_run_and_capture_cli_unchanged(self):
+        with pytest.raises(SystemExit) as e:
+            e2e.main(["run", "--snapshot", "s"])                 # still requires --base/--fixtures
+        assert e.value.code == 2
+
+
+# --------------------------------------------------------------------------- 8D.3B task 5B: the whole cycle, synthetic
+# One store, a controllable clock, the synthetic warehouse packaged as a dated release behind a fake
+# `gh api`, the collector's own fake ESPN sources, a fake scoreboard and a synthetic final summary.
+
+from backend.scripts import research_prospective_cycle as cyc  # noqa: E402
+from backend.scripts import research_eligible_games as egl  # noqa: E402
+from backend.services.research import pregame_collection_ops as pco  # noqa: E402
+
+CYC_FREEZE = _dt.datetime(2026, 1, 10, tzinfo=_dt.timezone.utc)
+
+
+class _Clock:
+    def __init__(self, t):
+        self.t, self.n = t, 0
+
+    def set(self, t):
+        self.t, self.n = t, 0
+
+    def __call__(self):
+        self.n += 1
+        return self.t + _dt.timedelta(milliseconds=self.n)
+
+
+def _board(gid, tip, state="pre", name="STATUS_SCHEDULED"):
+    return {"id": gid, "season": {"type": 2}, "status": {"type": {"state": state, "name": name, "completed": state == "post"}},
+            "competitions": [{"date": tip.strftime("%Y-%m-%dT%H:%MZ"), "competitors": [
+                {"homeAway": "home", "team": {"id": "1"}}, {"homeAway": "away", "team": {"id": "2"}}]}]}
+
+
+def _final_summary(end):
+    _, s = _top_payloads()
+    s = json.loads(json.dumps(s))
+    s["header"]["id"] = TARGET
+    s["header"]["competitions"][0]["date"] = TOP_TIP.strftime("%Y-%m-%dT%H:%MZ")
+    s["plays"] = [{"wallclock": snaps.iso(TOP_TIP + _dt.timedelta(minutes=5))}, {"wallclock": snaps.iso(end)}]
+    return s
+
+
+@pytest.fixture()
+def cycle_env(top_base, tmp_path, frozen, monkeypatch):
+    monkeypatch.setattr(wrel, "MAX_STALENESS", _dt.timedelta(hours=72))
+    clock = _Clock(TOP_TIP - _dt.timedelta(hours=3))
+    api = FakeGitHubAPI()
+    pkg = _package(top_base, tmp_path / "pkg")
+    v_ = _top_validator(top_base)
+    board = {"day": [_board(TARGET, TOP_TIP)], "down": set()}
+
+    def scoreboard(d):
+        if d in board["down"]:
+            raise ConnectionError("ESPN 503")
+        return {"events": list(board["day"]) if d == TOP_TIP.astimezone(egl.EASTERN).strftime("%Y%m%d") else []}
+
+    end = TOP_TIP + _dt.timedelta(hours=2, minutes=20)
+    deps = cyc.Deps(clock=clock, scoreboard=scoreboard,
+                    snapshot_sources=pco.fake_sources([(TARGET, "1", "2", TOP_TIP)], clock),
+                    capture=lambda snap, base, fx: _write_fixtures(fx),
+                    transport=wrel.GitHubTransport("o/r", runner=api),
+                    outcome_fetch=lambda gid: wt.Fetched(_final_summary(end), snaps.iso(clock())),
+                    pipeline_kw={"validator": v_, "manifest": v_.manifest, "specs": [], "frozen": frozen})
+    n = {"k": 0}
+
+    def run(at, store="store"):
+        clock.set(at)
+        n["k"] += 1
+        return cyc.cycle(tmp_path / store, tmp_path / f"tmp-{store}", CYC_FREEZE, deps, f"r{n['k']}")
+    return {"run": run, "api": api, "pkg": pkg, "board": board, "tmp": tmp_path, "clock": clock}
+
+
+def _files(env, kind, store="store"):
+    return sorted((env["tmp"] / store / kind).rglob("*.json"))
+
+
+class TestProspectiveCycle:
+    def test_full_sequence_capture_infer_outcome_status(self, cycle_env):
+        e = cycle_env
+        e["api"].add(e["pkg"])
+        a = e["run"](TOP_TIP - _dt.timedelta(minutes=95))                    # T-90 due
+        assert a["snapshots"]["captured"] == 1 and a["inference"][0]["status"] == "ok", a
+        assert a["inference"][0]["warehouse_release_tag"] == e["pkg"]["tag"]
+        b = e["run"](TOP_TIP - _dt.timedelta(minutes=35))                    # T-30 due, pinned to T-90's release
+        assert [i["window"] for i in b["inference"]] == ["T-30"] and b["inference"][0]["status"] == "ok"
+        recs = _files(e, "predictions")
+        assert len(recs) == 2 and all(pi.verify_record(json.loads(f.read_text())) for f in recs)
+        before = {f: f.read_bytes() for f in recs}
+        dup = e["run"](TOP_TIP - _dt.timedelta(minutes=33))                  # duplicate job run
+        assert dup["snapshots"]["captured"] == 0 and dup["inference"] == [] and dup["exit_code"] == cyc.EXIT_OK
+        e["board"]["day"] = [_board(TARGET, TOP_TIP, "post", "STATUS_FINAL")]
+        early = e["run"](TOP_TIP + _dt.timedelta(hours=4))                   # final, but inside 24 h
+        assert early["outcomes"] == [] and not _files(e, "outcomes")
+        late = e["run"](TOP_TIP + _dt.timedelta(hours=27))
+        assert late["outcomes"][0]["status"] == "ok" and len(_files(e, "outcomes")) == 1
+        assert {f: f.read_bytes() for f in recs} == before                   # predictions never touched
+        st = late["status"]
+        assert st["eligible_games"] == 1 and st["captured_primary_windows"] == 1 and st["capture_rate"] == 1.0
+        text = json.dumps([json.loads(f.read_text()) for f in _files(e, "status") + _files(e, "ops")]).lower()
+        for word in ("rmse", "log_loss", "decile", "brier", "auc", "verdict", "coverage\": 0"):
+            assert word not in text
+
+    def test_missing_or_mutable_release_never_predicts_and_retries_while_pregame(self, cycle_env):
+        e = cycle_env
+        r = e["run"](TOP_TIP - _dt.timedelta(minutes=95))                    # no release published
+        assert r["inference"][0]["status"] == "warehouse_release_refused" and r["exit_code"] == cyc.EXIT_DEGRADED
+        e["api"].add(e["pkg"], immutable=False)
+        r = e["run"](TOP_TIP - _dt.timedelta(minutes=94))
+        assert r["inference"][0]["reason"] == "release_not_immutable" and not _files(e, "predictions")
+        e["api"].releases[0]["immutable"] = True
+        r = e["run"](TOP_TIP - _dt.timedelta(minutes=93))
+        assert r["inference"][0]["status"] == "ok" and len(_files(e, "predictions")) == 1
+
+    def test_tampered_release_halts(self, cycle_env):
+        e = cycle_env
+        rel = e["api"].add(e["pkg"])
+        b = bytearray(e["api"].blobs[rel["assets"][0]["id"]])
+        b[20] ^= 0xFF
+        e["api"].blobs[rel["assets"][0]["id"]] = bytes(b)
+        r = e["run"](TOP_TIP - _dt.timedelta(minutes=95))
+        assert r["exit_code"] == cyc.EXIT_HALT and r["halt"] and not _files(e, "predictions")
+
+    def test_late_job_counts_missed_windows_and_never_backfills(self, cycle_env):
+        e = cycle_env
+        e["api"].add(e["pkg"])
+        r = e["run"](TOP_TIP + _dt.timedelta(minutes=5), store="late")       # first run after tip-off
+        assert r["snapshots"]["missed"] == 2 and r["snapshots"]["captured"] == 0 and not _files(e, "predictions", "late")
+        # a snapshot taken in time whose inference could not run before tip-off is a missed prediction
+        e["api"].releases.clear()
+        r = e["run"](TOP_TIP - _dt.timedelta(minutes=95))
+        assert r["inference"][0]["status"] == "warehouse_release_refused"
+        e["api"].add(e["pkg"])
+        r = e["run"](TOP_TIP + _dt.timedelta(minutes=1))
+        assert {i["status"] for i in r["inference"]} == {"prediction_missed"} and not _files(e, "predictions")
+        again = e["run"](TOP_TIP + _dt.timedelta(minutes=2))
+        evts = [x for f in sorted((e["tmp"] / "store" / "ledger").glob("*.jsonl"))
+                for x in map(json.loads, f.read_text().splitlines()) if x["event"] == "prediction_missed"]
+        assert len(evts) == 1 and again["inference"][0]["status"] == "prediction_missed"
+
+    def test_provider_outage_is_degraded_then_recovers(self, cycle_env):
+        e = cycle_env
+        e["api"].add(e["pkg"])
+        e["board"]["down"] = {TOP_TIP.astimezone(egl.EASTERN).strftime("%Y%m%d")}
+        r = e["run"](TOP_TIP - _dt.timedelta(minutes=95))
+        assert r["exit_code"] == cyc.EXIT_DEGRADED and any(d.startswith("schedule_scan_failed") for d in r["degraded"])
+        assert r["inference"][0]["status"] == "ok"                           # pregame capture is independent
+        e["board"]["down"] = set()
+        r = e["run"](TOP_TIP - _dt.timedelta(minutes=35))
+        assert r["ledger"]["failed"] == 0 and r["ledger"]["observed"] == 1
+
+    def test_schedule_change_and_missing_game_keep_the_denominator_honest(self, cycle_env):
+        e = cycle_env
+        e["api"].add(e["pkg"])
+        other_tip = TOP_TIP + _dt.timedelta(hours=1)
+        e["board"]["day"] = [_board(TARGET, TOP_TIP), _board("999001", other_tip)]
+        e["run"](TOP_TIP - _dt.timedelta(minutes=95))
+        e["board"]["day"] = [_board(TARGET, TOP_TIP), _board("999001", other_tip + _dt.timedelta(minutes=30))]
+        r = e["run"](TOP_TIP - _dt.timedelta(minutes=35))
+        assert r["ledger"]["changed"] == 1
+        e["board"]["day"] = [_board(TARGET, TOP_TIP, "post", "STATUS_FINAL")]   # 999001 vanished from the board
+        r = e["run"](TOP_TIP + _dt.timedelta(hours=60))
+        st = r["status"]
+        assert st["eligible_games"] == 1 and st["capture_rate"] == 1.0
+        assert any("ledger_incomplete" in a for a in st["alerts"])           # the vanished game is unresolved
+        lines = egl.Ledger(e["tmp"] / "store" / "eligible").lines()
+        assert [x["changed_fields"] for x in lines if x["event"] == "game_changed" and x["game"]["game_id"] == "999001"] \
+            == [["scheduled_tipoff_utc"]]
+
+
+def _git(cwd, *args):
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True)
+
+
+class TestResearchCommit:
+    @pytest.fixture()
+    def repo(self, tmp_path):
+        r = tmp_path / "repo"
+        r.mkdir()
+        _git(r, "init", "-q")
+        _git(r, "config", "user.email", "t@example.invalid")
+        _git(r, "config", "user.name", "t")
+        (r / "eligible").mkdir()
+        (r / "eligible" / "ledger.jsonl").write_text('{"a":1}\n')
+        (r / "predictions").mkdir()
+        (r / "predictions" / "old.json").write_text("{}")
+        _git(r, "add", ".")
+        _git(r, "commit", "-q", "-m", "init")
+        return r
+
+    def test_additions_and_pure_appends_commit(self, repo):
+        (repo / "eligible" / "ledger.jsonl").write_text('{"a":1}\n{"b":2}\n')
+        (repo / "outcomes").mkdir()
+        (repo / "outcomes" / "o.json").write_text("{}")
+        r = cyc.commit_research(repo, "m", branch="research", push=False)
+        assert r == {"committed": True, "pushed": False, "files": 2}
+
+    @pytest.mark.parametrize("change", [
+        lambda r: (r / "eligible" / "ledger.jsonl").write_text('{"a":9}\n'),        # rewrite, not append
+        lambda r: (r / "predictions" / "old.json").write_text('{"x":1}'),           # overwrite a record
+        lambda r: (r / "predictions" / "old.json").unlink(),                        # erase a record
+    ])
+    def test_rewrites_overwrites_and_deletions_are_refused(self, repo, change):
+        change(repo)
+        with pytest.raises(pco.StorageFailure):
+            cyc.commit_research(repo, "m", branch="research", push=False)
+        assert _git(repo, "log", "--oneline").stdout.count("\n") == 1
+
+
+
+# --------------------------------------------------------------------------- 8D.3C B5: reconciliation exception scoping
+
+from types import SimpleNamespace  # noqa: E402
+
+from backend.services.data import player_eligibility as pel  # noqa: E402
+
+
+def _obs(game, athlete, team_espn, day, team_id=None):
+    return pel.Observation(game_id=game, athlete_id=athlete, team_id=team_id or int(team_espn), opponent_team_id=None,
+                           team_espn_id=team_espn, date_utc=f"2026-01-{day:02d}T00:00:00+00:00", season=2026,
+                           season_type=2, did_not_play=False, minutes=30.0, pts=10.0, reb=5.0, ast=3.0,
+                           source_hash=f"h{game}{athlete}", franchise_game=True)
+
+
+def _ctx(status):
+    return pel.Context(team_game_status=status, pending_hashes=set(), zero_minute_baseline=set(),
+                       unavailable_games=[], omitted_appearances={})
+
+
+class TestExceptionScope:
+    def test_frozen_row_rules_and_scoping(self):
+        obs = [_obs("101", "a", "1", 1), _obs("101", "b", "2", 1),          # open exception, team 1 side only
+               _obs("102", "a", "1", 2), _obs("102", "b", "2", 2),          # unknown cause, team 1 side
+               _obs("103", "t", "3", 3), _obs("104", "t", "1", 4)]          # traded: team 3, then team 1
+        status = {("101", "1"): "known_unresolved", ("102", "1"): "unexplained", ("103", "3"): "provider_inconsistency"}
+        v = {(x.observation.game_id, x.observation.athlete_id): x for x in pel.evaluate_rows(obs, _ctx(status))}
+        # open + explained: labels out, history kept; unknown cause: history unusable; opponent side untouched
+        assert v[("101", "a")].usable_history and not v[("101", "a")].eligible("pts") and v[("101", "a")].eligible("participation")
+        assert not v[("102", "a")].usable_history
+        assert v[("101", "b")].usable_history and v[("101", "b")].eligible("pts") and v[("102", "b")].usable_history
+        assert v[("103", "t")].usable_history and v[("103", "t")].team_game_status == "provider_inconsistency"   # earlier team
+        hist = SimpleNamespace(by_athlete={a: [x for k, x in v.items() if k[1] == a] for a in ("a", "b", "t")})
+        sc = pi.exception_scope(["101", "102", "103", "999", "104"], hist)
+        assert set(sc["scoped"]) == {"101", "102", "103"}
+        assert sc["scoped"]["101"] == {"1": "known_unresolved", "2": None}
+        # 999: no rows anywhere (unknown identity); 104: present but classified clean although listed
+        assert sc["unscoped"] == ["104", "999"]
+        assert pi.exception_scope([], hist) == {"scoped": {}, "unscoped": []}
+
+
+def _package_listing(base, out, listed):
+    return wrel.package(base, out, role="prospective_base", generated_at=REL_GEN, parent_release=None,
+                        source={"builder": "offline_fixture", "workflow_run_id": None, "commit": None,
+                                "production_asset_digest": None},
+                        validation={"status": "pass", "fixture": "offline_test_only",
+                                    "quarantined_games": [], "unreconciled_games": listed})
+
+
+@pytest.fixture()
+def scoped_env(top_base, tmp_path, frozen, monkeypatch):
+    """rel_env, but the release lists unreconciled games and the inference context may classify them."""
+    monkeypatch.setattr(wrel, "MAX_STALENESS", _dt.timedelta(hours=72))
+    v_ = _top_validator(top_base)
+    real = pel.build_context
+
+    def run(listed, status=None, name="s"):
+        injected = dict(status or {})
+        monkeypatch.setattr(pel, "build_context", lambda conn, m, specs, reconcile=None: (
+            lambda c: (c.team_game_status.update(injected), c)[1])(real(conn, m, specs, reconcile)))
+        t = FakeTransport()
+        t.add(_package_listing(top_base, tmp_path / f"pkg-{name}", listed))
+        at = TOP_TIP - _dt.timedelta(minutes=85)
+        res = wrel.Resolver(t, tmp_path / f"cache-{name}", clock=lambda: at)
+        return e2e.run_pipeline_release(_snap_window(tmp_path, "T-90"), tmp_path / name, res, tmp_path / f"work-{name}",
+                                        _e2e_sources(), clock=_ticking(at, _dt.timedelta(milliseconds=1)),
+                                        validator=v_, manifest=v_.manifest, specs=[], frozen=frozen)
+    return run, tmp_path
+
+
+def _players(tmp, name, r):
+    return {p["athlete_id"]: p for p in json.loads((tmp / name / r["prediction_record"]).read_text())["players"]}
+
+
+class TestScopedReleaseInference:
+    def test_unrelated_open_exception_no_longer_blocks_inference(self, scoped_env):
+        run, tmp = scoped_env
+        base = run([], name="clean")
+        r = run(["g000"], {("g000", "1"): "known_unresolved"}, name="open")
+        assert r["status"] == "ok", r
+        rec = json.loads((tmp / "open" / r["prediction_record"]).read_text())
+        assert rec["warehouse_release"]["base"]["unreconciled_games"] == ["g000"]       # preserved, never filtered
+        assert pi.verify_record(rec)
+        a, b = _players(tmp, "clean", base), _players(tmp, "open", r)
+        assert {k: v["predictions"] for k, v in a.items()} == {k: v["predictions"] for k, v in b.items()}
+
+    def test_unknown_cause_inside_the_window_makes_only_that_side_abstain(self, scoped_env):
+        run, tmp = scoped_env
+        last = f"g{TOP_DAYS - 1:03d}"
+        r = run([last], {(last, "1"): "unexplained"}, name="unknown")
+        assert r["status"] == "ok", r
+        pl = _players(tmp, "unknown", r)
+        p0, q0 = pl["p0"], pl["q0"]
+        assert p0["status"] == "abstained" and p0["abstention_reasons"] == [
+            "participation_ineligible:feature_window_unusable", "conditional_ineligible:feature_window_unusable"]
+        assert p0["paired_eligible"] == {k: False for k in p0["paired_eligible"]}
+        assert p0["baseline_8b"]["status"] == "abstained"                     # identical gate for 8B
+        # the opponent side of the same game is unaffected, for both pipelines alike
+        assert q0["status"] == "predicted" and q0["paired_eligible"]["participation"]
+        for p in (p0, q0):
+            lg, b8 = p.get("predictions") or {}, (p.get("baseline_8b") or {}).get("predictions") or {}
+            assert bool(lg.get("conditional_on_playing")) == bool(b8.get("conditional_on_playing"))
+
+    def test_unscoped_listing_refuses_the_game(self, scoped_env):
+        run, tmp = scoped_env
+        for listed, name in ((["401000000"], "unknown_id"), (["g000"], "clean_but_listed")):
+            r = run(listed, name=name)
+            assert r["status"] == "inference_refused" and "unreconciled_game_not_scoped" in r["reason"], r
+            assert not (tmp / name / "predictions").exists()
+
+    def test_integrity_failures_still_halt(self, scoped_env):
+        run, tmp = scoped_env
+        r = run(["g000"], {("g000", "1"): "known_unresolved"}, name="ok")
+        good = json.loads((tmp / "ok" / r["prediction_record"]).read_text())["warehouse_release"]
+        bad = json.loads(json.dumps(good))
+        bad["base"]["unreconciled_games"] = []                   # silently filtered after sealing
+        assert "base_reference_seal" in pi.warehouse_release_errors(
+            {**bad, "provenance_sha256": snaps.content_sha256({k: v for k, v in bad.items() if k != "provenance_sha256"})},
+            {"warehouse_sha256": good["final_sqlite_sha256"]}, TOP_TIP, TOP_TIP - _dt.timedelta(hours=4))
+        assert pi.warehouse_release_errors({**good, "final_sqlite_sha256": "x"}, {}, TOP_TIP, TOP_TIP) == ["provenance_seal"]
+
+
+# --------------------------------------------------------------------------- pregame subgroup labels (dual-stream task 2)
+
+def _sample(**f):
+    base = {"rest_days": 3.0, "minutes_l10_mean": 20.0, "dnp_last_10_team_games": 0.0, "team_changed_l10": 0.0,
+            "listed_last_10": 10.0, "appearances_l10": 10.0}
+    wr_ = f.pop("_l10", [])
+    return SimpleNamespace(features={**base, **f}, window_reasons={3: [], 5: [], 10: wr_})
+
+
+class TestSubgroupLabels:
+    @pytest.mark.parametrize("f,key,want", [
+        ({"rest_days": 1.49}, "back_to_back", "back_to_back"), ({"rest_days": 1.5}, "back_to_back", "rested"),
+        ({"rest_days": None}, "back_to_back", "indeterminate"),
+        ({"minutes_l10_mean": 14.99}, "low_minutes_l10", "low"), ({"minutes_l10_mean": 15.0}, "low_minutes_l10", "rotation"),
+        ({"minutes_l10_mean": None}, "low_minutes_l10", "indeterminate"),
+        ({"dnp_last_10_team_games": 0.0}, "dnp_l10", "0"), ({"dnp_last_10_team_games": 1.0}, "dnp_l10", "1-3"),
+        ({"dnp_last_10_team_games": 3.0}, "dnp_l10", "1-3"), ({"dnp_last_10_team_games": 4.0}, "dnp_l10", "4+"),
+        ({"dnp_last_10_team_games": 0.0, "listed_last_10": 0.0}, "dnp_l10", "indeterminate"),     # no history
+        ({"team_changed_l10": 1.0}, "team_changed_l10", "changed"), ({"team_changed_l10": 0.0}, "team_changed_l10", "same"),
+        ({"team_changed_l10": 0.0, "appearances_l10": 0.0}, "team_changed_l10", "indeterminate"),
+        ({"team_changed_l10": 0.0, "_l10": ["feature_history_gap"]}, "team_changed_l10", "indeterminate"),
+        ({"team_changed_l10": 1.0, "_l10": ["feature_history_gap"]}, "team_changed_l10", "changed"),
+        ({"minutes_l10_mean": 8.0, "_l10": ["insufficient_history"]}, "low_minutes_l10", "low"),   # 8D.1 rule kept
+    ])
+    def test_boundaries_and_indeterminate(self, f, key, want):
+        out = pi.subgroup_labels(_sample(**f))
+        assert out["schema"] == "pregame-subgroup-labels-1" and out["status"] == "assembled"
+        assert out["labels"][key] == want
+
+    def test_labels_are_sealed_and_shared_by_both_pipelines(self, rel_env):
+        r = rel_env["run"]()
+        assert r["status"] == "ok", r
+        rec = _record(rel_env, r)
+        assert pi.verify_record(rec)
+        for p in rec["players"]:
+            sl = p["subgroup_labels"]
+            assert sl["schema"] == "pregame-subgroup-labels-1"
+            if p["status"] == "predicted":
+                assert sl["status"] == "assembled" and set(sl["labels"]) == {
+                    "back_to_back", "low_minutes_l10", "dnp_l10", "team_changed_l10"}
+                assert sl["values"]["rest_days"] is None or isinstance(sl["values"]["rest_days"], float)
+            # one block per player: LightGBM and 8B are scored on the same key, so they share it
+            assert "subgroup_labels" not in p["baseline_8b"]
+        tampered = json.loads(json.dumps(rec))
+        p0 = next(p for p in tampered["players"] if p["subgroup_labels"]["status"] == "assembled")
+        p0["subgroup_labels"]["labels"]["back_to_back"] = "rested" if p0["subgroup_labels"]["labels"]["back_to_back"] != "rested" else "back_to_back"
+        assert not pi.verify_record(tampered)
+
+    def test_labels_never_change_a_prediction(self, rel_env, monkeypatch):
+        a = _record(rel_env, rel_env["run"](store="with"), "with")
+        monkeypatch.setattr(pi, "subgroup_labels", lambda s: {"schema": "x", "status": "assembled", "labels": {}})
+        b = _record(rel_env, rel_env["run"](store="without"), "without")
+        strip = lambda rec: [{k: v for k, v in p.items() if k != "subgroup_labels"} for p in rec["players"]]
+        assert strip(a) == strip(b)

@@ -1,0 +1,125 @@
+# PROPOSED — NOT ACTIVE. Step 8D.3B task 5B, RESEARCH_ONLY.
+# Lives under docs/ so GitHub never runs it. It replaces research_pregame_collect.yml (snapshots only)
+# with the full cycle. Activation is an owner decision: see PROSPECTIVE_WORKFLOW.md (sections 5-6).
+name: Research prospective cycle
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run one cycle on a scratch copy of the research store; commit and push nothing'
+        type: boolean
+        default: true
+  # schedule:   # DISABLED. UTC, every 5 min 15:00-05:59 UTC, October-June (see PROSPECTIVE_WORKFLOW.md §4).
+  #   - cron: '2-59/5 15-23 * 10-12,1-6 *'
+  #   - cron: '2-59/5 0-5 * 10-12,1-6 *'
+
+# One cycle at a time; never cancelled mid-write. Separate from daily-forecast, ci and benchmarks.
+concurrency:
+  group: research-prospective-cycle
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # push append-only commits to the research branch; read releases (gh api GET)
+
+env:
+  RESEARCH_BRANCH: research/prospective
+  PROTOCOL_FREEZE_UTC: '2026-11-10T18:20:06Z'   # commit 9ece4a0 (protocol-1 freeze); owner confirms before activation
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Record actual start time
+        run: date -u +"started_at=%Y-%m-%dT%H:%M:%SZ" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@v6
+        with:
+          path: code
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.RESEARCH_BRANCH }}
+          path: store
+          fetch-depth: 0
+
+      - name: Guard - store is the research branch, never main
+        working-directory: store
+        run: |
+          test "$(git rev-parse --abbrev-ref HEAD)" = "$RESEARCH_BRANCH"
+          git config user.name "courtgeek-research-bot"
+          git config user.email "research-bot@users.noreply.github.com"
+          git config pull.rebase true
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          # both files key the cache: requirements-research.txt starts with `-r requirements.txt`,
+          # so a change to either must invalidate it
+          cache-dependency-path: |
+            code/requirements.txt
+            code/requirements-research.txt
+
+      # The cycle runs LightGBM inference: it loads the frozen 8C boosters and records
+      # lightgbm.__version__ in every v5 record's `runtime`. requirements.txt is the served,
+      # numpy-only set and has no lightgbm, so the research extras are required here.
+      - name: Install dependencies (research extras, which include requirements.txt)
+        run: pip install -r code/requirements-research.txt
+
+      - name: Verify the frozen protocol before anything runs
+        working-directory: code
+        run: python -m backend.scripts.research_prospective_protocol --verify backend/data/research/prospective/protocol-1
+
+      - name: Dry run on a scratch copy (no commit, no push)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        working-directory: code
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp -R ../store "$RUNNER_TEMP/store-dry"
+          rm -rf "$RUNNER_TEMP/store-dry/.git"
+          python -m backend.scripts.research_prospective_cycle run --store "$RUNNER_TEMP/store-dry" \
+            --tmp "$RUNNER_TEMP/cycle" --freeze-utc "$PROTOCOL_FREEZE_UTC" | tee "$RUNNER_TEMP/cycle.json"
+
+      - name: Cycle, then append-only commit and push
+        id: cycle
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        working-directory: code
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          python -m backend.scripts.research_prospective_cycle run --store ../store --tmp "$RUNNER_TEMP/cycle" \
+            --freeze-utc "$PROTOCOL_FREEZE_UTC" --commit-branch "$RESEARCH_BRANCH" | tee "$RUNNER_TEMP/cycle.json"
+          code=${PIPESTATUS[0]}
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          # 0 healthy; 3 degraded (evidence committed, warn); 5 HALT (fail the run)
+          if [ "$code" = "3" ]; then echo "::warning::cycle degraded; see ops/ and ledger/ on $RESEARCH_BRANCH"; fi
+          if [ "$code" != "0" ] && [ "$code" != "3" ]; then exit "$code"; fi
+
+      - name: Summary (operational counts only)
+        if: always()
+        run: |
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          python3 -c "import json,sys; s=json.load(open(sys.argv[1])); print(json.dumps({k: s.get(k) for k in ('exit_code','halt','degraded','snapshots','ledger','status','commit')}, indent=2))" \
+            "$RUNNER_TEMP/cycle.json" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo '{"summary": "unavailable"}' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      # If storage fails, keep this run's evidence privately (no raw ESPN payloads: fixtures stay in RUNNER_TEMP).
+      - name: Keep unpushed evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prospective-unpushed-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            store/snapshots
+            store/ledger
+            store/predictions
+            store/outcomes
+            store/ops
+            store/status
+            store/eligible
+          retention-days: 7
+          if-no-files-found: ignore

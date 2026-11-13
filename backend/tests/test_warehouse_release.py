@@ -296,3 +296,155 @@ class TestRecordReference:
         assert pi.RECORD_SCHEMA == "pregame-prediction-5"
         assert pi.LEGACY_SCHEMAS == ("pregame-prediction-1", "pregame-prediction-2", "pregame-prediction-3",
                                      "pregame-prediction-4")
+
+
+# --------------------------------------------------------------------------- real transport, mocked GitHub API
+# Synthetic only: a fake `gh api` runner serves REST-shaped release JSON and asset bytes. No network.
+
+class FakeGitHubAPI:
+    """Mimics `gh api` for repos/<repo>/releases (one JSON object per line, as `--jq '.[]'`) and asset downloads."""
+
+    def __init__(self):
+        self.releases, self.blobs, self.calls, self.next_id, self.on_download = [], {}, [], 100, None
+
+    def add(self, pkg, *, published_at=None, immutable=True, draft=False, **asset_over):
+        m = json.loads(pkg["manifest"].read_text())
+        pub = published_at or wr.iso(wr.parse_time(m["generated_at_utc"]) + timedelta(minutes=5))
+        assets = []
+        for name, p in ((wr.DB_ASSET, pkg["gzip"]), (wr.MANIFEST_ASSET, pkg["manifest"])):
+            b = p.read_bytes()
+            self.next_id += 1
+            self.blobs[self.next_id] = b
+            a = {"id": self.next_id, "name": name, "size": len(b), "updated_at": pub, "state": "uploaded",
+                 "digest": "sha256:" + wr.sha256_bytes(b), "browser_download_url": "https://example.invalid/x"}
+            a.update(asset_over.get(name.replace(".", "_"), {}))
+            assets.append(a)
+        rel = {"tag_name": pkg["tag"], "published_at": pub, "immutable": immutable, "draft": draft,
+               "prerelease": False, "assets": assets}
+        self.releases.append(rel)
+        return rel
+
+    def __call__(self, args):
+        self.calls.append(args)
+        assert args[:3] == ["api", "--method", "GET"], args          # read-only, always
+        path = next(a for a in args if a.startswith("repos/"))
+        if path.startswith("repos/o/r/releases?"):
+            return "\n".join(json.dumps(r) for r in self.releases).encode()
+        asset_id = int(path.rsplit("/", 1)[1])
+        if self.on_download:
+            self.on_download(asset_id)
+        if asset_id not in self.blobs:
+            raise wr.TransportError("404")
+        return self.blobs[asset_id]
+
+
+@pytest.fixture
+def gh(tmp_path):
+    db = make_db(tmp_path / "w.sqlite")
+    pkg = wr.package(db, tmp_path / "pkg", role="prospective_base", generated_at=GEN, parent_release=None,
+                     source=SRC, validation=PASS)
+    api = FakeGitHubAPI()
+    rel = api.add(pkg)
+    t = wr.GitHubTransport("o/r", runner=api)
+    mk = lambda **kw: wr.Resolver(t, tmp_path / "cache", clock=lambda: TIP - timedelta(minutes=90), **kw)
+    return {"api": api, "rel": rel, "pkg": pkg, "t": t, "mk": mk, "tmp": tmp_path, "db": db}
+
+
+class TestGitHubTransport:
+    def test_maps_release_api_fields_and_downloads_by_asset_id(self, gh):
+        r = gh["mk"]().resolve_prospective(TIP)
+        assert r.tag == gh["pkg"]["tag"] and wr.sha256_file(r.path) == wr.sha256_file(gh["db"])
+        pub = r.publication
+        assert pub["immutable"] is True and pub["available_at_utc"] == "2026-12-01T09:35:00Z"
+        assert pub["asset_ids"] == {wr.DB_ASSET: 101, wr.MANIFEST_ASSET: 102}
+        downloads = [c[-1] for c in gh["api"].calls if c[-1].startswith("repos/o/r/releases/assets/")]
+        assert downloads == ["repos/o/r/releases/assets/102", "repos/o/r/releases/assets/101"]
+        assert all(c[:3] == ["api", "--method", "GET"] for c in gh["api"].calls)
+        assert wr.reference_sealed(r.reference())
+
+    def test_cache_hit_still_verifies_metadata_and_never_swaps_in_a_newer_release(self, gh, tmp_path):
+        first = gh["mk"]().resolve_prospective(TIP)
+        newer_db = make_db(tmp_path / "n.sqlite", players=5)
+        newer = wr.package(newer_db, tmp_path / "pkg2", role="prospective_base", generated_at=GEN + timedelta(hours=1),
+                           parent_release=first.tag, source=SRC, validation=PASS)
+        gh["api"].add(newer)
+        again = gh["mk"]().resolve_prospective(TIP, pinned_tag=first.tag)
+        assert again.from_cache and again.tag == first.tag and again.path == first.path
+        gh["api"].releases[0]["immutable"] = False          # metadata is re-read even on a cache hit
+        refused(lambda: gh["mk"]().resolve_prospective(TIP, pinned_tag=first.tag), "release_not_immutable")
+
+    @pytest.mark.parametrize("mutate,reason", [
+        (lambda r: r.update(immutable=False), "release_not_immutable"),
+        (lambda r: r.update(immutable=None), "release_not_immutable"),
+        (lambda r: r.update(draft=True), "release_is_draft"),
+        (lambda r: r.update(published_at=None), "publication_evidence_missing"),
+        (lambda r: r["assets"][0].update(updated_at=None), "publication_evidence_missing"),
+        (lambda r: r["assets"][1].update(updated_at="not a time"), "publication_evidence_invalid"),
+        (lambda r: r["assets"][0].update(digest=None), "asset_digest_missing"),
+        (lambda r: r["assets"][1].update(digest=None), "asset_digest_missing"),
+        (lambda r: r["assets"][0].update(state="starter"), "asset_not_uploaded"),
+        (lambda r: r["assets"][0].update(digest="sha256:" + "0" * 64), "asset_digest_mismatch"),
+        (lambda r: r["assets"][0].update(size=r["assets"][0]["size"] + 1), "asset_size_mismatch"),
+        (lambda r: r.update(assets=r["assets"][:1]), "asset_missing"),
+    ])
+    def test_invalid_release_metadata_fails_closed(self, gh, mutate, reason):
+        mutate(gh["rel"])
+        refused(lambda: gh["mk"]().resolve_prospective(TIP), reason)
+        assert not list((gh["tmp"] / "cache").glob("*/warehouse.sqlite"))
+
+    def test_corrupted_or_changed_asset_bytes_halt(self, gh):
+        db_id = gh["rel"]["assets"][0]["id"]
+        b = bytearray(gh["api"].blobs[db_id])
+        b[20] ^= 0xFF                                                   # one corrupted byte
+        gh["api"].blobs[db_id] = bytes(b)
+        e = refused(lambda: gh["mk"]().resolve_prospective(TIP), "gzip_sha_mismatch")
+        assert e.halt
+        man_id = gh["rel"]["assets"][1]["id"]
+        gh["api"].blobs[man_id] += b" "
+        assert refused(lambda: gh["mk"]().resolve_prospective(TIP), "manifest_digest_mismatch").halt
+
+    def test_asset_overwritten_during_use_halts(self, gh):
+        def replace(asset_id):
+            if asset_id == gh["rel"]["assets"][0]["id"]:                # re-upload under the same name
+                gh["rel"]["assets"][0].update(id=999, updated_at="2026-12-01T10:00:00Z")
+        gh["api"].on_download = replace
+        assert refused(lambda: gh["mk"]().resolve_prospective(TIP), "release_changed_during_use").halt
+
+    def test_release_published_after_tipoff_or_after_now_is_unavailable(self, gh):
+        for when in (wr.iso(TIP + timedelta(minutes=1)), wr.iso(TIP - timedelta(minutes=30))):
+            gh["rel"]["published_at"] = when
+            for a in gh["rel"]["assets"]:
+                a["updated_at"] = when
+            refused(lambda: gh["mk"]().resolve_prospective(TIP), "release_not_available_before_use")
+
+    def test_published_before_generated_halts(self, gh):
+        gh["rel"]["published_at"] = "2026-12-01T09:00:00Z"
+        for a in gh["rel"]["assets"]:
+            a["updated_at"] = "2026-12-01T09:00:00Z"
+        assert refused(lambda: gh["mk"]().resolve_prospective(TIP), "published_before_generated").halt
+
+    def test_api_and_download_failures_fail_closed(self, gh):
+        def boom(args):
+            raise wr.TransportError("gh api failed (1): HTTP 401")
+        t = wr.GitHubTransport("o/r", runner=boom)
+        refused(lambda: wr.Resolver(t, gh["tmp"] / "c2").resolve_prospective(TIP), "release_list_unavailable")
+        del gh["api"].blobs[gh["rel"]["assets"][0]["id"]]
+        refused(lambda: gh["mk"]().resolve_prospective(TIP), "download_failed")
+        with pytest.raises(wr.TransportError):
+            wr.GitHubTransport("o/r", runner=gh["api"]).fetch(gh["pkg"]["tag"], wr.DB_ASSET)   # no listing yet
+
+    def test_production_latest_release_is_never_a_source(self, gh):
+        gh["api"].releases.insert(0, dict(gh["rel"], tag_name="warehouse-latest"))
+        gh["api"].releases.remove(gh["rel"])
+        refused(lambda: gh["mk"]().resolve_prospective(TIP), "no_prospective_release_before_tipoff")
+
+    def test_repository_name_is_validated(self):
+        with pytest.raises(ValueError):
+            wr.GitHubTransport("o/r; rm -rf /")
+
+    def test_gh_runner_reports_failure_without_output(self, monkeypatch):
+        class P:
+            returncode, stdout, stderr = 1, b"", b"HTTP 404"
+        monkeypatch.setattr(wr.subprocess, "run", lambda *a, **k: P())
+        with pytest.raises(wr.TransportError, match="404"):
+            wr.gh_runner(["api", "--method", "GET", "repos/o/r/releases"])

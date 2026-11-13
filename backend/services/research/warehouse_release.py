@@ -22,6 +22,7 @@ import json
 import os
 import re
 import sqlite3
+import subprocess
 import tempfile
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -268,6 +269,8 @@ def publication_evidence(release: Dict[str, Any]) -> Dict[str, Any]:
     return {"source": "release_api_metadata", "immutable": release.get("immutable"),
             **{k: iso(v) for k, v in parsed.items()},
             "asset_digests": {n: (assets[n].get("digest")) for n in (DB_ASSET, MANIFEST_ASSET)},
+            **({"asset_ids": {n: assets[n]["id"] for n in (DB_ASSET, MANIFEST_ASSET)}}
+               if all(assets[n].get("id") is not None for n in (DB_ASSET, MANIFEST_ASSET)) else {}),
             "available_at_utc": iso(max(parsed.values()))}
 
 
@@ -341,6 +344,14 @@ class Resolver:
         for name in (DB_ASSET, MANIFEST_ASSET):
             if name not in assets:
                 raise ReleaseRefused("asset_missing", f"{tag}/{name}")
+        if rel[tag].get("draft"):
+            raise ReleaseRefused("release_is_draft", tag)
+        for name in (DB_ASSET, MANIFEST_ASSET):
+            state = assets[name].get("state")
+            if state is not None and state != "uploaded":
+                raise ReleaseRefused("asset_not_uploaded", f"{tag}/{name}: {state}")
+            if self.require_immutable and _digest(assets[name]) is None:
+                raise ReleaseRefused("asset_digest_missing", f"{tag}/{name}")
         publication = publication_evidence(rel[tag])
         if self.require_immutable and publication["immutable"] is not True:
             raise ReleaseRefused("release_not_immutable", tag)
@@ -358,6 +369,8 @@ class Resolver:
             raise ReleaseRefused("manifest_identity_mismatch", f"{m['release_tag']}/{m['role']} != {tag}/{role}", halt=True)
         if _digest(assets[DB_ASSET]) != m["gzip_sha256"]:
             raise ReleaseRefused("asset_digest_mismatch", tag, halt=True)
+        if assets[DB_ASSET].get("size") is not None and assets[DB_ASSET]["size"] != m["gzip_size_bytes"]:
+            raise ReleaseRefused("asset_size_mismatch", tag, halt=True)
         if parse_time(publication["available_at_utc"]) < parse_time(m["generated_at_utc"]):
             raise ReleaseRefused("published_before_generated", tag, halt=True)
 
@@ -370,6 +383,10 @@ class Resolver:
         if not from_cache:
             self._download(tag, m, entry)
         checks = self._local_checks(db, m)
+        # The release must look exactly as it did when selected: an asset replaced, re-uploaded or a
+        # release made mutable between listing and use is tampering, never a newer warehouse to use.
+        if _fingerprint(self._releases().get(tag)) != _fingerprint(rel[tag]):
+            raise ReleaseRefused("release_changed_during_use", tag, halt=True)
         return Resolved(tag=tag, path=db, manifest=m, from_cache=from_cache, checks=checks, publication=publication)
 
     def _fetch(self, tag: str, name: str) -> bytes:
@@ -415,6 +432,74 @@ class Resolver:
         return out
 
 
+def _fingerprint(release: Optional[Dict[str, Any]]) -> Optional[str]:
+    if release is None:
+        return None
+    keep = ("id", "name", "digest", "size", "updated_at", "state")
+    return canonical({"published_at": release.get("published_at"), "immutable": release.get("immutable"),
+                      "draft": release.get("draft"),
+                      "assets": sorted(({k: a.get(k) for k in keep} for a in release.get("assets") or []),
+                                       key=lambda a: str(a["name"]))})
+
+
+# --------------------------------------------------------------------------- real transport
+
+
+class TransportError(Exception):
+    pass
+
+
+Runner = Callable[[List[str]], bytes]
+
+
+def gh_runner(args: List[str]) -> bytes:
+    """Run the authenticated GitHub CLI (GH_TOKEN in Actions, `gh auth` locally). Never prints the token."""
+    p = subprocess.run(["gh", *args], capture_output=True, timeout=600, check=False)
+    if p.returncode != 0:
+        raise TransportError(f"gh {args[0]} failed ({p.returncode}): {p.stderr.decode(errors='replace')[:300]}")
+    return p.stdout
+
+
+class GitHubTransport:
+    """Read-only GitHub Releases transport over `gh api` (no new dependency, existing authentication).
+
+    `list_releases` maps the REST release fields the resolver verifies: published_at, immutable, draft,
+    and per asset id, name, digest, size, updated_at and state. `fetch` downloads by the asset *id* seen
+    in the latest listing, so a re-uploaded asset under the same name is never read silently.
+    Only GET requests are issued; nothing is created, edited or uploaded.
+    """
+
+    def __init__(self, repo: str, runner: Runner = gh_runner):
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+            raise ValueError(f"invalid repository {repo!r}")
+        self.repo, self.run = repo, runner
+        self._ids: Dict[tuple, int] = {}
+
+    def list_releases(self) -> List[Dict[str, Any]]:
+        out = self.run(["api", "--method", "GET", "--paginate", f"repos/{self.repo}/releases?per_page=100",
+                        "--jq", ".[]"])
+        releases, ids = [], {}
+        for line in out.decode().splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            assets = [{"id": a.get("id"), "name": a.get("name"), "digest": a.get("digest"), "size": a.get("size"),
+                       "updated_at": a.get("updated_at"), "state": a.get("state")} for a in r.get("assets") or []]
+            for a in assets:
+                ids[(r.get("tag_name"), a["name"])] = a["id"]
+            releases.append({"tag": r.get("tag_name"), "published_at": r.get("published_at"),
+                             "immutable": r.get("immutable"), "draft": bool(r.get("draft")), "assets": assets})
+        self._ids = ids
+        return releases
+
+    def fetch(self, tag: str, name: str) -> bytes:
+        asset_id = self._ids.get((tag, name))
+        if not isinstance(asset_id, int):
+            raise TransportError(f"asset {tag}/{name} not in the current listing")
+        return self.run(["api", "--method", "GET", "-H", "Accept: application/octet-stream",
+                         f"repos/{self.repo}/releases/assets/{asset_id}"])
+
+
 def _digest(asset: Dict[str, Any]) -> Optional[str]:
     d = asset.get("digest")
     return d.split(":", 1)[1] if isinstance(d, str) and d.startswith("sha256:") else None
@@ -424,3 +509,139 @@ def _discard(entry: Path) -> None:
     for p in entry.glob("*"):
         os.chmod(p, 0o644)
         p.unlink()
+
+
+# --------------------------------------------------------------------------- publisher (8D.3C)
+
+
+class PublishRefused(ReleaseRefused):
+    """Publication refused or incomplete. `halt=True` = a published release failed verification."""
+
+
+def _gh_json(run: Runner, args: List[str]) -> Any:
+    out = run(args)
+    try:
+        return json.loads(out.decode() or "null")
+    except ValueError as exc:
+        raise PublishRefused("github_response_unreadable", f"{args[:4]}: {exc}") from exc
+
+
+def _not_found(exc: Exception) -> bool:
+    return "404" in str(exc) or "Not Found" in str(exc)
+
+
+class Publisher:
+    """Publish one packaged release (`package()` output) as an immutable GitHub release via `gh api`.
+
+    Order: verify the package locally -> repository immutable-releases setting is enabled -> the tag
+    does not exist (release or git ref) -> create a DRAFT -> upload both assets -> check GitHub's
+    digests/sizes/states -> publish -> re-read it through `GitHubTransport` + `Resolver` (download,
+    hashes, immutability, publication evidence). A failure before publishing deletes the draft
+    (drafts are not immutable and create no tag); a failure after publishing is a HALT, never a retry.
+    `dry_run=True` (the default) stops after the read-only checks and writes nothing.
+    """
+
+    def __init__(self, repo: str, runner: Runner = gh_runner, *, cache_dir: Path,
+                 clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc)):
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+            raise ValueError(f"invalid repository {repo!r}")
+        self.repo, self.run, self.cache_dir, self.clock = repo, runner, Path(cache_dir), clock
+
+    # ---- read-only checks
+
+    def local_package(self, pkg: Dict[str, Any]) -> Dict[str, Any]:
+        try:
+            m = json.loads(Path(pkg["manifest"]).read_text())
+        except (OSError, ValueError, KeyError) as exc:
+            raise PublishRefused("package_unreadable", str(exc)) from exc
+        errs = verify_manifest(m) if isinstance(m, dict) else ["not_an_object"]
+        if errs:
+            raise PublishRefused("manifest_invalid", ",".join(errs))
+        gz = Path(pkg["gzip"]).read_bytes()
+        if sha256_bytes(gz) != m["gzip_sha256"] or len(gz) != m["gzip_size_bytes"]:
+            raise PublishRefused("package_gzip_mismatch", str(pkg["gzip"]))
+        raw = gzip.decompress(gz)
+        if sha256_bytes(raw) != m["sqlite_sha256"] or len(raw) != m["sqlite_size_bytes"]:
+            raise PublishRefused("package_sqlite_mismatch", str(pkg["gzip"]))
+        if pkg.get("tag") not in (None, m["release_tag"]):
+            raise PublishRefused("package_tag_mismatch", f"{pkg.get('tag')} != {m['release_tag']}")
+        return m
+
+    def immutability_enabled(self) -> bool:
+        try:
+            s = _gh_json(self.run, ["api", "--method", "GET", f"repos/{self.repo}/immutable-releases"])
+        except TransportError as exc:
+            raise PublishRefused("immutability_setting_unavailable", str(exc)) from exc
+        return isinstance(s, dict) and s.get("enabled") is True
+
+    def tag_free(self, tag: str) -> None:
+        for path, what in ((f"repos/{self.repo}/releases/tags/{tag}", "release"),
+                           (f"repos/{self.repo}/git/ref/tags/{tag}", "git tag")):
+            try:
+                self.run(["api", "--method", "GET", path])
+            except TransportError as exc:
+                if _not_found(exc):
+                    continue
+                raise PublishRefused("github_unavailable", f"{what} lookup: {exc}") from exc
+            raise PublishRefused("tag_exists", f"{what} {tag} already exists")
+        drafts = [r for r in _gh_json(self.run, ["api", "--method", "GET", "--paginate",
+                                                  f"repos/{self.repo}/releases?per_page=100"]) or []
+                  if r.get("tag_name") == tag]
+        if drafts:
+            raise PublishRefused("tag_exists", f"a draft release already names {tag}")
+
+    # ---- publication
+
+    def publish(self, pkg: Dict[str, Any], *, target_commitish: str, dry_run: bool = True) -> Dict[str, Any]:
+        m = self.local_package(pkg)
+        tag, role = m["release_tag"], m["role"]
+        if not self.immutability_enabled():
+            raise PublishRefused("repository_releases_not_immutable", self.repo)
+        self.tag_free(tag)
+        plan = {"repo": self.repo, "tag": tag, "role": role, "target_commitish": target_commitish,
+                "assets": {DB_ASSET: {"sha256": m["gzip_sha256"], "size": m["gzip_size_bytes"]},
+                           MANIFEST_ASSET: {"sha256": sha256_file(Path(pkg["manifest"])),
+                                            "size": Path(pkg["manifest"]).stat().st_size}}}
+        if dry_run:
+            return {"status": "planned", **plan}
+        if not re.fullmatch(r"[0-9a-f]{40}", target_commitish):
+            raise PublishRefused("target_commitish_not_a_commit_sha", target_commitish)
+        draft = _gh_json(self.run, ["api", "--method", "POST", f"repos/{self.repo}/releases",
+                                    "-f", f"tag_name={tag}", "-f", f"target_commitish={target_commitish}",
+                                    "-f", f"name={tag}", "-f", "body=RESEARCH_ONLY warehouse release. Never edited.",
+                                    "-F", "draft=true", "-F", "prerelease=false", "-F", "make_latest=false"])
+        rid = draft.get("id") if isinstance(draft, dict) else None
+        if not isinstance(rid, int):
+            raise PublishRefused("draft_not_created", str(draft)[:200])
+        try:
+            for name, path in ((DB_ASSET, pkg["gzip"]), (MANIFEST_ASSET, pkg["manifest"])):
+                self.run(["api", "--method", "POST", "--hostname", "uploads.github.com",
+                          "-H", "Content-Type: application/octet-stream", "--input", str(path),
+                          f"repos/{self.repo}/releases/{rid}/assets?name={name}"])
+            got = _gh_json(self.run, ["api", "--method", "GET", f"repos/{self.repo}/releases/{rid}"])
+            assets = {a.get("name"): a for a in (got or {}).get("assets") or []}
+            if set(assets) != {DB_ASSET, MANIFEST_ASSET}:
+                raise PublishRefused("incomplete_publication", f"draft assets {sorted(assets)}")
+            for name, want in plan["assets"].items():
+                a = assets[name]
+                if a.get("state") != "uploaded" or a.get("size") != want["size"] or _digest(a) != want["sha256"]:
+                    raise PublishRefused("uploaded_asset_mismatch", f"{name}: {a.get('state')} {a.get('digest')}")
+        except (PublishRefused, TransportError) as exc:
+            try:
+                self.run(["api", "--method", "DELETE", f"repos/{self.repo}/releases/{rid}"])
+                cleaned = True
+            except TransportError:
+                cleaned = False
+            reason = exc.reason if isinstance(exc, PublishRefused) else "upload_failed"
+            raise PublishRefused(reason, f"{exc}; draft {rid} {'deleted' if cleaned else 'NOT deleted'}") from exc
+        self.run(["api", "--method", "PATCH", f"repos/{self.repo}/releases/{rid}", "-F", "draft=false"])
+        return {"status": "published", "release_id": rid, **plan, "verification": self.verify_published(tag, role)}
+
+    def verify_published(self, tag: str, role: str) -> Dict[str, Any]:
+        """The consumer's own path: list, immutability, publication evidence, download, every hash, coverage."""
+        try:
+            r = Resolver(GitHubTransport(self.repo, self.run), self.cache_dir, clock=self.clock)
+            got = r._get(r._releases(), tag, role)
+        except ReleaseRefused as exc:
+            raise PublishRefused("published_release_failed_verification", f"{exc.reason}: {exc.detail}", halt=True) from exc
+        return {"verified": True, "publication": got.publication, "sqlite_sha256": got.manifest["sqlite_sha256"]}

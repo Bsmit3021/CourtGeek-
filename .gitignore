@@ -39,3 +39,61 @@ next-env.d.ts
 # Scratch
 /tmp/
 *.log
+
+# ---------------------------------------------------------------------------
+# Step 8E.3A: local research artifacts, purchased data and generated files.
+# Narrow and anchored on purpose. Every frozen protocol input stays trackable:
+# model.txt, model_l2_full.txt, minutes_projection.json, logistic_model.json,
+# calibrator.json, every *.json report, protocol-1/, and test_keys.json.gz.
+# ---------------------------------------------------------------------------
+
+# Local SQLite databases and warehouse archives, at any depth (the rules at the
+# top of this file cover backend/data/ only). The frozen base is kept outside the
+# repo and republished as a verified release asset.
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite.gz
+*.duckdb
+
+# Purchased API output: the player props feed is paid data and is never committed.
+backend/data/courtgeek/player_props.json
+
+# Raw provider payloads captured while reviewing a correction. The reviewed
+# spec.json in the same directory IS tracked and stays tracked.
+backend/data/corrections/*/payloads/
+
+# Experimental model artifacts and validation predictions from Step 8B/8C.
+# Only the frozen l2_full / minutes_projection artifacts are protocol inputs.
+backend/data/research/**/model_l1_*.txt
+backend/data/research/**/model_l2_no_*.txt
+backend/data/research/**/predictions.csv.gz
+backend/data/research/**/predictions_*.csv.gz
+backend/data/research/**/oof_*.csv.gz
+
+# Step 8D.3A dry-run scratch, and the prospective collection store, which lives
+# on its own append-only branch and must never be committed from a code branch.
+backend/data/research/pregame_snapshots/step8d3a-dryrun/
+backend/data/research/prospective/store/
+
+# Python caches and coverage output (the top of this file covers __pycache__,
+# .pytest_cache and .venv).
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# DVC: the content cache and the per-machine remote credentials. If DVC is ever
+# adopted, .dvc/config and the *.dvc pointers are tracked; config.local is not.
+/.dvc/cache/
+/.dvc/tmp/
+/.dvc/config.local
+
+# Credentials and sensitive environment files.
+.envrc
+.netrc
+rclone.conf
+*.pem
+*.key
+*.p12
