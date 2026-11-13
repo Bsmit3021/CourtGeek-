@@ -7,6 +7,10 @@
     .venv/bin/python -m backend.scripts.research_pregame_pipeline run --snapshot SNAP --base WH --fixtures DIR \
         --store STORE --work DIR [--replay]
 
+    # prospective run on a dated immutable warehouse release (pregame-prediction-5; read-only GitHub GETs)
+    .venv/bin/python -m backend.scripts.research_pregame_pipeline release --snapshot SNAP --fixtures DIR \
+        --store STORE --work DIR --cache DIR --repo OWNER/NAME --game-id ID --tipoff ISO --window T-90|T-30
+
 Reuses 8D.3A (snapshot verification/store), 8D.3C (frozen models, features, freshness gate, records)
 and 8D.3D (verified copy-only top-up). Every step writes an event to an append-only ledger shard.
 
@@ -341,7 +345,98 @@ def run_pipeline_release(snapshot: Path, store_root: Path, resolver: wr.Resolver
                            window_pin=pin, **kw), "warehouse_release_tag": release.tag}
 
 
+# --------------------------------------------------------------------------- release CLI (8D.3B task 2)
+
+#: Exit codes for a workflow: 0 record written; 2 usage (argparse); 3 refused, nothing written;
+#: 4 duplicate (the window already has its record; nothing written); 5 HALT (possible tampering).
+EXIT_OK, EXIT_REFUSED, EXIT_DUPLICATE, EXIT_HALT = 0, 3, 4, 5
+HALT_STATUSES = {"warehouse_release_changed", "warehouse_release_base_mismatch", "warehouse_sha_mismatch"}
+SUMMARY_KEYS = ("status", "mode", "reason", "detail", "halt", "error", "warehouse_release_tag", "game", "counts",
+                "provenance", "prediction_record", "prediction_record_sha256", "base_warehouse_sha256",
+                "temp_warehouse_sha256", "prediction_values_sha256", "seconds")
+
+
+def exit_code(r: Dict[str, Any]) -> int:
+    if r.get("status") == "ok":
+        return EXIT_OK
+    if r.get("halt") or r.get("status") in HALT_STATUSES:
+        return EXIT_HALT
+    if r.get("status") == "duplicate_prediction_skipped":
+        return EXIT_DUPLICATE
+    return EXIT_REFUSED
+
+
+def snapshot_matches(snapshot: Path, game_id: str, tipoff: str, window: str) -> Optional[str]:
+    """The requested game, tip-off and window must be exactly the verified snapshot's (no silent substitution)."""
+    try:
+        snap = json.loads(Path(snapshot).read_text())
+    except (OSError, ValueError) as exc:
+        return f"snapshot_unreadable: {exc}"
+    if not snaps.verify(snap):
+        return "snapshot_invalid"
+    g = snap.get("game") or {}
+    try:
+        same_tip = snaps.parse_time(g["scheduled_tipoff_utc"]) == snaps.parse_time(tipoff)
+    except (KeyError, ValueError, TypeError):
+        return "tipoff_unparseable"
+    mismatches = [k for k, ok in (("game_id", str(g.get("game_id")) == game_id), ("tipoff", same_tip),
+                                  ("window", snap.get("window") == window)) if not ok]
+    return "snapshot_mismatch:" + ",".join(mismatches) if mismatches else None
+
+
+def release_main(argv: Optional[Sequence[str]] = None, *, transport: Optional[wr.Transport] = None,
+                 clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc), **pipeline_kw) -> int:
+    """Prospective inference on a dated immutable release: a thin wrapper over `run_pipeline_release`.
+
+    Resolution, verification, top-up, frozen inference and the write-once record are all the existing
+    functions; this only parses arguments, checks the request against the snapshot, builds the
+    read-only GitHub transport and turns the result into one JSON summary and an exit code.
+    `transport`/`clock`/`pipeline_kw` are test seams (synthetic fixtures); production passes none.
+    """
+    p = argparse.ArgumentParser(prog="research_pregame_pipeline release",
+                                description="Pregame inference on a dated immutable warehouse release (RESEARCH_ONLY).")
+    p.add_argument("--snapshot", type=Path, required=True, help="verified pregame snapshot (pregame-snapshot-2)")
+    p.add_argument("--fixtures", type=Path, required=True, help="sources recorded pregame by `capture`")
+    p.add_argument("--store", type=Path, required=True, help="append-only record store")
+    p.add_argument("--work", type=Path, required=True, help="scratch directory for the top-up copy")
+    p.add_argument("--cache", type=Path, required=True, help="content-addressed release cache")
+    p.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"), help="OWNER/NAME (default $GITHUB_REPOSITORY)")
+    p.add_argument("--game-id", required=True)
+    p.add_argument("--tipoff", required=True, help="scheduled tip-off, ISO 8601 with offset")
+    p.add_argument("--window", required=True, choices=("T-90", "T-30"))
+    p.add_argument("--github-output", type=Path, default=os.environ.get("GITHUB_OUTPUT") or None,
+                   help="append status/exit_code/record lines here (default $GITHUB_OUTPUT)")
+    a = p.parse_args(argv)
+    if not a.repo and transport is None:
+        p.error("--repo is required (or set GITHUB_REPOSITORY)")
+    try:
+        t = transport or wr.GitHubTransport(a.repo)
+    except ValueError as exc:
+        p.error(str(exc))
+    for d in (a.fixtures, a.store, a.work, a.cache):
+        collector.check_store(d)
+
+    problem = snapshot_matches(a.snapshot, a.game_id, a.tipoff, a.window)
+    if problem:
+        r: Dict[str, Any] = {"version": VERSION, "label": "RESEARCH_ONLY", "status": "request_refused", "reason": problem}
+    else:
+        resolver = wr.Resolver(t, a.cache, clock=clock)            # require_immutable stays True
+        r = run_pipeline_release(a.snapshot, a.store, resolver, a.work, fixture_sources(a.fixtures),
+                                 clock=clock, **pipeline_kw)
+    code = exit_code(r)
+    summary = {k: r.get(k) for k in SUMMARY_KEYS if r.get(k) is not None}
+    summary["exit_code"] = code
+    print(json.dumps(summary, indent=2, sort_keys=True, default=str))
+    if a.github_output:
+        with open(a.github_output, "a") as f:
+            f.write(f"status={r.get('status')}\nexit_code={code}\nrecord={r.get('prediction_record') or ''}\n")
+    return code
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["release"]:
+        return release_main(argv[1:])
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("mode", choices=("capture", "run"))
     p.add_argument("--snapshot", type=Path, required=True)
