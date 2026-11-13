@@ -531,7 +531,7 @@ def _not_found(exc: Exception) -> bool:
 
 
 class Publisher:
-    """Publish one packaged release (`package()` output) as an immutable GitHub release via `gh api`.
+    """Publish one packaged release (`package()` output) as an immutable GitHub release.
 
     Order: verify the package locally -> repository immutable-releases setting is enabled -> the tag
     does not exist (release or git ref) -> create a DRAFT -> upload both assets -> check GitHub's
@@ -539,6 +539,12 @@ class Publisher:
     hashes, immutability, publication evidence). A failure before publishing deletes the draft
     (drafts are not immutable and create no tag); a failure after publishing is a HALT, never a retry.
     `dry_run=True` (the default) stops after the read-only checks and writes nothing.
+
+    Two CLI details are load-bearing and each has cost a failed publication:
+      * `make_latest` is a STRING enum ("true"/"false"/"legacy") in the REST API, so it goes through
+        `gh api -f`. `-F make_latest=false` sends a JSON boolean and GitHub rejects the whole request.
+      * Assets go through `gh release upload`. `gh api --hostname uploads.github.com` is not a
+        supported call -- the upload host is not an API host -- and fails at connect time.
     """
 
     def __init__(self, repo: str, runner: Runner = gh_runner, *, cache_dir: Path,
@@ -565,6 +571,11 @@ class Publisher:
             raise PublishRefused("package_sqlite_mismatch", str(pkg["gzip"]))
         if pkg.get("tag") not in (None, m["release_tag"]):
             raise PublishRefused("package_tag_mismatch", f"{pkg.get('tag')} != {m['release_tag']}")
+        # `gh release upload` names each asset after the file on disk, so a mis-named package file would
+        # publish under a name no consumer looks for. Refused here, before anything is created.
+        for name, key in ((DB_ASSET, "gzip"), (MANIFEST_ASSET, "manifest")):
+            if Path(pkg[key]).name != name:
+                raise PublishRefused("package_filename_mismatch", f"{Path(pkg[key]).name} != {name}")
         return m
 
     def immutability_enabled(self) -> bool:
@@ -609,15 +620,17 @@ class Publisher:
         draft = _gh_json(self.run, ["api", "--method", "POST", f"repos/{self.repo}/releases",
                                     "-f", f"tag_name={tag}", "-f", f"target_commitish={target_commitish}",
                                     "-f", f"name={tag}", "-f", "body=RESEARCH_ONLY warehouse release. Never edited.",
-                                    "-F", "draft=true", "-F", "prerelease=false", "-F", "make_latest=false"])
+                                    "-F", "draft=true", "-F", "prerelease=false", "-f", "make_latest=false"])
         rid = draft.get("id") if isinstance(draft, dict) else None
         if not isinstance(rid, int):
             raise PublishRefused("draft_not_created", str(draft)[:200])
         try:
-            for name, path in ((DB_ASSET, pkg["gzip"]), (MANIFEST_ASSET, pkg["manifest"])):
-                self.run(["api", "--method", "POST", "--hostname", "uploads.github.com",
-                          "-H", "Content-Type: application/octet-stream", "--input", str(path),
-                          f"repos/{self.repo}/releases/{rid}/assets?name={name}"])
+            # `gh release upload`, never `gh api --hostname uploads.github.com`: the upload host is not an
+            # API host and `gh api` cannot stream a release asset to it. Each asset is named from its file's
+            # basename, which `local_package` has already pinned to DB_ASSET / MANIFEST_ASSET. No --clobber,
+            # ever: an asset already under that name must fail the upload, not be overwritten.
+            for path in (pkg["gzip"], pkg["manifest"]):
+                self.run(["release", "upload", tag, str(path), "--repo", self.repo])
             got = _gh_json(self.run, ["api", "--method", "GET", f"repos/{self.repo}/releases/{rid}"])
             assets = {a.get("name"): a for a in (got or {}).get("assets") or []}
             if set(assets) != {DB_ASSET, MANIFEST_ASSET}:
