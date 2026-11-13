@@ -14,8 +14,18 @@ from backend.tests.test_warehouse_release import GEN, PASS, SRC, TIP, make_db
 SHA = "a" * 40
 
 
+def _method(call):
+    """What a recorded runner call does: an HTTP method for `gh api`, or "upload" for `gh release upload`."""
+    return "upload" if call[:2] == ["release", "upload"] else call[call.index("--method") + 1]
+
+
 class FakeGitHub:
-    """Release REST endpoints as `gh api` would serve them; uploads get GitHub-computed digests."""
+    """`gh api` release endpoints plus `gh release upload`; uploads get GitHub-computed digests.
+
+    Both CLI surfaces are modelled because the publisher uses both, and the real ones disagree about
+    types and hosts in ways that only show up against a live GitHub -- see `_api` for `make_latest`
+    and `_upload` for the upload host.
+    """
 
     def __init__(self, *, immutable=True, setting=True):
         self.setting, self.immutable_on_publish = setting, immutable
@@ -27,8 +37,45 @@ class FakeGitHub:
         return {**{k: v for k, v in r.items() if not k.startswith("_")},
                 "assets": [{k: v for k, v in a.items() if k != "_bytes"} for a in r.get("assets") or []]}
 
+    def _upload(self, args):
+        """`gh release upload <tag> <file>... --repo <repo>`. The asset is named from the basename."""
+        assert "--clobber" not in args, "the publisher must never overwrite a published asset"
+        assert "--hostname" not in args, "uploads.github.com is not an API host"
+        assert args[args.index("--repo") + 1] == "o/r", args
+        tag, rest, paths = args[2], args[3:], []
+        i = 0
+        while i < len(rest):                                    # positional files; skip flags and their values
+            if rest[i].startswith("-"):
+                i += 2 if rest[i] == "--repo" else 1
+            else:
+                paths.append(rest[i])
+                i += 1
+        rid = next((r["id"] for r in self.releases.values() if r["tag_name"] == tag), None)
+        if rid is None:                                         # gh resolves drafts by tag too
+            raise wr.TransportError("gh release failed (1): release not found")
+        for path in paths:
+            name = Path(path).name
+            if self.fail_upload == name:
+                raise wr.TransportError("gh release failed (1): error connecting to api.uploads.github.com")
+            if self.drop_asset == name:
+                continue
+            if any(a["name"] == name for a in self.releases[rid]["assets"]):
+                raise wr.TransportError(f"gh release failed (1): asset {name} already exists")
+            data = Path(path).read_bytes()
+            self.next += 1
+            digest = "sha256:" + ("0" * 64 if self.corrupt_digest == name else wr.sha256_bytes(data))
+            self.releases[rid]["assets"].append({"id": self.next, "name": name, "size": len(data),
+                                                 "state": "uploaded", "digest": digest,
+                                                 "updated_at": wr.iso(self.now), "_bytes": data})
+        return b""
+
     def __call__(self, args):
         self.calls.append(args)
+        if args[:2] == ["release", "upload"]:
+            return self._upload(args)
+        return self._api(args)
+
+    def _api(self, args):
         method = args[args.index("--method") + 1]
         path = next(a for a in args if a.startswith("repos/"))
         if path.endswith("/immutable-releases"):
@@ -57,20 +104,10 @@ class FakeGitHub:
             self.releases[self.next] = {"id": self.next, "tag_name": fields["tag_name"], "draft": True,
                                         "published_at": None, "immutable": False, "assets": []}
             return json.dumps(self._rel(self.releases[self.next])).encode()
-        if "/assets?name=" in path and method == "POST":
-            rid = int(path.split("/releases/")[1].split("/")[0])
-            name = path.rsplit("=", 1)[1]
-            if self.fail_upload == name:
-                raise wr.TransportError("gh api failed (1): HTTP 502")
-            if self.drop_asset == name:
-                return b"{}"
-            data = Path(args[args.index("--input") + 1]).read_bytes()
-            self.next += 1
-            digest = "sha256:" + ("0" * 64 if self.corrupt_digest == name else wr.sha256_bytes(data))
-            asset = {"id": self.next, "name": name, "size": len(data), "state": "uploaded", "digest": digest,
-                     "updated_at": wr.iso(self.now), "_bytes": data}
-            self.releases[rid]["assets"].append(asset)
-            return json.dumps({k: v for k, v in asset.items() if k != "_bytes"}).encode()
+        if "/assets?name=" in path:
+            # What the first publication attempt did. `gh api` cannot reach the upload host, so the real
+            # CLI failed at connect time; here it is refused outright so no test can pass through it.
+            raise AssertionError(f"assets must be uploaded with `gh release upload`, not `gh api`: {args}")
         if "/releases/" in path:
             rid = int(path.rsplit("/", 1)[1])
             if method == "GET":
@@ -88,7 +125,7 @@ class FakeGitHub:
         raise AssertionError(f"unexpected call {args}")
 
     def writes(self):
-        return [c for c in self.calls if c[c.index("--method") + 1] != "GET"]
+        return [c for c in self.calls if _method(c) != "GET"]
 
 
 @pytest.fixture
@@ -117,8 +154,7 @@ def test_dry_run_checks_and_writes_nothing(env):
 def test_publish_then_the_existing_resolver_accepts_it(env):
     r = env["p"].publish(env["pkg"], target_commitish=SHA, dry_run=False)
     assert r["status"] == "published" and r["verification"]["verified"] is True
-    methods = [c[c.index("--method") + 1] for c in env["gh"].writes()]
-    assert methods == ["POST", "POST", "POST", "PATCH"]                    # draft, 2 uploads, publish
+    assert [_method(c) for c in env["gh"].writes()] == ["POST", "upload", "upload", "PATCH"]   # draft, 2, publish
     rel = next(iter(env["gh"].releases.values()))
     assert rel["immutable"] is True and rel["draft"] is False
     # compatibility: the consumer's own transport and resolver pick it up for a later tip-off
@@ -127,6 +163,60 @@ def test_publish_then_the_existing_resolver_accepts_it(env):
     assert got.tag == env["pkg"]["tag"] and wr.sha256_file(got.path) == wr.sha256_file(env["db"])
     assert set(got.publication["asset_ids"]) == {wr.DB_ASSET, wr.MANIFEST_ASSET}
     refused(lambda: env["p"].publish(env["pkg"], target_commitish=SHA, dry_run=False), "tag_exists")
+
+
+# --------------------------------------------------------------------------- `gh` CLI regressions
+# Both of these reached a live GitHub and failed there. The fake cannot catch a wrong argument TYPE or a
+# wrong HOST on its own, so the arguments themselves are asserted.
+
+
+class TestGhArgumentRegressions:
+    def _pairs(self, call):
+        return [(call[i], call[i + 1]) for i, a in enumerate(call[:-1]) if a in ("-f", "-F", "-H")]
+
+    def test_make_latest_is_sent_as_a_string_field(self, env):
+        """REST `make_latest` is the string enum "true"/"false"/"legacy". `-F` sends a JSON boolean and
+        GitHub rejects the request, which is how the first publication attempt failed."""
+        env["p"].publish(env["pkg"], target_commitish=SHA, dry_run=False)
+        draft = next(c for c in env["gh"].calls if c[:3] == ["api", "--method", "POST"])
+        pairs = self._pairs(draft)
+        assert ("-f", "make_latest=false") in pairs
+        assert ("-F", "make_latest=false") not in pairs
+        assert not any(f == "-F" and v.startswith("make_latest") for f, v in pairs)
+        assert {("-F", "draft=true"), ("-F", "prerelease=false")} <= set(pairs)      # genuinely booleans
+
+    def test_assets_are_uploaded_with_gh_release_upload(self, env):
+        """`gh api --hostname uploads.github.com` is not a supported call -- the upload host is not an API
+        host -- and the second attempt died there with `error connecting to api.uploads.github.com`."""
+        env["p"].publish(env["pkg"], target_commitish=SHA, dry_run=False)
+        uploads = [c for c in env["gh"].calls if c[:2] == ["release", "upload"]]
+        tag = env["pkg"]["tag"]
+        assert uploads == [["release", "upload", tag, str(env["pkg"]["gzip"]), "--repo", "o/r"],
+                           ["release", "upload", tag, str(env["pkg"]["manifest"]), "--repo", "o/r"]]
+        assert not any("--hostname" in c or "--input" in c for c in env["gh"].calls)
+        assert not any("uploads.github.com" in a for c in env["gh"].calls for a in c)
+
+    def test_no_call_ever_clobbers_or_edits_an_asset(self, env):
+        """Standing rule: nothing overwrites a release asset. `--clobber` must not appear anywhere, and the
+        only non-GET api calls are the draft, its publication and (on failure) its deletion."""
+        env["p"].publish(env["pkg"], target_commitish=SHA, dry_run=False)
+        assert not any("--clobber" in c for c in env["gh"].calls)
+        assert [_method(c) for c in env["gh"].writes()] == ["POST", "upload", "upload", "PATCH"]
+
+    def test_a_misnamed_package_file_is_refused_before_anything_is_created(self, env, tmp_path):
+        """`gh release upload` names the asset from the basename, so the file on disk IS the asset name."""
+        renamed = tmp_path / "warehouse.sqlite.gz.bak"
+        renamed.write_bytes(env["pkg"]["gzip"].read_bytes())
+        refused(lambda: env["p"].publish({**env["pkg"], "gzip": renamed}, target_commitish=SHA),
+                "package_filename_mismatch")
+        assert env["gh"].calls == []
+
+    def test_an_upload_failure_on_the_upload_host_deletes_the_draft(self, env):
+        env["gh"].fail_upload = wr.DB_ASSET
+        e = refused(lambda: env["p"].publish(env["pkg"], target_commitish=SHA, dry_run=False), "upload_failed")
+        assert "api.uploads.github.com" in e.detail and "deleted" in e.detail
+        assert env["gh"].releases == {} and env["gh"].tags == set()
+        assert [_method(c) for c in env["gh"].writes()] == ["POST", "upload", "DELETE"]
 
 
 @pytest.mark.parametrize("setting,reason", [(False, "repository_releases_not_immutable"),
@@ -153,7 +243,7 @@ def test_failed_or_incomplete_upload_deletes_the_draft_and_publishes_nothing(env
     setattr(env["gh"], fault, wr.MANIFEST_ASSET)
     e = refused(lambda: env["p"].publish(env["pkg"], target_commitish=SHA, dry_run=False), reason)
     assert "deleted" in e.detail and env["gh"].releases == {} and env["gh"].tags == set()
-    assert not any(c[c.index("--method") + 1] == "PATCH" for c in env["gh"].calls)
+    assert not any(_method(c) == "PATCH" for c in env["gh"].calls)
 
 
 def test_a_published_but_mutable_release_is_a_halt(env):
