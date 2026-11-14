@@ -1,4 +1,4 @@
-{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-13T14:28:47Z","team_count":30,"player_count":522,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
+{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-14T13:24:34Z","team_count":30,"player_count":526,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
 ["1966","LeBron James","20","PHI","F"],
 ["3195","Mike Conley","2","BOS","G"],
 ["3202","Kevin Durant","10","HOU","F"],
@@ -278,6 +278,7 @@
 ["4433255","Chet Holmgren","25","OKC","C"],
 ["4433268","Trey Alexander","26","UTAH","G"],
 ["4433287","Brandon Miller","30","CHA","F"],
+["4433569","Johni Broome","16","MIN","F"],
 ["4433599","Arthur Kaluma","13","LAL","F"],
 ["4433607","DaRon Holmes II","7","DEN","F"],
 ["4433618","Harrison Ingram","26","UTAH","F"],
@@ -305,6 +306,7 @@
 ["4593016","Quinten Post","29","MEM","C"],
 ["4593034","Alex Morales","19","ORL","G"],
 ["4593043","John Tonje","22","POR","F"],
+["4593049","Orlando Robinson","4","CHI","C"],
 ["4593125","Santi Aldama","6","DAL","F"],
 ["4593803","Jalen Williams","25","OKC","G"],
 ["4593841","Baylor Scheierman","2","BOS","G"],
@@ -407,6 +409,7 @@
 ["4917149","Alex Karaban","23","SAC","F"],
 ["4997526","Ousmane Dieng","15","MIL","F"],
 ["4997528","Nikola Jovic","14","MIA","F"],
+["4997530","Khalifa Diop","5","CLE","C"],
 ["4997536","Gui Santos","9","GS","F"],
 ["4997537","Tristan Vukcevic","27","WSH","F"],
 ["4997538","Karlo Matkovic","3","NO","F"],
@@ -464,6 +467,7 @@
 ["5106258","Gradey Dick","12","LAC","G"],
 ["5106261","Ernest Udeh Jr.","5","CLE","C"],
 ["5106262","Zuby Ejiofor","1","ATL","F"],
+["5106268","Nae'Qwan Tomlin","5","CLE","F"],
 ["5106283","Dillon Mitchell","2","BOS","F"],
 ["5107157","Ryan Conwell","14","MIA","G"],
 ["5107173","Danny Wolf","17","BKN","F"],
