@@ -49,11 +49,15 @@
   --selected-bg: #7de3db;
   --selected-text: #0b1d1d;
 
-  /* Shape: card > panel-inner > control, one hierarchy everywhere. */
-  --radius-panel: 26px;
-  --radius-card: 22px;
-  --radius-inner: 14px;
-  --radius-small: 12px;
+  /* Shape: card > panel-inner > control, one hierarchy everywhere. A
+     workstation reads as precise, so the scale is tight: the corner marks
+     the edge of a surface instead of softening it. `--radius-pill` stays
+     round for what is meant to be round — chips, the nav indicator and
+     player avatars. */
+  --radius-panel: 10px;
+  --radius-card: 8px;
+  --radius-inner: 6px;
+  --radius-small: 5px;
   --radius-pill: 999px;
 
   /* Four signals, muted. Anything that is not one of these is not carrying

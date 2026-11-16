@@ -93,4 +93,32 @@ describe.each([false, true])('More sheet with reduced motion %s', reduced => {
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(focus).not.toHaveBeenCalled()
   })
+
+  // `aria-modal="true"` promises the rest of the page is inert, so Tab must
+  // cycle inside the sheet instead of reaching the tab bar behind it.
+  test('Tab and Shift+Tab cycle within the open sheet', () => {
+    render(chrome())
+    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    const dialog = screen.getByRole('dialog', { name: 'More pages' })
+    const links = within(dialog).getAllByRole('link')
+    expect(links.length).toBeGreaterThan(1)
+    const first = links[0]
+    const last = links[links.length - 1]
+
+    // Forward off the last target wraps to the first.
+    last.focus()
+    fireEvent.keyDown(document, { key: 'Tab' })
+    expect(first).toHaveFocus()
+
+    // Backward off the first target wraps to the last.
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
+    expect(last).toHaveFocus()
+
+    // From the panel itself, backward lands on the last target, not the page.
+    dialog.focus()
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
+    expect(last).toHaveFocus()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+  })
 })

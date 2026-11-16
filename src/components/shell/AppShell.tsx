@@ -105,7 +105,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile top bar */}
       <header className="sticky top-0 z-30 flex h-[var(--shell-topbar-h)] items-center border-b border-[var(--nav-border)] bg-[var(--nav-bg)] px-4 backdrop-blur-md md:hidden">
-        <Link href="/" className="flex items-center gap-2.5">
+        {/* Full topbar height so the tap target clears 44px on a phone; the
+            logo itself is unchanged, and the header already centres it. */}
+        <Link href="/" className="flex h-full items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/favicon.svg" alt="" width={20} height={20} aria-hidden="true" />
           <span className="text-base font-semibold tracking-[-0.01em] text-[var(--accent-brand)]">
@@ -247,10 +249,56 @@ function MoreSheet({
   useEffect(() => {
     if (!isPresent) return
     panelRef.current?.focus({ preventScroll: true })
+
+    // `aria-modal` tells assistive tech the rest of the page is inert; Tab has
+    // to agree with it, or focus walks into the tab bar behind the overlay.
+    function focusables(): HTMLElement[] {
+      const panel = panelRef.current
+      if (!panel) return []
+      return Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter(
+        (el) =>
+          !el.hasAttribute('disabled') &&
+          el.getAttribute('aria-hidden') !== 'true' &&
+          !el.closest('[hidden]'),
+      )
+    }
+
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault()
         onDismiss()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const panel = panelRef.current
+      if (!panel) return
+      const items = focusables()
+      // Nothing to land on: hold focus on the panel itself rather than letting
+      // Tab fall through to the page behind.
+      if (items.length === 0) {
+        event.preventDefault()
+        panel.focus({ preventScroll: true })
+        return
+      }
+      const first = items[0]
+      const last = items[items.length - 1]
+      const active = document.activeElement as HTMLElement | null
+      const inside = !!active && panel.contains(active)
+      if (!inside) {
+        event.preventDefault()
+        ;(event.shiftKey ? last : first).focus()
+        return
+      }
+      if (event.shiftKey && (active === first || active === panel)) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault()
+        first.focus()
       }
     }
     document.addEventListener('keydown', onKey)
