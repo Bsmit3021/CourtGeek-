@@ -1,4 +1,4 @@
-{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-14T13:24:34Z","team_count":30,"player_count":526,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
+{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-16T15:34:14Z","team_count":30,"player_count":526,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
 ["1966","LeBron James","20","PHI","F"],
 ["3195","Mike Conley","2","BOS","G"],
 ["3202","Kevin Durant","10","HOU","F"],
@@ -292,7 +292,6 @@
 ["4576086","Bryce McGowens","3","NO","G"],
 ["4576087","Peyton Watson","5","CLE","G"],
 ["4578893","Vit Krejci","22","POR","G"],
-["4585618","Keshon Gilbert","1","ATL","G"],
 ["4591725","Ryan Rollins","15","MIL","G"],
 ["4592427","Spencer Jones","7","DEN","F"],
 ["4592435","Branden Carlson","22","POR","C"],
@@ -340,6 +339,7 @@
 ["4684208","Brooks Barnhizer","25","OKC","F"],
 ["4684269","Kylan Boswell","30","CHA","G"],
 ["4684272","Ja'Kobe Walter","28","TOR","G"],
+["4684443","Rafael Castro","1","ATL","F"],
 ["4684740","Amen Thompson","10","HOU","G"],
 ["4684742","Ausar Thompson","8","DET","G"],
 ["4684793","Kyle Filipowski","26","UTAH","F"],
