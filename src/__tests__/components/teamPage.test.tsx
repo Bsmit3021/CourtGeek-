@@ -127,8 +127,14 @@ describe('TeamRoster', () => {
   test('sorted, with position, ID, disclaimer and next-opponent links', () => {
     render(<TeamRoster team="BOS" players={players} snapshot={fresh} games={build([], [forecast('g1', '2026-11-07T00:00:00Z')])} />)
     expect(links()[0]).toHaveTextContent('Amy')
-    expect(links()[0]).toHaveTextContent('G · ESPN 1')
+    expect(links()[0]).toHaveTextContent('ESPN 1')
     expect(links()[0]).toHaveAttribute('href', '/players/espn/1?vs=NY&from=g1')
+    // One table: the id and the position are now the row's own cells, so the
+    // record is read column by column instead of out of one run of text.
+    const rows = screen.getAllByRole('row')
+    expect(within(rows[0]).getAllByRole('columnheader').map(c => c.textContent)).toEqual(['Player', 'Pos', 'ESPN ID'])
+    expect(within(rows[1]).getAllByRole('cell').map(c => c.textContent)).toEqual(['G', '1'])
+    expect(within(rows[2]).getAllByRole('cell').map(c => c.textContent)).toEqual(['—', '2'])
     expect(screen.getByText(/does not show who is available, starts or plays/)).toBeInTheDocument()
   })
   test('with no next game, links carry no opponent', () => {
