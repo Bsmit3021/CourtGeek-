@@ -1,7 +1,7 @@
 {
   "season": 2027,
-  "generated_at": "2026-11-15T16:34:40+00:00",
-  "model_version": "2026.08.1+cd81fb7c",
+  "generated_at": "2026-11-16T19:49:52+00:00",
+  "model_version": "2026.08.1+23696dc2",
   "teams": [
     {
       "team_id": 27,
@@ -9,7 +9,7 @@
       "abbreviation": "SA",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/sa.png",
-      "elo": 1699.6,
+      "elo": 1701.4,
       "rank": 1
     },
     {
@@ -18,7 +18,7 @@
       "abbreviation": "BOS",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/bos.png",
-      "elo": 1643.9,
+      "elo": 1652.3,
       "rank": 2
     },
     {
@@ -27,7 +27,7 @@
       "abbreviation": "NY",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/ny.png",
-      "elo": 1636.9,
+      "elo": 1641.4,
       "rank": 3
     },
     {
@@ -36,7 +36,7 @@
       "abbreviation": "OKC",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/okc.png",
-      "elo": 1613.6,
+      "elo": 1619.9,
       "rank": 4
     },
     {
@@ -45,7 +45,7 @@
       "abbreviation": "HOU",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/hou.png",
-      "elo": 1611.6,
+      "elo": 1619.6,
       "rank": 5
     },
     {
@@ -54,7 +54,7 @@
       "abbreviation": "LAL",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/lal.png",
-      "elo": 1609.4,
+      "elo": 1616.5,
       "rank": 6
     },
     {
@@ -94,21 +94,21 @@
       "rank": 10
     },
     {
+      "team_id": 23,
+      "name": "Philadelphia 76ers",
+      "abbreviation": "PHI",
+      "conference": "Eastern Conference",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
+      "elo": 1556.7,
+      "rank": 11
+    },
+    {
       "team_id": 6,
       "name": "Cleveland Cavaliers",
       "abbreviation": "CLE",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/cle.png",
       "elo": 1553.6,
-      "rank": 11
-    },
-    {
-      "team_id": 23,
-      "name": "Philadelphia 76ers",
-      "abbreviation": "PHI",
-      "conference": "Eastern Conference",
-      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
-      "elo": 1553.4,
       "rank": 12
     },
     {
@@ -121,21 +121,21 @@
       "rank": 13
     },
     {
+      "team_id": 1,
+      "name": "Atlanta Hawks",
+      "abbreviation": "ATL",
+      "conference": "Eastern Conference",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/atl.png",
+      "elo": 1520.2,
+      "rank": 14
+    },
+    {
       "team_id": 16,
       "name": "Miami Heat",
       "abbreviation": "MIA",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/mia.png",
       "elo": 1520.0,
-      "rank": 14
-    },
-    {
-      "team_id": 1,
-      "name": "Atlanta Hawks",
-      "abbreviation": "ATL",
-      "conference": "Eastern Conference",
-      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/atl.png",
-      "elo": 1515.4,
       "rank": 15
     },
     {
@@ -144,17 +144,8 @@
       "abbreviation": "TOR",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/tor.png",
-      "elo": 1503.5,
+      "elo": 1499.0,
       "rank": 16
-    },
-    {
-      "team_id": 24,
-      "name": "Phoenix Suns",
-      "abbreviation": "PHX",
-      "conference": "Western Conference",
-      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/phx.png",
-      "elo": 1497.8,
-      "rank": 17
     },
     {
       "team_id": 22,
@@ -163,7 +154,25 @@
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/orl.png",
       "elo": 1493.1,
+      "rank": 17
+    },
+    {
+      "team_id": 24,
+      "name": "Phoenix Suns",
+      "abbreviation": "PHX",
+      "conference": "Western Conference",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/phx.png",
+      "elo": 1490.6,
       "rank": 18
+    },
+    {
+      "team_id": 13,
+      "name": "LA Clippers",
+      "abbreviation": "LAC",
+      "conference": "Western Conference",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/lac.png",
+      "elo": 1476.2,
+      "rank": 19
     },
     {
       "team_id": 15,
@@ -172,15 +181,6 @@
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/mem.png",
       "elo": 1472.2,
-      "rank": 19
-    },
-    {
-      "team_id": 13,
-      "name": "LA Clippers",
-      "abbreviation": "LAC",
-      "conference": "Western Conference",
-      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/lac.png",
-      "elo": 1468.9,
       "rank": 20
     },
     {
@@ -189,7 +189,7 @@
       "abbreviation": "CHA",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/cha.png",
-      "elo": 1463.0,
+      "elo": 1455.7,
       "rank": 21
     },
     {
@@ -198,7 +198,7 @@
       "abbreviation": "DAL",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/dal.png",
-      "elo": 1448.1,
+      "elo": 1439.8,
       "rank": 22
     },
     {
@@ -216,7 +216,7 @@
       "abbreviation": "IND",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/ind.png",
-      "elo": 1390.5,
+      "elo": 1387.3,
       "rank": 24
     },
     {
@@ -243,7 +243,7 @@
       "abbreviation": "WSH",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/wsh.png",
-      "elo": 1346.7,
+      "elo": 1338.7,
       "rank": 27
     },
     {
@@ -252,7 +252,7 @@
       "abbreviation": "SAC",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/sac.png",
-      "elo": 1337.4,
+      "elo": 1331.1,
       "rank": 28
     },
     {
@@ -261,7 +261,7 @@
       "abbreviation": "MIL",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/mil.png",
-      "elo": 1333.5,
+      "elo": 1328.6,
       "rank": 29
     },
     {
@@ -270,7 +270,7 @@
       "abbreviation": "UTAH",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/utah.png",
-      "elo": 1308.0,
+      "elo": 1306.3,
       "rank": 30
     }
   ]
