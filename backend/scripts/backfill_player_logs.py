@@ -217,6 +217,36 @@ def pending_games(
     return out
 
 
+def drifted_games(warehouse: Warehouse, seasons: Sequence[int]) -> set:
+    """Complete games whose player rows no longer add up to the team totals.
+
+    `games` is rewritten from ESPN every run but a complete game's player rows
+    are never fetched again, so a provider's later stat correction lands on the
+    team side only. Re-fetching exactly these games lets `ingest_box_score`
+    archive and replace the revised lines through its normal hash comparison.
+    A game with a recorded reconciliation exception is left to that entry's
+    reviewed path, so nothing here can clear it.
+    """
+    from backend.scripts import validate_warehouse_integrity as integrity
+
+    try:
+        manifest = json.loads(integrity.COVERAGE_MANIFEST.read_text())
+    except (OSError, ValueError):
+        return set()
+    exceptions, _problems = integrity._exception_index(manifest, warehouse.conn)
+    recorded = {game for game, _team in exceptions}
+    findings, _rows, _absent = integrity.reconcile_team_games(warehouse.conn, exceptions)
+    in_seasons = {
+        str(row["game_id"])
+        for row in warehouse.iter_games(seasons=list(seasons), season_types=BACKFILL_TYPES)
+    }
+    return {
+        f.game_id for f in findings
+        if f.classification == integrity.UNEXPLAINED and f.game_id in in_seasons
+        and f.game_id not in recorded and set(f.differences) <= {"pts", "reb", "ast"}
+    }
+
+
 def require_reference_data(warehouse: Warehouse) -> None:
     """Teams and games must be ingested before any player line.
 
@@ -346,6 +376,7 @@ async def _run_async(args, warehouse: Warehouse, seasons: List[int]) -> Backfill
     previous = read_report()
     skip = set() if args.retry_empty else set(previous.get("missing_coverage") or [])
     unreconciled = set(previous.get("reconciliation_failures") or {})
+    unreconciled |= drifted_games(warehouse, seasons)
     pending = pending_games(warehouse, seasons, limit=args.limit, skip=skip,
                             unreconciled=unreconciled)
     logger.info("%d games to fetch across seasons %s", len(pending), seasons)
@@ -427,7 +458,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             previous.get("missing_coverage") or [])
         pending = pending_games(
             warehouse, seasons, limit=args.limit, skip=skip,
-            unreconciled=set(previous.get("reconciliation_failures") or {}))
+            unreconciled=set(previous.get("reconciliation_failures") or {})
+            | drifted_games(warehouse, seasons))
         logger.info("%d games would be fetched across seasons %s", len(pending), seasons)
         for game_id in pending[:20]:
             logger.info("  %s", game_id)

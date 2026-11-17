@@ -595,3 +595,52 @@ class TestRetractionWiring:
         seed(warehouse)
         assert self._main(warehouse, monkeypatch, "--dry-run") == 1
         assert "retraction refused" in caplog.text
+
+
+class TestRevisedLinesAreRefetched:
+    """A complete game is fetched again only when its player rows drift from the team totals."""
+
+    def _ingested(self, warehouse, tmp_path, monkeypatch, entries=()):
+        from backend.scripts import validate_warehouse_integrity as integrity
+        from backend.scripts.backfill_player_logs import BackfillReport, drifted_games, process_game
+
+        manifest = tmp_path / "gaps.json"
+        manifest.write_text(json.dumps({"reconciliation_exceptions": list(entries)}))
+        monkeypatch.setattr(integrity, "COVERAGE_MANIFEST", manifest)
+        seed(warehouse)
+        process_game(warehouse, FINAL_ID, payload(FINAL_ID), BackfillReport(seasons=[2027]))
+        team = warehouse.conn.execute(
+            "SELECT p.team_id, SUM(p.reb) AS reb FROM courtgeek_player_games p "
+            "WHERE p.game_id = ? GROUP BY p.team_id LIMIT 1", (FINAL_ID,)).fetchone()
+        with warehouse.transaction() as conn:
+            conn.execute("UPDATE games SET home_reb = ?, away_reb = ? WHERE game_id = ?",
+                         (team["reb"], team["reb"], FINAL_ID))
+        return drifted_games
+
+    def test_a_reconciled_complete_game_is_not_refetched(self, warehouse, tmp_path, monkeypatch):
+        drifted = self._ingested(warehouse, tmp_path, monkeypatch)
+        with warehouse.transaction() as conn:
+            for side in ("home", "away"):
+                for column, stat in (("score", "pts"), ("reb", "reb"), ("ast", "ast")):
+                    conn.execute(
+                        f"UPDATE games SET {side}_{column} = (SELECT SUM(p.{stat}) "
+                        f"FROM courtgeek_player_games p WHERE p.game_id = games.game_id "
+                        f"AND p.team_id = games.{side}_team_id) WHERE game_id = ?", (FINAL_ID,))
+        assert drifted(warehouse, [2027]) == set()
+
+    def test_a_drifted_complete_game_is_refetched(self, warehouse, tmp_path, monkeypatch):
+        drifted = self._ingested(warehouse, tmp_path, monkeypatch)
+        with warehouse.transaction() as conn:
+            conn.execute("UPDATE games SET home_reb = home_reb + 1 WHERE game_id = ?", (FINAL_ID,))
+        assert FINAL_ID in drifted(warehouse, [2027])
+        assert FINAL_ID in pending_games(warehouse, [2027], unreconciled=drifted(warehouse, [2027]))
+        assert drifted(warehouse, [2026]) == set()
+
+    def test_a_game_with_a_recorded_exception_is_left_to_review(self, warehouse, tmp_path, monkeypatch):
+        drifted = self._ingested(warehouse, tmp_path, monkeypatch)
+        with warehouse.transaction() as conn:
+            conn.execute("UPDATE games SET home_reb = home_reb + 1 WHERE game_id = ?", (FINAL_ID,))
+        monkeypatch.setattr(
+            "backend.scripts.validate_warehouse_integrity._exception_index",
+            lambda manifest, conn=None: ({(FINAL_ID, "7"): {"status": "known_unresolved", "reason": "test", "differences": {}}}, []))
+        assert drifted(warehouse, [2027]) == set()
