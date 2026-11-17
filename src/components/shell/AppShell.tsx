@@ -27,6 +27,7 @@ const NAV = [
   { href: '/games', label: 'Games', short: 'Games' },
   { href: '/season', label: 'Current season', short: 'Season' },
   { href: '/projections', label: 'Projections', short: 'Proj.' },
+  { href: '/beta-forecast', label: 'Forecast Lab', short: 'Lab' },
   { href: '/predict', label: 'Head to head', short: 'H2H' },
   { href: '/about', label: 'How it works', short: 'About' },
 ]
