@@ -83,7 +83,7 @@ def validate(path: Path, v: Validator, *, added: Sequence[str] = (), cutoff: Opt
     conn = w.conn
     try:
         checks = v.run_checks(w)
-        pchecks, _ = v.run_player_checks(w, manifest=v.manifest)
+        pchecks, team_game_findings = v.run_player_checks(w, manifest=v.manifest)
         failed = [f"{c.name}: {c.detail}" for c in [*checks, *pchecks] if not c.passed]
         fk = [tuple(r) for r in conn.execute("PRAGMA foreign_key_check")]
         dup_games = [tuple(r) for r in conn.execute("SELECT game_id, COUNT(*) FROM games GROUP BY 1 HAVING COUNT(*) > 1")]
@@ -113,6 +113,10 @@ def validate(path: Path, v: Validator, *, added: Sequence[str] = (), cutoff: Opt
     out = {"integrity_failures": failed, "new_unverified_zero_minute": new_zero, "foreign_key_violations": fk[:10], "duplicate_games": dup_games[:10],
            "duplicate_player_rows": dup_rows[:10], "identity_problems": identity, "leakage": leakage}
     out["ok"] = not any(out[k] for k in out)
+    #: Added after `ok` is decided, so it can never change the verdict. The forecasting quarantine
+    #: (services/research/forecast_quarantine.py) derives itself from these, rather than from a list
+    #: anyone could edit; the validator's own judgement stays the only source.
+    out["team_game_findings"] = list(team_game_findings)
     return out
 
 
