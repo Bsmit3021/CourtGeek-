@@ -48,7 +48,7 @@ def _run(tmp_path, now, tips, wh=None):
 
 
 def test_issues_only_games_inside_the_lead_window_before_tipoff(tmp_path):
-    tips = [("soon", NOW + timedelta(minutes=60)), ("later", NOW + timedelta(hours=5)),
+    tips = [("soon", NOW + timedelta(minutes=60)), ("beyond", NOW + pfl.LEAD + timedelta(hours=1)),
             ("started", NOW - timedelta(minutes=10))]
     out = _run(tmp_path, NOW, tips)
     assert out["new_pregame_games"] == ["soon"]
@@ -56,6 +56,16 @@ def test_issues_only_games_inside_the_lead_window_before_tipoff(tmp_path):
     assert [g["game_id"] for g in lab["games"]] == ["soon"]
     assert lab["games"][0]["timing"]["mode"] == bf.PREGAME and lab["counts"]["late_issued_games"] == 0
     assert lab["forecast_sha256"] == bf.forecast_sha256(lab)
+
+
+def test_one_run_covers_a_whole_evening_slate(tmp_path):
+    """A scheduled run arriving hours late still issues every game of the day, each before tip-off."""
+    tips = [(f"g{h}", NOW + timedelta(hours=h)) for h in (3, 6, 9, 12)]
+    out = _run(tmp_path, NOW, tips)
+    assert sorted(out["new_pregame_games"]) == ["g12", "g3", "g6", "g9"]
+    lab = json.loads((tmp_path / "lab.json").read_text())
+    assert lab["counts"]["pregame_games"] == 4 and lab["counts"]["late_issued_games"] == 0
+    assert all(g["timing"]["minutes_before_tipoff"] > 0 for g in lab["games"])
 
 
 def test_a_game_is_issued_once_and_its_snapshot_is_never_rewritten(tmp_path):

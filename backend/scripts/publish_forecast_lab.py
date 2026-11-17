@@ -35,9 +35,13 @@ from backend.services.research import beta_forecast as bf  # noqa: E402
 
 LAB = ROOT / "backend/data/courtgeek/forecast_lab.json"
 SNAPSHOTS = ROOT / "backend/data/courtgeek/forecast_lab/snapshots"
-#: Issue a game when it starts within this window. Runs every 30 min; GitHub schedules can slip up
-#: to an hour, so 150 min still leaves a run before tip-off for every game.
-LEAD = timedelta(minutes=150)
+#: Issue a game when it starts within this window. Measured on this repository, GitHub delivers
+#: `schedule` events 6-15 hours late, so a narrow window is never hit by a scheduled run: one that
+#: covers a whole day's slate means any single run of the day issues every upcoming game, each still
+#: strictly before its own tip-off. Issuing earlier never changes an estimate — features close at
+#: tip-off minus the post-game lag, not at the issue time — and `timing` records the real clock.
+#: Tied to the generator's own horizon: a game it cannot see cannot be issued, so the two never drift.
+LEAD = rbf.HORIZON
 #: Games stay on the page this long after tip-off; they remain in their snapshots forever.
 RETAIN = timedelta(hours=30)
 #: A scheduled game older than this means the daily results refresh has not run: refuse.

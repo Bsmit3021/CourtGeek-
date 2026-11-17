@@ -2,9 +2,11 @@ name: Forecast Lab
 
 # Issues authentic pregame player-stat forecasts (RESEARCH_ONLY, frozen LightGBM models).
 #
-# Runs every 30 minutes, 10:07–22:37 ET. The publisher issues each game once, on the first run that
-# finds it tipping within 150 minutes, so a run delayed by up to an hour still lands before tip-off
-# for every game from noon to 01:00 ET. A game first seen after tip-off is never issued, never
+# Triggered by the Daily Forecast workflow finishing, which is when the warehouse has just been
+# republished, and on a half-hourly schedule as a backstop. GitHub delivers this repository's
+# `schedule` events 6-15 hours late, so the schedule alone cannot be relied on to land in a narrow
+# pre-tip-off window; the publisher's window therefore covers a whole day's slate, and whichever run
+# arrives first issues every upcoming game. A game first seen after tip-off is never issued, never
 # backdated and never labelled pregame. Each issuance is kept in a write-once snapshot under
 # backend/data/courtgeek/forecast_lab/snapshots/.
 #
@@ -12,6 +14,10 @@ name: Forecast Lab
 # warehouse fails the run and publishes nothing; the page keeps its dated previous view.
 
 on:
+  # Event-driven, and prompt: the warehouse is fresh the moment the daily refresh finishes.
+  workflow_run:
+    workflows: ['Daily Forecast']
+    types: [completed]
   schedule:
     - cron: '7,37 10-22 * * *'
       timezone: 'America/New_York'
@@ -26,6 +32,8 @@ permissions:
 
 jobs:
   publish:
+    # A failed daily refresh leaves the warehouse as it was; do not forecast from it.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -59,7 +67,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add backend/data/courtgeek/forecast_lab.json backend/data/courtgeek/forecast_lab/
+          # The snapshots directory does not exist until the first issuance, and `git add` on a
+          # missing path fails the whole step under `bash -e`.
+          for p in backend/data/courtgeek/forecast_lab.json backend/data/courtgeek/forecast_lab; do
+            if [ -e "$p" ]; then git add "$p"; fi
+          done
           if git diff --cached --quiet; then
             echo "no new pregame forecasts; no commit"
             exit 0
