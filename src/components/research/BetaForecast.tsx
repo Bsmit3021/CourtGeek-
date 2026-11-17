@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 
 import {
   DISCLAIMER, PREGAME, STATS,
@@ -25,6 +25,23 @@ const etStamp = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { timeZone: ET, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET'
 
 type SortKey = 'name' | 'pts' | 'reb' | 'ast' | 'min' | 'part'
+
+/** One observed game from the published player-history artifact (`player_history.json`). */
+export interface ObservedGame { date_utc: string; minutes: number | null; pts: number | null; reb: number | null; ast: number | null }
+export type ObservedHistory = Record<string, ObservedGame[]>
+
+/**
+ * Average of the player's last five observed games that finished before this game's tip-off, so a
+ * late-issued estimate is never compared against the game it describes. Null when none exist.
+ */
+export function recentAverage(games: ObservedGame[] | undefined, stat: Stat, tipoffUtc: string): { avg: number; n: number } | null {
+  const tip = Date.parse(tipoffUtc)
+  const vals = (games ?? [])
+    .filter((o) => Date.parse(o.date_utc) < tip && o[stat] !== null)
+    .slice(-5)
+    .map((o) => o[stat] as number)
+  return vals.length ? { avg: vals.reduce((a, b) => a + b, 0) / vals.length, n: vals.length } : null
+}
 interface Row { p: BetaPlayer; g: BetaGame }
 
 const sortValue = (r: Row, k: SortKey): number | string | null => {
@@ -60,17 +77,103 @@ function StatCell({ cell, testid }: { cell: Cell; testid: string }) {
   return <td className="numeric px-3 py-2 text-right font-semibold" data-testid={testid}>{num(cell.value)}</td>
 }
 
-function StatusCell({ g, p }: { g: BetaGame; p: BetaPlayer }) {
+function status(g: BetaGame, p: BetaPlayer) {
   const withheld = allWithheld(p)
   const pregame = g.timing.mode === PREGAME
-  const label = withheld ? 'Withheld' : pregame ? 'Pregame' : 'Late-issued'
-  const color = withheld ? 'var(--text-tertiary)' : pregame ? 'var(--text-primary)' : 'var(--warning, #d97706)'
+  return {
+    label: withheld ? 'Withheld' : pregame ? 'Pregame' : 'Late-issued',
+    color: withheld ? 'var(--text-tertiary)' : pregame ? 'var(--text-primary)' : 'var(--warning, #d97706)',
+    title: withheld ? p.stats.pts.reason ?? undefined : g.timing.note ?? undefined,
+  }
+}
+
+function StatusPill({ g, p }: { g: BetaGame; p: BetaPlayer }) {
+  const st = status(g, p)
+  return (
+    <span
+      className="whitespace-nowrap rounded-full border border-[var(--border-color)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+      style={{ color: st.color }}
+      title={st.title}
+      data-testid={`card-status-${p.athlete_id}`}
+    >
+      {st.label}
+    </span>
+  )
+}
+
+function ForecastCard({ g, p, primary, history }: { g: BetaGame; p: BetaPlayer; primary: Stat; history?: ObservedGame[] }) {
+  const main = p.stats[primary]
+  const trend = main.value === null ? null : recentAverage(history, primary, g.tipoff_utc)
+  const others = STATS.filter((s) => s !== primary)
+  const reasons = Array.from(new Set([...STATS.map((s) => p.stats[s].reason), p.minutes.reason, ...p.reasons].filter(Boolean)))
+  return (
+    <article className="card flex flex-col p-4" data-testid={`card-${p.athlete_id}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="truncate text-sm font-semibold text-[var(--text-primary)]">{p.name}</h3>
+          <p className="mt-0.5 text-xs text-[var(--text-tertiary)]">
+            {p.team} vs {p.opponent} · <span className="numeric">{etTime(g.tipoff_utc)}</span>
+          </p>
+        </div>
+        <StatusPill g={g} p={p} />
+      </div>
+
+      <div className="mt-3 flex items-end gap-2">
+        <span className="numeric text-4xl font-semibold leading-none text-[var(--text-primary)]" data-testid={`card-${primary}-${p.athlete_id}`}>
+          {num(main.value)}
+        </span>
+        <span className="pb-1 text-xs font-semibold text-[var(--text-secondary)]">proj. {LABEL[primary]}</span>
+      </div>
+      <p className="mt-1.5 text-xs text-[var(--text-tertiary)]" data-testid={`card-trend-${p.athlete_id}`}>
+        {main.value === null
+          ? `Withheld: ${main.reason}`
+          : trend
+            ? <>Last {trend.n} games avg <span className="numeric text-[var(--text-secondary)]">{num(trend.avg)}</span> {LABEL[primary]} (observed)</>
+            : 'No recent observed games'}
+      </p>
+
+      <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--border-color)] pt-3 text-xs">
+        {others.map((s) => (
+          <div key={s} title={p.stats[s].reason ?? undefined}>
+            <dt className="text-[var(--text-tertiary)]">{LABEL[s]}</dt>
+            <dd className="numeric font-semibold text-[var(--text-primary)]" data-testid={`card-${s}-${p.athlete_id}`}>{num(p.stats[s].value)}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <details className="mt-3 text-xs text-[var(--text-secondary)]">
+        <summary className="cursor-pointer text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">Breakdown</summary>
+        <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5">
+          <dt className="text-[var(--text-tertiary)]">Expected minutes</dt>
+          <dd className="numeric text-right" data-testid={`card-min-${p.athlete_id}`}>{num(p.minutes.value)}</dd>
+          <dt className="text-[var(--text-tertiary)]">P(plays)</dt>
+          <dd className="numeric text-right" data-testid={`card-part-${p.athlete_id}`}>{pct(p.participation)}</dd>
+          {(['minutes', ...STATS] as const).filter((k) => p.baseline_8b[k] !== undefined).map((k) => (
+            <Fragment key={k}>
+              <dt className="text-[var(--text-tertiary)]">Baseline model {k === 'minutes' ? 'MIN' : LABEL[k]}</dt>
+              <dd className="numeric text-right">{num(p.baseline_8b[k])}</dd>
+            </Fragment>
+          ))}
+          <dt className="text-[var(--text-tertiary)]">Issued</dt>
+          <dd className="numeric text-right">{etStamp(g.timing.issued_at_utc)}</dd>
+        </dl>
+        {reasons.length > 0 && <p className="mt-2 break-words text-[var(--text-tertiary)]">Withheld because: {reasons.join('; ')}</p>}
+        <p className="mt-2 text-[10px] text-[var(--text-tertiary)]">
+          P(plays) is the chance the player appears, not confidence in these numbers. Baseline model = the simpler 8B reference model.
+        </p>
+      </details>
+    </article>
+  )
+}
+
+function StatusCell({ g, p }: { g: BetaGame; p: BetaPlayer }) {
+  const { label, color, title } = status(g, p)
   return (
     <td className="px-3 py-2">
       <span
         className="whitespace-nowrap rounded-full border border-[var(--border-color)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
         style={{ color }}
-        title={withheld ? p.stats.pts.reason ?? undefined : g.timing.note ?? undefined}
+        title={title}
         data-testid={`status-${p.athlete_id}`}
       >
         {label}
@@ -80,7 +183,11 @@ function StatusCell({ g, p }: { g: BetaGame; p: BetaPlayer }) {
   )
 }
 
-export function BetaForecastSection({ forecast }: { forecast: Forecast }) {
+const PAGE = 48
+
+export function BetaForecastSection({ forecast, history = {} }: { forecast: Forecast; history?: ObservedHistory }) {
+  const [view, setView] = useState<'cards' | 'table'>('cards')
+  const [limit, setLimit] = useState(PAGE)
   const c = forecast.counts
   const dates = useMemo(() => Array.from(new Set(forecast.games.map((g) => etDate(g.tipoff_utc)))).sort(), [forecast])
   const teams = useMemo(() => Array.from(new Set(forecast.games.flatMap((g) => [g.away, g.home]))).sort(), [forecast])
@@ -123,6 +230,7 @@ export function BetaForecastSection({ forecast }: { forecast: Forecast }) {
       return dir * ((x as number) - (y as number)) || a.p.name.localeCompare(b.p.name)
     })
   }, [games, game, team, query, showWithheld, sort])
+  const primary: Stat = (STATS as readonly string[]).includes(sort.key) ? (sort.key as Stat) : 'pts'
 
   const hiddenWithheld = forecast.games.reduce((n, g) => n + g.players.filter(allWithheld).length, 0)
   const q = forecast.quarantine as { quarantined_team_games?: unknown[] }
@@ -192,7 +300,8 @@ export function BetaForecastSection({ forecast }: { forecast: Forecast }) {
         />
       </section>
 
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Forecast type" data-testid="kind">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Forecast type" data-testid="kind">
         {([['pregame', `Pregame forecasts (${pregameCount} games)`], ['late', `Late-issued estimates (${lateCount} games)`]] as const).map(([k, label]) => (
           <button
             key={k}
@@ -205,6 +314,21 @@ export function BetaForecastSection({ forecast }: { forecast: Forecast }) {
             {label}
           </button>
         ))}
+      </div>
+      <div className="flex gap-1 rounded-full border border-[var(--border-color)] p-1" role="group" aria-label="View" data-testid="view">
+        {(['cards', 'table'] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={view === v}
+            onClick={() => setView(v)}
+            className={`min-h-[32px] rounded-full px-4 text-xs font-semibold capitalize ${view === v ? 'is-selected' : 'text-[var(--text-secondary)]'}`}
+            data-testid={`view-${v}`}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
       </div>
       {kind === 'late' && (
         <p role="note" className="mt-2 text-xs text-[var(--text-secondary)]" data-testid="late-note" style={{ color: 'var(--warning, #d97706)' }}>
@@ -238,7 +362,7 @@ export function BetaForecastSection({ forecast }: { forecast: Forecast }) {
             value={sort.key}
             onChange={(e) => setSort({ key: e.target.value as SortKey, desc: e.target.value !== 'name' })}
           >
-            {STATS.map((s) => <option key={s} value={s}>Sort by {LABEL[s]}</option>)}
+            {STATS.map((s) => <option key={s} value={s}>{LABEL[s]} (sort and feature)</option>)}
             <option value="min">Sort by minutes</option>
             <option value="part">Sort by participation</option>
             <option value="name">Sort by name</option>
@@ -275,6 +399,29 @@ export function BetaForecastSection({ forecast }: { forecast: Forecast }) {
         </label>
       </section>
 
+      {view === 'cards' ? (
+        rows.length === 0 ? (
+          <p className="card mt-4 p-6 text-sm text-[var(--text-secondary)]" data-testid="empty">No estimates match these filters.</p>
+        ) : (
+          <section className="mt-4" aria-label="Player forecast cards">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="cards">
+              {rows.slice(0, limit).map(({ p, g }) => (
+                <ForecastCard key={`${g.game_id}-${p.athlete_id}`} g={g} p={p} primary={primary} history={history[p.athlete_id]} />
+              ))}
+            </div>
+            {rows.length > limit && (
+              <button
+                type="button"
+                onClick={() => setLimit((n) => n + PAGE)}
+                className="mx-auto mt-4 block min-h-[40px] rounded-full border border-[var(--border-color)] px-5 text-xs font-semibold hover:border-[var(--border-hover)]"
+                data-testid="show-more"
+              >
+                Show more ({rows.length - limit} remaining)
+              </button>
+            )}
+          </section>
+        )
+      ) : (
       <section className="card mt-4 p-0" aria-label="Player projections">
         {rows.length === 0 ? (
           <p className="p-6 text-sm text-[var(--text-secondary)]" data-testid="empty">No estimates match these filters.</p>
@@ -314,6 +461,7 @@ export function BetaForecastSection({ forecast }: { forecast: Forecast }) {
           </div>
         )}
       </section>
+      )}
 
       <details className="card mt-4 p-4 text-xs leading-relaxed text-[var(--text-secondary)]" data-testid="methodology">
         <summary className="cursor-pointer text-sm font-semibold text-[var(--text-primary)]">Methodology and data provenance</summary>

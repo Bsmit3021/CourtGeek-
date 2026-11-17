@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 
 import { BetaForecastSection } from '@/components/research/BetaForecast'
 import { DISCLAIMER, type BetaForecast } from '@/lib/betaForecast'
+import { recentAverage } from '@/components/research/BetaForecast'
 
 const cell = (v: number | null, reason: string | null = null) => ({ value: v, reason })
 
@@ -29,6 +30,7 @@ function forecast(mode: 'pregame' | 'late_issued_historical_data_estimate' = 'pr
 describe('BetaForecastSection', () => {
   it('leads with the beta disclaimer and makes no accuracy claim', () => {
     const { container } = render(<BetaForecastSection forecast={forecast()} />)
+    fireEvent.click(screen.getByTestId('view-table'))
     expect(screen.getByTestId('beta-banner')).toHaveTextContent(DISCLAIMER)
     expect(container.textContent).toMatch(/INCONCLUSIVE/)
     expect(container.textContent).not.toMatch(/85%|highly accurate|calibrated probability of/i)
@@ -36,6 +38,7 @@ describe('BetaForecastSection', () => {
 
   it('shows each statistic independently and does not suppress unaffected ones', () => {
     render(<BetaForecastSection forecast={forecast()} />)
+    fireEvent.click(screen.getByTestId('view-table'))
     expect(screen.getByTestId('pts-a1')).toHaveTextContent('20.4')
     expect(screen.getByTestId('ast-a1')).toHaveTextContent('5.1')
     expect(screen.getByTestId('reb-a1')).toHaveTextContent('—')
@@ -45,11 +48,14 @@ describe('BetaForecastSection', () => {
 
   it('labels a pregame issuance honestly', () => {
     render(<BetaForecastSection forecast={forecast()} />)
+    fireEvent.click(screen.getByTestId('view-table'))
     expect(screen.getByTestId('status-a1')).toHaveTextContent('Pregame')
   })
 
   it('never calls a post-tipoff estimate a pregame or live forecast', () => {
     const { container } = render(<BetaForecastSection forecast={forecast('late_issued_historical_data_estimate')} />)
+    fireEvent.click(screen.getByTestId('view-table'))
+    fireEvent.click(screen.getByTestId('view-table'))
     expect(screen.getByTestId('kind-late')).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByTestId('late-note')).toHaveTextContent('not pregame forecasts')
     expect(screen.getByTestId('status-a1')).toHaveTextContent('Late-issued')
@@ -59,6 +65,7 @@ describe('BetaForecastSection', () => {
 
   it('reports eligible and withheld counts', () => {
     render(<BetaForecastSection forecast={forecast()} />)
+    fireEvent.click(screen.getByTestId('view-table'))
     expect(screen.getByTestId('card-eligible')).toHaveTextContent('2 / 6')
     expect(screen.getByTestId('card-eligible')).toHaveTextContent('4 withheld')
     expect(screen.getByTestId('card-freshness')).toHaveTextContent('1 pregame')
@@ -66,6 +73,7 @@ describe('BetaForecastSection', () => {
 
   it('hides fully withheld players until asked, then labels them', () => {
     render(<BetaForecastSection forecast={forecast()} />)
+    fireEvent.click(screen.getByTestId('view-table'))
     expect(screen.queryByTestId('player-a2')).toBeNull()
     fireEvent.click(screen.getByRole('checkbox'))
     expect(screen.getByTestId('status-a2')).toHaveTextContent('Withheld')
@@ -75,6 +83,7 @@ describe('BetaForecastSection', () => {
     const f = forecast()
     f.games[0].players.push({ ...f.games[0].players[0], athlete_id: 'a3', name: 'Second Shown', team: 'BBB', stats: { pts: cell(25), reb: cell(3), ast: cell(1) } })
     render(<BetaForecastSection forecast={f} />)
+    fireEvent.click(screen.getByTestId('view-table'))
     const order = () => screen.getAllByTestId(/^player-/).map((r) => r.getAttribute('data-testid'))
     expect(order()).toEqual(['player-a3', 'player-a1'])
     fireEvent.click(screen.getByTestId('sort-pts'))
@@ -92,11 +101,54 @@ describe('BetaForecastSection', () => {
     const late = forecast('late_issued_historical_data_estimate').games[0]
     f.games.push({ ...late, game_id: '402', fixture: 'CCC @ DDD', players: late.players.map((p) => ({ ...p, athlete_id: `L${p.athlete_id}` })) })
     render(<BetaForecastSection forecast={f} />)
+    fireEvent.click(screen.getByTestId('view-table'))
     expect(screen.getByTestId('kind-pregame')).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByTestId('player-a1')).toBeInTheDocument()
     expect(screen.queryByTestId('player-La1')).toBeNull()
     fireEvent.click(screen.getByTestId('kind-late'))
     expect(screen.queryByTestId('player-a1')).toBeNull()
     expect(screen.getByTestId('status-La1')).toHaveTextContent('Late-issued')
+  })
+
+  it('opens on cards whose values match the table exactly', () => {
+    render(<BetaForecastSection forecast={forecast()} />)
+    expect(screen.getByTestId('view-cards')).toHaveAttribute('aria-pressed', 'true')
+    const card = { pts: screen.getByTestId('card-pts-a1').textContent, ast: screen.getByTestId('card-ast-a1').textContent,
+      min: screen.getByTestId('card-min-a1').textContent, part: screen.getByTestId('card-part-a1').textContent }
+    expect(screen.getByTestId('card-reb-a1')).toHaveTextContent('—')
+    expect(screen.getByTestId('card-status-a1')).toHaveTextContent('Pregame')
+    fireEvent.click(screen.getByTestId('view-table'))
+    expect(screen.getByTestId('pts-a1').textContent).toBe(card.pts)
+    expect(screen.getByTestId('ast-a1').textContent).toBe(card.ast)
+    expect(screen.getByTestId('min-a1').textContent).toBe(card.min)
+    expect(screen.getByTestId('player-a1')).toHaveTextContent(card.part!)
+  })
+
+  it('features the selected statistic and shows its reason when withheld', () => {
+    render(<BetaForecastSection forecast={forecast()} />)
+    fireEvent.change(screen.getByLabelText('Statistic'), { target: { value: 'reb' } })
+    expect(screen.getByTestId('card-trend-a1')).toHaveTextContent('Withheld: data_quality_quarantine:opponent_totals_unresolved')
+    expect(screen.getByTestId('card-pts-a1')).toHaveTextContent('20.4')
+  })
+
+  it('compares with observed games before tip-off only, and says when there are none', () => {
+    const history = { a1: [
+      { date_utc: '2026-11-10T00:00:00Z', minutes: 30, pts: 10, reb: 1, ast: 1 },
+      { date_utc: '2026-11-12T00:00:00Z', minutes: 30, pts: 20, reb: 1, ast: 1 },
+      { date_utc: '2026-11-14T01:00:00Z', minutes: 30, pts: 99, reb: 1, ast: 1 },
+    ] }
+    render(<BetaForecastSection forecast={forecast()} history={history} />)
+    expect(screen.getByTestId('card-trend-a1')).toHaveTextContent('Last 2 games avg 15.0 PTS (observed)')
+    expect(recentAverage([], 'pts', '2026-11-14T01:00:00Z')).toBeNull()
+  })
+
+  it('keeps cards and table in the same filtered, sorted order', () => {
+    const f = forecast()
+    f.games[0].players.push({ ...f.games[0].players[0], athlete_id: 'a3', name: 'Second Shown', team: 'BBB', stats: { pts: cell(25), reb: cell(3), ast: cell(1) } })
+    render(<BetaForecastSection forecast={f} />)
+    const cards = () => screen.getAllByTestId(/^card-a\d$/).map((c) => c.getAttribute('data-testid'))
+    expect(cards()).toEqual(['card-a3', 'card-a1'])
+    fireEvent.change(screen.getByLabelText('Team'), { target: { value: 'AAA' } })
+    expect(cards()).toEqual(['card-a1'])
   })
 })
