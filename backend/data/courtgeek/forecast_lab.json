@@ -1,15 +1,15 @@
 {
   "counts": {
-    "games": 8,
+    "games": 13,
     "late_issued_games": 8,
-    "players": 273,
-    "pregame_games": 0,
-    "stat_estimates_displayed": 690,
-    "stat_estimates_generated": 819,
-    "stat_estimates_withheld": 129
+    "players": 448,
+    "pregame_games": 5,
+    "stat_estimates_displayed": 1122,
+    "stat_estimates_generated": 1344,
+    "stat_estimates_withheld": 222
   },
   "disclaimer": "BETA \u2014 EXPERIMENTAL MODEL ESTIMATES",
-  "forecast_sha256": "7c00dec67a9d8a46fddbaeb3361cf8e62d00c4bd2a2b18ae9a47090fb785e886",
+  "forecast_sha256": "5bc415e2025e9ea1b3ae25c6407d3d0d2bdcd048475683ba9b8c337fe5bc7436",
   "games": [
     {
       "away": "ORL",
@@ -8811,21 +8811,5681 @@
         "scheduled_tipoff_utc": "2026-11-17T02:00:00Z"
       },
       "tipoff_utc": "2026-11-17T02:00:00Z"
+    },
+    {
+      "away": "NY",
+      "fixture": "NY @ TOR",
+      "freshness": {
+        "NY": "usable",
+        "TOR": "usable"
+      },
+      "game_id": "401910002",
+      "home": "TOR",
+      "players": [
+        {
+          "athlete_id": "3934672",
+          "baseline_8b": {
+            "ast": 6.72,
+            "minutes": 34.8,
+            "pts": 27.9,
+            "reb": 2.65
+          },
+          "minutes": {
+            "reason": null,
+            "value": 35.32
+          },
+          "name": "Jalen Brunson",
+          "opponent": "TOR",
+          "participation": 0.9909,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 6.87
+            },
+            "pts": {
+              "reason": null,
+              "value": 27.84
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.99
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "3136195",
+          "baseline_8b": {
+            "ast": 4.09,
+            "minutes": 34.4,
+            "pts": 21.8,
+            "reb": 15.21
+          },
+          "minutes": {
+            "reason": null,
+            "value": 34.14
+          },
+          "name": "Karl-Anthony Towns",
+          "opponent": "TOR",
+          "participation": 0.9908,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.85
+            },
+            "pts": {
+              "reason": null,
+              "value": 22.44
+            },
+            "reb": {
+              "reason": null,
+              "value": 11.26
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "4433134",
+          "baseline_8b": {
+            "ast": 5.43,
+            "minutes": 36.2,
+            "pts": 24.2,
+            "reb": 8.41
+          },
+          "minutes": {
+            "reason": null,
+            "value": 34.72
+          },
+          "name": "Scottie Barnes",
+          "opponent": "NY",
+          "participation": 0.9827,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 4.88
+            },
+            "pts": {
+              "reason": null,
+              "value": 22.36
+            },
+            "reb": {
+              "reason": null,
+              "value": 7.3
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "4395625",
+          "baseline_8b": {
+            "ast": 4.73,
+            "minutes": 35.6,
+            "pts": 20.7,
+            "reb": 7.2
+          },
+          "minutes": {
+            "reason": null,
+            "value": 34.62
+          },
+          "name": "RJ Barrett",
+          "opponent": "NY",
+          "participation": 0.9828,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 4.45
+            },
+            "pts": {
+              "reason": null,
+              "value": 20.23
+            },
+            "reb": {
+              "reason": null,
+              "value": 6.76
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "6450",
+          "baseline_8b": {
+            "ast": 3.08,
+            "minutes": 31.8,
+            "pts": 23.1,
+            "reb": 7.18
+          },
+          "minutes": {
+            "reason": null,
+            "value": 29.43
+          },
+          "name": "Kawhi Leonard",
+          "opponent": "NY",
+          "participation": 0.8596,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.84
+            },
+            "pts": {
+              "reason": null,
+              "value": 19.47
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.89
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "4395724",
+          "baseline_8b": {
+            "ast": 5.64,
+            "minutes": 32.8,
+            "pts": 17.0,
+            "reb": 3.89
+          },
+          "minutes": {
+            "reason": null,
+            "value": 32.93
+          },
+          "name": "Immanuel Quickley",
+          "opponent": "NY",
+          "participation": 0.943,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 5.16
+            },
+            "pts": {
+              "reason": null,
+              "value": 17.7
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.12
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "3934719",
+          "baseline_8b": {
+            "ast": 1.86,
+            "minutes": 34.8,
+            "pts": 16.1,
+            "reb": 5.37
+          },
+          "minutes": {
+            "reason": null,
+            "value": 33.11
+          },
+          "name": "OG Anunoby",
+          "opponent": "TOR",
+          "participation": 0.991,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.95
+            },
+            "pts": {
+              "reason": null,
+              "value": 14.46
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.02
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "3914044",
+          "baseline_8b": {
+            "ast": 1.94,
+            "minutes": 27.4,
+            "pts": 11.5,
+            "reb": 1.74
+          },
+          "minutes": {
+            "reason": null,
+            "value": 26.17
+          },
+          "name": "Landry Shamet",
+          "opponent": "TOR",
+          "participation": 0.9826,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.89
+            },
+            "pts": {
+              "reason": null,
+              "value": 11.51
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.28
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "5093267",
+          "baseline_8b": {
+            "ast": 2.11,
+            "minutes": 29.8,
+            "pts": 10.7,
+            "reb": 5.98
+          },
+          "minutes": {
+            "reason": null,
+            "value": 27.53
+          },
+          "name": "Collin Murray-Boyles",
+          "opponent": "NY",
+          "participation": 0.9788,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.91
+            },
+            "pts": {
+              "reason": null,
+              "value": 10.56
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.11
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "4684272",
+          "baseline_8b": {
+            "ast": 1.65,
+            "minutes": 33.2,
+            "pts": 10.1,
+            "reb": 4.24
+          },
+          "minutes": {
+            "reason": null,
+            "value": 31.81
+          },
+          "name": "Ja'Kobe Walter",
+          "opponent": "NY",
+          "participation": 0.9812,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.66
+            },
+            "pts": {
+              "reason": null,
+              "value": 10.31
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.03
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "3134908",
+          "baseline_8b": {
+            "ast": 1.74,
+            "minutes": 27.2,
+            "pts": 9.1,
+            "reb": 7.67
+          },
+          "minutes": {
+            "reason": null,
+            "value": 24.49
+          },
+          "name": "Jakob Poeltl",
+          "opponent": "NY",
+          "participation": 0.9249,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.62
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.3
+            },
+            "reb": {
+              "reason": null,
+              "value": 6.09
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "4432241",
+          "baseline_8b": {
+            "ast": 8.37,
+            "minutes": 28.0,
+            "pts": 9.0,
+            "reb": 2.45
+          },
+          "minutes": {
+            "reason": null,
+            "value": 25.54
+          },
+          "name": "Jamal Shead",
+          "opponent": "NY",
+          "participation": 0.9813,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 5.91
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.21
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.53
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "3147657",
+          "baseline_8b": {
+            "ast": 2.43,
+            "minutes": 25.2,
+            "pts": 7.8,
+            "reb": 3.8
+          },
+          "minutes": {
+            "reason": null,
+            "value": 24.69
+          },
+          "name": "Mikal Bridges",
+          "opponent": "TOR",
+          "participation": 0.9831,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.13
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.11
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.59
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "4431823",
+          "baseline_8b": {
+            "ast": 1.22,
+            "minutes": 20.8,
+            "pts": 7.5,
+            "reb": 1.67
+          },
+          "minutes": {
+            "reason": null,
+            "value": 20.39
+          },
+          "name": "Miles McBride",
+          "opponent": "TOR",
+          "participation": 0.9786,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.48
+            },
+            "pts": {
+              "reason": null,
+              "value": 8.47
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.02
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "4431893",
+          "baseline_8b": {
+            "ast": 0.42,
+            "minutes": 21.6,
+            "pts": 9.9,
+            "reb": 1.59
+          },
+          "minutes": {
+            "reason": null,
+            "value": 20.23
+          },
+          "name": "Jamison Battle",
+          "opponent": "NY",
+          "participation": 0.9721,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.96
+            },
+            "pts": {
+              "reason": null,
+              "value": 8.33
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.99
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "4702656",
+          "baseline_8b": {
+            "ast": 1.53,
+            "minutes": 19.6,
+            "pts": 7.0,
+            "reb": 3.2
+          },
+          "minutes": {
+            "reason": null,
+            "value": 16.71
+          },
+          "name": "Alijah Martin",
+          "opponent": "NY",
+          "participation": 0.8795,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.21
+            },
+            "pts": {
+              "reason": null,
+              "value": 7.31
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.61
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "3062679",
+          "baseline_8b": {
+            "ast": 3.22,
+            "minutes": 26.6,
+            "pts": 6.6,
+            "reb": 5.82
+          },
+          "minutes": {
+            "reason": null,
+            "value": 27.8
+          },
+          "name": "Josh Hart",
+          "opponent": "TOR",
+          "participation": 0.9803,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.14
+            },
+            "pts": {
+              "reason": null,
+              "value": 7.25
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.54
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "4397784",
+          "baseline_8b": {
+            "ast": 3.44,
+            "minutes": 24.4,
+            "pts": 7.5,
+            "reb": 3.76
+          },
+          "minutes": {
+            "reason": null,
+            "value": 18.07
+          },
+          "name": "Malachi Smith",
+          "opponent": "NY",
+          "participation": 0.9087,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.34
+            },
+            "pts": {
+              "reason": null,
+              "value": 6.23
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.54
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "4897943",
+          "baseline_8b": {
+            "ast": 0.89,
+            "minutes": 7.0,
+            "pts": 4.5,
+            "reb": 1.78
+          },
+          "minutes": {
+            "reason": null,
+            "value": 9.24
+          },
+          "name": "Dalton Knecht",
+          "opponent": "TOR",
+          "participation": 0.5476,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.11
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.15
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.43
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "4433225",
+          "baseline_8b": {
+            "ast": 5.02,
+            "minutes": 15.4,
+            "pts": 3.6,
+            "reb": 2.17
+          },
+          "minutes": {
+            "reason": null,
+            "value": 15.5
+          },
+          "name": "Tyler Kolek",
+          "opponent": "TOR",
+          "participation": 0.9558,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 4.59
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.14
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.29
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "5149115",
+          "baseline_8b": {
+            "ast": 0.79,
+            "minutes": 15.2,
+            "pts": 3.9,
+            "reb": 2.61
+          },
+          "minutes": {
+            "reason": null,
+            "value": 15.38
+          },
+          "name": "Allen Graves",
+          "opponent": "NY",
+          "participation": 0.9606,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.98
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.55
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.6
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "2528426",
+          "baseline_8b": {
+            "ast": 0.45,
+            "minutes": 11.4,
+            "pts": 5.2,
+            "reb": 2.01
+          },
+          "minutes": {
+            "reason": null,
+            "value": 9.67
+          },
+          "name": "Jordan Clarkson",
+          "opponent": "TOR",
+          "participation": 0.7107,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.71
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.48
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.69
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "6585",
+          "baseline_8b": {
+            "ast": 0.89,
+            "minutes": 13.0,
+            "pts": 3.1,
+            "reb": 7.74
+          },
+          "minutes": {
+            "reason": null,
+            "value": 13.18
+          },
+          "name": "Andre Drummond",
+          "opponent": "TOR",
+          "participation": 0.9002,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.06
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.76
+            },
+            "reb": {
+              "reason": null,
+              "value": 6.52
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "4411057",
+          "baseline_8b": {
+            "ast": 0.48,
+            "minutes": 6.6,
+            "pts": 2.2,
+            "reb": 0.77
+          },
+          "minutes": {
+            "reason": null,
+            "value": 7.92
+          },
+          "name": "Kevin McCullar Jr.",
+          "opponent": "NY",
+          "participation": 0.3684,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.75
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.5
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.26
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "2993874",
+          "baseline_8b": {
+            "ast": 1.94,
+            "minutes": 8.8,
+            "pts": 1.6,
+            "reb": 1.26
+          },
+          "minutes": {
+            "reason": null,
+            "value": 10.22
+          },
+          "name": "Kyle Anderson",
+          "opponent": "NY",
+          "participation": 0.6631,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.81
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.45
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.64
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "4277869",
+          "baseline_8b": {
+            "ast": 1.09,
+            "minutes": 7.4,
+            "pts": 2.4,
+            "reb": 1.09
+          },
+          "minutes": {
+            "reason": null,
+            "value": 6.8
+          },
+          "name": "Jose Alvarado",
+          "opponent": "TOR",
+          "participation": 0.5435,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.24
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.21
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.23
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "4431684",
+          "baseline_8b": {
+            "ast": 0.36,
+            "minutes": 6.0,
+            "pts": 2.8,
+            "reb": 2.15
+          },
+          "minutes": {
+            "reason": null,
+            "value": 5.73
+          },
+          "name": "Trayce Jackson-Davis",
+          "opponent": "NY",
+          "participation": 0.5909,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.65
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.08
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.09
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "4432808",
+          "baseline_8b": {
+            "ast": 0.18,
+            "minutes": 5.2,
+            "pts": 2.1,
+            "reb": 1.37
+          },
+          "minutes": {
+            "reason": null,
+            "value": 6.56
+          },
+          "name": "James Wiseman",
+          "opponent": "TOR",
+          "participation": 0.5078,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.61
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.89
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.22
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "4432586",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Nate Bittle",
+          "opponent": "NY",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:insufficient_history",
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "4432737",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Jaden Bradley",
+          "opponent": "NY",
+          "participation": 0.5423,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "TOR"
+        },
+        {
+          "athlete_id": "4683730",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Jaden Akins",
+          "opponent": "TOR",
+          "participation": 0.3994,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "4838721",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Tyler Nickel",
+          "opponent": "TOR",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:insufficient_history",
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "5211983",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Pacome Dadiet",
+          "opponent": "TOR",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "NY"
+        },
+        {
+          "athlete_id": "5289900",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Mohamed Diawara",
+          "opponent": "TOR",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "NY"
+        }
+      ],
+      "snapshot": {
+        "file": "backend/data/courtgeek/forecast_lab/snapshots/20261117T213924Z-b44233f35a1d.json.gz",
+        "forecast_sha256": "b44233f35a1dccc3a4df0ca50221f21b801511ba4a6203247d28ff47b57d018e",
+        "warehouse_sha256": "71991d706451691cedebff07c83943d20eb83e4715664fa206ea51ef6da5c70d"
+      },
+      "timing": {
+        "authentic_pregame": true,
+        "issued_at_utc": "2026-11-17T21:39:24Z",
+        "minutes_after_tipoff": null,
+        "minutes_before_tipoff": 170.6,
+        "mode": "pregame",
+        "note": null,
+        "scheduled_tipoff_utc": "2026-11-18T00:30:00Z"
+      },
+      "tipoff_utc": "2026-11-18T00:30:00Z"
+    },
+    {
+      "away": "POR",
+      "fixture": "POR @ MIN",
+      "freshness": {
+        "MIN": "usable",
+        "POR": "usable"
+      },
+      "game_id": "401910003",
+      "home": "MIN",
+      "players": [
+        {
+          "athlete_id": "4683021",
+          "baseline_8b": {
+            "ast": 5.76,
+            "minutes": 31.6,
+            "pts": 24.7,
+            "reb": 5.76
+          },
+          "minutes": {
+            "reason": null,
+            "value": 33.91
+          },
+          "name": "Deni Avdija",
+          "opponent": "MIN",
+          "participation": 0.9758,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 5.24
+            },
+            "pts": {
+              "reason": null,
+              "value": 24.95
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.62
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4594268",
+          "baseline_8b": {
+            "ast": 2.92,
+            "minutes": 34.2,
+            "pts": 27.5,
+            "reb": 4.93
+          },
+          "minutes": {
+            "reason": null,
+            "value": 31.49
+          },
+          "name": "Anthony Edwards",
+          "opponent": "POR",
+          "participation": 0.955,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.09
+            },
+            "pts": {
+              "reason": null,
+              "value": 24.06
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.35
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4279888",
+          "baseline_8b": {
+            "ast": 7.49,
+            "minutes": 26.8,
+            "pts": 20.4,
+            "reb": 2.5
+          },
+          "minutes": {
+            "reason": null,
+            "value": 27.1
+          },
+          "name": "Ja Morant",
+          "opponent": "MIN",
+          "participation": 0.8849,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 5.7
+            },
+            "pts": {
+              "reason": null,
+              "value": 19.1
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.89
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4432816",
+          "baseline_8b": {
+            "ast": 5.66,
+            "minutes": 28.8,
+            "pts": 18.9,
+            "reb": 4.45
+          },
+          "minutes": {
+            "reason": null,
+            "value": 29.65
+          },
+          "name": "LaMelo Ball",
+          "opponent": "POR",
+          "participation": 0.9747,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 4.82
+            },
+            "pts": {
+              "reason": null,
+              "value": 18.02
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.38
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4397002",
+          "baseline_8b": {
+            "ast": 2.99,
+            "minutes": 31.8,
+            "pts": 20.1,
+            "reb": 4.72
+          },
+          "minutes": {
+            "reason": null,
+            "value": 32.67
+          },
+          "name": "Ayo Dosunmu",
+          "opponent": "POR",
+          "participation": 0.9638,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.78
+            },
+            "pts": {
+              "reason": null,
+              "value": 17.85
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.72
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4431671",
+          "baseline_8b": {
+            "ast": 4.02,
+            "minutes": 33.2,
+            "pts": 17.4,
+            "reb": 6.07
+          },
+          "minutes": {
+            "reason": null,
+            "value": 33.31
+          },
+          "name": "Jaden McDaniels",
+          "opponent": "POR",
+          "participation": 0.9758,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.87
+            },
+            "pts": {
+              "reason": null,
+              "value": 17.74
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.88
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "6606",
+          "baseline_8b": {
+            "ast": 4.04,
+            "minutes": 26.6,
+            "pts": 19.1,
+            "reb": 2.38
+          },
+          "minutes": {
+            "reason": null,
+            "value": 30.43
+          },
+          "name": "Damian Lillard",
+          "opponent": "MIN",
+          "participation": 0.9688,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 4.3
+            },
+            "pts": {
+              "reason": null,
+              "value": 17.53
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.07
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4433247",
+          "baseline_8b": {
+            "ast": 2.79,
+            "minutes": 29.4,
+            "pts": 12.7,
+            "reb": 5.38
+          },
+          "minutes": {
+            "reason": null,
+            "value": 29.67
+          },
+          "name": "Jonathan Kuminga",
+          "opponent": "POR",
+          "participation": 0.9737,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.76
+            },
+            "pts": {
+              "reason": null,
+              "value": 12.74
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.45
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4432847",
+          "baseline_8b": {
+            "ast": 2.97,
+            "minutes": 22.8,
+            "pts": 13.3,
+            "reb": 3.77
+          },
+          "minutes": {
+            "reason": null,
+            "value": 24.88
+          },
+          "name": "Terrence Shannon Jr.",
+          "opponent": "POR",
+          "participation": 0.9803,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.03
+            },
+            "pts": {
+              "reason": null,
+              "value": 12.71
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.09
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "3995",
+          "baseline_8b": {
+            "ast": 3.77,
+            "minutes": 25.4,
+            "pts": 12.1,
+            "reb": 3.48
+          },
+          "minutes": {
+            "reason": null,
+            "value": 26.32
+          },
+          "name": "Jrue Holiday",
+          "opponent": "MIN",
+          "participation": 0.9788,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.54
+            },
+            "pts": {
+              "reason": null,
+              "value": 11.61
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.56
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4592492",
+          "baseline_8b": {
+            "ast": 3.8,
+            "minutes": 16.0,
+            "pts": 12.6,
+            "reb": 1.3
+          },
+          "minutes": {
+            "reason": null,
+            "value": 18.63
+          },
+          "name": "Bones Hyland",
+          "opponent": "POR",
+          "participation": 0.965,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.63
+            },
+            "pts": {
+              "reason": null,
+              "value": 11.57
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.15
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4431736",
+          "baseline_8b": {
+            "ast": 1.2,
+            "minutes": 30.2,
+            "pts": 11.2,
+            "reb": 3.51
+          },
+          "minutes": {
+            "reason": null,
+            "value": 30.55
+          },
+          "name": "Toumani Camara",
+          "opponent": "MIN",
+          "participation": 0.976,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.59
+            },
+            "pts": {
+              "reason": null,
+              "value": 11.29
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.69
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "5105565",
+          "baseline_8b": {
+            "ast": 1.37,
+            "minutes": 25.4,
+            "pts": 11.4,
+            "reb": 10.55
+          },
+          "minutes": {
+            "reason": null,
+            "value": 26.17
+          },
+          "name": "Donovan Clingan",
+          "opponent": "MIN",
+          "participation": 0.9775,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.57
+            },
+            "pts": {
+              "reason": null,
+              "value": 11.03
+            },
+            "reb": {
+              "reason": null,
+              "value": 10.36
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "3032976",
+          "baseline_8b": {
+            "ast": 1.92,
+            "minutes": 27.6,
+            "pts": 7.9,
+            "reb": 11.02
+          },
+          "minutes": {
+            "reason": null,
+            "value": 28.25
+          },
+          "name": "Rudy Gobert",
+          "opponent": "POR",
+          "participation": 0.9765,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.88
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.47
+            },
+            "reb": {
+              "reason": null,
+              "value": 11.1
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4683678",
+          "baseline_8b": {
+            "ast": 1.15,
+            "minutes": 22.4,
+            "pts": 9.2,
+            "reb": 1.83
+          },
+          "minutes": {
+            "reason": null,
+            "value": 23.29
+          },
+          "name": "Scoot Henderson",
+          "opponent": "MIN",
+          "participation": 0.978,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.5
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.17
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.31
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "5081727",
+          "baseline_8b": {
+            "ast": 2.02,
+            "minutes": 26.4,
+            "pts": 7.5,
+            "reb": 3.82
+          },
+          "minutes": {
+            "reason": null,
+            "value": 25.89
+          },
+          "name": "Sidy Cissoko",
+          "opponent": "MIN",
+          "participation": 0.9785,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.82
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.04
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.55
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4066211",
+          "baseline_8b": {
+            "ast": 0.98,
+            "minutes": 16.0,
+            "pts": 7.0,
+            "reb": 5.95
+          },
+          "minutes": {
+            "reason": null,
+            "value": 17.54
+          },
+          "name": "Robert Williams III",
+          "opponent": "MIN",
+          "participation": 0.9592,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.2
+            },
+            "pts": {
+              "reason": null,
+              "value": 7.12
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.79
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "3136196",
+          "baseline_8b": {
+            "ast": 0.82,
+            "minutes": 20.6,
+            "pts": 7.0,
+            "reb": 3.81
+          },
+          "minutes": {
+            "reason": null,
+            "value": 19.15
+          },
+          "name": "Trey Lyles",
+          "opponent": "POR",
+          "participation": 0.9661,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.08
+            },
+            "pts": {
+              "reason": null,
+              "value": 6.56
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.53
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4914336",
+          "baseline_8b": {
+            "ast": 1.07,
+            "minutes": 13.6,
+            "pts": 8.6,
+            "reb": 1.39
+          },
+          "minutes": {
+            "reason": null,
+            "value": 12.89
+          },
+          "name": "Shaedon Sharpe",
+          "opponent": "MIN",
+          "participation": 0.6346,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.12
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.78
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.21
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "5279133",
+          "baseline_8b": {
+            "ast": 0.51,
+            "minutes": 14.8,
+            "pts": 5.0,
+            "reb": 4.96
+          },
+          "minutes": {
+            "reason": null,
+            "value": 17.61
+          },
+          "name": "Joan Beringer",
+          "opponent": "POR",
+          "participation": 0.9564,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.95
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.74
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.92
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4592435",
+          "baseline_8b": {
+            "ast": 0.62,
+            "minutes": 10.4,
+            "pts": 6.9,
+            "reb": 3.05
+          },
+          "minutes": {
+            "reason": null,
+            "value": 14.53
+          },
+          "name": "Branden Carlson",
+          "opponent": "MIN",
+          "participation": 0.7531,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.94
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.56
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.38
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4706557",
+          "baseline_8b": {
+            "ast": 1.13,
+            "minutes": 14.8,
+            "pts": 4.9,
+            "reb": 1.51
+          },
+          "minutes": {
+            "reason": null,
+            "value": 14.35
+          },
+          "name": "Chris Youngblood",
+          "opponent": "MIN",
+          "participation": 0.6227,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.27
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.51
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.85
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "5217746",
+          "baseline_8b": {
+            "ast": 0.68,
+            "minutes": 8.6,
+            "pts": 2.8,
+            "reb": 2.49
+          },
+          "minutes": {
+            "reason": null,
+            "value": 13.48
+          },
+          "name": "Yang Hansen",
+          "opponent": "MIN",
+          "participation": 0.7656,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.09
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.15
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.82
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4432247",
+          "baseline_8b": {
+            "ast": 0.78,
+            "minutes": 17.4,
+            "pts": 5.3,
+            "reb": 2.44
+          },
+          "minutes": {
+            "reason": null,
+            "value": 15.32
+          },
+          "name": "Jaylen Clark",
+          "opponent": "POR",
+          "participation": 0.8501,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.83
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.0
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.4
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4066399",
+          "baseline_8b": {
+            "ast": 0.29,
+            "minutes": 6.4,
+            "pts": 6.6,
+            "reb": 2.48
+          },
+          "minutes": {
+            "reason": null,
+            "value": 11.85
+          },
+          "name": "Micah Potter",
+          "opponent": "MIN",
+          "participation": 0.6709,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.75
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.91
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.29
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4578893",
+          "baseline_8b": {
+            "ast": 1.2,
+            "minutes": 10.6,
+            "pts": 2.1,
+            "reb": 1.45
+          },
+          "minutes": {
+            "reason": null,
+            "value": 10.94
+          },
+          "name": "Vit Krejci",
+          "opponent": "MIN",
+          "participation": 0.7478,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.19
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.13
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.87
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4895758",
+          "baseline_8b": {
+            "ast": 0.46,
+            "minutes": 4.4,
+            "pts": 2.8,
+            "reb": 0.37
+          },
+          "minutes": {
+            "reason": null,
+            "value": 6.5
+          },
+          "name": "Cody Williams",
+          "opponent": "POR",
+          "participation": 0.5707,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.84
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.84
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.26
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4433569",
+          "baseline_8b": {
+            "ast": 0.31,
+            "minutes": 4.4,
+            "pts": 1.3,
+            "reb": 1.18
+          },
+          "minutes": {
+            "reason": null,
+            "value": 4.1
+          },
+          "name": "Johni Broome",
+          "opponent": "POR",
+          "participation": 0.451,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.6
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.23
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.03
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "3934673",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Donte DiVincenzo",
+          "opponent": "POR",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4592979",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Zyon Pullin",
+          "opponent": "POR",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4593043",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "John Tonje",
+          "opponent": "MIN",
+          "participation": 0.6274,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4703889",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Jayson Kent",
+          "opponent": "MIN",
+          "participation": 0.7104,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "5061585",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Isaiah Evans",
+          "opponent": "POR",
+          "participation": 0.4897,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "5157587",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Rocco Zikarsky",
+          "opponent": "POR",
+          "participation": 0.4832,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "MIN"
+        }
+      ],
+      "snapshot": {
+        "file": "backend/data/courtgeek/forecast_lab/snapshots/20261117T213924Z-b44233f35a1d.json.gz",
+        "forecast_sha256": "b44233f35a1dccc3a4df0ca50221f21b801511ba4a6203247d28ff47b57d018e",
+        "warehouse_sha256": "71991d706451691cedebff07c83943d20eb83e4715664fa206ea51ef6da5c70d"
+      },
+      "timing": {
+        "authentic_pregame": true,
+        "issued_at_utc": "2026-11-17T21:39:24Z",
+        "minutes_after_tipoff": null,
+        "minutes_before_tipoff": 200.6,
+        "mode": "pregame",
+        "note": null,
+        "scheduled_tipoff_utc": "2026-11-18T01:00:00Z"
+      },
+      "tipoff_utc": "2026-11-18T01:00:00Z"
+    },
+    {
+      "away": "DET",
+      "fixture": "DET @ SA",
+      "freshness": {
+        "DET": "usable",
+        "SA": "usable"
+      },
+      "game_id": "401910004",
+      "home": "SA",
+      "players": [
+        {
+          "athlete_id": "4432166",
+          "baseline_8b": {
+            "ast": 8.48,
+            "minutes": 37.8,
+            "pts": 27.0,
+            "reb": 6.01
+          },
+          "minutes": {
+            "reason": null,
+            "value": 35.83
+          },
+          "name": "Cade Cunningham",
+          "opponent": "SA",
+          "participation": 0.991,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 7.22
+            },
+            "pts": {
+              "reason": null,
+              "value": 26.65
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.32
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "5104157",
+          "baseline_8b": {
+            "ast": 3.45,
+            "minutes": 27.4,
+            "pts": 31.2,
+            "reb": 11.09
+          },
+          "minutes": {
+            "reason": null,
+            "value": 31.31
+          },
+          "name": "Victor Wembanyama",
+          "opponent": "DET",
+          "participation": 0.9848,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.74
+            },
+            "pts": {
+              "reason": null,
+              "value": 25.81
+            },
+            "reb": {
+              "reason": null,
+              "value": 10.8
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "5037871",
+          "baseline_8b": {
+            "ast": 4.81,
+            "minutes": 29.8,
+            "pts": 18.3,
+            "reb": 5.28
+          },
+          "minutes": {
+            "reason": null,
+            "value": 32.19
+          },
+          "name": "Dylan Harper",
+          "opponent": "DET",
+          "participation": 0.9846,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 4.81
+            },
+            "pts": {
+              "reason": null,
+              "value": 18.09
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.5
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "5107199",
+          "baseline_8b": {
+            "ast": 4.89,
+            "minutes": 33.2,
+            "pts": 14.0,
+            "reb": 4.0
+          },
+          "minutes": {
+            "reason": null,
+            "value": 32.92
+          },
+          "name": "Daniss Jenkins",
+          "opponent": "SA",
+          "participation": 0.9909,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 4.5
+            },
+            "pts": {
+              "reason": null,
+              "value": 15.6
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.0
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "4845367",
+          "baseline_8b": {
+            "ast": 5.48,
+            "minutes": 28.6,
+            "pts": 14.7,
+            "reb": 5.19
+          },
+          "minutes": {
+            "reason": null,
+            "value": 30.4
+          },
+          "name": "Stephon Castle",
+          "opponent": "DET",
+          "participation": 0.9847,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 5.07
+            },
+            "pts": {
+              "reason": null,
+              "value": 15.45
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.42
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "3157465",
+          "baseline_8b": {
+            "ast": 2.11,
+            "minutes": 31.2,
+            "pts": 17.1,
+            "reb": 1.91
+          },
+          "minutes": {
+            "reason": null,
+            "value": 31.28
+          },
+          "name": "Duncan Robinson",
+          "opponent": "SA",
+          "participation": 0.9845,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.97
+            },
+            "pts": {
+              "reason": null,
+              "value": 15.03
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.49
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "4066259",
+          "baseline_8b": {
+            "ast": 4.46,
+            "minutes": 25.0,
+            "pts": 12.5,
+            "reb": 3.84
+          },
+          "minutes": {
+            "reason": null,
+            "value": 26.49
+          },
+          "name": "De'Aaron Fox",
+          "opponent": "DET",
+          "participation": 0.9815,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 4.04
+            },
+            "pts": {
+              "reason": null,
+              "value": 11.98
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.08
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "4066372",
+          "baseline_8b": {
+            "ast": 3.06,
+            "minutes": 30.0,
+            "pts": 11.1,
+            "reb": 2.59
+          },
+          "minutes": {
+            "reason": null,
+            "value": 27.77
+          },
+          "name": "Kevin Huerter",
+          "opponent": "SA",
+          "participation": 0.9793,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.73
+            },
+            "pts": {
+              "reason": null,
+              "value": 11.84
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.89
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "4278562",
+          "baseline_8b": {
+            "ast": 1.9,
+            "minutes": 26.4,
+            "pts": 11.1,
+            "reb": 7.31
+          },
+          "minutes": {
+            "reason": null,
+            "value": 27.74
+          },
+          "name": "Paul Reed",
+          "opponent": "SA",
+          "participation": 0.9821,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.85
+            },
+            "pts": {
+              "reason": null,
+              "value": 11.32
+            },
+            "reb": {
+              "reason": null,
+              "value": 7.42
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "4395630",
+          "baseline_8b": {
+            "ast": 2.95,
+            "minutes": 27.8,
+            "pts": 11.5,
+            "reb": 3.71
+          },
+          "minutes": {
+            "reason": null,
+            "value": 27.7
+          },
+          "name": "Devin Vassell",
+          "opponent": "DET",
+          "participation": 0.9828,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.69
+            },
+            "pts": {
+              "reason": null,
+              "value": 11.14
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.72
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "4684742",
+          "baseline_8b": {
+            "ast": 5.51,
+            "minutes": 29.4,
+            "pts": 10.0,
+            "reb": 9.08
+          },
+          "minutes": {
+            "reason": null,
+            "value": 28.11
+          },
+          "name": "Ausar Thompson",
+          "opponent": "SA",
+          "participation": 0.9844,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 4.49
+            },
+            "pts": {
+              "reason": null,
+              "value": 10.92
+            },
+            "reb": {
+              "reason": null,
+              "value": 8.32
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "4395723",
+          "baseline_8b": {
+            "ast": 2.96,
+            "minutes": 27.0,
+            "pts": 8.6,
+            "reb": 6.56
+          },
+          "minutes": {
+            "reason": null,
+            "value": 26.49
+          },
+          "name": "Keldon Johnson",
+          "opponent": "DET",
+          "participation": 0.9826,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.74
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.97
+            },
+            "reb": {
+              "reason": null,
+              "value": 6.04
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "3908845",
+          "baseline_8b": {
+            "ast": 0.63,
+            "minutes": 27.4,
+            "pts": 9.6,
+            "reb": 6.3
+          },
+          "minutes": {
+            "reason": null,
+            "value": 26.14
+          },
+          "name": "John Collins",
+          "opponent": "SA",
+          "participation": 0.9801,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.15
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.61
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.52
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "4592479",
+          "baseline_8b": {
+            "ast": 1.44,
+            "minutes": 26.0,
+            "pts": 8.2,
+            "reb": 4.73
+          },
+          "minutes": {
+            "reason": null,
+            "value": 26.14
+          },
+          "name": "Julian Champagnie",
+          "opponent": "DET",
+          "participation": 0.9829,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.64
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.37
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.62
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "4683771",
+          "baseline_8b": {
+            "ast": 1.58,
+            "minutes": 15.4,
+            "pts": 5.1,
+            "reb": 3.71
+          },
+          "minutes": {
+            "reason": null,
+            "value": 16.74
+          },
+          "name": "Ronald Holland II",
+          "opponent": "SA",
+          "participation": 0.9592,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.52
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.61
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.62
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "6578",
+          "baseline_8b": {
+            "ast": 0.33,
+            "minutes": 17.6,
+            "pts": 6.3,
+            "reb": 1.11
+          },
+          "minutes": {
+            "reason": null,
+            "value": 15.68
+          },
+          "name": "Harrison Barnes",
+          "opponent": "DET",
+          "participation": 0.8737,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.74
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.44
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.57
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "4397449",
+          "baseline_8b": {
+            "ast": 3.03,
+            "minutes": 20.6,
+            "pts": 9.5,
+            "reb": 2.1
+          },
+          "minutes": {
+            "reason": null,
+            "value": 15.7
+          },
+          "name": "Elijah Harkless",
+          "opponent": "SA",
+          "participation": 0.3755,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.28
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.38
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.51
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "5061568",
+          "baseline_8b": {
+            "ast": 0.93,
+            "minutes": 14.0,
+            "pts": 4.5,
+            "reb": 1.28
+          },
+          "minutes": {
+            "reason": null,
+            "value": 13.19
+          },
+          "name": "Carter Bryant",
+          "opponent": "DET",
+          "participation": 0.8461,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.11
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.37
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.75
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "2990962",
+          "baseline_8b": {
+            "ast": 1.65,
+            "minutes": 17.6,
+            "pts": 11.2,
+            "reb": 2.75
+          },
+          "minutes": {
+            "reason": null,
+            "value": 12.06
+          },
+          "name": "Taurean Prince",
+          "opponent": "SA",
+          "participation": 0.4652,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.19
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.28
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.85
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "2596112",
+          "baseline_8b": {
+            "ast": 0.49,
+            "minutes": 14.0,
+            "pts": 4.8,
+            "reb": 1.55
+          },
+          "minutes": {
+            "reason": null,
+            "value": 15.07
+          },
+          "name": "Javonte Green",
+          "opponent": "SA",
+          "participation": 0.8965,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.81
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.79
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.85
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "4395702",
+          "baseline_8b": {
+            "ast": 1.13,
+            "minutes": 11.8,
+            "pts": 3.9,
+            "reb": 1.59
+          },
+          "minutes": {
+            "reason": null,
+            "value": 12.54
+          },
+          "name": "Isaiah Joe",
+          "opponent": "SA",
+          "participation": 0.7198,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.21
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.44
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.55
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "3134916",
+          "baseline_8b": {
+            "ast": 1.78,
+            "minutes": 11.6,
+            "pts": 2.7,
+            "reb": 2.42
+          },
+          "minutes": {
+            "reason": null,
+            "value": 11.02
+          },
+          "name": "Jordan McLaughlin",
+          "opponent": "DET",
+          "participation": 0.7245,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.47
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.18
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.24
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "3064560",
+          "baseline_8b": {
+            "ast": 1.15,
+            "minutes": 14.2,
+            "pts": 3.8,
+            "reb": 4.61
+          },
+          "minutes": {
+            "reason": null,
+            "value": 14.57
+          },
+          "name": "Luke Kornet",
+          "opponent": "DET",
+          "participation": 0.9478,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.26
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.16
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.9
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "4397882",
+          "baseline_8b": {
+            "ast": 0.11,
+            "minutes": 3.6,
+            "pts": 1.3,
+            "reb": 1.59
+          },
+          "minutes": {
+            "reason": null,
+            "value": 4.17
+          },
+          "name": "Tolu Smith",
+          "opponent": "SA",
+          "participation": 0.5019,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.61
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.48
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.53
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "4713010",
+          "baseline_8b": {
+            "ast": 0.38,
+            "minutes": 3.0,
+            "pts": 1.3,
+            "reb": 0.26
+          },
+          "minutes": {
+            "reason": null,
+            "value": 3.69
+          },
+          "name": "David Jones Garcia",
+          "opponent": "DET",
+          "participation": 0.5003,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.72
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.33
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.03
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "5107818",
+          "baseline_8b": {
+            "ast": 0.09,
+            "minutes": 3.2,
+            "pts": 0.9,
+            "reb": 0.78
+          },
+          "minutes": {
+            "reason": null,
+            "value": 3.95
+          },
+          "name": "Isaac Jones",
+          "opponent": "SA",
+          "participation": 0.4494,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.61
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.28
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.14
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "4433621",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Jalen Duren",
+          "opponent": "SA",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "5037878",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Ugonna Onyenso",
+          "opponent": "SA",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:insufficient_history",
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "5101845",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Jayden Quaintance",
+          "opponent": "DET",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:insufficient_history",
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "5105337",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Maliq Brown",
+          "opponent": "DET",
+          "participation": 0.4626,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "5105809",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Tarris Reed Jr.",
+          "opponent": "DET",
+          "participation": 0.5992,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "5107968",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Ja'Kobi Gillespie",
+          "opponent": "DET",
+          "participation": 0.4926,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "SA"
+        },
+        {
+          "athlete_id": "5258459",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Ebuka Okorie",
+          "opponent": "SA",
+          "participation": 0.4184,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "DET"
+        },
+        {
+          "athlete_id": "6440",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Tobias Harris",
+          "opponent": "DET",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "SA"
+        }
+      ],
+      "snapshot": {
+        "file": "backend/data/courtgeek/forecast_lab/snapshots/20261117T213924Z-b44233f35a1d.json.gz",
+        "forecast_sha256": "b44233f35a1dccc3a4df0ca50221f21b801511ba4a6203247d28ff47b57d018e",
+        "warehouse_sha256": "71991d706451691cedebff07c83943d20eb83e4715664fa206ea51ef6da5c70d"
+      },
+      "timing": {
+        "authentic_pregame": true,
+        "issued_at_utc": "2026-11-17T21:39:24Z",
+        "minutes_after_tipoff": null,
+        "minutes_before_tipoff": 200.6,
+        "mode": "pregame",
+        "note": null,
+        "scheduled_tipoff_utc": "2026-11-18T01:00:00Z"
+      },
+      "tipoff_utc": "2026-11-18T01:00:00Z"
+    },
+    {
+      "away": "UTAH",
+      "fixture": "UTAH @ LAC",
+      "freshness": {
+        "LAC": "usable",
+        "UTAH": "usable"
+      },
+      "game_id": "401910006",
+      "home": "LAC",
+      "players": [
+        {
+          "athlete_id": "4396907",
+          "baseline_8b": {
+            "ast": 7.43,
+            "minutes": 33.6,
+            "pts": 19.9,
+            "reb": 2.75
+          },
+          "minutes": {
+            "reason": null,
+            "value": 34.02
+          },
+          "name": "Darius Garland",
+          "opponent": "UTAH",
+          "participation": 0.9775,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 5.96
+            },
+            "pts": {
+              "reason": null,
+              "value": 20.32
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.32
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "5041955",
+          "baseline_8b": {
+            "ast": 4.56,
+            "minutes": 33.4,
+            "pts": 19.4,
+            "reb": 4.46
+          },
+          "minutes": {
+            "reason": null,
+            "value": 33.97
+          },
+          "name": "Darryn Peterson",
+          "opponent": "LAC",
+          "participation": 0.9827,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 4.76
+            },
+            "pts": {
+              "reason": null,
+              "value": 20.04
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.35
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "4433627",
+          "baseline_8b": {
+            "ast": 6.14,
+            "minutes": 33.4,
+            "pts": 19.9,
+            "reb": 4.53
+          },
+          "minutes": {
+            "reason": null,
+            "value": 34.04
+          },
+          "name": "Keyonte George",
+          "opponent": "LAC",
+          "participation": 0.9827,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 6.09
+            },
+            "pts": {
+              "reason": null,
+              "value": 19.43
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.44
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "4277961",
+          "baseline_8b": {
+            "ast": 2.21,
+            "minutes": 25.2,
+            "pts": 20.4,
+            "reb": 4.78
+          },
+          "minutes": {
+            "reason": null,
+            "value": 25.21
+          },
+          "name": "Jaren Jackson Jr.",
+          "opponent": "LAC",
+          "participation": 0.8822,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.29
+            },
+            "pts": {
+              "reason": null,
+              "value": 17.69
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.38
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "4066336",
+          "baseline_8b": {
+            "ast": 1.95,
+            "minutes": 27.8,
+            "pts": 19.2,
+            "reb": 5.93
+          },
+          "minutes": {
+            "reason": null,
+            "value": 29.33
+          },
+          "name": "Lauri Markkanen",
+          "opponent": "LAC",
+          "participation": 0.9564,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.94
+            },
+            "pts": {
+              "reason": null,
+              "value": 17.55
+            },
+            "reb": {
+              "reason": null,
+              "value": 6.02
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "3913176",
+          "baseline_8b": {
+            "ast": 3.1,
+            "minutes": 29.6,
+            "pts": 17.7,
+            "reb": 4.23
+          },
+          "minutes": {
+            "reason": null,
+            "value": 27.02
+          },
+          "name": "Brandon Ingram",
+          "opponent": "UTAH",
+          "participation": 0.8522,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.66
+            },
+            "pts": {
+              "reason": null,
+              "value": 14.28
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.58
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "3448",
+          "baseline_8b": {
+            "ast": 2.38,
+            "minutes": 28.0,
+            "pts": 13.0,
+            "reb": 5.55
+          },
+          "minutes": {
+            "reason": null,
+            "value": 26.45
+          },
+          "name": "Brook Lopez",
+          "opponent": "UTAH",
+          "participation": 0.9829,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.15
+            },
+            "pts": {
+              "reason": null,
+              "value": 14.09
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.34
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4873138",
+          "baseline_8b": {
+            "ast": 1.59,
+            "minutes": 32.6,
+            "pts": 13.6,
+            "reb": 5.67
+          },
+          "minutes": {
+            "reason": null,
+            "value": 32.03
+          },
+          "name": "Ace Bailey",
+          "opponent": "LAC",
+          "participation": 0.9825,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.96
+            },
+            "pts": {
+              "reason": null,
+              "value": 13.44
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.37
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "4066648",
+          "baseline_8b": {
+            "ast": 1.54,
+            "minutes": 28.0,
+            "pts": 12.6,
+            "reb": 5.79
+          },
+          "minutes": {
+            "reason": null,
+            "value": 27.15
+          },
+          "name": "Rui Hachimura",
+          "opponent": "UTAH",
+          "participation": 0.9803,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.77
+            },
+            "pts": {
+              "reason": null,
+              "value": 12.04
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.67
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "3936099",
+          "baseline_8b": {
+            "ast": 0.89,
+            "minutes": 29.0,
+            "pts": 11.9,
+            "reb": 4.67
+          },
+          "minutes": {
+            "reason": null,
+            "value": 28.3
+          },
+          "name": "Derrick Jones Jr.",
+          "opponent": "UTAH",
+          "participation": 0.9829,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.4
+            },
+            "pts": {
+              "reason": null,
+              "value": 11.68
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.65
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "5254165",
+          "baseline_8b": {
+            "ast": 2.93,
+            "minutes": 20.6,
+            "pts": 12.0,
+            "reb": 3.02
+          },
+          "minutes": {
+            "reason": null,
+            "value": 22.59
+          },
+          "name": "Keaton Wagler",
+          "opponent": "UTAH",
+          "participation": 0.9802,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.01
+            },
+            "pts": {
+              "reason": null,
+              "value": 11.62
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.27
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "3102530",
+          "baseline_8b": {
+            "ast": 5.63,
+            "minutes": 26.2,
+            "pts": 12.4,
+            "reb": 11.25
+          },
+          "minutes": {
+            "reason": null,
+            "value": 24.62
+          },
+          "name": "Jusuf Nurkic",
+          "opponent": "LAC",
+          "participation": 0.6781,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 4.61
+            },
+            "pts": {
+              "reason": null,
+              "value": 11.04
+            },
+            "reb": {
+              "reason": null,
+              "value": 8.71
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "4277919",
+          "baseline_8b": {
+            "ast": 1.1,
+            "minutes": 21.6,
+            "pts": 9.3,
+            "reb": 6.36
+          },
+          "minutes": {
+            "reason": null,
+            "value": 21.7
+          },
+          "name": "Mo Bamba",
+          "opponent": "LAC",
+          "participation": 0.9307,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.53
+            },
+            "pts": {
+              "reason": null,
+              "value": 10.42
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.81
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "5105839",
+          "baseline_8b": {
+            "ast": 1.66,
+            "minutes": 21.4,
+            "pts": 8.8,
+            "reb": 3.8
+          },
+          "minutes": {
+            "reason": null,
+            "value": 22.48
+          },
+          "name": "Brice Sensabaugh",
+          "opponent": "LAC",
+          "participation": 0.9825,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.87
+            },
+            "pts": {
+              "reason": null,
+              "value": 10.24
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.89
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "6580",
+          "baseline_8b": {
+            "ast": 2.12,
+            "minutes": 20.2,
+            "pts": 11.8,
+            "reb": 1.14
+          },
+          "minutes": {
+            "reason": null,
+            "value": 20.52
+          },
+          "name": "Bradley Beal",
+          "opponent": "UTAH",
+          "participation": 0.7975,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.12
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.47
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.59
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4396818",
+          "baseline_8b": {
+            "ast": 2.93,
+            "minutes": 24.4,
+            "pts": 10.5,
+            "reb": 2.72
+          },
+          "minutes": {
+            "reason": null,
+            "value": 21.69
+          },
+          "name": "Jordan Miller",
+          "opponent": "UTAH",
+          "participation": 0.945,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.49
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.14
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.48
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4397077",
+          "baseline_8b": {
+            "ast": 1.39,
+            "minutes": 23.4,
+            "pts": 8.4,
+            "reb": 6.15
+          },
+          "minutes": {
+            "reason": null,
+            "value": 22.31
+          },
+          "name": "Jaxson Hayes",
+          "opponent": "LAC",
+          "participation": 0.9012,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.45
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.11
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.66
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "4702352",
+          "baseline_8b": {
+            "ast": 2.02,
+            "minutes": 20.2,
+            "pts": 9.8,
+            "reb": 2.69
+          },
+          "minutes": {
+            "reason": null,
+            "value": 21.75
+          },
+          "name": "Kobe Sanders",
+          "opponent": "UTAH",
+          "participation": 0.9757,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.09
+            },
+            "pts": {
+              "reason": null,
+              "value": 8.52
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.04
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "5106258",
+          "baseline_8b": {
+            "ast": 0.7,
+            "minutes": 16.2,
+            "pts": 8.0,
+            "reb": 2.7
+          },
+          "minutes": {
+            "reason": null,
+            "value": 17.66
+          },
+          "name": "Gradey Dick",
+          "opponent": "UTAH",
+          "participation": 0.9744,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.0
+            },
+            "pts": {
+              "reason": null,
+              "value": 7.73
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.98
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "2991139",
+          "baseline_8b": {
+            "ast": 3.34,
+            "minutes": 23.2,
+            "pts": 8.0,
+            "reb": 3.16
+          },
+          "minutes": {
+            "reason": null,
+            "value": 23.18
+          },
+          "name": "Kris Dunn",
+          "opponent": "UTAH",
+          "participation": 0.9718,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.99
+            },
+            "pts": {
+              "reason": null,
+              "value": 7.35
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.26
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4683766",
+          "baseline_8b": {
+            "ast": 3.72,
+            "minutes": 16.2,
+            "pts": 6.6,
+            "reb": 3.62
+          },
+          "minutes": {
+            "reason": null,
+            "value": 17.54
+          },
+          "name": "Isaiah Collier",
+          "opponent": "LAC",
+          "participation": 0.8905,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.8
+            },
+            "pts": {
+              "reason": null,
+              "value": 7.29
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.77
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "4432170",
+          "baseline_8b": {
+            "ast": 1.98,
+            "minutes": 17.4,
+            "pts": 7.8,
+            "reb": 4.57
+          },
+          "minutes": {
+            "reason": null,
+            "value": 17.81
+          },
+          "name": "Isaiah Jackson",
+          "opponent": "UTAH",
+          "participation": 0.9667,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.77
+            },
+            "pts": {
+              "reason": null,
+              "value": 7.27
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.08
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4065663",
+          "baseline_8b": {
+            "ast": 1.05,
+            "minutes": 20.4,
+            "pts": 5.6,
+            "reb": 3.74
+          },
+          "minutes": {
+            "reason": null,
+            "value": 21.35
+          },
+          "name": "Josh Okogie",
+          "opponent": "LAC",
+          "participation": 0.9763,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.39
+            },
+            "pts": {
+              "reason": null,
+              "value": 6.63
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.68
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "5108024",
+          "baseline_8b": {
+            "ast": 0.46,
+            "minutes": 18.2,
+            "pts": 6.9,
+            "reb": 5.91
+          },
+          "minutes": {
+            "reason": null,
+            "value": 15.9
+          },
+          "name": "Yanic Konan Niederhauser",
+          "opponent": "UTAH",
+          "participation": 0.8063,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.84
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.94
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.58
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "5075626",
+          "baseline_8b": {
+            "ast": 1.08,
+            "minutes": 11.8,
+            "pts": 4.3,
+            "reb": 2.89
+          },
+          "minutes": {
+            "reason": null,
+            "value": 13.36
+          },
+          "name": "Baba Miller",
+          "opponent": "UTAH",
+          "participation": 0.8495,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.23
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.91
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.53
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4684793",
+          "baseline_8b": {
+            "ast": 0.82,
+            "minutes": 8.2,
+            "pts": 3.6,
+            "reb": 1.82
+          },
+          "minutes": {
+            "reason": null,
+            "value": 10.54
+          },
+          "name": "Kyle Filipowski",
+          "opponent": "LAC",
+          "participation": 0.6023,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.05
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.71
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.33
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "4432811",
+          "baseline_8b": {
+            "ast": 1.12,
+            "minutes": 22.6,
+            "pts": 3.8,
+            "reb": 1.69
+          },
+          "minutes": {
+            "reason": null,
+            "value": 18.89
+          },
+          "name": "Josh Green",
+          "opponent": "LAC",
+          "participation": 0.9648,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.31
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.68
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.85
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "3133602",
+          "baseline_8b": {
+            "ast": 1.27,
+            "minutes": 15.0,
+            "pts": 3.4,
+            "reb": 1.27
+          },
+          "minutes": {
+            "reason": null,
+            "value": 15.3
+          },
+          "name": "Svi Mykhailiuk",
+          "opponent": "LAC",
+          "participation": 0.9512,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.33
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.35
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.85
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "4065673",
+          "baseline_8b": {
+            "ast": 0.3,
+            "minutes": 8.2,
+            "pts": 2.3,
+            "reb": 2.8
+          },
+          "minutes": {
+            "reason": null,
+            "value": 10.95
+          },
+          "name": "Tony Bradley",
+          "opponent": "LAC",
+          "participation": 0.6181,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.73
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.75
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.51
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "4683736",
+          "baseline_8b": {
+            "ast": 0.85,
+            "minutes": 5.8,
+            "pts": 2.7,
+            "reb": 0.72
+          },
+          "minutes": {
+            "reason": null,
+            "value": 6.79
+          },
+          "name": "Kobe Bufkin",
+          "opponent": "LAC",
+          "participation": 0.4744,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.16
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.67
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.17
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "4845363",
+          "baseline_8b": {
+            "ast": 0.22,
+            "minutes": 5.8,
+            "pts": 1.1,
+            "reb": 0.66
+          },
+          "minutes": {
+            "reason": null,
+            "value": 4.02
+          },
+          "name": "Cam Christie",
+          "opponent": "UTAH",
+          "participation": 0.485,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.6
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.45
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.0
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4683935",
+          "baseline_8b": {
+            "ast": 0.0,
+            "minutes": 2.6,
+            "pts": 0.6,
+            "reb": 0.68
+          },
+          "minutes": {
+            "reason": null,
+            "value": 3.89
+          },
+          "name": "Blake Wesley",
+          "opponent": "UTAH",
+          "participation": 0.457,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.6
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.29
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.39
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4433618",
+          "baseline_8b": {
+            "ast": 0.32,
+            "minutes": 4.0,
+            "pts": 1.5,
+            "reb": 0.8
+          },
+          "minutes": {
+            "reason": null,
+            "value": 3.62
+          },
+          "name": "Harrison Ingram",
+          "opponent": "LAC",
+          "participation": 0.4781,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.61
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.27
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.25
+            }
+          },
+          "team": "UTAH"
+        },
+        {
+          "athlete_id": "4065778",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Max Strus",
+          "opponent": "UTAH",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4398390",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Jalen Pickett",
+          "opponent": "UTAH",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "5105832",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Nick Martinelli",
+          "opponent": "UTAH",
+          "participation": 0.4311,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "LAC"
+        }
+      ],
+      "snapshot": {
+        "file": "backend/data/courtgeek/forecast_lab/snapshots/20261117T213924Z-b44233f35a1d.json.gz",
+        "forecast_sha256": "b44233f35a1dccc3a4df0ca50221f21b801511ba4a6203247d28ff47b57d018e",
+        "warehouse_sha256": "71991d706451691cedebff07c83943d20eb83e4715664fa206ea51ef6da5c70d"
+      },
+      "timing": {
+        "authentic_pregame": true,
+        "issued_at_utc": "2026-11-17T21:39:24Z",
+        "minutes_after_tipoff": null,
+        "minutes_before_tipoff": 350.6,
+        "mode": "pregame",
+        "note": null,
+        "scheduled_tipoff_utc": "2026-11-18T03:30:00Z"
+      },
+      "tipoff_utc": "2026-11-18T03:30:00Z"
+    },
+    {
+      "away": "CHA",
+      "fixture": "CHA @ LAL",
+      "freshness": {
+        "CHA": "usable",
+        "LAL": "usable"
+      },
+      "game_id": "401910005",
+      "home": "LAL",
+      "players": [
+        {
+          "athlete_id": "3945274",
+          "baseline_8b": {
+            "ast": 7.83,
+            "minutes": 36.0,
+            "pts": 41.7,
+            "reb": 7.14
+          },
+          "minutes": {
+            "reason": null,
+            "value": 36.35
+          },
+          "name": "Luka Doncic",
+          "opponent": "CHA",
+          "participation": 0.9826,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 7.36
+            },
+            "pts": {
+              "reason": null,
+              "value": 29.92
+            },
+            "reb": {
+              "reason": null,
+              "value": 6.57
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "4066457",
+          "baseline_8b": {
+            "ast": 3.97,
+            "minutes": 34.2,
+            "pts": 24.5,
+            "reb": 3.29
+          },
+          "minutes": {
+            "reason": null,
+            "value": 34.28
+          },
+          "name": "Austin Reaves",
+          "opponent": "CHA",
+          "participation": 0.9827,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.98
+            },
+            "pts": {
+              "reason": null,
+              "value": 22.37
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.69
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "4433287",
+          "baseline_8b": {
+            "ast": 2.15,
+            "minutes": 25.6,
+            "pts": 19.3,
+            "reb": 4.21
+          },
+          "minutes": {
+            "reason": null,
+            "value": 27.13
+          },
+          "name": "Brandon Miller",
+          "opponent": "LAL",
+          "participation": 0.9784,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.19
+            },
+            "pts": {
+              "reason": null,
+              "value": 15.88
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.05
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "4396971",
+          "baseline_8b": {
+            "ast": 2.13,
+            "minutes": 31.0,
+            "pts": 16.4,
+            "reb": 8.52
+          },
+          "minutes": {
+            "reason": null,
+            "value": 30.9
+          },
+          "name": "Naz Reid",
+          "opponent": "LAL",
+          "participation": 0.9833,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.25
+            },
+            "pts": {
+              "reason": null,
+              "value": 15.84
+            },
+            "reb": {
+              "reason": null,
+              "value": 7.73
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "3135045",
+          "baseline_8b": {
+            "ast": 3.26,
+            "minutes": 28.4,
+            "pts": 14.2,
+            "reb": 3.37
+          },
+          "minutes": {
+            "reason": null,
+            "value": 28.48
+          },
+          "name": "Grayson Allen",
+          "opponent": "LAL",
+          "participation": 0.9833,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.47
+            },
+            "pts": {
+              "reason": null,
+              "value": 15.16
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.5
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "4433136",
+          "baseline_8b": {
+            "ast": 2.26,
+            "minutes": 31.4,
+            "pts": 14.0,
+            "reb": 12.42
+          },
+          "minutes": {
+            "reason": null,
+            "value": 30.86
+          },
+          "name": "Walker Kessler",
+          "opponent": "CHA",
+          "participation": 0.9825,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.38
+            },
+            "pts": {
+              "reason": null,
+              "value": 14.31
+            },
+            "reb": {
+              "reason": null,
+              "value": 10.79
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "4395651",
+          "baseline_8b": {
+            "ast": 2.54,
+            "minutes": 18.8,
+            "pts": 12.3,
+            "reb": 1.93
+          },
+          "minutes": {
+            "reason": null,
+            "value": 19.49
+          },
+          "name": "Coby White",
+          "opponent": "LAL",
+          "participation": 0.967,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.89
+            },
+            "pts": {
+              "reason": null,
+              "value": 11.34
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.5
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "4277811",
+          "baseline_8b": {
+            "ast": 2.86,
+            "minutes": 19.8,
+            "pts": 11.2,
+            "reb": 1.91
+          },
+          "minutes": {
+            "reason": null,
+            "value": 20.09
+          },
+          "name": "Collin Sexton",
+          "opponent": "CHA",
+          "participation": 0.9792,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.1
+            },
+            "pts": {
+              "reason": null,
+              "value": 10.95
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.29
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "4278580",
+          "baseline_8b": {
+            "ast": 1.77,
+            "minutes": 23.4,
+            "pts": 10.7,
+            "reb": 4.33
+          },
+          "minutes": {
+            "reason": null,
+            "value": 24.3
+          },
+          "name": "Sandro Mamukelashvili",
+          "opponent": "CHA",
+          "participation": 0.9816,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.9
+            },
+            "pts": {
+              "reason": null,
+              "value": 10.34
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.27
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "4433137",
+          "baseline_8b": {
+            "ast": 1.74,
+            "minutes": 21.6,
+            "pts": 10.7,
+            "reb": 2.29
+          },
+          "minutes": {
+            "reason": null,
+            "value": 23.29
+          },
+          "name": "Ziaire Williams",
+          "opponent": "CHA",
+          "participation": 0.9798,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.97
+            },
+            "pts": {
+              "reason": null,
+              "value": 10.23
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.56
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "5061575",
+          "baseline_8b": {
+            "ast": 2.01,
+            "minutes": 25.8,
+            "pts": 11.6,
+            "reb": 3.74
+          },
+          "minutes": {
+            "reason": null,
+            "value": 24.06
+          },
+          "name": "Kon Knueppel",
+          "opponent": "LAL",
+          "participation": 0.9265,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.87
+            },
+            "pts": {
+              "reason": null,
+              "value": 10.2
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.44
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "4433249",
+          "baseline_8b": {
+            "ast": 1.87,
+            "minutes": 27.8,
+            "pts": 8.2,
+            "reb": 9.73
+          },
+          "minutes": {
+            "reason": null,
+            "value": 28.26
+          },
+          "name": "Moussa Diabate",
+          "opponent": "LAL",
+          "participation": 0.984,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.85
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.76
+            },
+            "reb": {
+              "reason": null,
+              "value": 9.1
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "4397014",
+          "baseline_8b": {
+            "ast": 2.16,
+            "minutes": 27.4,
+            "pts": 8.7,
+            "reb": 2.47
+          },
+          "minutes": {
+            "reason": null,
+            "value": 27.57
+          },
+          "name": "Quentin Grimes",
+          "opponent": "CHA",
+          "participation": 0.9831,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.08
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.73
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.74
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "4602025",
+          "baseline_8b": {
+            "ast": 3.24,
+            "minutes": 30.4,
+            "pts": 6.9,
+            "reb": 4.47
+          },
+          "minutes": {
+            "reason": null,
+            "value": 28.82
+          },
+          "name": "Sion James",
+          "opponent": "LAL",
+          "participation": 0.983,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.0
+            },
+            "pts": {
+              "reason": null,
+              "value": 8.27
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.17
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "4592691",
+          "baseline_8b": {
+            "ast": 2.54,
+            "minutes": 27.8,
+            "pts": 6.4,
+            "reb": 4.46
+          },
+          "minutes": {
+            "reason": null,
+            "value": 27.47
+          },
+          "name": "Jake LaRavia",
+          "opponent": "CHA",
+          "participation": 0.9814,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.41
+            },
+            "pts": {
+              "reason": null,
+              "value": 7.65
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.2
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "5060701",
+          "baseline_8b": {
+            "ast": 2.23,
+            "minutes": 17.2,
+            "pts": 6.1,
+            "reb": 2.23
+          },
+          "minutes": {
+            "reason": null,
+            "value": 16.56
+          },
+          "name": "Christian Anderson",
+          "opponent": "LAL",
+          "participation": 0.9063,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.17
+            },
+            "pts": {
+              "reason": null,
+              "value": 7.44
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.34
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "3907498",
+          "baseline_8b": {
+            "ast": 0.9,
+            "minutes": 24.8,
+            "pts": 7.2,
+            "reb": 2.51
+          },
+          "minutes": {
+            "reason": null,
+            "value": 24.06
+          },
+          "name": "Matisse Thybulle",
+          "opponent": "CHA",
+          "participation": 0.9813,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.28
+            },
+            "pts": {
+              "reason": null,
+              "value": 6.97
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.74
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "4066218",
+          "baseline_8b": {
+            "ast": 0.82,
+            "minutes": 18.0,
+            "pts": 7.5,
+            "reb": 3.0
+          },
+          "minutes": {
+            "reason": null,
+            "value": 17.65
+          },
+          "name": "Grant Williams",
+          "opponent": "LAL",
+          "participation": 0.8612,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.04
+            },
+            "pts": {
+              "reason": null,
+              "value": 6.77
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.66
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "2583632",
+          "baseline_8b": {
+            "ast": 0.94,
+            "minutes": 21.6,
+            "pts": 5.3,
+            "reb": 3.55
+          },
+          "minutes": {
+            "reason": null,
+            "value": 20.7
+          },
+          "name": "Royce O'Neale",
+          "opponent": "LAL",
+          "participation": 0.9753,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.32
+            },
+            "pts": {
+              "reason": null,
+              "value": 6.45
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.16
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "4576060",
+          "baseline_8b": {
+            "ast": 1.53,
+            "minutes": 21.8,
+            "pts": 4.4,
+            "reb": 6.25
+          },
+          "minutes": {
+            "reason": null,
+            "value": 21.23
+          },
+          "name": "Ryan Kalkbrenner",
+          "opponent": "LAL",
+          "participation": 0.978,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.61
+            },
+            "pts": {
+              "reason": null,
+              "value": 6.41
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.54
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "5211176",
+          "baseline_8b": {
+            "ast": 0.0,
+            "minutes": 14.4,
+            "pts": 5.7,
+            "reb": 3.29
+          },
+          "minutes": {
+            "reason": null,
+            "value": 14.75
+          },
+          "name": "Tidjane Salaun",
+          "opponent": "LAL",
+          "participation": 0.9432,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.72
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.38
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.11
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "5239590",
+          "baseline_8b": {
+            "ast": 0.69,
+            "minutes": 9.8,
+            "pts": 3.5,
+            "reb": 1.96
+          },
+          "minutes": {
+            "reason": null,
+            "value": 9.43
+          },
+          "name": "Liam McNeeley",
+          "opponent": "LAL",
+          "participation": 0.5773,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.91
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.27
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.78
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "4701225",
+          "baseline_8b": {
+            "ast": 0.63,
+            "minutes": 11.0,
+            "pts": 5.0,
+            "reb": 3.69
+          },
+          "minutes": {
+            "reason": null,
+            "value": 9.94
+          },
+          "name": "PJ Hall",
+          "opponent": "LAL",
+          "participation": 0.4523,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.92
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.81
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.27
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "4278077",
+          "baseline_8b": {
+            "ast": 1.0,
+            "minutes": 11.0,
+            "pts": 1.8,
+            "reb": 3.5
+          },
+          "minutes": {
+            "reason": null,
+            "value": 11.97
+          },
+          "name": "Jarred Vanderbilt",
+          "opponent": "CHA",
+          "participation": 0.7945,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.09
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.64
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.5
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "5060631",
+          "baseline_8b": {
+            "ast": 0.57,
+            "minutes": 7.8,
+            "pts": 1.9,
+            "reb": 2.49
+          },
+          "minutes": {
+            "reason": null,
+            "value": 8.87
+          },
+          "name": "Adou Thiero",
+          "opponent": "CHA",
+          "participation": 0.7541,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.78
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.5
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.72
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "4868423",
+          "baseline_8b": {
+            "ast": 0.22,
+            "minutes": 1.6,
+            "pts": 4.4,
+            "reb": 0.14
+          },
+          "minutes": {
+            "reason": null,
+            "value": 5.48
+          },
+          "name": "Jaden Hardy",
+          "opponent": "CHA",
+          "participation": 0.486,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.87
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.22
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.02
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "3155535",
+          "baseline_8b": {
+            "ast": 0.36,
+            "minutes": 3.8,
+            "pts": 2.1,
+            "reb": 1.47
+          },
+          "minutes": {
+            "reason": null,
+            "value": 4.58
+          },
+          "name": "Kevon Looney",
+          "opponent": "CHA",
+          "participation": 0.351,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.82
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.58
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.37
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "4702972",
+          "baseline_8b": {
+            "ast": 0.33,
+            "minutes": 5.6,
+            "pts": 0.9,
+            "reb": 1.1
+          },
+          "minutes": {
+            "reason": null,
+            "value": 4.07
+          },
+          "name": "Chris Manon",
+          "opponent": "CHA",
+          "participation": 0.4714,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.62
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.35
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.18
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "4683774",
+          "baseline_8b": {
+            "ast": 0.2,
+            "minutes": 1.8,
+            "pts": 1.0,
+            "reb": 0.07
+          },
+          "minutes": {
+            "reason": null,
+            "value": 3.1
+          },
+          "name": "Bronny James",
+          "opponent": "CHA",
+          "participation": 0.4311,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.65
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.32
+            },
+            "reb": {
+              "reason": null,
+              "value": 0.94
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "3032979",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Dennis Schroder",
+          "opponent": "LAL",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "4433599",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Arthur Kaluma",
+          "opponent": "CHA",
+          "participation": 0.2757,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "4684269",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Kylan Boswell",
+          "opponent": "LAL",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:insufficient_history",
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "5105817",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Carson Cooper",
+          "opponent": "CHA",
+          "participation": 0.4322,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "5113969",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Cameron Carr",
+          "opponent": "CHA",
+          "participation": 0.5302,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "5114350",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "AK Okereke",
+          "opponent": "CHA",
+          "participation": 0.2757,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "LAL"
+        },
+        {
+          "athlete_id": "5176517",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Michael Ajayi",
+          "opponent": "LAL",
+          "participation": 0.3151,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "CHA"
+        },
+        {
+          "athlete_id": "5281370",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Hannes Steinbach",
+          "opponent": "LAL",
+          "participation": 0.5787,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "CHA"
+        }
+      ],
+      "snapshot": {
+        "file": "backend/data/courtgeek/forecast_lab/snapshots/20261117T213924Z-b44233f35a1d.json.gz",
+        "forecast_sha256": "b44233f35a1dccc3a4df0ca50221f21b801511ba4a6203247d28ff47b57d018e",
+        "warehouse_sha256": "71991d706451691cedebff07c83943d20eb83e4715664fa206ea51ef6da5c70d"
+      },
+      "timing": {
+        "authentic_pregame": true,
+        "issued_at_utc": "2026-11-17T21:39:24Z",
+        "minutes_after_tipoff": null,
+        "minutes_before_tipoff": 380.6,
+        "mode": "pregame",
+        "note": null,
+        "scheduled_tipoff_utc": "2026-11-18T04:00:00Z"
+      },
+      "tipoff_utc": "2026-11-18T04:00:00Z"
     }
   ],
   "gate": {
     "basis": "protocol-1 quarantine_exception: affected team and its opponents' PTS/REB/AST abstain until a reviewed manifest entry exists",
-    "failing_checks": [],
-    "integrity_failures": [],
-    "original_validator_verdict": true,
+    "failing_checks": [
+      "team_rebounds_assists"
+    ],
+    "integrity_failures": [
+      "team_rebounds_assists: 1 unexplained, mismatched or regressed differences in rebounds or assists against team totals, of 5702 team-games"
+    ],
+    "original_validator_verdict": false,
     "other_validator_findings": [],
     "out_of_scope_findings": [],
     "permitted": true,
-    "quarantined_triples": 0,
+    "quarantined_triples": 1,
     "uncovered_findings": [],
     "unrelated_failures": []
   },
-  "generated_at_utc": "2026-11-17T02:30:03Z",
+  "generated_at_utc": "2026-11-17T21:39:24Z",
   "label": "RESEARCH_ONLY",
   "model_provenance": {
     "baseline_8b_selection": {
@@ -8849,7 +14509,7 @@
       "8c3/calibrator.json": "3c59ccc9659fcdbdb57bb1a6bf3ddb1c85c25a2482cf10d02dd5ecbf38478845",
       "8c3/model.txt": "9d452a3a48f27158d28e40b890a4cf85f9d85b977f28ac1f0374ea0e83cff05f"
     },
-    "roster_index_retrieved_at": "2026-11-11T17:28:14Z"
+    "roster_index_retrieved_at": "2026-11-17T15:53:19Z"
   },
   "not_validated": "Step 8D.1 returned INCONCLUSIVE: these models are not validated for use. No calibrated probability, confidence level or accuracy figure is claimed.",
   "quarantine": {
@@ -8857,7 +14517,13 @@
     "participation_and_minutes_affected": false,
     "policy": "data_quality_quarantine",
     "protocol_rule": "affected team and its opponents' PTS/REB/AST abstain until a reviewed manifest entry exists",
-    "quarantined_team_games": [],
+    "quarantined_team_games": [
+      {
+        "game_id": "401910000",
+        "stat": "reb",
+        "team_espn_id": "3"
+      }
+    ],
     "stats_abstained": [
       "pts",
       "reb",
@@ -8865,5 +14531,5 @@
     ]
   },
   "schema_version": "beta-forecast-1",
-  "warehouse_sha256": "ff0438189daea818ea75873446f8f4d487d1f1dd573b8fa3162e94b968fe7ef1"
+  "warehouse_sha256": "71991d706451691cedebff07c83943d20eb83e4715664fa206ea51ef6da5c70d"
 }
