@@ -1,11 +1,11 @@
 {
   "source": "espn",
   "status": "ok",
-  "attempted_at": "2026-11-16T19:49:43+00:00",
+  "attempted_at": "2026-11-17T01:30:35+00:00",
   "seasons": [
     2027
   ],
-  "last_success_at": "2026-11-16T19:49:43+00:00",
+  "last_success_at": "2026-11-17T01:30:35+00:00",
   "event_count": 1273,
   "warehouse_updated": true,
   "error": null,

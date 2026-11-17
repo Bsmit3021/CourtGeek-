@@ -1,7 +1,7 @@
 {
   "season": 2027,
-  "generated_at": "2026-11-16T19:49:52+00:00",
-  "model_version": "2026.08.1+23696dc2",
+  "generated_at": "2026-11-17T01:30:45+00:00",
+  "model_version": "2026.08.1+307bfb7b",
   "simulations": 20000,
   "games_played": 197,
   "basis": "projection",

@@ -3,7 +3,7 @@
   "simulations": 20000,
   "games_played": 197,
   "games_remaining": 1003,
-  "generated_at": "2026-11-16T19:49:52+00:00",
+  "generated_at": "2026-11-17T01:30:45+00:00",
   "teams": [
     {
       "team_id": 27,
@@ -911,7 +911,7 @@
       "elo": 1306.3
     }
   ],
-  "model_version": "2026.08.1+23696dc2",
+  "model_version": "2026.08.1+307bfb7b",
   "config": {
     "features": [
       "elo_diff",
@@ -950,7 +950,7 @@
     "season": 2027,
     "margin_sd": 12.646829237467607,
     "total_sd": 18.983589943187344,
-    "artifact_sha256": "51a16e52b97b0dccb8647e94d069d10c3a0ea41e21c049784e1da8265c018234"
+    "artifact_sha256": "6c7681cec2bc52830426b156ccff9ad0664e075446c6dae83f10e45e99fb8987"
   },
   "measured": {
     "available": true,
@@ -974,11 +974,11 @@
   "ingestion": {
     "source": "espn",
     "status": "ok",
-    "attempted_at": "2026-11-16T19:49:43+00:00",
+    "attempted_at": "2026-11-17T01:30:35+00:00",
     "seasons": [
       2027
     ],
-    "last_success_at": "2026-11-16T19:49:43+00:00",
+    "last_success_at": "2026-11-17T01:30:35+00:00",
     "event_count": 1273,
     "warehouse_updated": true,
     "error": null,
