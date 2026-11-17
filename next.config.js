@@ -15,6 +15,9 @@ const nextConfig = {
   // Pinned because a sibling lockfile one directory up makes Next infer the
   // wrong workspace root and warn on every build.
   outputFileTracingRoot: path.join(__dirname),
+  // The Forecast Lab reads its published view at request time; only that file ships with the
+  // route. Snapshots are never bundled, and the route itself is gated by src/middleware.ts.
+  outputFileTracingIncludes: { '/beta-forecast': ['./backend/data/courtgeek/forecast_lab.json'] },
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'a.espncdn.com' }],
   },
