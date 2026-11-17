@@ -84,6 +84,9 @@ export function BetaForecastSection({ forecast }: { forecast: Forecast }) {
   const c = forecast.counts
   const dates = useMemo(() => Array.from(new Set(forecast.games.map((g) => etDate(g.tipoff_utc)))).sort(), [forecast])
   const teams = useMemo(() => Array.from(new Set(forecast.games.flatMap((g) => [g.away, g.home]))).sort(), [forecast])
+  const pregameCount = forecast.games.filter((g) => g.timing.mode === PREGAME).length
+  const lateCount = forecast.games.length - pregameCount
+  const [kind, setKind] = useState<'pregame' | 'late'>(pregameCount > 0 || lateCount === 0 ? 'pregame' : 'late')
   const [date, setDate] = useState('all')
   const [team, setTeam] = useState('all')
   const [game, setGame] = useState('all')
@@ -93,9 +96,9 @@ export function BetaForecastSection({ forecast }: { forecast: Forecast }) {
 
   const games = useMemo(
     () => forecast.games.filter(
-      (g) => (date === 'all' || etDate(g.tipoff_utc) === date) && (team === 'all' || g.home === team || g.away === team),
+      (g) => (g.timing.mode === PREGAME) === (kind === 'pregame') && (date === 'all' || etDate(g.tipoff_utc) === date) && (team === 'all' || g.home === team || g.away === team),
     ),
-    [forecast, date, team],
+    [forecast, kind, date, team],
   )
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -188,6 +191,31 @@ export function BetaForecastSection({ forecast }: { forecast: Forecast }) {
           detail={`${c.pregame_games} pregame · ${c.late_issued_games} late-issued after tip-off`}
         />
       </section>
+
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Forecast type" data-testid="kind">
+        {([['pregame', `Pregame forecasts (${pregameCount} games)`], ['late', `Late-issued estimates (${lateCount} games)`]] as const).map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={kind === k}
+            onClick={() => { setKind(k); setGame('all') }}
+            className={`min-h-[40px] rounded-full border border-[var(--border-color)] px-4 text-xs font-semibold transition-colors hover:border-[var(--border-hover)] ${kind === k ? 'is-selected' : ''}`}
+            data-testid={`kind-${k}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {kind === 'late' && (
+        <p role="note" className="mt-2 text-xs text-[var(--text-secondary)]" data-testid="late-note" style={{ color: 'var(--warning, #d97706)' }}>
+          Issued after tip-off from pre-cutoff data only. These are historical estimates, not pregame forecasts.
+        </p>
+      )}
+      {kind === 'pregame' && pregameCount === 0 && (
+        <p className="mt-2 text-xs text-[var(--text-secondary)]" data-testid="no-pregame">
+          No pregame forecast has been issued yet. Games are issued up to 150 minutes before tip-off.
+        </p>
+      )}
 
       <section className="card mt-4 p-3 sm:p-4" aria-label="Filters">
         <div className="grid grid-cols-2 gap-2 md:grid-cols-5">

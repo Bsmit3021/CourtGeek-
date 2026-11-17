@@ -50,6 +50,8 @@ describe('BetaForecastSection', () => {
 
   it('never calls a post-tipoff estimate a pregame or live forecast', () => {
     const { container } = render(<BetaForecastSection forecast={forecast('late_issued_historical_data_estimate')} />)
+    expect(screen.getByTestId('kind-late')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('late-note')).toHaveTextContent('not pregame forecasts')
     expect(screen.getByTestId('status-a1')).toHaveTextContent('Late-issued')
     expect(screen.getByTestId('status-a1').textContent).not.toMatch(/pregame/i)
     expect(container.textContent).not.toMatch(/live forecast/i)
@@ -83,5 +85,18 @@ describe('BetaForecastSection', () => {
     expect(order()).toEqual(['player-a1'])
     fireEvent.change(screen.getByLabelText('Player'), { target: { value: 'nobody' } })
     expect(screen.getByTestId('empty')).toBeInTheDocument()
+  })
+
+  it('shows pregame forecasts first and keeps late-issued estimates on their own tab', () => {
+    const f = forecast()
+    const late = forecast('late_issued_historical_data_estimate').games[0]
+    f.games.push({ ...late, game_id: '402', fixture: 'CCC @ DDD', players: late.players.map((p) => ({ ...p, athlete_id: `L${p.athlete_id}` })) })
+    render(<BetaForecastSection forecast={f} />)
+    expect(screen.getByTestId('kind-pregame')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('player-a1')).toBeInTheDocument()
+    expect(screen.queryByTestId('player-La1')).toBeNull()
+    fireEvent.click(screen.getByTestId('kind-late'))
+    expect(screen.queryByTestId('player-a1')).toBeNull()
+    expect(screen.getByTestId('status-La1')).toHaveTextContent('Late-issued')
   })
 })
