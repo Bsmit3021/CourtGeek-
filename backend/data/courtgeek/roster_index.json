@@ -1,4 +1,4 @@
-{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-16T15:34:14Z","team_count":30,"player_count":526,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
+{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-17T15:53:19Z","team_count":30,"player_count":525,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
 ["1966","LeBron James","20","PHI","F"],
 ["3195","Mike Conley","2","BOS","G"],
 ["3202","Kevin Durant","10","HOU","F"],
@@ -276,7 +276,6 @@
 ["4433247","Jonathan Kuminga","16","MIN","F"],
 ["4433249","Moussa Diabate","30","CHA","F"],
 ["4433255","Chet Holmgren","25","OKC","C"],
-["4433268","Trey Alexander","26","UTAH","G"],
 ["4433287","Brandon Miller","30","CHA","F"],
 ["4433569","Johni Broome","16","MIN","F"],
 ["4433599","Arthur Kaluma","13","LAL","F"],
