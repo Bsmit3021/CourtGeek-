@@ -75,7 +75,13 @@ describe('published Forecast Lab', () => {
   it('the published artifact parses', () => {
     expect(loadBetaForecast({} as any, ROOT).status).toBe('ok')
   })
-  it('is linked from navigation', () => {
-    expect(fs.readFileSync(path.join(ROOT, 'src/components/shell/AppShell.tsx'), 'utf8')).toMatch(/'\/beta-forecast'/)
+  // Owner instruction 2026-11-18: primary navigation is the six consumer
+  // destinations, and Forecast Lab is not one of them. The route, its artifact
+  // and its access control are untouched — only the chrome stopped offering it,
+  // so what is worth guarding is the opposite of what this once asserted.
+  it('keeps its route and its password gate while staying out of the chrome', () => {
+    expect(fs.existsSync(path.join(ROOT, 'src/app/(app)/beta-forecast/page.tsx'))).toBe(true)
+    expect(fs.readFileSync(path.join(ROOT, 'src/middleware.ts'), 'utf8')).toMatch(/\/beta-forecast/)
+    expect(fs.readFileSync(path.join(ROOT, 'src/components/shell/AppShell.tsx'), 'utf8')).not.toMatch(/'\/beta-forecast'/)
   })
 })

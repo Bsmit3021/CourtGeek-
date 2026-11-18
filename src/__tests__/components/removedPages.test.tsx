@@ -7,8 +7,19 @@ jest.mock('next/navigation', () => ({ usePathname: () => '/', useRouter: () => (
 
 const APP = join(process.cwd(), 'src/app/(app)')
 const REMOVED = ['allstar', 'seasons', 'upsets', 'preview', 'playoffs', 'lab', 'bracket', 'ratings', 'accuracy']
+// The six consumer destinations (owner instruction 2026-11-18). Each must be
+// in the chrome AND have a route behind it: a sidebar that 404s is worse than
+// one item short.
 const RETAINED_NAV: Array<[string, string]> = [
-  ['/', ''], ['/season', 'season'], ['/games', 'games'], ['/predict', 'predict'], ['/about', 'about'],
+  ['/', ''], ['/games', 'games'], ['/players', 'players'],
+  ['/standings', 'standings'], ['/saved', 'saved'], ['/about', 'about'],
+]
+// Delinked, NOT removed. These left the chrome in the same instruction and
+// their routes, data and tests stay exactly as they were, so a bookmark still
+// resolves. This is the half of the change that is easy to undo by accident.
+const DELINKED: Array<[string, string]> = [
+  ['/season', 'season'], ['/projections', 'projections'],
+  ['/predict', 'predict'], ['/beta-forecast', 'beta-forecast'],
 ]
 const sources = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name)
@@ -38,4 +49,14 @@ test('the shell offers no removed page and every retained link has a route', () 
 
 test.each(['/teams/[abbr]', '/players/[provider]/[id]', '/games/[id]'])('%s, reached from Today and Games, keeps its route', (route) => {
   expect(existsSync(join(APP, route, 'page.tsx'))).toBe(true)
+})
+
+test.each(DELINKED)('%s keeps its route after leaving the chrome', (href, directory) => {
+  expect(existsSync(join(APP, directory, 'page.tsx'))).toBe(true)
+})
+
+test('no delinked page is still offered by the shell', () => {
+  render(<AppShell><h1>Today</h1></AppShell>)
+  const hrefs = screen.getAllByRole('link', { hidden: true }).map((link) => link.getAttribute('href'))
+  for (const [href] of DELINKED) expect(hrefs).not.toContain(href)
 })

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import HomePage from '@/app/(app)/page'
+import PlayersPage from '@/app/(app)/players/page'
 import SeasonPage from '@/app/(app)/season/page'
 import openingSlate from '@/components/schedule/__tests__/fixtures/opening-slate.json'
 import { getGameForecasts, getLiveRecord, getPowerRatings, getSeasonProjections } from '@/lib/artifacts'
@@ -23,27 +24,63 @@ beforeEach(() => {
 })
 afterEach(() => jest.useRealTimers())
 
-test('Today is the props view: no game cards, no MVP, a link to the games', () => {
+test('Today is the dashboard: no game cards, no MVP, and not the directory', () => {
   global.fetch = jest.fn().mockRejectedValue(new Error('offline')) as any
   const view = render(<HomePage />)
-  expect(screen.getByRole('heading', { level: 1, name: "Today's player props" })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 1, name: 'NBA' })).toBeInTheDocument()
   expect(view.container.querySelector('[data-game-id]')).toBeNull()
   expect(view.container.querySelector('#home-games')).toBeNull()
   expect(view.container.querySelector('#home-mvp')).toBeNull()
   expect(view.container.querySelector('#home-season-outlook')).toBeNull()
-  expect(view.container.querySelector('#all-players')).toBeInTheDocument()
-  expect(view.container.querySelector('[data-trending-props]')).toBeInTheDocument()
+  // The full directory moved to /players (owner instruction 2026-11-18).
+  // Today answers "what is on tonight"; it no longer also tries to be the
+  // place you find one player among four hundred.
+  expect(view.container.querySelector('#all-players')).toBeNull()
+  expect(view.container.querySelector('[data-trending-props]')).toBeNull()
+  expect(screen.getByRole('link', { name: /Scores & matchups/ })).toHaveAttribute('href', '/games?date=2026-10-20')
+})
+
+test('Players is the directory: All Players, then Trending', () => {
+  global.fetch = jest.fn().mockRejectedValue(new Error('offline')) as any
+  const view = render(<PlayersPage />)
+  expect(screen.getByRole('heading', { level: 1, name: 'Every player on the slate' })).toBeInTheDocument()
+  const [all, trending] = ['#all-players', '[data-trending-props]'].map(s => view.container.querySelector(s)!)
+  expect(all).toBeInTheDocument()
+  expect(trending).toBeInTheDocument()
+  expect(all.compareDocumentPosition(trending) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(view.container.querySelector('#home-teams')).toBeNull()
   expect(screen.getByRole('link', { name: /3 games · scores & matchups/ })).toHaveAttribute('href', '/games?date=2026-10-20')
 })
 
-test('section order is search, then All Players, then Trending; NBA Teams is on Season', () => {
+// The slate-wide typeahead belongs to Today, where it is the only way to
+// reach a player who is not on tonight's card. On Players it sat two inches
+// above the directory's own search box and did nearly the same job.
+test('the shell typeahead is on Today and not on Players', () => {
   global.fetch = jest.fn().mockRejectedValue(new Error('offline')) as any
-  const view = render(<HomePage />)
-  const search = screen.getAllByRole('combobox')[0]
-  const [all, trending] = ['#all-players', '[data-trending-props]'].map(s => view.container.querySelector(s)!)
-  expect(search.compareDocumentPosition(all) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(all.compareDocumentPosition(trending) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(view.container.querySelector('#home-teams')).toBeNull()
+  const today = render(<HomePage />)
+  expect(today.container.querySelector('[aria-autocomplete="list"]')).toBeInTheDocument()
+  today.unmount()
+
+  const players = render(<PlayersPage />)
+  expect(players.container.querySelector('[aria-autocomplete="list"]')).toBeNull()
+  // The directory's own search is untouched, so nothing was taken away.
+  expect(players.container.querySelector('#all-players input[type="search"]')).toBeInTheDocument()
+})
+
+test('both pages read the same slate, so neither can roll over without the other', () => {
+  global.fetch = jest.fn().mockRejectedValue(new Error('offline')) as any
+  const today = render(<HomePage />)
+  const todayDate = today.getByRole('link', { name: /Scores & matchups/ }).getAttribute('href')
+  today.unmount()
+  const players = render(<PlayersPage />)
+  expect(players.getByRole('link', { name: /scores & matchups/ }).getAttribute('href')).toBe(todayDate)
+})
+
+test('Players shows the honest empty state when nothing is published', () => {
+  jest.mocked(getGameForecasts).mockReturnValue(null)
+  const view = render(<PlayersPage />)
+  expect(screen.getByRole('heading', { name: 'No slate published' })).toBeInTheDocument()
+  expect(view.container.querySelector('#all-players')).toBeNull()
 })
 
 test('a missing or empty publication shows an honest empty state and no players', () => {
