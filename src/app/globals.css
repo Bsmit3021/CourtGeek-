@@ -3,51 +3,60 @@
 @tailwind utilities;
 
 /* ────────────────────────────────────────────────────────────
-   Design tokens — CourtGeek teal. Dark only.
+   Design tokens — CourtGeek charcoal. Dark only.
 
-   Deep teal atmosphere, aqua and mint chrome, soft mint featured surfaces,
-   large radii and pill controls. `--accent-brand` is chrome ONLY: wordmark,
-   active nav, selected controls, focus. It never colours a probability, a
-   result or a chart series; the four semantic accents below own the data.
+   Deep charcoal and black canvas, orange-red chrome, warm neutral featured
+   surfaces, a tight radius scale and pill controls. `--accent-brand` is
+   chrome ONLY: wordmark, active nav, selected controls, focus. It never
+   colours a probability, a result or a chart series; the four semantic
+   accents below own the data, and the chart tokens further down were
+   re-validated against this canvas rather than carried over on trust.
 
    Dark-only by design. `<html class="dark">` is hardcoded and there is no
    theme provider; :root is the single source of truth and `.dark` below is
-   intentionally empty so the hardcoded class stays harmless. A mint surface
-   is a token scope (`.surface-light`), not a second theme.
+   intentionally empty so the hardcoded class stays harmless. The light
+   surface is a token scope (`.surface-light`), not a second theme.
    ──────────────────────────────────────────────────────────── */
 :root {
   color-scheme: dark;
-  --background: #0b1d1d;
-  --background-secondary: #10302f;
-  --background-tertiary: #183e3c;
+  --background: #121214;
+  --background-secondary: #202023;
+  --background-tertiary: #292a2e;
   /* Static page atmosphere. Painted once, on a fixed layer behind the shell. */
   --background-atmosphere:
-    radial-gradient(110% 65% at 88% -8%, rgba(83, 199, 190, 0.16) 0%, rgba(83, 199, 190, 0.08) 32%, rgba(83, 199, 190, 0.025) 56%, transparent 78%),
-    radial-gradient(85% 55% at -5% 18%, rgba(31, 143, 136, 0.12) 0%, rgba(31, 143, 136, 0.06) 34%, rgba(31, 143, 136, 0.018) 58%, transparent 80%),
-    linear-gradient(180deg, #10302f 0%, #0b1d1d 52%, #081717 100%);
+    radial-gradient(110% 65% at 88% -8%, rgba(250, 84, 47, 0.14) 0%, rgba(250, 84, 47, 0.06) 32%, rgba(250, 84, 47, 0.02) 56%, transparent 78%),
+    radial-gradient(85% 55% at -5% 18%, rgba(237, 54, 29, 0.09) 0%, rgba(237, 54, 29, 0.04) 34%, rgba(237, 54, 29, 0.014) 58%, transparent 80%),
+    linear-gradient(180deg, #202023 0%, #121214 52%, #09090a 100%);
 
   /* --card-bg stays opaque: charts punch rings with it and menus sit on it. */
-  --card-bg: #12302f;
-  --card-surface: linear-gradient(160deg, #153836 0%, #102c2b 100%);
-  --card-hover: #183e3c;
-  --input-bg: #0f2a29;
-  --muted-bg: #1e4744;
+  --card-bg: #202124;
+  --card-surface: linear-gradient(160deg, #26272b 0%, #1c1d20 100%);
+  --card-hover: #292a2e;
+  --input-bg: #1a1b1e;
+  --muted-bg: #2e2f34;
   /* Translucent over the fixed atmosphere, so the chrome has no seam. */
-  --nav-bg: rgba(11, 29, 29, 0.62);
-  --nav-border: rgba(255, 255, 255, 0.1);
-  --sheet-bg: #102c2b;
-  --skeleton-highlight: rgba(125, 227, 219, 0.14);
+  --nav-bg: rgba(17, 18, 20, 0.68);
+  --nav-border: rgba(255, 255, 255, 0.09);
+  --sheet-bg: #1b1c1f;
+  --skeleton-highlight: rgba(250, 84, 47, 0.13);
 
-  --text-primary: #f7faf9;
-  --text-secondary: #d3e0dd;
-  --text-tertiary: #a8bcb8;
+  --text-primary: #fcfaf6;
+  --text-secondary: #d6d6da;
+  --text-tertiary: #a6a6aa;
 
-  /* Brand, not signal. See the header comment. */
-  --accent-brand: #7de3db;
-  --accent-brand-soft: #53c7be;
-  --accent-brand-deep: #1f8f88;
-  --selected-bg: #7de3db;
-  --selected-text: #0b1d1d;
+  /* Brand, not signal. See the header comment. Orange-red reads as the
+     product's own colour at 4.89:1 on a card and 5.68:1 on the canvas, so
+     the focus ring and the active nav mark carry it without a second fill.
+     `--selected-text` is near-black because #fcfaf6 on this orange measures
+     3.16:1 — large text and UI only, not a label. */
+  --accent-brand: #fa542f;
+  --accent-brand-soft: #ff7f5f;
+  --accent-brand-deep: #ed361d;
+  /* Yellow. Reserved for the Today hero's featured highlight (Stage 2); it
+     is a chrome highlight, never a data colour. 13.01:1 on the canvas. */
+  --accent-highlight: #f1d82f;
+  --selected-bg: #fa542f;
+  --selected-text: #16100e;
 
   /* Shape: card > panel-inner > control, one hierarchy everywhere. A
      workstation reads as precise, so the scale is tight: the corner marks
@@ -72,11 +81,11 @@
   --accent-info-soft: #c6e8f8;
   --accent-market: var(--accent-info);
 
-  --border-color: rgba(255, 255, 255, 0.12);
-  --border-hover: rgba(125, 227, 219, 0.45);
-  --shadow-sm: 0 2px 8px rgba(3, 14, 14, 0.22);
-  --shadow-md: 0 10px 28px rgba(3, 14, 14, 0.3);
-  --shadow-lg: 0 18px 44px rgba(3, 14, 14, 0.42);
+  --border-color: rgba(255, 255, 255, 0.11);
+  --border-hover: rgba(250, 84, 47, 0.5);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.5);
 
   --success: var(--accent-primary);
   --warning: var(--accent-warn);
@@ -85,27 +94,43 @@
   --live-border: rgba(239, 138, 128, 0.42);
   --live-text: #f19088;
 
-  --accent-on-primary: #071514;
-  --overlay-bg: rgba(5, 18, 18, 0.72);
+  --accent-on-primary: #16100e;
+  --overlay-bg: rgba(9, 9, 10, 0.74);
 
   --radius: var(--radius-panel);
 
-  --shell-sidebar-w: 220px;
+  /* The desktop rail is icon-width (reference composition, Stage 2): the
+     dashboard needs the horizontal room more than the nav needs its words,
+     and every rail link keeps its label in a visually-hidden span. */
+  --shell-sidebar-w: 72px;
   --shell-topbar-h: 56px;
-  --shell-content-max: 1160px;
+  /* Widened with the rail: a three-column dashboard at 1440 would otherwise
+     sit in a 1160px well with the space given back to the margins. */
+  --shell-content-max: 1360px;
+  /* The active rail tile. The reference marks it with a light plate rather
+     than the brand fill, which keeps orange meaning "this product" in the
+     hero instead of "you are here" twice on one screen. */
+  --rail-active-bg: #f3f2ec;
+  --rail-active-ink: #141416;
 
   /* ────────────────────────────────────────────────────────────
      Chart tokens.
 
-     VALIDATED, not chosen. `scripts/validate_palette.js` from the dataviz
-     skill was re-run against the teal chart surface (#12302f) and these two
-     categorical slots pass all six checks:
+     VALIDATED, not chosen. The surface moved from teal #12302f to charcoal
+     #202124, which invalidates a validation done on the old surface, so
+     `scripts/validate_palette.js` was RE-RUN against #202124 (2026-11-18).
+     Both categorical slots still pass all six checks unchanged:
 
        lightness band   both inside L 0.48-0.67
        chroma floor     both >= 0.1 (neither reads gray)
        CVD separation   worst adjacent dE 24.2 (protan)
        normal vision    worst adjacent dE 24.9
        contrast         both >= 3:1 on the surface
+
+     Keeping a passing value across a theme change is the point: the series
+     colour follows the entity, not the decor. What did have to change is
+     below — the grid, the axis and the sequential ramp were teal, and teal
+     is not a neutral on charcoal.
 
      The first attempt used --accent-info (#c3d9f3) for the market series and
      FAILED two checks: L 0.877 is far outside the band and chroma 0.043
@@ -118,17 +143,21 @@
      ──────────────────────────────────────────────────────────── */
   --viz-model: #5fa657;      /* categorical slot 1 — this model */
   --viz-market: #3987e5;     /* categorical slot 2 — the closing line */
-  --viz-reference: #6f8c88;  /* de-emphasis: baselines, the ideal diagonal */
-  --viz-grid: #204543;       /* recessive gridlines */
-  --viz-axis: #33605c;
+  --viz-reference: #83858c;  /* de-emphasis: baselines, the ideal diagonal */
+  --viz-grid: #2e2f34;       /* recessive gridlines */
+  --viz-axis: #45464c;
   --viz-surface: var(--card-bg);
   /* Sequential ramp, one hue, light->dark. For magnitude (seed likelihood,
-     schedule density). Never a rainbow. */
-  --viz-seq-1: #123f3d;
-  --viz-seq-2: #1a5f5b;
-  --viz-seq-3: #22807a;
-  --viz-seq-4: #39a69d;
-  --viz-seq-5: #7de3db;
+     schedule density). Never a rainbow. Re-stepped in the brand hue and
+     checked with `validateOrdinal` against #202124: lightness monotone,
+     every adjacent dL >= 0.06, hue spread 6 degrees, and the dark end at
+     2.07:1 on the surface. An earlier, prettier ramp starting at #3d1a0d
+     FAILED that last check at 1.04:1 — it was invisible on the card. */
+  --viz-seq-1: #8a3a19;
+  --viz-seq-2: #b4511f;
+  --viz-seq-3: #d96b2c;
+  --viz-seq-4: #f08f52;
+  --viz-seq-5: #fcb182;
 
   /* ────────────────────────────────────────────────────────────
      Categorical scale, for charts that carry team identity (the title
@@ -162,17 +191,33 @@
      market series above; that is deliberate reuse of passing values, not a
      semantic claim about the team.
      ──────────────────────────────────────────────────────────── */
+  /* Recent-performance bars (Today's featured panel). ONE series, so the
+     categorical checks mostly do not apply to it: CVD separation and the
+     normal-vision floor both return n/a with nothing to separate it from.
+     It is 11.20:1 on the surface. It DOES fail the lightness band at L 0.877
+     — and that check is scoped to categorical palettes, where the band keeps
+     several series at a comparable weight; a lone series has no such
+     neighbour. Never add a second series to this chart in this colour.
+     Note it sits 1.29:1 from `--accent-warn`, so the two must never meet
+     inside one chart. Owner instruction 2026-11-18 (the reference design). */
+  --viz-recent: #f1d82f;
+
   --viz-cat-1: #5fa657;
   --viz-cat-2: #3987e5;
   --viz-cat-3: #c25ba6;
-  --viz-cat-field: #6b8783;  /* the aggregated tail — deliberately recessive */
+  /* The aggregated tail — deliberately recessive, and the one slot that is
+     MEANT to fail the chroma floor: it is explicitly not a fourth hue. This
+     is the reference template's own faint grey, 3.55:1 on the surface (the
+     teal-grey it replaced was 4.15:1), above the 3:1 non-text floor. */
+  --viz-cat-field: #74767c;
 
   /* Team logos are authored for light backgrounds — several NBA marks go
      invisible on pure black. Every product of this class (ESPN, FotMob)
-     seats them on a light tile for exactly this reason. */
-  --logo-plate: #eef6f3;
-  --logo-plate-ink: #112322;
-  --logo-plate-ring: rgba(17, 35, 34, 0.12);
+     seats them on a light tile for exactly this reason, and this canvas is
+     darker than the teal one was, so the tile matters more, not less. */
+  --logo-plate: #f4f2ee;
+  --logo-plate-ink: #141416;
+  --logo-plate-ring: rgba(20, 20, 22, 0.12);
 
 
 }
@@ -187,28 +232,32 @@
    */
 }
 
-/* A soft mint surface inside the dark shell. Every foreground and control
+/* A warm neutral surface inside the dark shell. Every foreground and control
    token is re-scoped together, so anything placed on it stays AA-legible
-   without knowing it is on a light card. */
+   without knowing it is on a light card. Every value below was measured
+   against this scope's own card (#eceae5), not inherited from the dark one:
+   the lowest is --text-tertiary at 5.46:1. */
 .surface-light,
 .team-schedule {
   color-scheme: light;
   color: var(--text-primary);
-  --background: #f2f8f6;
-  --card-bg: #e6f1ee;
-  --card-surface: linear-gradient(160deg, #eef6f3 0%, #d9e9e4 100%);
-  --card-hover: #d6e7e2;
-  --input-bg: #f2f8f6;
-  --muted-bg: #c6dbd5;
-  --text-primary: #112322;
-  --text-secondary: #2c4441;
-  --text-tertiary: #46605c;
-  --border-color: rgba(17, 35, 34, 0.16);
-  --border-hover: #2d6f6a;
-  --accent-brand: #0c6b65;
-  --accent-brand-soft: #0c6b65;
-  --selected-bg: #0f4a47;
-  --selected-text: #f7faf9;
+  --background: #f4f2ee;
+  --card-bg: #eceae5;
+  --card-surface: linear-gradient(160deg, #f4f2ee 0%, #e2dfd8 100%);
+  --card-hover: #e2dfd8;
+  --input-bg: #f4f2ee;
+  --muted-bg: #d8d4cc;
+  --text-primary: #141416;
+  --text-secondary: #3d3e42;
+  --text-tertiary: #5c5d63;
+  --border-color: rgba(20, 20, 22, 0.16);
+  --border-hover: #a8400f;
+  /* #b84a12 was the first pick and measured 4.34:1 — large text and UI
+     only. This step clears AA for a label as well. */
+  --accent-brand: #a8400f;
+  --accent-brand-soft: #a8400f;
+  --selected-bg: #b43f14;
+  --selected-text: #fcfaf6;
   --accent-primary: #1c6b3c;
   --accent-primary-soft: #1c6b3c;
   --accent-warn: #7a5600;
