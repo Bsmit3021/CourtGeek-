@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -151,9 +152,28 @@ function ClockGlyph() {
 /* ── Hero ────────────────────────────────────────────────────────────── */
 
 /**
- * The orange banner. Type and a halftone field, with no photograph: see the
- * component note above — the approved-image registry is empty, and a stock
- * portrait or a synthesised CDN URL is exactly what the rules forbid.
+ * The orange banner: type on the left, the four-player artwork on the right.
+ *
+ * **The artwork is a supplied brand asset, not an athlete headshot.** It does
+ * not go through `athleteIdentity`/`permittedAthleteImage`, which gate
+ * per-player photos keyed to an ESPN id and approved per display context —
+ * that registry is still empty and every player avatar on this page is
+ * initials. This is one banner image, recorded here as what it is:
+ *
+ *   provenance        generated prototype artwork, supplied by the owner
+ *   commercial use    CLEARANCE PENDING — not licensed, not cleared
+ *
+ * It is marked that way deliberately. Do not add it to the athlete image
+ * registry, do not describe it as licensed, and do not reuse it for a
+ * player's portrait anywhere else.
+ *
+ * **The artwork can never cover the words.** The text sits in its own column
+ * with `z-10`; the art is `z-0`, is `pointer-events-none` so it cannot
+ * swallow the CTA, and appears only from `xl`. The breakpoint is 1280 and not
+ * 768 because the hero's width is set by the dashboard grid, not the viewport:
+ * the games column takes a fixed 240-295px, so at a 768 viewport this banner
+ * is only 372px wide and the art and the words end up 1px apart. Below `xl`
+ * the hero stays the type-only banner it was.
  */
 function DashboardHero({ games, day }: { games: number; day: string }) {
   return (
@@ -174,22 +194,44 @@ function DashboardHero({ games, day }: { games: number; day: string }) {
       <span aria-hidden="true"
         className="pointer-events-none absolute -right-[90px] -top-[120px] -z-10 h-[330px] w-[330px] rounded-full border border-white/30" />
 
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/85">
-        Player props, {games === 1 ? 'one game' : `${games} games`} today
-      </p>
-      <h1 id="today-hero-title" className="mt-1 text-5xl font-extrabold leading-[0.92] tracking-[-0.04em] text-white sm:text-6xl">
-        NBA
-      </h1>
-      <p className="mt-3 max-w-[360px] text-xs leading-relaxed text-white/90">
-        Every rostered player on tonight&apos;s slate, the points, rebound and
-        assist lines books have actually posted, and how the last ten published
-        games went.
-      </p>
-      <Link href={`/games?date=${day}`} prefetch={false}
-        className="mt-4 inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#171719] px-4 text-[11px] font-bold text-white transition-transform hover:-translate-y-[1px]">
-        Scores &amp; matchups
-        <span aria-hidden="true">→</span>
-      </Link>
+      {/* Decorative: the players are named in the copy and in the slate below,
+          so an alt text here would only repeat them to a screen reader.
+          `cover` with a bottom-right origin crops the transparent left margin
+          rather than the faces, and keeps the figures banner-height as the
+          column narrows. `priority` because this is the page's LCP element. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-[62%] xl:block">
+        <Image
+          src="/images/nba-hero-players.webp"
+          alt=""
+          fill
+          priority
+          sizes="(min-width: 1280px) 42vw, 0px"
+          className="object-cover object-[right_bottom]"
+        />
+      </div>
+
+      {/* Narrower than the art's inverse, so the gap is real rather than
+          exact: the art is `cover`, so its left edge is opaque content, and
+          widening the column instead of cropping further is what keeps all
+          four faces whole. */}
+      <div className="relative z-10 max-w-full xl:max-w-[34%]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/85">
+          Player props, {games === 1 ? 'one game' : `${games} games`} today
+        </p>
+        <h1 id="today-hero-title" className="mt-1 text-5xl font-extrabold leading-[0.92] tracking-[-0.04em] text-white sm:text-6xl">
+          NBA
+        </h1>
+        <p className="mt-3 max-w-[360px] text-xs leading-relaxed text-white/90">
+          Every rostered player on tonight&apos;s slate, the points, rebound and
+          assist lines books have actually posted, and how the last ten published
+          games went.
+        </p>
+        <Link href={`/games?date=${day}`} prefetch={false}
+          className="mt-4 inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#171719] px-4 text-[11px] font-bold text-white transition-transform hover:-translate-y-[1px]">
+          Scores &amp; matchups
+          <span aria-hidden="true">→</span>
+        </Link>
+      </div>
     </section>
   )
 }
