@@ -1,17 +1,17 @@
 {
   "source": "espn",
   "status": "ok",
-  "attempted_at": "2026-11-17T18:46:13+00:00",
+  "attempted_at": "2026-11-18T18:23:23+00:00",
   "seasons": [
     2027
   ],
-  "last_success_at": "2026-11-17T18:46:13+00:00",
+  "last_success_at": "2026-11-18T18:23:23+00:00",
   "event_count": 1273,
   "warehouse_updated": true,
   "error": null,
   "stats": {
-    "games": 272,
-    "scheduled": 995,
+    "games": 277,
+    "scheduled": 990,
     "skipped": 6
   }
 }
