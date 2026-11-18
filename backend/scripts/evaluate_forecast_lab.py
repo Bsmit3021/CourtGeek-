@@ -79,7 +79,15 @@ def pregame_games(docs: Sequence[Dict[str, Any]]) -> Tuple[Dict[str, Dict[str, A
                 excluded.append({"game_id": gid, "snapshot": doc["_file"], "reason": "issued_at_not_before_tipoff"})
                 continue
             if gid in games:
-                excluded.append({"game_id": gid, "snapshot": doc["_file"], "reason": "duplicate_issuance"})
+                kept, dropped = games[gid], g
+                # Snapshots arrive oldest first, but never trust the file order over the archive's
+                # own stamps: the earliest issuance is the one that scores.
+                if pp.parse(t["issued_at_utc"]) < pp.parse(kept["timing"]["issued_at_utc"]):
+                    kept, dropped = g, games[gid]
+                    games[gid] = {**g, "snapshot": doc["_file"], "warehouse_sha256": doc["warehouse_sha256"]}
+                excluded.append({"game_id": gid, "snapshot": dropped.get("snapshot", doc["_file"]),
+                                 "reason": "duplicate_issuance",
+                                 "issued_at_utc": dropped["timing"]["issued_at_utc"]})
                 continue
             games[gid] = {**g, "snapshot": doc["_file"], "warehouse_sha256": doc["warehouse_sha256"]}
     return games, excluded
@@ -131,9 +139,14 @@ def evaluate(warehouse: Path, *, snapshots: Path = SNAPSHOTS) -> Dict[str, Any]:
     finally:
         conn.close()
 
+    # A game is evidence only once its player lines exist. `games` carries a final score, but the
+    # per-player box score is loaded separately, so a game with no lines yet is still pending.
+    with_lines = {gid for gid, _ in lines}
     pending = [{"game_id": gid, "fixture": g["fixture"], "tipoff_utc": g["tipoff_utc"],
-                "issued_at_utc": g["timing"]["issued_at_utc"]}
-               for gid, g in sorted(issued.items()) if gid not in finals]
+                "issued_at_utc": g["timing"]["issued_at_utc"],
+                "reason": "awaiting_box_scores" if gid in finals else "game_not_final"}
+               for gid, g in sorted(issued.items()) if gid not in finals or gid not in with_lines]
+    scoreable = {gid for gid in finals if gid in with_lines}
 
     # (stat, key) -> value, for the model, the 8B baseline and the observed result
     model: Dict[str, Dict[Key, Optional[float]]] = {s: {} for s in STATS}
@@ -147,7 +160,7 @@ def evaluate(warehouse: Path, *, snapshots: Path = SNAPSHOTS) -> Dict[str, Any]:
         exclusions[reason] = exclusions.get(reason, 0) + 1
 
     for gid, g in sorted(issued.items()):
-        if gid not in finals:
+        if gid not in scoreable:
             continue
         tip = pp.parse(g["tipoff_utc"])
         if not pp.parse(g["timing"]["issued_at_utc"]) < tip:        # belt and braces: no look-ahead
@@ -207,6 +220,7 @@ def evaluate(warehouse: Path, *, snapshots: Path = SNAPSHOTS) -> Dict[str, Any]:
         "generated_at_utc": bf.snaps.iso(datetime.now(timezone.utc)),
         "snapshots_read": [d["_file"] for d in docs],
         "coverage": {"games_issued_pregame": len(issued), "games_final": len(finals),
+                     "games_awaiting_box_scores": len(finals) - len(scoreable),
                      "games_scored": scored, "games_pending": len(pending),
                      "stat_cells_issued": cells_issued,
                      "stat_cells_scored": sum(overall[s]["model"]["n"] for s in STATS)},

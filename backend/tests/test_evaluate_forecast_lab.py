@@ -75,9 +75,11 @@ def test_scores_shown_pregame_cells_against_final_lines(tmp_path):
 def test_reports_unfinished_games_instead_of_scoring_them(tmp_path):
     snaps = _snap(tmp_path, _doc([_player("1", 20.0, 5.0, 4.0)]))
     out = ev.evaluate(_wh(tmp_path, final=()), snapshots=snaps)
-    assert out["coverage"] == {"games_issued_pregame": 1, "games_final": 0, "games_scored": 0,
+    assert out["coverage"] == {"games_issued_pregame": 1, "games_final": 0,
+                               "games_awaiting_box_scores": 0, "games_scored": 0,
                                "games_pending": 1, "stat_cells_issued": 0, "stat_cells_scored": 0}
     assert out["pending_games"][0]["game_id"] == "g1"
+    assert out["pending_games"][0]["reason"] == "game_not_final"
     assert out["overall"]["pts"]["model"]["mae"] is None
 
 
@@ -119,6 +121,31 @@ def test_refuses_a_tampered_snapshot_and_a_missing_warehouse(tmp_path):
         ev.evaluate(_wh(tmp_path), snapshots=_snap(tmp_path, doc))
     with pytest.raises(ev.Refused, match="not found"):
         ev.evaluate(tmp_path / "missing.sqlite", snapshots=_snap(tmp_path, _doc([_player("1", 1.0, 1.0, 1.0)])))
+
+
+def test_a_final_game_without_box_score_lines_is_pending_not_scored(tmp_path):
+    """`games` carries the final score; the per-player lines load separately and may lag."""
+    snaps = _snap(tmp_path, _doc([_player("1", 20.0, 5.0, 4.0)]))
+    out = ev.evaluate(_wh(tmp_path, final=("g1",), lines=()), snapshots=snaps)
+    assert out["coverage"]["games_final"] == 1
+    assert out["coverage"]["games_awaiting_box_scores"] == 1
+    assert out["coverage"]["games_scored"] == 0 and out["per_game"] == {}
+    assert out["pending_games"][0]["reason"] == "awaiting_box_scores"
+    assert out["coverage"]["stat_cells_issued"] == 0          # nothing counted against coverage
+    assert out["excluded_cells"] == {}                        # and no spurious no_box_score_line
+    assert out["overall"]["pts"]["model"] == {"n": 0, "mae": None, "rmse": None, "bias": None}
+
+
+def test_the_earliest_issuance_scores_whatever_order_the_snapshots_load_in(tmp_path):
+    early = _doc([_player("1", 20.0, 5.0, 4.0)])
+    later = _doc([_player("1", 99.0, 9.0, 9.0)], issued=ISSUED + timedelta(minutes=30))
+    # the later issuance is the first file on disk: only the archive's own stamps decide
+    snaps = _snap(tmp_path, later, early)
+    out = ev.evaluate(_wh(tmp_path, lines=[("g1", "1", 0, 30.0, 24.0, 4.0, 5.0)]), snapshots=snaps)
+    assert out["overall"]["pts"]["model"]["bias"] == -4.0      # 20 scored, not 99
+    (dup,) = out["excluded_games"]
+    assert dup["reason"] == "duplicate_issuance"
+    assert dup["issued_at_utc"] == bf.snaps.iso(ISSUED + timedelta(minutes=30))
 
 
 def test_no_look_ahead_every_scored_game_was_issued_before_tipoff(tmp_path):
