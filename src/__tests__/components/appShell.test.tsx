@@ -27,7 +27,7 @@ describe.each([false, true])('More sheet with reduced motion %s', reduced => {
     more.focus(); fireEvent.click(more)
     const dialog = screen.getByRole('dialog', { name: 'More pages' })
     expect(dialog).toHaveFocus()
-    const link = within(dialog).getByRole('link', { name: 'How it works' })
+    const link = within(dialog).getByRole('link', { name: 'About' })
     link.focus()
     if (reason === 'Escape') fireEvent.keyDown(document, { key: 'Escape' })
     else {
@@ -47,7 +47,7 @@ describe.each([false, true])('More sheet with reduced motion %s', reduced => {
     const view = render(chrome())
     fireEvent.click(screen.getByRole('button', { name: 'More' }))
     const link = within(screen.getByRole('dialog', { name: 'More pages' }))
-      .getByRole('link', { name: 'How it works' })
+      .getByRole('link', { name: 'About' })
     link.focus()
     view.rerender(chrome('Updated page'))
     expect(link).toHaveFocus()
@@ -58,7 +58,7 @@ describe.each([false, true])('More sheet with reduced motion %s', reduced => {
     const more = screen.getByRole('button', { name: 'More' })
     fireEvent.click(more)
     const link = within(screen.getByRole('dialog', { name: 'More pages' }))
-      .getByRole('link', { name: 'How it works' })
+      .getByRole('link', { name: 'About' })
     link.focus(); fireEvent.click(link)
     expect(more).not.toHaveFocus()
     mockPathname = '/about'
