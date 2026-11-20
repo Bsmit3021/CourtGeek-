@@ -11,9 +11,9 @@
  "statistics_source": "espn:summary via CourtGeek warehouse",
  "roster_source": "espn:team-roster",
  "roster_retrieved_at": "2026-11-18T18:25:03Z",
- "as_of": "2026-11-19T03:00:00+00:00",
- "generated_at": "2026-11-19T18:37:26Z",
- "completed_games": 222,
+ "as_of": "2026-11-20T01:00:00+00:00",
+ "generated_at": "2026-11-20T18:00:47Z",
+ "completed_games": 226,
  "contenders": [
   {
    "rank": 1,
@@ -22,12 +22,12 @@
    "expert_points": 102,
    "team_abbreviation": "SA",
    "team_espn_id": "24",
-   "games_played": 15,
-   "pts": 28.4,
-   "reb": 12.0,
+   "games_played": 16,
+   "pts": 28.6,
+   "reb": 11.9,
    "ast": 3.3,
-   "last_game": "2026-11-18T01:00:00+00:00",
-   "team_wins": 12,
+   "last_game": "2026-11-20T01:00:00+00:00",
+   "team_wins": 13,
    "team_losses": 3
   },
   {
