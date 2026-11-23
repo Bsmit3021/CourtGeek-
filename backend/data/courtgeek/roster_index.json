@@ -1,4 +1,4 @@
-{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-18T18:25:03Z","team_count":30,"player_count":528,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
+{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-23T21:42:00Z","team_count":30,"player_count":529,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
 ["1966","LeBron James","20","PHI","F"],
 ["3195","Mike Conley","2","BOS","G"],
 ["3202","Kevin Durant","10","HOU","F"],
@@ -79,6 +79,7 @@
 ["3136195","Karl-Anthony Towns","18","NY","C"],
 ["3136196","Trey Lyles","16","MIN","F"],
 ["3136777","Jae'Sean Tate","10","HOU","F"],
+["3137259","Gabe Vincent","23","SAC","G"],
 ["3138160","Caleb Martin","6","DAL","F"],
 ["3138196","Cameron Johnson","7","DEN","F"],
 ["3146557","Jock Landale","1","ATL","C"],
