@@ -10,9 +10,19 @@ on:
         description: 'Run one cycle on a scratch copy of the research store; commit and push nothing'
         type: boolean
         default: true
-  # schedule:   # DISABLED. UTC, every 5 min 15:00-05:59 UTC, October-June (see PROSPECTIVE_WORKFLOW.md §4).
-  #   - cron: '2-59/5 15-23 * 10-12,1-6 *'
-  #   - cron: '2-59/5 0-5 * 10-12,1-6 *'
+  # schedule:   # DISABLED. Activation is an owner decision (PROSPECTIVE_WORKFLOW.md §5).
+  #
+  # Schedule-aware, not a blanket 5-minute grid. Every one of the 942 scheduled 2027 games tips at
+  # exactly :00 or :30 past the hour, so T-90 and T-30 always fall on :00 or :30 too, and one run at
+  # such a mark serves every window due in that minute -- the T-30 of a 00:30 game and the T-90 of a
+  # 01:30 game are the same instant. Only 28 five-minute slots a day are ever due, never 180.
+  # Each target gets two attempts, 8 and 0 minutes before it: the capture band is the target +/-10
+  # minutes (pregame_snapshots.TOLERANCE) and Actions cron fires late, never early, so the pair holds
+  # 100% of windows for delays up to 20 minutes, where a single attempt at :58 loses every window at
+  # once past 12. Hours 13-23 and 0-3 UTC; the previous 15-23 range missed the T-90 of the earliest
+  # tip-offs (99.8%, not 100%). 60 runs/day against 180 -- see PROSPECTIVE_WORKFLOW.md §5.
+  #   - cron: '20,28,50,58 13-23 * 10-12,1-6 *'
+  #   - cron: '20,28,50,58 0-3 * 10-12,1-6 *'
 
 # One cycle at a time; never cancelled mid-write. Separate from daily-forecast, ci and benchmarks.
 concurrency:
@@ -25,6 +35,9 @@ permissions:
 env:
   RESEARCH_BRANCH: research/prospective
   PROTOCOL_FREEZE_UTC: '2026-11-10T18:20:06Z'   # commit 9ece4a0 (protocol-1 freeze); owner confirms before activation
+  # WP-F.3B threshold protocol. Threshold probabilities are issued only when this is set;
+  # unset it and the cycle behaves exactly as before and writes v5 records.
+  THRESHOLD_PROTOCOL_DIR: backend/data/research/prospective/threshold-protocol-1
 
 jobs:
   cycle:
@@ -42,7 +55,12 @@ jobs:
         with:
           ref: ${{ env.RESEARCH_BRANCH }}
           path: store
-          fetch-depth: 0
+          # Shallow, and deliberately not 1. The branch gains a commit per cycle -- 16,000+ a
+          # season -- so a full clone grows all season and every run pays for it. The commit guard
+          # compares each path against HEAD only (`git show HEAD:<path>`), which needs no history;
+          # the depth is for the `git pull --rebase` retry when a concurrent push wins the race,
+          # and 20 is more than the serialised concurrency group can put in front of one run.
+          fetch-depth: 20
 
       - name: Guard - store is the research branch, never main
         working-directory: store
@@ -72,6 +90,15 @@ jobs:
         working-directory: code
         run: python -m backend.scripts.research_prospective_protocol --verify backend/data/research/prospective/protocol-1
 
+      # Re-hashes freeze.json, protocol.json and all three boosters, loads each booster and
+      # checks its inputs against the frozen feature definitions. Fails the run before any
+      # inference if a single byte differs.
+      - name: Verify the frozen threshold protocol and model artifacts
+        working-directory: code
+        run: |
+          python -m backend.scripts.research_threshold_prospective verify \
+            --protocol-dir "$THRESHOLD_PROTOCOL_DIR" --load-models
+
       - name: Dry run on a scratch copy (no commit, no push)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         working-directory: code
@@ -81,7 +108,8 @@ jobs:
           cp -R ../store "$RUNNER_TEMP/store-dry"
           rm -rf "$RUNNER_TEMP/store-dry/.git"
           python -m backend.scripts.research_prospective_cycle run --store "$RUNNER_TEMP/store-dry" \
-            --tmp "$RUNNER_TEMP/cycle" --freeze-utc "$PROTOCOL_FREEZE_UTC" | tee "$RUNNER_TEMP/cycle.json"
+            --tmp "$RUNNER_TEMP/cycle" --freeze-utc "$PROTOCOL_FREEZE_UTC" \
+            --threshold-protocol-dir "$THRESHOLD_PROTOCOL_DIR" | tee "$RUNNER_TEMP/cycle.json"
 
       - name: Cycle, then append-only commit and push
         id: cycle
@@ -92,7 +120,8 @@ jobs:
         run: |
           set +e
           python -m backend.scripts.research_prospective_cycle run --store ../store --tmp "$RUNNER_TEMP/cycle" \
-            --freeze-utc "$PROTOCOL_FREEZE_UTC" --commit-branch "$RESEARCH_BRANCH" | tee "$RUNNER_TEMP/cycle.json"
+            --freeze-utc "$PROTOCOL_FREEZE_UTC" --threshold-protocol-dir "$THRESHOLD_PROTOCOL_DIR" \
+            --commit-branch "$RESEARCH_BRANCH" | tee "$RUNNER_TEMP/cycle.json"
           code=${PIPESTATUS[0]}
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           # 0 healthy; 3 degraded (evidence committed, warn); 5 HALT (fail the run)

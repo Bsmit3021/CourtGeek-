@@ -19,6 +19,7 @@ verification (HALT: an immutable release exists that consumers will refuse).
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import os
@@ -40,12 +41,30 @@ EXIT_OK, EXIT_REFUSED, EXIT_HALT = 0, 3, 5
 OPEN_EXCEPTION = ("known_unresolved", "provider_inconsistency")
 
 
+def plain(value: Any) -> Any:
+    """The validator's findings as plain JSON.
+
+    `validate` returns some findings as dataclasses (`TeamGameFinding`), and the manifest is
+    sealed by canonicalising it with `json.dumps`. Embedding the objects raised TypeError from
+    inside `build_manifest`, after validation had already passed, so a warehouse carrying any
+    team-game finding could not be released at all. They are converted here, never dropped:
+    the findings are the evidence the manifest exists to carry.
+    """
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return plain(dataclasses.asdict(value))
+    if isinstance(value, dict):
+        return {str(k): plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [plain(v) for v in value]
+    return value
+
+
 def validation_for(db: Path, validator: wt.Validator) -> Dict[str, Any]:
     v = wt.validate(db, validator)
     m = validator.manifest
     return {"status": "pass" if v["ok"] else "fail",
             "validate_warehouse_integrity": "pass" if not v["integrity_failures"] else "fail",
-            "research_validator": "pass" if v["ok"] else "fail", "checks": v,
+            "research_validator": "pass" if v["ok"] else "fail", "checks": plain(v),
             "coverage_manifest_sha256": hashlib.sha256(json.dumps(m, sort_keys=True).encode()).hexdigest(),
             "unreconciled_games": sorted({str(e["game_id"]) for e in m.get("reconciliation_exceptions") or []
                                           if e.get("status") in OPEN_EXCEPTION}),
