@@ -1,0 +1,4165 @@
+{
+ "action_pill_enabled": false,
+ "distinction": "These are independent chronological holdout results. No prediction here was issued before a game, and none may be described as a forecast that was made.",
+ "freeze": {
+  "acceptance_criteria": {
+   "FAIL": [
+    "any monotonicity violation on the test grids",
+    "expected calibration error above 0.03",
+    "failure to beat normal_l10 on log loss with a game-clustered CI excluding zero",
+    "failure to beat train_rate on log loss with a game-clustered CI excluding zero",
+    "test log loss worse than validation by more than 10%"
+   ],
+   "INCONCLUSIVE": [
+    "neither PASS nor FAIL is fully met"
+   ],
+   "PASS": [
+    "every FAIL condition absent",
+    "both references beaten with intervals excluding zero",
+    "at least one probability tier qualified at >= 500 rows and >= 100 distinct games",
+    "no qualified subgroup worse than the reference"
+   ],
+   "declared_before_test_access": true,
+   "per_statistic": "PTS, REB and AST are judged separately; a pass on one never authorises another",
+   "thresholds": {
+    "max_ece": 0.03,
+    "max_log_loss_degradation": 0.1,
+    "max_monotonicity_violations": 0,
+    "max_subgroup_reference_loss": 0.0,
+    "min_subgroup_rows": 200,
+    "min_threshold_rows": 200,
+    "min_tier_games": 100,
+    "min_tier_rows": 500,
+    "must_beat": [
+     "normal_l10",
+     "train_rate"
+    ]
+   },
+   "what_a_pass_authorises": "eligibility to enter prospective validation under prospective_protocol. NOT publication, NOT an Action Pill, NOT a public probability. A public forecast requires a prospective GO, which no window has produced."
+  },
+  "baselines": {
+   "fitted_on": "training split only",
+   "normal_l10": "normal tail at the row's own published L10 mean, one dispersion fitted on training log loss; exactly monotone",
+   "train_rate": "the training OVER rate at each threshold; the marginal, no context"
+  },
+  "calibration": {
+   "independently_evaluated_before_now": false,
+   "map_shape": "identity; one non-decreasing map per statistic was selected and it is the identity",
+   "method": "none",
+   "protocol_sha256": "5fa06dcdbb9a5ad724cd957069f2826a6736a301d30b48efa90e32c6cb4eba2b",
+   "selected_on": "out-of-fold training rows only",
+   "version": "threshold-calibration-f2b2.1"
+  },
+  "eligibility_rules": {
+   "dnp": "excluded from the value targets upstream, so a missed game can never enter as a nought; threshold_dataset.assert_no_dnp re-checks it",
+   "feature_cutoff": "cutoff <= tip-off, re-checked per row",
+   "source": "player_eligibility via player_baselines.eligible; nothing re-derived here",
+   "thresholds": "half-points only, so every row is strictly OVER or UNDER and there is no push"
+  },
+  "feature_definitions": {
+   "banned": [
+    "ast",
+    "attendance",
+    "away_ast",
+    "away_blk",
+    "away_dreb",
+    "away_fg3a",
+    "away_fg3m",
+    "away_fga",
+    "away_fgm",
+    "away_fta",
+    "away_ftm",
+    "away_oreb",
+    "away_pf",
+    "away_q1",
+    "away_q2",
+    "away_q3",
+    "away_q4",
+    "away_reb",
+    "away_score",
+    "away_stl",
+    "away_tov",
+    "did_not_play",
+    "dnp_reason",
+    "ejected",
+    "fetched_at",
+    "home_ast",
+    "home_blk",
+    "home_dreb",
+    "home_fg3a",
+    "home_fg3m",
+    "home_fga",
+    "home_fgm",
+    "home_fta",
+    "home_ftm",
+    "home_oreb",
+    "home_pf",
+    "home_q1",
+    "home_q2",
+    "home_q3",
+    "home_q4",
+    "home_reb",
+    "home_score",
+    "home_stl",
+    "home_tov",
+    "margin",
+    "minutes",
+    "ml_away",
+    "ml_home",
+    "observed_at",
+    "odds_provider",
+    "overtimes",
+    "participation",
+    "pts",
+    "reb",
+    "source",
+    "source_hash",
+    "source_line_count",
+    "spread_home",
+    "starter",
+    "total_points",
+    "winner"
+   ],
+   "context": [
+    "minutes_l3_mean",
+    "minutes_l5_mean",
+    "minutes_l10_mean",
+    "pts_l3_mean",
+    "pts_l5_mean",
+    "pts_l10_mean",
+    "reb_l3_mean",
+    "reb_l5_mean",
+    "reb_l10_mean",
+    "ast_l3_mean",
+    "ast_l5_mean",
+    "ast_l10_mean",
+    "dnp_last_10_team_games",
+    "listed_last_10",
+    "rest_days",
+    "is_home",
+    "season_type",
+    "team_changed_l10",
+    "games_with_team"
+   ],
+   "forbidden_tokens": [
+    "did_not_play",
+    "dnp_reason",
+    "ejected",
+    "label",
+    "line",
+    "margin",
+    "ml_",
+    "observed_at",
+    "odds",
+    "score",
+    "source",
+    "spread",
+    "starter",
+    "target",
+    "total_points",
+    "winner"
+   ],
+   "inputs": {
+    "ast": [
+     "minutes_l3_mean",
+     "minutes_l5_mean",
+     "minutes_l10_mean",
+     "pts_l3_mean",
+     "pts_l5_mean",
+     "pts_l10_mean",
+     "reb_l3_mean",
+     "reb_l5_mean",
+     "reb_l10_mean",
+     "ast_l3_mean",
+     "ast_l5_mean",
+     "ast_l10_mean",
+     "dnp_last_10_team_games",
+     "listed_last_10",
+     "rest_days",
+     "is_home",
+     "season_type",
+     "team_changed_l10",
+     "games_with_team",
+     "ast_per_min_l3",
+     "ast_per_min_l5",
+     "ast_per_min_l10",
+     "threshold",
+     "threshold_minus_ast_l10_mean"
+    ],
+    "pts": [
+     "minutes_l3_mean",
+     "minutes_l5_mean",
+     "minutes_l10_mean",
+     "pts_l3_mean",
+     "pts_l5_mean",
+     "pts_l10_mean",
+     "reb_l3_mean",
+     "reb_l5_mean",
+     "reb_l10_mean",
+     "ast_l3_mean",
+     "ast_l5_mean",
+     "ast_l10_mean",
+     "dnp_last_10_team_games",
+     "listed_last_10",
+     "rest_days",
+     "is_home",
+     "season_type",
+     "team_changed_l10",
+     "games_with_team",
+     "pts_per_min_l3",
+     "pts_per_min_l5",
+     "pts_per_min_l10",
+     "threshold",
+     "threshold_minus_pts_l10_mean"
+    ],
+    "reb": [
+     "minutes_l3_mean",
+     "minutes_l5_mean",
+     "minutes_l10_mean",
+     "pts_l3_mean",
+     "pts_l5_mean",
+     "pts_l10_mean",
+     "reb_l3_mean",
+     "reb_l5_mean",
+     "reb_l10_mean",
+     "ast_l3_mean",
+     "ast_l5_mean",
+     "ast_l10_mean",
+     "dnp_last_10_team_games",
+     "listed_last_10",
+     "rest_days",
+     "is_home",
+     "season_type",
+     "team_changed_l10",
+     "games_with_team",
+     "reb_per_min_l3",
+     "reb_per_min_l5",
+     "reb_per_min_l10",
+     "threshold",
+     "threshold_minus_reb_l10_mean"
+    ]
+   },
+   "monotone_constraints": {
+    "ast": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     -1
+    ],
+    "pts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     -1
+    ],
+    "reb": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     -1
+    ]
+   },
+   "rates": {
+    "ast": [
+     "ast_per_min_l3",
+     "ast_per_min_l5",
+     "ast_per_min_l10"
+    ],
+    "pts": [
+     "pts_per_min_l3",
+     "pts_per_min_l5",
+     "pts_per_min_l10"
+    ],
+    "reb": [
+     "reb_per_min_l3",
+     "reb_per_min_l5",
+     "reb_per_min_l10"
+    ]
+   },
+   "threshold_columns": {
+    "ast": [
+     "threshold",
+     "threshold_minus_ast_l10_mean"
+    ],
+    "pts": [
+     "threshold",
+     "threshold_minus_pts_l10_mean"
+    ],
+    "reb": [
+     "threshold",
+     "threshold_minus_reb_l10_mean"
+    ]
+   }
+  },
+  "frozen_at_stage": "before any test-split outcome is read",
+  "hyperparameters": {
+   "ast": {
+    "deterministic": "1",
+    "feature_fraction": "0.8",
+    "force_row_wise": "1",
+    "lambda_l2": "1",
+    "learning_rate": "0.05",
+    "max_bin": "255",
+    "metric": "binary_logloss",
+    "min_data_in_leaf": "400",
+    "monotone_constraints_method": "advanced",
+    "num_iterations": "109",
+    "num_leaves": "31",
+    "objective": "binary",
+    "seed": "8031"
+   },
+   "pts": {
+    "deterministic": "1",
+    "feature_fraction": "0.8",
+    "force_row_wise": "1",
+    "lambda_l2": "1",
+    "learning_rate": "0.05",
+    "max_bin": "255",
+    "metric": "binary_logloss",
+    "min_data_in_leaf": "400",
+    "monotone_constraints_method": "advanced",
+    "num_iterations": "93",
+    "num_leaves": "63",
+    "objective": "binary",
+    "seed": "8031"
+   },
+   "reb": {
+    "deterministic": "1",
+    "feature_fraction": "0.8",
+    "force_row_wise": "1",
+    "lambda_l2": "1",
+    "learning_rate": "0.05",
+    "max_bin": "255",
+    "metric": "binary_logloss",
+    "min_data_in_leaf": "400",
+    "monotone_constraints_method": "advanced",
+    "num_iterations": "103",
+    "num_leaves": "31",
+    "objective": "binary",
+    "seed": "8031"
+   }
+  },
+  "label": "RESEARCH_ONLY",
+  "model_artifacts_sha256": {
+   "ast": "8e1853524e5a38490a994f2df8166a43ea9f2b10bbd1e93443f720fa10500aad",
+   "pts": "de208d1fe1fa45dcbe92210a3312e5d6799cb407b565cf7184274fb8dd872c00",
+   "reb": "70551e9bd6dce5851b0bd58f233d623c796bc63f936da7e6af485816623fd2d4"
+  },
+  "not_validated": "An independent chronological holdout, not a prospective forecast. Nothing here was issued before a game. A PASS authorises entry into prospective validation only; no probability may be published or shown as a direction.",
+  "prospective": false,
+  "provenance": {
+   "calibration_version": "threshold-calibration-f2b2.1",
+   "correction_specs": [
+    {
+     "allowlist_rows": 7,
+     "id": "d2_20261106",
+     "spec_sha256": "52bf391202c1b9ec1504f6702b779eb48d76d831a302f2ecc2ae6df79e7bfadf"
+    }
+   ],
+   "corrections_dir": "/Users/1yungbr1an/CourtGeek - NBA Research Assistant /nba_predictor-integrate/backend/data/corrections",
+   "minutes_model_sha256": "f3f7bfa4f95151ef52987cd076c934f9de2122b00886b817256fc959d496aa41",
+   "oof_minutes": {
+    "folds": [
+     "2025-01-01T00:00:00+00:00",
+     "2025-02-01T00:00:00+00:00",
+     "2025-03-01T00:00:00+00:00",
+     "2025-04-01T00:00:00+00:00",
+     "2025-05-01T00:00:00+00:00",
+     "2025-06-01T00:00:00+00:00",
+     "2025-10-01T00:00:00+00:00",
+     "2025-11-01T00:00:00+00:00",
+     "2025-12-01T00:00:00+00:00",
+     "2026-01-01T00:00:00+00:00"
+    ],
+    "in_test": 0,
+    "in_validation": 0,
+    "outside_every_split": 0,
+    "path": "/Users/1yungbr1an/CourtGeek - NBA Research Assistant /nba_predictor/backend/data/research/player_stats_lgbm/step8c2-8d54345b/oof_minutes.csv.gz",
+    "rows": 27180,
+    "sha256": "728bd81f6ecc4c6dd76b65b61fe8ce3197f6fb35ac3371ab16d67767878407cf"
+   },
+   "probability_model_version": "threshold-probability-f2b1.1",
+   "threshold_dataset_version": "threshold-dataset-f2a.1",
+   "warehouse_integrity": {
+    "checks": 24,
+    "failures": [],
+    "passed": 24
+   },
+   "warehouse_path": "/private/tmp/claude-501/-Users-1yungbr1an-CourtGeek---NBA-Research-Assistant-/d8c112c6-d3b2-41de-8163-37fe28814eca/scratchpad/warehouse-dev/warehouse.sqlite",
+   "warehouse_sqlite_sha256": "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa"
+  },
+  "reserved_test_split": {
+   "keys_sha256": {
+    "ast": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+    "pts": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+    "reb": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3"
+   },
+   "player_games": {
+    "ast": 3975,
+    "pts": 3975,
+    "reb": 3975
+   },
+   "rule": "read once, against the criteria in this document",
+   "used_before_now_for": []
+  },
+  "result_kind": "independent_chronological_holdout",
+  "rounds": {
+   "ast": 109,
+   "pts": 93,
+   "reb": 103
+  },
+  "selection": {
+   "arm": "no_minutes_all_train",
+   "calibration_method": "none",
+   "rule": "fixed here; a change after test results invalidates this evaluation",
+   "statistics": [
+    "pts",
+    "reb",
+    "ast"
+   ],
+   "why_identity_calibration": "WP-F.2B.2 selected `none` on training out-of-fold rows for this arm on all three statistics; an in-period diagnostic confirmed no monotone map improves log loss",
+   "why_this_arm": "WP-F.2B.1 selected it on validation: it ties or beats the projection arm on PTS and AST log loss, carries the lowest uncalibrated ECE on all three, trains on 5,812 more player-games and drops the untracked 8C.2 out-of-fold dependency"
+  },
+  "slice_definitions": {
+   "available": {
+    "history_availability": "dnp_last_10_team_games: 0, 1-3, 4+",
+    "home_away": "is_home, a scheduled fact known pregame",
+    "playing_time": "minutes_l10_mean bands: <15, 15-24, 24-32, >=32",
+    "team_continuity": "team_changed_l10",
+    "threshold_band": "low (below the grid median) and high (at or above it)"
+   },
+   "unavailable": {
+    "starter_bench": "ESPN's starter flag is a post-game box-score field and no pregame lineup source is stored, so it is banned upstream in player_baselines. Playing-time bands stand in for it and are not the same thing: a high-minute bench player and a low-minute starter both exist."
+   }
+  },
+  "split_spans": {
+   "ast": {
+    "test": {
+     "first": "2026-04-14T23:30:00+00:00",
+     "last": "2026-11-07T03:00:00+00:00",
+     "player_games": 3975
+    },
+    "train": {
+     "first": "2024-11-10T00:30:00+00:00",
+     "last": "2026-01-01T01:00:00+00:00",
+     "player_games": 32992
+    },
+    "validation": {
+     "first": "2026-01-03T00:00:00+00:00",
+     "last": "2026-04-13T00:30:00+00:00",
+     "player_games": 15132
+    }
+   },
+   "pts": {
+    "test": {
+     "first": "2026-04-14T23:30:00+00:00",
+     "last": "2026-11-07T03:00:00+00:00",
+     "player_games": 3975
+    },
+    "train": {
+     "first": "2024-11-10T00:30:00+00:00",
+     "last": "2026-01-01T01:00:00+00:00",
+     "player_games": 32992
+    },
+    "validation": {
+     "first": "2026-01-03T00:00:00+00:00",
+     "last": "2026-04-13T00:30:00+00:00",
+     "player_games": 15132
+    }
+   },
+   "reb": {
+    "test": {
+     "first": "2026-04-14T23:30:00+00:00",
+     "last": "2026-11-07T03:00:00+00:00",
+     "player_games": 3975
+    },
+    "train": {
+     "first": "2024-11-10T00:30:00+00:00",
+     "last": "2026-01-01T01:00:00+00:00",
+     "player_games": 32992
+    },
+    "validation": {
+     "first": "2026-01-03T00:00:00+00:00",
+     "last": "2026-04-13T00:30:00+00:00",
+     "player_games": 15132
+    }
+   }
+  },
+  "threshold_grids": {
+   "ast": [
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5,
+    5.5,
+    6.5,
+    7.5
+   ],
+   "pts": [
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5,
+    5.5,
+    6.5,
+    7.5,
+    8.5,
+    9.5,
+    10.5,
+    11.5,
+    12.5,
+    13.5,
+    14.5,
+    15.5,
+    16.5,
+    17.5,
+    18.5,
+    19.5,
+    20.5,
+    21.5,
+    22.5,
+    23.5,
+    24.5,
+    25.5,
+    26.5,
+    27.5
+   ],
+   "reb": [
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5,
+    5.5,
+    6.5,
+    7.5,
+    8.5,
+    9.5,
+    10.5
+   ]
+  },
+  "validation_reference": {
+   "ast": {
+    "games": 729,
+    "log_loss": 0.34214173925872254,
+    "player_games": 15132,
+    "rows": 121056
+   },
+   "pts": {
+    "games": 729,
+    "log_loss": 0.3467204373427462,
+    "player_games": 15132,
+    "rows": 423696
+   },
+   "reb": {
+    "games": 729,
+    "log_loss": 0.35824710429076084,
+    "player_games": 15132,
+    "rows": 166452
+   }
+  },
+  "version": "threshold-evaluation-f3.1"
+ },
+ "freeze_sha256": "1a76861634bba62794002f4522f78ef8673f296c0346e7ef121ac78a2ea3f552",
+ "freeze_verification": {
+  "artifacts_verified": 3,
+  "freeze_sha256": "1a76861634bba62794002f4522f78ef8673f296c0346e7ef121ac78a2ea3f552",
+  "selection_unchanged": true
+ },
+ "label": "RESEARCH_ONLY",
+ "prospective": false,
+ "prospective_readiness": {
+  "already_in_place": [
+   "pregame_snapshots: immutable T-90 / T-30 snapshots with content digests",
+   "pregame_inference: frozen-model hash verification before inference",
+   "pregame_inference.timing_violations: inputs < record creation < tip-off",
+   "pregame_inference.verify_record: record digests and sealed warehouse provenance",
+   "prospective_protocol: outcome labelling with a 24 h settle delay, DNP evidence rules, game-clustered paired bootstrap and the GO / NO_GO / INCONCLUSIVE gate",
+   "forecast_quarantine and the fail-closed abstention rules"
+  ],
+  "blocking_rule": "no historical holdout prediction may be back-filled into a prospective population. The prospective window starts when its protocol hash is recorded and scores only games that tip off afterwards.",
+  "explicitly_not_needed": [
+   "a new service",
+   "a new dependency",
+   "a new data source",
+   "any change to the game-win models",
+   "any frontend change",
+   "any change to beta forecast authentication"
+  ],
+  "population": {
+   "known_differences": [
+    "the holdout is a late-season window; the training split is earlier in the same era, so neither covers a future season's roster turnover, rule changes or pace shifts",
+    "eligibility here requires a computable L10 feature window, so early-season players and returning long-term absences are under-represented relative to a live slate",
+    "the grid comes from training quantiles, so a player whose role grows beyond that range is served by refusal rather than by extrapolation"
+   ],
+   "test_span": {
+    "ast": {
+     "first": "2026-04-14T23:30:00+00:00",
+     "last": "2026-11-07T03:00:00+00:00",
+     "player_games": 3975
+    },
+    "pts": {
+     "first": "2026-04-14T23:30:00+00:00",
+     "last": "2026-11-07T03:00:00+00:00",
+     "player_games": 3975
+    },
+    "reb": {
+     "first": "2026-04-14T23:30:00+00:00",
+     "last": "2026-11-07T03:00:00+00:00",
+     "player_games": 3975
+    }
+   },
+   "threshold_support": {
+    "ast": 8,
+    "pts": 28,
+    "reb": 11
+   },
+   "training_span": {
+    "ast": {
+     "first": "2024-11-10T00:30:00+00:00",
+     "last": "2026-01-01T01:00:00+00:00",
+     "player_games": 32992
+    },
+    "pts": {
+     "first": "2024-11-10T00:30:00+00:00",
+     "last": "2026-01-01T01:00:00+00:00",
+     "player_games": 32992
+    },
+    "reb": {
+     "first": "2024-11-10T00:30:00+00:00",
+     "last": "2026-01-01T01:00:00+00:00",
+     "player_games": 32992
+    }
+   },
+   "verdict": "partially representative. Adequate for a chronological holdout; NOT a substitute for prospective capture, which is the only evidence that a live pregame slate resembles the training population."
+  },
+  "smallest_safe_extension": [
+   {
+    "change": "a `threshold_probabilities` block inside each player's `predictions`",
+    "shape": "stat -> canonical threshold string -> probability, plus model and calibrator ids",
+    "why": "the record currently holds point predictions and participation only, so a threshold probability has nowhere to live and would otherwise be recomputed after the fact, which is not a pregame record"
+   },
+   {
+    "change": "a record schema bump to pregame-prediction-6",
+    "why": "the schema version is what tells a reader which fields a record was allowed to have; silently widening v5 would make old and new records indistinguishable"
+   },
+   {
+    "change": "the threshold model and calibrator digests added to the frozen-input verification already performed before inference",
+    "why": "an unpinned model makes every record unreproducible"
+   },
+   {
+    "change": "the frozen grid stored in the record, with unsupported thresholds refused",
+    "why": "a record must say which thresholds it was willing to answer, or a later reader cannot tell refusal from absence"
+   },
+   {
+    "change": "outcome labelling extended to the threshold outcome, from the same box score the existing labels come from",
+    "why": "OVER/UNDER is a deterministic function of an already-labelled final value, so no new source and no new dependency is needed"
+   },
+   {
+    "change": "a prospective protocol version of its own, with its own window and its own predeclared gate",
+    "why": "prospective-protocol-1 freezes the 8C point-prediction endpoints; adding an endpoint to a frozen protocol would void it, and its own rules say so"
+   }
+  ]
+ },
+ "provenance_at_evaluation": {
+  "calibration_version": "threshold-calibration-f2b2.1",
+  "correction_specs": [
+   {
+    "allowlist_rows": 7,
+    "id": "d2_20261106",
+    "spec_sha256": "52bf391202c1b9ec1504f6702b779eb48d76d831a302f2ecc2ae6df79e7bfadf"
+   }
+  ],
+  "corrections_dir": "/Users/1yungbr1an/CourtGeek - NBA Research Assistant /nba_predictor-integrate/backend/data/corrections",
+  "minutes_model_sha256": "f3f7bfa4f95151ef52987cd076c934f9de2122b00886b817256fc959d496aa41",
+  "oof_minutes": {
+   "folds": [
+    "2025-01-01T00:00:00+00:00",
+    "2025-02-01T00:00:00+00:00",
+    "2025-03-01T00:00:00+00:00",
+    "2025-04-01T00:00:00+00:00",
+    "2025-05-01T00:00:00+00:00",
+    "2025-06-01T00:00:00+00:00",
+    "2025-10-01T00:00:00+00:00",
+    "2025-11-01T00:00:00+00:00",
+    "2025-12-01T00:00:00+00:00",
+    "2026-01-01T00:00:00+00:00"
+   ],
+   "in_test": 0,
+   "in_validation": 0,
+   "outside_every_split": 0,
+   "path": "/Users/1yungbr1an/CourtGeek - NBA Research Assistant /nba_predictor/backend/data/research/player_stats_lgbm/step8c2-8d54345b/oof_minutes.csv.gz",
+   "rows": 27180,
+   "sha256": "728bd81f6ecc4c6dd76b65b61fe8ce3197f6fb35ac3371ab16d67767878407cf"
+  },
+  "probability_model_version": "threshold-probability-f2b1.1",
+  "threshold_dataset_version": "threshold-dataset-f2a.1",
+  "warehouse_integrity": {
+   "checks": 24,
+   "failures": [],
+   "passed": 24
+  },
+  "warehouse_path": "/private/tmp/claude-501/-Users-1yungbr1an-CourtGeek---NBA-Research-Assistant-/d8c112c6-d3b2-41de-8163-37fe28814eca/scratchpad/warehouse-dev/warehouse.sqlite",
+  "warehouse_sqlite_sha256": "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa"
+ },
+ "published": false,
+ "recommendation": {
+  "by_verdict": {
+   "PASS": [
+    "ast",
+    "pts",
+    "reb"
+   ]
+  },
+  "independence": "each statistic stands alone; no verdict transfers to another",
+  "on_pass": {
+   "action": "eligible to enter prospective validation. Publication remains blocked until a prospective window returns GO under prospective_protocol.",
+   "statistics": [
+    "ast",
+    "pts",
+    "reb"
+   ]
+  }
+ },
+ "result_kind": "independent_chronological_holdout",
+ "serving_eligibility": {
+  "dnp_and_missing_data": {
+   "dnp": "excluded upstream; never entered as a zero-stat performance",
+   "missing_history": "abstain. A row whose feature window cannot be computed gets no probability",
+   "missing_projection": "not applicable to the primary arm, which reads no minutes projection; that is part of why it was selected",
+   "stale_history": "abstain, per the existing pregame fail-closed rules"
+  },
+  "point_projections": {
+   "condition": "only an independently generated projection, from the frozen 8C.2 conditional stat model, and only where it exists for the same player-game",
+   "consistency_not_guaranteed": "the two models are fitted separately, so a projection may sit on the other side of a line from the probability. That disagreement must be shown, not reconciled silently.",
+   "forbidden": "deriving a point projection from the threshold probabilities, or deriving a probability from a projection. Either would make the two agree by construction and destroy the reader's only cross-check.",
+   "may_accompany": true
+  },
+  "probability_semantics": {
+   "conditional_on_playing": true,
+   "never": "a conditional probability may not be presented as the chance of the event itself",
+   "quantity": "P(stat > threshold | the player plays)",
+   "unconditional_form": "P(plays) x P(stat > threshold | plays), where P(plays) is the existing 8C.3 participation probability. The two must be combined explicitly; a conditional probability shown as an unconditional one overstates every OVER.",
+   "why": "training rows come from player_eligibility's value targets, which exclude DNPs. The model has never seen a missed game and cannot estimate one."
+  },
+  "publication": "blocked for every statistic; prospective validation has not been run",
+  "supported_thresholds": {
+   "ast": [
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5,
+    5.5,
+    6.5,
+    7.5
+   ],
+   "pts": [
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5,
+    5.5,
+    6.5,
+    7.5,
+    8.5,
+    9.5,
+    10.5,
+    11.5,
+    12.5,
+    13.5,
+    14.5,
+    15.5,
+    16.5,
+    17.5,
+    18.5,
+    19.5,
+    20.5,
+    21.5,
+    22.5,
+    23.5,
+    24.5,
+    25.5,
+    26.5,
+    27.5
+   ],
+   "reb": [
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5,
+    5.5,
+    6.5,
+    7.5,
+    8.5,
+    9.5,
+    10.5
+   ]
+  },
+  "threshold_range": {
+   "ast": [
+    0.5,
+    7.5
+   ],
+   "pts": [
+    0.5,
+    27.5
+   ],
+   "reb": [
+    0.5,
+    10.5
+   ]
+  },
+  "unsupported_threshold_behaviour": {
+   "detail": "a threshold outside the frozen grid, or one the holdout does not support, is answered with no probability and a stated reason. It is never extrapolated from the nearest grid point: the grid's ends are where the training quantiles ran out, not where the model's knowledge does.",
+   "half_points_only": "the grid is half-points so every outcome is strictly OVER or UNDER; a whole-number line needs a push rule this model does not have and must be refused",
+   "rule": "refuse"
+  },
+  "verdict_gate": {
+   "ast": "PASS",
+   "pts": "PASS",
+   "reb": "PASS"
+  }
+ },
+ "targets": {
+  "ast": {
+   "by_threshold": {
+    "0.5": {
+     "after": {
+      "base_rate": 0.7119496855345911,
+      "brier": 0.15595417566605876,
+      "ece": 0.014007867058461474,
+      "log_loss": 0.47244428504163505,
+      "mean_predicted": 0.7231255766859384,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.7119496855345911,
+      "brier": 0.15595417566605876,
+      "ece": 0.014007867058461474,
+      "log_loss": 0.47244428504163505,
+      "mean_predicted": 0.7231255766859384,
+      "n": 3975
+     }
+    },
+    "1.5": {
+     "after": {
+      "base_rate": 0.4978616352201258,
+      "brier": 0.17043180200050673,
+      "ece": 0.025340218038320587,
+      "log_loss": 0.5120107578386015,
+      "mean_predicted": 0.5169650231936579,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.4978616352201258,
+      "brier": 0.17043180200050673,
+      "ece": 0.025340218038320587,
+      "log_loss": 0.5120107578386015,
+      "mean_predicted": 0.5169650231936579,
+      "n": 3975
+     }
+    },
+    "2.5": {
+     "after": {
+      "base_rate": 0.3433962264150943,
+      "brier": 0.14139232852664005,
+      "ece": 0.02124534036781522,
+      "log_loss": 0.43923362543468686,
+      "mean_predicted": 0.3593714504366294,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.3433962264150943,
+      "brier": 0.14139232852664005,
+      "ece": 0.02124534036781522,
+      "log_loss": 0.43923362543468686,
+      "mean_predicted": 0.3593714504366294,
+      "n": 3975
+     }
+    },
+    "3.5": {
+     "after": {
+      "base_rate": 0.23245283018867924,
+      "brier": 0.10674015241883883,
+      "ece": 0.017198022694522492,
+      "log_loss": 0.3433480195332101,
+      "mean_predicted": 0.2485439094421811,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.23245283018867924,
+      "brier": 0.10674015241883883,
+      "ece": 0.017198022694522492,
+      "log_loss": 0.3433480195332101,
+      "mean_predicted": 0.2485439094421811,
+      "n": 3975
+     }
+    },
+    "4.5": {
+     "after": {
+      "base_rate": 0.16402515723270442,
+      "brier": 0.08606685281788475,
+      "ece": 0.012867807413800142,
+      "log_loss": 0.2778591303741146,
+      "mean_predicted": 0.171229149374626,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.16402515723270442,
+      "brier": 0.08606685281788475,
+      "ece": 0.012867807413800142,
+      "log_loss": 0.2778591303741146,
+      "mean_predicted": 0.171229149374626,
+      "n": 3975
+     }
+    },
+    "5.5": {
+     "after": {
+      "base_rate": 0.11345911949685535,
+      "brier": 0.06769092971086424,
+      "ece": 0.014772307038586377,
+      "log_loss": 0.21813996717550618,
+      "mean_predicted": 0.11560136495043664,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.11345911949685535,
+      "brier": 0.06769092971086424,
+      "ece": 0.014772307038586377,
+      "log_loss": 0.21813996717550618,
+      "mean_predicted": 0.11560136495043664,
+      "n": 3975
+     }
+    },
+    "6.5": {
+     "after": {
+      "base_rate": 0.07446540880503144,
+      "brier": 0.050351135518729453,
+      "ece": 0.011703268278090134,
+      "log_loss": 0.1649160770817779,
+      "mean_predicted": 0.07766876979085005,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.07446540880503144,
+      "brier": 0.050351135518729453,
+      "ece": 0.011703268278090134,
+      "log_loss": 0.1649160770817779,
+      "mean_predicted": 0.07766876979085005,
+      "n": 3975
+     }
+    },
+    "7.5": {
+     "after": {
+      "base_rate": 0.04779874213836478,
+      "brier": 0.03691218954621322,
+      "ece": 0.009170250313110716,
+      "log_loss": 0.12645868276722688,
+      "mean_predicted": 0.052126976129836966,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.04779874213836478,
+      "brier": 0.03691218954621322,
+      "ece": 0.009170250313110716,
+      "log_loss": 0.12645868276722688,
+      "mean_predicted": 0.052126976129836966,
+      "n": 3975
+     }
+    }
+   },
+   "comparisons": {
+    "normal_l10": {
+     "brier_difference": -0.009736631324413894,
+     "brier_difference_ci95": [
+      -0.011060918637296073,
+      -0.008329256925564927
+     ],
+     "games": 214,
+     "log_loss_difference": -0.03198998323909236,
+     "log_loss_difference_ci95": [
+      -0.03646461972801973,
+      -0.027842779569521976
+     ],
+     "p_challenger_better_brier": 1.0,
+     "p_challenger_better_log_loss": 1.0,
+     "player_games": 3975,
+     "reps": 1000,
+     "rows": 31800,
+     "seed": 8031,
+     "unit": "game"
+    },
+    "train_rate": {
+     "brier_difference": -0.05097266811153667,
+     "brier_difference_ci95": [
+      -0.05405591027262399,
+      -0.047706636567055705
+     ],
+     "games": 214,
+     "log_loss_difference": -0.15160485138526653,
+     "log_loss_difference_ci95": [
+      -0.15999133022242484,
+      -0.14264389745750589
+     ],
+     "p_challenger_better_brier": 1.0,
+     "p_challenger_better_log_loss": 1.0,
+     "player_games": 3975,
+     "reps": 1000,
+     "rows": 31800,
+     "seed": 8031,
+     "unit": "game"
+    }
+   },
+   "metrics": {
+    "base_rate": 0.27317610062893083,
+    "brier": 0.10194244577571701,
+    "ece": 0.010672067045449485,
+    "log_loss": 0.3193013181558449,
+    "mean_predicted": 0.28307902750051955,
+    "n": 31800
+   },
+   "monotonicity_calibrated": {
+    "calibrated": true,
+    "grid": [
+     0.5,
+     1.5,
+     2.5,
+     3.5,
+     4.5,
+     5.5,
+     6.5,
+     7.5
+    ],
+    "max_increase": 0.0,
+    "monotone": true,
+    "player_games": 3975,
+    "steps": 27825,
+    "tolerance": 0.0,
+    "violating_player_games": 0,
+    "violations": 0
+   },
+   "monotonicity_raw": {
+    "grid": [
+     0.5,
+     1.5,
+     2.5,
+     3.5,
+     4.5,
+     5.5,
+     6.5,
+     7.5
+    ],
+    "max_increase": 0.0,
+    "monotone": true,
+    "player_games": 3975,
+    "steps": 27825,
+    "tolerance": 0.0,
+    "violating_player_games": 0,
+    "violations": 0
+   },
+   "prospective": false,
+   "pts_bias_investigation": null,
+   "references": {
+    "normal_l10": {
+     "base_rate": 0.27317610062893083,
+     "brier": 0.1116790771001309,
+     "ece": 0.059863696555046274,
+     "log_loss": 0.35129130139493725,
+     "mean_predicted": 0.3330397971839771,
+     "n": 31800
+    },
+    "train_rate": {
+     "base_rate": 0.27317610062893083,
+     "brier": 0.15291511388725368,
+     "ece": 0.03406883753789755,
+     "log_loss": 0.4709061695411114,
+     "mean_predicted": 0.3072449381668284,
+     "n": 31800
+    }
+   },
+   "reliability": {
+    "bins": [
+     {
+      "bin": [
+       0.0,
+       0.1
+      ],
+      "gap": -0.008887512075819583,
+      "mean_predicted": 0.02704900970085451,
+      "n": 14316,
+      "observed_rate": 0.018161497625034925
+     },
+     {
+      "bin": [
+       0.1,
+       0.2
+      ],
+      "gap": -0.01498804298657086,
+      "mean_predicted": 0.14518194880374538,
+      "n": 3610,
+      "observed_rate": 0.13019390581717452
+     },
+     {
+      "bin": [
+       0.2,
+       0.3
+      ],
+      "gap": -0.0052169115371081265,
+      "mean_predicted": 0.2467135101765639,
+      "n": 2352,
+      "observed_rate": 0.24149659863945577
+     },
+     {
+      "bin": [
+       0.3,
+       0.4
+      ],
+      "gap": -0.0006422132693265636,
+      "mean_predicted": 0.3498403508792593,
+      "n": 1933,
+      "observed_rate": 0.34919813760993273
+     },
+     {
+      "bin": [
+       0.4,
+       0.5
+      ],
+      "gap": 0.007052669414294277,
+      "mean_predicted": 0.447964631623768,
+      "n": 1734,
+      "observed_rate": 0.45501730103806226
+     },
+     {
+      "bin": [
+       0.5,
+       0.6
+      ],
+      "gap": -0.012177307007657623,
+      "mean_predicted": 0.5494691245311913,
+      "n": 1381,
+      "observed_rate": 0.5372918175235337
+     },
+     {
+      "bin": [
+       0.6,
+       0.7
+      ],
+      "gap": -0.015108716462114091,
+      "mean_predicted": 0.6511326327550887,
+      "n": 1338,
+      "observed_rate": 0.6360239162929746
+     },
+     {
+      "bin": [
+       0.7,
+       0.8
+      ],
+      "gap": -0.017617820876146717,
+      "mean_predicted": 0.7492307241019531,
+      "n": 1550,
+      "observed_rate": 0.7316129032258064
+     },
+     {
+      "bin": [
+       0.8,
+       0.9
+      ],
+      "gap": -0.029761932247059586,
+      "mean_predicted": 0.8508503676212092,
+      "n": 1470,
+      "observed_rate": 0.8210884353741497
+     },
+     {
+      "bin": [
+       0.9,
+       1.0
+      ],
+      "gap": -0.011436854759913961,
+      "mean_predicted": 0.9523631307523526,
+      "n": 2116,
+      "observed_rate": 0.9409262759924386
+     }
+    ],
+    "ece": 0.010672067045449485
+   },
+   "result_kind": "independent_chronological_holdout",
+   "subgroups": {
+    "away": {
+     "base_rate": 0.2720737913486005,
+     "beats_reference": true,
+     "distinct_games": 205,
+     "distinct_player_games": 1965,
+     "ece": 0.012146063647633612,
+     "log_loss": 0.3200799885965164,
+     "log_loss_minus_reference": -0.03310531169504233,
+     "qualified": true,
+     "reference_log_loss": 0.3531853002915587,
+     "rows": 15720
+    },
+    "dnp_l10_1_3": {
+     "base_rate": 0.2462367778681855,
+     "beats_reference": true,
+     "distinct_games": 203,
+     "distinct_player_games": 1229,
+     "ece": 0.021028649446817992,
+     "log_loss": 0.3084735807891782,
+     "log_loss_minus_reference": -0.04024968473756102,
+     "qualified": true,
+     "reference_log_loss": 0.3487232655267392,
+     "rows": 9832
+    },
+    "dnp_l10_4_plus": {
+     "base_rate": 0.12051971326164874,
+     "beats_reference": true,
+     "distinct_games": 171,
+     "distinct_player_games": 558,
+     "ece": 0.03167258010026031,
+     "log_loss": 0.22139296451789262,
+     "log_loss_minus_reference": -0.047021350658339595,
+     "qualified": true,
+     "reference_log_loss": 0.2684143151762322,
+     "rows": 4464
+    },
+    "dnp_l10_none": {
+     "base_rate": 0.3272394881170018,
+     "beats_reference": true,
+     "distinct_games": 214,
+     "distinct_player_games": 2188,
+     "ece": 0.006902858661837695,
+     "log_loss": 0.35035257526444213,
+     "log_loss_minus_reference": -0.023517096510775215,
+     "qualified": true,
+     "reference_log_loss": 0.37386967177521735,
+     "rows": 17504
+    },
+    "home": {
+     "base_rate": 0.27425373134328357,
+     "beats_reference": true,
+     "distinct_games": 206,
+     "distinct_player_games": 2010,
+     "ece": 0.01093521399903834,
+     "log_loss": 0.3185400806354869,
+     "log_loss_minus_reference": -0.030899624823201133,
+     "qualified": true,
+     "reference_log_loss": 0.349439705458688,
+     "rows": 16080
+    },
+    "minutes_15_24": {
+     "base_rate": 0.177497883149873,
+     "beats_reference": true,
+     "distinct_games": 211,
+     "distinct_player_games": 1181,
+     "ece": 0.022073471474098612,
+     "log_loss": 0.2914861249731944,
+     "log_loss_minus_reference": -0.03630939192915045,
+     "qualified": true,
+     "reference_log_loss": 0.3277955169023449,
+     "rows": 9448
+    },
+    "minutes_24_32": {
+     "base_rate": 0.3526962727993656,
+     "beats_reference": true,
+     "distinct_games": 214,
+     "distinct_player_games": 1261,
+     "ece": 0.009625433200809004,
+     "log_loss": 0.3826773813050626,
+     "log_loss_minus_reference": -0.02513232354828171,
+     "qualified": true,
+     "reference_log_loss": 0.40780970485334433,
+     "rows": 10088
+    },
+    "minutes_ge_32": {
+     "base_rate": 0.5260791366906474,
+     "beats_reference": true,
+     "distinct_games": 199,
+     "distinct_player_games": 695,
+     "ece": 0.013868963827161119,
+     "log_loss": 0.4214186481590021,
+     "log_loss_minus_reference": -0.023575214139093137,
+     "qualified": true,
+     "reference_log_loss": 0.44499386229809523,
+     "rows": 5560
+    },
+    "minutes_lt_15": {
+     "base_rate": 0.07860978520286396,
+     "beats_reference": true,
+     "distinct_games": 194,
+     "distinct_player_games": 838,
+     "ece": 0.020375124305548158,
+     "log_loss": 0.17844330284003623,
+     "log_loss_minus_reference": -0.043200665496435114,
+     "qualified": true,
+     "reference_log_loss": 0.22164396833647135,
+     "rows": 6704
+    },
+    "team_changed": {
+     "base_rate": 0.2249216300940439,
+     "beats_reference": true,
+     "distinct_games": 144,
+     "distinct_player_games": 638,
+     "ece": 0.034177703626255995,
+     "log_loss": 0.3067088817770724,
+     "log_loss_minus_reference": -0.031046996407585903,
+     "qualified": true,
+     "reference_log_loss": 0.3377558781846583,
+     "rows": 5104
+    },
+    "team_stable": {
+     "base_rate": 0.2824018579562481,
+     "beats_reference": true,
+     "distinct_games": 212,
+     "distinct_player_games": 3337,
+     "ece": 0.007952572359210479,
+     "log_loss": 0.32170886218031497,
+     "log_loss_minus_reference": -0.032170272600345384,
+     "qualified": true,
+     "reference_log_loss": 0.35387913478066035,
+     "rows": 26696
+    },
+    "threshold_high": {
+     "base_rate": 0.099937106918239,
+     "beats_reference": true,
+     "distinct_games": 214,
+     "distinct_player_games": 3975,
+     "ece": 0.008782081955498513,
+     "log_loss": 0.1968434643496564,
+     "log_loss_minus_reference": -0.013630275970402034,
+     "qualified": true,
+     "reference_log_loss": 0.21047374032005844,
+     "rows": 15900
+    },
+    "threshold_low": {
+     "base_rate": 0.4464150943396226,
+     "beats_reference": true,
+     "distinct_games": 214,
+     "distinct_player_games": 3975,
+     "ece": 0.015640401980516236,
+     "log_loss": 0.44175917196203335,
+     "log_loss_minus_reference": -0.05034969050778276,
+     "qualified": true,
+     "reference_log_loss": 0.4921088624698161,
+     "rows": 15900
+    }
+   },
+   "test": {
+    "games": 214,
+    "player_games": 3975,
+    "rows": 31800,
+    "thresholds": 8
+   },
+   "threshold_coverage": {
+    "grid": [
+     0.5,
+     1.5,
+     2.5,
+     3.5,
+     4.5,
+     5.5,
+     6.5,
+     7.5
+    ],
+    "outside_grid_rule": "rejected, not extrapolated. The grid comes from training quantiles; a threshold beyond it has no fitted support and the model must refuse it rather than answer from the edge of its range.",
+    "per_threshold": {
+     "0.5": {
+      "base_rate": 0.7119496855345911,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "1.5": {
+      "base_rate": 0.4978616352201258,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "2.5": {
+      "base_rate": 0.3433962264150943,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "3.5": {
+      "base_rate": 0.23245283018867924,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "4.5": {
+      "base_rate": 0.16402515723270442,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "5.5": {
+      "base_rate": 0.11345911949685535,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "6.5": {
+      "base_rate": 0.07446540880503144,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "7.5": {
+      "base_rate": 0.04779874213836478,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     }
+    },
+    "range": [
+     0.5,
+     7.5
+    ],
+    "supported": [
+     0.5,
+     1.5,
+     2.5,
+     3.5,
+     4.5,
+     5.5,
+     6.5,
+     7.5
+    ],
+    "unsupported": []
+   },
+   "tiers_over": [
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 2008,
+     "gap": -0.011798062176774593,
+     "mean_predicted": 0.573712221032226,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.5619141588554514,
+     "observed_frequency_ci95": [
+      0.5403038884699753,
+      0.5846238485158649
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 2027,
+     "tier": [
+      0.5,
+      0.65
+     ]
+    },
+    {
+     "distinct_games": 213,
+     "distinct_player_games": 1472,
+     "gap": -0.013780083965522105,
+     "mean_predicted": 0.7012800839655221,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.6875,
+     "observed_frequency_ci95": [
+      0.6641967318956399,
+      0.7131999837280464
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 1472,
+     "tier": [
+      0.65,
+      0.75
+     ]
+    },
+    {
+     "distinct_games": 213,
+     "distinct_player_games": 1471,
+     "gap": -0.021081103771432685,
+     "mean_predicted": 0.7990084254403426,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.7779273216689099,
+     "observed_frequency_ci95": [
+      0.7563188262853967,
+      0.7978430172254559
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 1486,
+     "tier": [
+      0.75,
+      0.85
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 1457,
+     "gap": -0.03042696121413302,
+     "mean_predicted": 0.9039424006440617,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.8735154394299287,
+     "observed_frequency_ci95": [
+      0.8556264369558648,
+      0.8902070819980427
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 1684,
+     "tier": [
+      0.85,
+      0.95
+     ]
+    },
+    {
+     "distinct_games": 208,
+     "distinct_player_games": 759,
+     "gap": -0.004659268565385788,
+     "mean_predicted": 0.9717756260696017,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.9671163575042159,
+     "observed_frequency_ci95": [
+      0.9546213418430883,
+      0.9786940707021234
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 1186,
+     "tier": [
+      0.95,
+      1.0
+     ]
+    }
+   ],
+   "tiers_under": [
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 2638,
+     "gap": -0.006555806880065185,
+     "mean_predicted": 0.5783013690102426,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.5717455621301775,
+     "observed_frequency_ci95": [
+      0.5515558880857924,
+      0.5904013645188234
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 2704,
+     "tier": [
+      0.5,
+      0.65
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 2002,
+     "gap": 0.011528337159511737,
+     "mean_predicted": 0.7010465131398894,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.7125748502994012,
+     "observed_frequency_ci95": [
+      0.6937299138287248,
+      0.7309602433862736
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 2004,
+     "tier": [
+      0.65,
+      0.75
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 2790,
+     "gap": 0.004959153866885835,
+     "mean_predicted": 0.8033076054245348,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.8082667592914207,
+     "observed_frequency_ci95": [
+      0.7936469503055459,
+      0.8225471778773925
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 2879,
+     "tier": [
+      0.75,
+      0.85
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 3499,
+     "gap": 0.014798975716659668,
+     "mean_predicted": 0.9059931034912612,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.9207920792079208,
+     "observed_frequency_ci95": [
+      0.912483291411393,
+      0.9286025968713378
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 4848,
+     "tier": [
+      0.85,
+      0.95
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 3096,
+     "gap": 0.007925628093688797,
+     "mean_predicted": 0.9840813223841566,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.9920069504778454,
+     "observed_frequency_ci95": [
+      0.9897818403380356,
+      0.9940856066932993
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 11510,
+     "tier": [
+      0.95,
+      1.0
+     ]
+    }
+   ],
+   "validation_reference": {
+    "games": 729,
+    "log_loss": 0.34214173925872254,
+    "player_games": 15132,
+    "rows": 121056
+   }
+  },
+  "pts": {
+   "by_threshold": {
+    "0.5": {
+     "after": {
+      "base_rate": 0.8638993710691824,
+      "brier": 0.0923389477635688,
+      "ece": 0.018050167890786888,
+      "log_loss": 0.29601070892336184,
+      "mean_predicted": 0.8742357228106447,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.8638993710691824,
+      "brier": 0.0923389477635688,
+      "ece": 0.018050167890786888,
+      "log_loss": 0.29601070892336184,
+      "mean_predicted": 0.8742357228106447,
+      "n": 3975
+     }
+    },
+    "1.5": {
+     "after": {
+      "base_rate": 0.8535849056603774,
+      "brier": 0.09698573791732433,
+      "ece": 0.012458794535969878,
+      "log_loss": 0.310109550548244,
+      "mean_predicted": 0.8562635544269392,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.8535849056603774,
+      "brier": 0.09698573791732433,
+      "ece": 0.012458794535969878,
+      "log_loss": 0.310109550548244,
+      "mean_predicted": 0.8562635544269392,
+      "n": 3975
+     }
+    },
+    "10.5": {
+     "after": {
+      "base_rate": 0.4042767295597484,
+      "brier": 0.14592712849077377,
+      "ece": 0.04112734403880804,
+      "log_loss": 0.4505615798689039,
+      "mean_predicted": 0.44279157787243983,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.4042767295597484,
+      "brier": 0.14592712849077377,
+      "ece": 0.04112734403880804,
+      "log_loss": 0.4505615798689039,
+      "mean_predicted": 0.44279157787243983,
+      "n": 3975
+     }
+    },
+    "11.5": {
+     "after": {
+      "base_rate": 0.36981132075471695,
+      "brier": 0.13904531707313575,
+      "ece": 0.036691786434006585,
+      "log_loss": 0.43300363312677986,
+      "mean_predicted": 0.39977136613200454,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.36981132075471695,
+      "brier": 0.13904531707313575,
+      "ece": 0.036691786434006585,
+      "log_loss": 0.43300363312677986,
+      "mean_predicted": 0.39977136613200454,
+      "n": 3975
+     }
+    },
+    "12.5": {
+     "after": {
+      "base_rate": 0.33132075471698114,
+      "brier": 0.1302631430163979,
+      "ece": 0.03879739888825617,
+      "log_loss": 0.4100179063220416,
+      "mean_predicted": 0.36290065389484727,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.33132075471698114,
+      "brier": 0.1302631430163979,
+      "ece": 0.03879739888825617,
+      "log_loss": 0.4100179063220416,
+      "mean_predicted": 0.36290065389484727,
+      "n": 3975
+     }
+    },
+    "13.5": {
+     "after": {
+      "base_rate": 0.3018867924528302,
+      "brier": 0.12372890018071234,
+      "ece": 0.03441164742097137,
+      "log_loss": 0.3916281193496531,
+      "mean_predicted": 0.3302436605023153,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.3018867924528302,
+      "brier": 0.12372890018071234,
+      "ece": 0.03441164742097137,
+      "log_loss": 0.3916281193496531,
+      "mean_predicted": 0.3302436605023153,
+      "n": 3975
+     }
+    },
+    "14.5": {
+     "after": {
+      "base_rate": 0.2747169811320755,
+      "brier": 0.11824872436260084,
+      "ece": 0.029793845948597224,
+      "log_loss": 0.37626664886356476,
+      "mean_predicted": 0.29684006660397866,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.2747169811320755,
+      "brier": 0.11824872436260084,
+      "ece": 0.029793845948597224,
+      "log_loss": 0.37626664886356476,
+      "mean_predicted": 0.29684006660397866,
+      "n": 3975
+     }
+    },
+    "15.5": {
+     "after": {
+      "base_rate": 0.2508176100628931,
+      "brier": 0.11329909974535443,
+      "ece": 0.026371962225778974,
+      "log_loss": 0.36052097468846356,
+      "mean_predicted": 0.2675877496024805,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.2508176100628931,
+      "brier": 0.11329909974535443,
+      "ece": 0.026371962225778974,
+      "log_loss": 0.36052097468846356,
+      "mean_predicted": 0.2675877496024805,
+      "n": 3975
+     }
+    },
+    "16.5": {
+     "after": {
+      "base_rate": 0.2289308176100629,
+      "brier": 0.10818307610319151,
+      "ece": 0.021993048405270173,
+      "log_loss": 0.34479753727851215,
+      "mean_predicted": 0.23802000388407404,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.2289308176100629,
+      "brier": 0.10818307610319151,
+      "ece": 0.021993048405270173,
+      "log_loss": 0.34479753727851215,
+      "mean_predicted": 0.23802000388407404,
+      "n": 3975
+     }
+    },
+    "17.5": {
+     "after": {
+      "base_rate": 0.20150943396226415,
+      "brier": 0.1027142636017845,
+      "ece": 0.019791351585053803,
+      "log_loss": 0.3284628632514269,
+      "mean_predicted": 0.21189967367809714,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.20150943396226415,
+      "brier": 0.1027142636017845,
+      "ece": 0.019791351585053803,
+      "log_loss": 0.3284628632514269,
+      "mean_predicted": 0.21189967367809714,
+      "n": 3975
+     }
+    },
+    "18.5": {
+     "after": {
+      "base_rate": 0.1781132075471698,
+      "brier": 0.09560726833688037,
+      "ece": 0.017284866228473087,
+      "log_loss": 0.3080324953969477,
+      "mean_predicted": 0.18799003200924594,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.1781132075471698,
+      "brier": 0.09560726833688037,
+      "ece": 0.017284866228473087,
+      "log_loss": 0.3080324953969477,
+      "mean_predicted": 0.18799003200924594,
+      "n": 3975
+     }
+    },
+    "19.5": {
+     "after": {
+      "base_rate": 0.15572327044025158,
+      "brier": 0.08790415190542934,
+      "ece": 0.018608918396508432,
+      "log_loss": 0.2848261163342397,
+      "mean_predicted": 0.1661386758663748,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.15572327044025158,
+      "brier": 0.08790415190542934,
+      "ece": 0.018608918396508432,
+      "log_loss": 0.2848261163342397,
+      "mean_predicted": 0.1661386758663748,
+      "n": 3975
+     }
+    },
+    "2.5": {
+     "after": {
+      "base_rate": 0.7778616352201257,
+      "brier": 0.1266389432093993,
+      "ece": 0.023721420101520976,
+      "log_loss": 0.3935379159546216,
+      "mean_predicted": 0.8015830553216468,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.7778616352201257,
+      "brier": 0.1266389432093993,
+      "ece": 0.023721420101520976,
+      "log_loss": 0.3935379159546216,
+      "mean_predicted": 0.8015830553216468,
+      "n": 3975
+     }
+    },
+    "20.5": {
+     "after": {
+      "base_rate": 0.13685534591194967,
+      "brier": 0.07992191428550449,
+      "ece": 0.020053882144182286,
+      "log_loss": 0.26048246215012044,
+      "mean_predicted": 0.14441803848244272,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.13685534591194967,
+      "brier": 0.07992191428550449,
+      "ece": 0.020053882144182286,
+      "log_loss": 0.26048246215012044,
+      "mean_predicted": 0.14441803848244272,
+      "n": 3975
+     }
+    },
+    "21.5": {
+     "after": {
+      "base_rate": 0.12251572327044025,
+      "brier": 0.07439672560367155,
+      "ece": 0.015999777021125774,
+      "log_loss": 0.2449596672726137,
+      "mean_predicted": 0.12829603664799144,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.12251572327044025,
+      "brier": 0.07439672560367155,
+      "ece": 0.015999777021125774,
+      "log_loss": 0.2449596672726137,
+      "mean_predicted": 0.12829603664799144,
+      "n": 3975
+     }
+    },
+    "22.5": {
+     "after": {
+      "base_rate": 0.10364779874213836,
+      "brier": 0.06577178390228688,
+      "ece": 0.012554178663773213,
+      "log_loss": 0.22008087432238513,
+      "mean_predicted": 0.11194782480519105,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.10364779874213836,
+      "brier": 0.06577178390228688,
+      "ece": 0.012554178663773213,
+      "log_loss": 0.22008087432238513,
+      "mean_predicted": 0.11194782480519105,
+      "n": 3975
+     }
+    },
+    "23.5": {
+     "after": {
+      "base_rate": 0.08654088050314465,
+      "brier": 0.05842179395117592,
+      "ece": 0.015039819466218608,
+      "log_loss": 0.19916964040913912,
+      "mean_predicted": 0.09722003411206735,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.08654088050314465,
+      "brier": 0.05842179395117592,
+      "ece": 0.015039819466218608,
+      "log_loss": 0.19916964040913912,
+      "mean_predicted": 0.09722003411206735,
+      "n": 3975
+     }
+    },
+    "24.5": {
+     "after": {
+      "base_rate": 0.07144654088050315,
+      "brier": 0.05023797578547623,
+      "ece": 0.014169547960061042,
+      "log_loss": 0.17319095057512035,
+      "mean_predicted": 0.08341076953507293,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.07144654088050315,
+      "brier": 0.05023797578547623,
+      "ece": 0.014169547960061042,
+      "log_loss": 0.17319095057512035,
+      "mean_predicted": 0.08341076953507293,
+      "n": 3975
+     }
+    },
+    "25.5": {
+     "after": {
+      "base_rate": 0.06088050314465409,
+      "brier": 0.0436031227930298,
+      "ece": 0.013515425992838415,
+      "log_loss": 0.152795646142217,
+      "mean_predicted": 0.07360393312147408,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.06088050314465409,
+      "brier": 0.0436031227930298,
+      "ece": 0.013515425992838415,
+      "log_loss": 0.152795646142217,
+      "mean_predicted": 0.07360393312147408,
+      "n": 3975
+     }
+    },
+    "26.5": {
+     "after": {
+      "base_rate": 0.04955974842767295,
+      "brier": 0.03780670025774445,
+      "ece": 0.015965459969074284,
+      "log_loss": 0.13526941117521243,
+      "mean_predicted": 0.06484961227003698,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.04955974842767295,
+      "brier": 0.03780670025774445,
+      "ece": 0.015965459969074284,
+      "log_loss": 0.13526941117521243,
+      "mean_predicted": 0.06484961227003698,
+      "n": 3975
+     }
+    },
+    "27.5": {
+     "after": {
+      "base_rate": 0.042767295597484274,
+      "brier": 0.03308674711543104,
+      "ece": 0.015191235311493863,
+      "log_loss": 0.11961467554011315,
+      "mean_predicted": 0.05714391586008361,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.042767295597484274,
+      "brier": 0.03308674711543104,
+      "ece": 0.015191235311493863,
+      "log_loss": 0.11961467554011315,
+      "mean_predicted": 0.05714391586008361,
+      "n": 3975
+     }
+    },
+    "3.5": {
+     "after": {
+      "base_rate": 0.7182389937106918,
+      "brier": 0.14144328987499705,
+      "ece": 0.03370020400957898,
+      "log_loss": 0.4317677453167862,
+      "mean_predicted": 0.7519391977202708,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.7182389937106918,
+      "brier": 0.14144328987499705,
+      "ece": 0.03370020400957898,
+      "log_loss": 0.4317677453167862,
+      "mean_predicted": 0.7519391977202708,
+      "n": 3975
+     }
+    },
+    "4.5": {
+     "after": {
+      "base_rate": 0.6684276729559748,
+      "brier": 0.15432152174449096,
+      "ece": 0.03604582796513417,
+      "log_loss": 0.4657169427142491,
+      "mean_predicted": 0.7044735009211089,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.6684276729559748,
+      "brier": 0.15432152174449096,
+      "ece": 0.03604582796513417,
+      "log_loss": 0.4657169427142491,
+      "mean_predicted": 0.7044735009211089,
+      "n": 3975
+     }
+    },
+    "5.5": {
+     "after": {
+      "base_rate": 0.620125786163522,
+      "brier": 0.1544647086460726,
+      "ece": 0.03775285699873111,
+      "log_loss": 0.4676553689166739,
+      "mean_predicted": 0.6553564092334846,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.620125786163522,
+      "brier": 0.1544647086460726,
+      "ece": 0.03775285699873111,
+      "log_loss": 0.4676553689166739,
+      "mean_predicted": 0.6553564092334846,
+      "n": 3975
+     }
+    },
+    "6.5": {
+     "after": {
+      "base_rate": 0.5660377358490566,
+      "brier": 0.15653061119890133,
+      "ece": 0.04334605219692049,
+      "log_loss": 0.47402038114034,
+      "mean_predicted": 0.6079771151979372,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.5660377358490566,
+      "brier": 0.15653061119890133,
+      "ece": 0.04334605219692049,
+      "log_loss": 0.47402038114034,
+      "mean_predicted": 0.6079771151979372,
+      "n": 3975
+     }
+    },
+    "7.5": {
+     "after": {
+      "base_rate": 0.52,
+      "brier": 0.1552950167018829,
+      "ece": 0.05255154814868393,
+      "log_loss": 0.4711836493607965,
+      "mean_predicted": 0.5691149115643559,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.52,
+      "brier": 0.1552950167018829,
+      "ece": 0.05255154814868393,
+      "log_loss": 0.4711836493607965,
+      "mean_predicted": 0.5691149115643559,
+      "n": 3975
+     }
+    },
+    "8.5": {
+     "after": {
+      "base_rate": 0.4789937106918239,
+      "brier": 0.15346250189890046,
+      "ece": 0.04669174112671222,
+      "log_loss": 0.4688923851522124,
+      "mean_predicted": 0.5227640248065386,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.4789937106918239,
+      "brier": 0.15346250189890046,
+      "ece": 0.04669174112671222,
+      "log_loss": 0.4688923851522124,
+      "mean_predicted": 0.5227640248065386,
+      "n": 3975
+     }
+    },
+    "9.5": {
+     "after": {
+      "base_rate": 0.44352201257861634,
+      "brier": 0.15014402400167587,
+      "ece": 0.03915555391733999,
+      "log_loss": 0.46136950431166807,
+      "mean_predicted": 0.4807425863716975,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.44352201257861634,
+      "brier": 0.15014402400167587,
+      "ece": 0.03915555391733999,
+      "log_loss": 0.46136950431166807,
+      "mean_predicted": 0.4807425863716975,
+      "n": 3975
+     }
+    }
+   },
+   "comparisons": {
+    "normal_l10": {
+     "brier_difference": -0.007906503765807593,
+     "brier_difference_ci95": [
+      -0.008869452475946853,
+      -0.006870332221379392
+     ],
+     "games": 214,
+     "log_loss_difference": -0.021614631801349427,
+     "log_loss_difference_ci95": [
+      -0.02447921426617361,
+      -0.01858915095719768
+     ],
+     "p_challenger_better_brier": 1.0,
+     "p_challenger_better_log_loss": 1.0,
+     "player_games": 3975,
+     "reps": 1000,
+     "rows": 111300,
+     "seed": 8031,
+     "unit": "game"
+    },
+    "train_rate": {
+     "brier_difference": -0.0583807141328465,
+     "brier_difference_ci95": [
+      -0.06197463454831044,
+      -0.054301994709046314
+     ],
+     "games": 214,
+     "log_loss_difference": -0.16419402158385987,
+     "log_loss_difference_ci95": [
+      -0.17407894655111042,
+      -0.15310984357431254
+     ],
+     "p_challenger_better_brier": 1.0,
+     "p_challenger_better_log_loss": 1.0,
+     "player_games": 3975,
+     "reps": 1000,
+     "rows": 111300,
+     "seed": 8031,
+     "unit": "game"
+    }
+   },
+   "metrics": {
+    "base_rate": 0.3529290206648697,
+    "brier": 0.1067783264095641,
+    "ece": 0.022075774611078822,
+    "log_loss": 0.33692661980022887,
+    "mean_predicted": 0.37462584654481584,
+    "n": 111300
+   },
+   "monotonicity_calibrated": {
+    "calibrated": true,
+    "grid": [
+     0.5,
+     1.5,
+     2.5,
+     3.5,
+     4.5,
+     5.5,
+     6.5,
+     7.5,
+     8.5,
+     9.5,
+     10.5,
+     11.5,
+     12.5,
+     13.5,
+     14.5,
+     15.5,
+     16.5,
+     17.5,
+     18.5,
+     19.5,
+     20.5,
+     21.5,
+     22.5,
+     23.5,
+     24.5,
+     25.5,
+     26.5,
+     27.5
+    ],
+    "max_increase": 0.0,
+    "monotone": true,
+    "player_games": 3975,
+    "steps": 107325,
+    "tolerance": 0.0,
+    "violating_player_games": 0,
+    "violations": 0
+   },
+   "monotonicity_raw": {
+    "grid": [
+     0.5,
+     1.5,
+     2.5,
+     3.5,
+     4.5,
+     5.5,
+     6.5,
+     7.5,
+     8.5,
+     9.5,
+     10.5,
+     11.5,
+     12.5,
+     13.5,
+     14.5,
+     15.5,
+     16.5,
+     17.5,
+     18.5,
+     19.5,
+     20.5,
+     21.5,
+     22.5,
+     23.5,
+     24.5,
+     25.5,
+     26.5,
+     27.5
+    ],
+    "max_increase": 0.0,
+    "monotone": true,
+    "player_games": 3975,
+    "steps": 107325,
+    "tolerance": 0.0,
+    "violating_player_games": 0,
+    "violations": 0
+   },
+   "prospective": false,
+   "pts_bias_investigation": {
+    "bins": 10,
+    "bins_with_observed_above_predicted": 1,
+    "by_threshold_band": {
+     "threshold_high": {
+      "gap": -0.011810086374707596,
+      "mean_predicted": 0.15209759760561506,
+      "observed_rate": 0.14028751123090746,
+      "rows": 55650
+     },
+     "threshold_low": {
+      "gap": -0.03158356538518459,
+      "mean_predicted": 0.5971540954840165,
+      "observed_rate": 0.565570530098832,
+      "rows": 55650
+     }
+    },
+    "fitted_correction": null,
+    "mean_gap": -0.027372348507971718,
+    "overall_gap": -0.021696825879946147,
+    "question": "does the validation-period OVER under-prediction reappear on the holdout?",
+    "test_vs_validation_log_loss": {
+     "test": 0.33692661980022887,
+     "validation": 0.3467204373427462
+    },
+    "why_no_correction": "a correction estimated on the test split and then measured on it is not evidence; the shift must be measured prospectively"
+   },
+   "references": {
+    "normal_l10": {
+     "base_rate": 0.3529290206648697,
+     "brier": 0.11468483017537169,
+     "ece": 0.05460340131559638,
+     "log_loss": 0.3585412516015783,
+     "mean_predicted": 0.40753242198046613,
+     "n": 111300
+    },
+    "train_rate": {
+     "base_rate": 0.3529290206648697,
+     "brier": 0.1651590405424106,
+     "ece": 0.032909104594933514,
+     "log_loss": 0.5011206413840887,
+     "mean_predicted": 0.3858381252598032,
+     "n": 111300
+    }
+   },
+   "reliability": {
+    "bins": [
+     {
+      "bin": [
+       0.0,
+       0.1
+      ],
+      "gap": -0.014417790618078814,
+      "mean_predicted": 0.03420897029705653,
+      "n": 38502,
+      "observed_rate": 0.019791179678977717
+     },
+     {
+      "bin": [
+       0.1,
+       0.2
+      ],
+      "gap": -0.03325678865586364,
+      "mean_predicted": 0.1460180647834764,
+      "n": 12726,
+      "observed_rate": 0.11276127612761276
+     },
+     {
+      "bin": [
+       0.2,
+       0.3
+      ],
+      "gap": -0.03217930730657606,
+      "mean_predicted": 0.2474502432671672,
+      "n": 8120,
+      "observed_rate": 0.21527093596059113
+     },
+     {
+      "bin": [
+       0.3,
+       0.4
+      ],
+      "gap": -0.035510617235417374,
+      "mean_predicted": 0.34916922616319435,
+      "n": 6743,
+      "observed_rate": 0.31365860892777697
+     },
+     {
+      "bin": [
+       0.4,
+       0.5
+      ],
+      "gap": -0.03238859255612375,
+      "mean_predicted": 0.4496137936285098,
+      "n": 5968,
+      "observed_rate": 0.41722520107238603
+     },
+     {
+      "bin": [
+       0.5,
+       0.6
+      ],
+      "gap": -0.037267849666062225,
+      "mean_predicted": 0.549663069926451,
+      "n": 5607,
+      "observed_rate": 0.5123952202603888
+     },
+     {
+      "bin": [
+       0.6,
+       0.7
+      ],
+      "gap": -0.04282480806117628,
+      "mean_predicted": 0.6497881964315998,
+      "n": 5572,
+      "observed_rate": 0.6069633883704235
+     },
+     {
+      "bin": [
+       0.7,
+       0.8
+      ],
+      "gap": -0.032569398331079746,
+      "mean_predicted": 0.7510997497687795,
+      "n": 6260,
+      "observed_rate": 0.7185303514376997
+     },
+     {
+      "bin": [
+       0.8,
+       0.9
+      ],
+      "gap": -0.014791036501377253,
+      "mean_predicted": 0.8522366097960071,
+      "n": 7579,
+      "observed_rate": 0.8374455732946299
+     },
+     {
+      "bin": [
+       0.9,
+       1.0
+      ],
+      "gap": 0.0014827038520379698,
+      "mean_predicted": 0.9568945723906676,
+      "n": 14223,
+      "observed_rate": 0.9583772762427055
+     }
+    ],
+    "ece": 0.022075774611078822
+   },
+   "result_kind": "independent_chronological_holdout",
+   "subgroups": {
+    "away": {
+     "base_rate": 0.35268993093420575,
+     "beats_reference": true,
+     "distinct_games": 205,
+     "distinct_player_games": 1965,
+     "ece": 0.0208886651794816,
+     "log_loss": 0.33960494395905044,
+     "log_loss_minus_reference": -0.02264940482724037,
+     "qualified": true,
+     "reference_log_loss": 0.3622543487862908,
+     "rows": 55020
+    },
+    "dnp_l10_1_3": {
+     "base_rate": 0.30251075206323375,
+     "beats_reference": true,
+     "distinct_games": 203,
+     "distinct_player_games": 1229,
+     "ece": 0.0373101483022228,
+     "log_loss": 0.33235663884954975,
+     "log_loss_minus_reference": -0.02794941987639238,
+     "qualified": true,
+     "reference_log_loss": 0.3603060587259421,
+     "rows": 34412
+    },
+    "dnp_l10_4_plus": {
+     "base_rate": 0.15821812596006143,
+     "beats_reference": true,
+     "distinct_games": 171,
+     "distinct_player_games": 558,
+     "ece": 0.042437707809227815,
+     "log_loss": 0.2560881415295098,
+     "log_loss_minus_reference": -0.03690821500687963,
+     "qualified": true,
+     "reference_log_loss": 0.29299635653638945,
+     "rows": 15624
+    },
+    "dnp_l10_none": {
+     "base_rate": 0.4309055889266127,
+     "beats_reference": true,
+     "distinct_games": 214,
+     "distinct_player_games": 2188,
+     "ece": 0.01011087263325566,
+     "log_loss": 0.36010960767200484,
+     "log_loss_minus_reference": -0.01415609707881127,
+     "qualified": true,
+     "reference_log_loss": 0.3742657047508161,
+     "rows": 61264
+    },
+    "home": {
+     "base_rate": 0.3531627576403696,
+     "beats_reference": true,
+     "distinct_games": 206,
+     "distinct_player_games": 2010,
+     "ece": 0.02323630696584928,
+     "log_loss": 0.3343082581225749,
+     "log_loss_minus_reference": -0.020603025335739655,
+     "qualified": true,
+     "reference_log_loss": 0.3549112834583146,
+     "rows": 56280
+    },
+    "minutes_15_24": {
+     "base_rate": 0.2393855086488448,
+     "beats_reference": true,
+     "distinct_games": 211,
+     "distinct_player_games": 1181,
+     "ece": 0.03542486518404617,
+     "log_loss": 0.32314054635895095,
+     "log_loss_minus_reference": -0.030669218556028166,
+     "qualified": true,
+     "reference_log_loss": 0.3538097649149791,
+     "rows": 33068
+    },
+    "minutes_24_32": {
+     "base_rate": 0.4578848986065481,
+     "beats_reference": true,
+     "distinct_games": 214,
+     "distinct_player_games": 1261,
+     "ece": 0.018848386740110547,
+     "log_loss": 0.40777065108759486,
+     "log_loss_minus_reference": -0.016313333989377288,
+     "qualified": true,
+     "reference_log_loss": 0.42408398507697215,
+     "rows": 35308
+    },
+    "minutes_ge_32": {
+     "base_rate": 0.6423432682425488,
+     "beats_reference": true,
+     "distinct_games": 199,
+     "distinct_player_games": 695,
+     "ece": 0.013927640806053227,
+     "log_loss": 0.37284000151560626,
+     "log_loss_minus_reference": -0.006202863622934207,
+     "qualified": true,
+     "reference_log_loss": 0.37904286513854046,
+     "rows": 19460
+    },
+    "minutes_lt_15": {
+     "base_rate": 0.11498465734742584,
+     "beats_reference": true,
+     "distinct_games": 194,
+     "distinct_player_games": 838,
+     "ece": 0.024279522344197637,
+     "log_loss": 0.2199662725312473,
+     "log_loss_minus_reference": -0.02961301899421334,
+     "qualified": true,
+     "reference_log_loss": 0.24957929152546063,
+     "rows": 23464
+    },
+    "team_changed": {
+     "base_rate": 0.3278660994178236,
+     "beats_reference": true,
+     "distinct_games": 144,
+     "distinct_player_games": 638,
+     "ece": 0.027656324645159165,
+     "log_loss": 0.35253584305117663,
+     "log_loss_minus_reference": -0.02114110456933499,
+     "qualified": true,
+     "reference_log_loss": 0.3736769476205116,
+     "rows": 17864
+    },
+    "team_stable": {
+     "base_rate": 0.35772079284215935,
+     "beats_reference": true,
+     "distinct_games": 212,
+     "distinct_player_games": 3337,
+     "ece": 0.021499706799114043,
+     "log_loss": 0.3339422972248303,
+     "log_loss_minus_reference": -0.021705165326679265,
+     "qualified": true,
+     "reference_log_loss": 0.3556474625515096,
+     "rows": 93436
+    },
+    "threshold_high": {
+     "base_rate": 0.14028751123090746,
+     "beats_reference": true,
+     "distinct_games": 214,
+     "distinct_player_games": 3975,
+     "ece": 0.01335561709370369,
+     "log_loss": 0.25060499738571973,
+     "log_loss_minus_reference": -0.0075427230593110295,
+     "qualified": true,
+     "reference_log_loss": 0.25814772044503076,
+     "rows": 55650
+    },
+    "threshold_low": {
+     "base_rate": 0.565570530098832,
+     "beats_reference": true,
+     "distinct_games": 214,
+     "distinct_player_games": 3975,
+     "ece": 0.032087415413128734,
+     "log_loss": 0.42324824221473806,
+     "log_loss_minus_reference": -0.035686540543387824,
+     "qualified": true,
+     "reference_log_loss": 0.4589347827581259,
+     "rows": 55650
+    }
+   },
+   "test": {
+    "games": 214,
+    "player_games": 3975,
+    "rows": 111300,
+    "thresholds": 28
+   },
+   "threshold_coverage": {
+    "grid": [
+     0.5,
+     1.5,
+     2.5,
+     3.5,
+     4.5,
+     5.5,
+     6.5,
+     7.5,
+     8.5,
+     9.5,
+     10.5,
+     11.5,
+     12.5,
+     13.5,
+     14.5,
+     15.5,
+     16.5,
+     17.5,
+     18.5,
+     19.5,
+     20.5,
+     21.5,
+     22.5,
+     23.5,
+     24.5,
+     25.5,
+     26.5,
+     27.5
+    ],
+    "outside_grid_rule": "rejected, not extrapolated. The grid comes from training quantiles; a threshold beyond it has no fitted support and the model must refuse it rather than answer from the edge of its range.",
+    "per_threshold": {
+     "0.5": {
+      "base_rate": 0.8638993710691824,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "1.5": {
+      "base_rate": 0.8535849056603774,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "10.5": {
+      "base_rate": 0.4042767295597484,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "11.5": {
+      "base_rate": 0.36981132075471695,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "12.5": {
+      "base_rate": 0.33132075471698114,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "13.5": {
+      "base_rate": 0.3018867924528302,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "14.5": {
+      "base_rate": 0.2747169811320755,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "15.5": {
+      "base_rate": 0.2508176100628931,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "16.5": {
+      "base_rate": 0.2289308176100629,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "17.5": {
+      "base_rate": 0.20150943396226415,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "18.5": {
+      "base_rate": 0.1781132075471698,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "19.5": {
+      "base_rate": 0.15572327044025158,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "2.5": {
+      "base_rate": 0.7778616352201257,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "20.5": {
+      "base_rate": 0.13685534591194967,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "21.5": {
+      "base_rate": 0.12251572327044025,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "22.5": {
+      "base_rate": 0.10364779874213836,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "23.5": {
+      "base_rate": 0.08654088050314465,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "24.5": {
+      "base_rate": 0.07144654088050315,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "25.5": {
+      "base_rate": 0.06088050314465409,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "26.5": {
+      "base_rate": 0.04955974842767295,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "27.5": {
+      "base_rate": 0.042767295597484274,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "3.5": {
+      "base_rate": 0.7182389937106918,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "4.5": {
+      "base_rate": 0.6684276729559748,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "5.5": {
+      "base_rate": 0.620125786163522,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "6.5": {
+      "base_rate": 0.5660377358490566,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "7.5": {
+      "base_rate": 0.52,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "8.5": {
+      "base_rate": 0.4789937106918239,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "9.5": {
+      "base_rate": 0.44352201257861634,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     }
+    },
+    "range": [
+     0.5,
+     27.5
+    ],
+    "supported": [
+     0.5,
+     1.5,
+     2.5,
+     3.5,
+     4.5,
+     5.5,
+     6.5,
+     7.5,
+     8.5,
+     9.5,
+     10.5,
+     11.5,
+     12.5,
+     13.5,
+     14.5,
+     15.5,
+     16.5,
+     17.5,
+     18.5,
+     19.5,
+     20.5,
+     21.5,
+     22.5,
+     23.5,
+     24.5,
+     25.5,
+     26.5,
+     27.5
+    ],
+    "unsupported": []
+   },
+   "tiers_over": [
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 3874,
+     "gap": -0.04207347479868229,
+     "mean_predicted": 0.574460448435805,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.5323869736371227,
+     "observed_frequency_ci95": [
+      0.5168939498807527,
+      0.5487274211937488
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 8383,
+     "tier": [
+      0.5,
+      0.65
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 3470,
+     "gap": -0.03288544800107407,
+     "mean_predicted": 0.7009295251360603,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.6680440771349863,
+     "observed_frequency_ci95": [
+      0.6512016130326345,
+      0.6838084945119126
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 5808,
+     "tier": [
+      0.65,
+      0.75
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 3233,
+     "gap": -0.02605431268428393,
+     "mean_predicted": 0.8013418384878817,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.7752875258035977,
+     "observed_frequency_ci95": [
+      0.7604446145229182,
+      0.789635860176081
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 6782,
+     "tier": [
+      0.75,
+      0.85
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 2807,
+     "gap": -0.008609947356531311,
+     "mean_predicted": 0.904195318488321,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.8955853711317897,
+     "observed_frequency_ci95": [
+      0.8848431794645829,
+      0.9065862251619963
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 9242,
+     "tier": [
+      0.85,
+      0.95
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 1825,
+     "gap": 0.006370068404390139,
+     "mean_predicted": 0.9744630802771964,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.9808331486815866,
+     "observed_frequency_ci95": [
+      0.974566727683607,
+      0.9863160672129184
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 9026,
+     "tier": [
+      0.95,
+      1.0
+     ]
+    }
+   ],
+   "tiers_under": [
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 3941,
+     "gap": 0.03457883363318748,
+     "mean_predicted": 0.5769824845731875,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.6115613182063749,
+     "observed_frequency_ci95": [
+      0.5944852692677243,
+      0.6286141866474693
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 9255,
+     "tier": [
+      0.5,
+      0.65
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 3839,
+     "gap": 0.031885819812372596,
+     "mean_predicted": 0.7011968869545447,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.7330827067669173,
+     "observed_frequency_ci95": [
+      0.7170264602923201,
+      0.7476875995066978
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 7182,
+     "tier": [
+      0.65,
+      0.75
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 3718,
+     "gap": 0.03308593455243458,
+     "mean_predicted": 0.8040446992153497,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.8371306337677843,
+     "observed_frequency_ci95": [
+      0.824960073638574,
+      0.8481451346915376
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 10051,
+     "tier": [
+      0.75,
+      0.85
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 3550,
+     "gap": 0.028080702296110815,
+     "mean_predicted": 0.9064355386008953,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.9345162408970061,
+     "observed_frequency_ci95": [
+      0.9266222621267953,
+      0.942047938345796
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 17302,
+     "tier": [
+      0.85,
+      0.95
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 2952,
+     "gap": 0.010787390854049228,
+     "mean_predicted": 0.9797322596464991,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.9905196505005484,
+     "observed_frequency_ci95": [
+      0.987997992183988,
+      0.9929750463259259
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 28269,
+     "tier": [
+      0.95,
+      1.0
+     ]
+    }
+   ],
+   "validation_reference": {
+    "games": 729,
+    "log_loss": 0.3467204373427462,
+    "player_games": 15132,
+    "rows": 423696
+   }
+  },
+  "reb": {
+   "by_threshold": {
+    "0.5": {
+     "after": {
+      "base_rate": 0.8603773584905661,
+      "brier": 0.09606225067421449,
+      "ece": 0.018991511799262242,
+      "log_loss": 0.3163388006473484,
+      "mean_predicted": 0.8793688702898285,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.8603773584905661,
+      "brier": 0.09606225067421449,
+      "ece": 0.018991511799262242,
+      "log_loss": 0.3163388006473484,
+      "mean_predicted": 0.8793688702898285,
+      "n": 3975
+     }
+    },
+    "1.5": {
+     "after": {
+      "base_rate": 0.7270440251572327,
+      "brier": 0.14426138539968508,
+      "ece": 0.026206694985831818,
+      "log_loss": 0.44887009386409865,
+      "mean_predicted": 0.7532507201430646,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.7270440251572327,
+      "brier": 0.14426138539968508,
+      "ece": 0.026206694985831818,
+      "log_loss": 0.44887009386409865,
+      "mean_predicted": 0.7532507201430646,
+      "n": 3975
+     }
+    },
+    "10.5": {
+     "after": {
+      "base_rate": 0.04654088050314465,
+      "brier": 0.03562816977812489,
+      "ece": 0.013238802552164182,
+      "log_loss": 0.13113959873764316,
+      "mean_predicted": 0.0591958114208732,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.04654088050314465,
+      "brier": 0.03562816977812489,
+      "ece": 0.013238802552164182,
+      "log_loss": 0.13113959873764316,
+      "mean_predicted": 0.0591958114208732,
+      "n": 3975
+     }
+    },
+    "2.5": {
+     "after": {
+      "base_rate": 0.5957232704402515,
+      "brier": 0.17231421702660854,
+      "ece": 0.029660677253504356,
+      "log_loss": 0.5168255561953156,
+      "mean_predicted": 0.6152756686712451,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.5957232704402515,
+      "brier": 0.17231421702660854,
+      "ece": 0.029660677253504356,
+      "log_loss": 0.5168255561953156,
+      "mean_predicted": 0.6152756686712451,
+      "n": 3975
+     }
+    },
+    "3.5": {
+     "after": {
+      "base_rate": 0.4752201257861635,
+      "brier": 0.17645348073011724,
+      "ece": 0.018695315783642696,
+      "log_loss": 0.5286207237688945,
+      "mean_predicted": 0.4836683412358528,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.4752201257861635,
+      "brier": 0.17645348073011724,
+      "ece": 0.018695315783642696,
+      "log_loss": 0.5286207237688945,
+      "mean_predicted": 0.4836683412358528,
+      "n": 3975
+     }
+    },
+    "4.5": {
+     "after": {
+      "base_rate": 0.35924528301886793,
+      "brier": 0.16099564437736275,
+      "ece": 0.02954994652841101,
+      "log_loss": 0.49012141881669175,
+      "mean_predicted": 0.3698129426134708,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.35924528301886793,
+      "brier": 0.16099564437736275,
+      "ece": 0.02954994652841101,
+      "log_loss": 0.49012141881669175,
+      "mean_predicted": 0.3698129426134708,
+      "n": 3975
+     }
+    },
+    "5.5": {
+     "after": {
+      "base_rate": 0.2679245283018868,
+      "brier": 0.13668019912010468,
+      "ece": 0.02911754304101372,
+      "log_loss": 0.42438658883977426,
+      "mean_predicted": 0.27870236927300096,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.2679245283018868,
+      "brier": 0.13668019912010468,
+      "ece": 0.02911754304101372,
+      "log_loss": 0.42438658883977426,
+      "mean_predicted": 0.27870236927300096,
+      "n": 3975
+     }
+    },
+    "6.5": {
+     "after": {
+      "base_rate": 0.19169811320754718,
+      "brier": 0.10842729742411614,
+      "ece": 0.02049219548873379,
+      "log_loss": 0.3469996486525177,
+      "mean_predicted": 0.20486033330938447,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.19169811320754718,
+      "brier": 0.10842729742411614,
+      "ece": 0.02049219548873379,
+      "log_loss": 0.3469996486525177,
+      "mean_predicted": 0.20486033330938447,
+      "n": 3975
+     }
+    },
+    "7.5": {
+     "after": {
+      "base_rate": 0.14037735849056604,
+      "brier": 0.08827930520003889,
+      "ece": 0.018143700628374053,
+      "log_loss": 0.2883857177176419,
+      "mean_predicted": 0.1506126742295131,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.14037735849056604,
+      "brier": 0.08827930520003889,
+      "ece": 0.018143700628374053,
+      "log_loss": 0.2883857177176419,
+      "mean_predicted": 0.1506126742295131,
+      "n": 3975
+     }
+    },
+    "8.5": {
+     "after": {
+      "base_rate": 0.10415094339622641,
+      "brier": 0.07055335354468473,
+      "ece": 0.012015190454211719,
+      "log_loss": 0.23672808897624906,
+      "mean_predicted": 0.10939865071762354,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.10415094339622641,
+      "brier": 0.07055335354468473,
+      "ece": 0.012015190454211719,
+      "log_loss": 0.23672808897624906,
+      "mean_predicted": 0.10939865071762354,
+      "n": 3975
+     }
+    },
+    "9.5": {
+     "after": {
+      "base_rate": 0.0689308176100629,
+      "brier": 0.05062798702556852,
+      "ece": 0.01226579805637293,
+      "log_loss": 0.17756675593578924,
+      "mean_predicted": 0.07850624198563838,
+      "n": 3975
+     },
+     "before": {
+      "base_rate": 0.0689308176100629,
+      "brier": 0.05062798702556852,
+      "ece": 0.01226579805637293,
+      "log_loss": 0.17756675593578924,
+      "mean_predicted": 0.07850624198563838,
+      "n": 3975
+     }
+    }
+   },
+   "comparisons": {
+    "normal_l10": {
+     "brier_difference": -0.006853991646583235,
+     "brier_difference_ci95": [
+      -0.007989668024356082,
+      -0.005775745735399212
+     ],
+     "games": 214,
+     "log_loss_difference": -0.02306625812994878,
+     "log_loss_difference_ci95": [
+      -0.02697444819799699,
+      -0.019191065518502692
+     ],
+     "p_challenger_better_brier": 1.0,
+     "p_challenger_better_log_loss": 1.0,
+     "player_games": 3975,
+     "reps": 1000,
+     "rows": 43725,
+     "seed": 8031,
+     "unit": "game"
+    },
+    "train_rate": {
+     "brier_difference": -0.043661557015353875,
+     "brier_difference_ci95": [
+      -0.047002751694672724,
+      -0.03971711381006102
+     ],
+     "games": 214,
+     "log_loss_difference": -0.12532291808775797,
+     "log_loss_difference_ci95": [
+      -0.13477119527892525,
+      -0.11447253865007169
+     ],
+     "p_challenger_better_brier": 1.0,
+     "p_challenger_better_log_loss": 1.0,
+     "player_games": 3975,
+     "reps": 1000,
+     "rows": 43725,
+     "seed": 8031,
+     "unit": "game"
+    }
+   },
+   "metrics": {
+    "base_rate": 0.3488393367638651,
+    "brier": 0.11275302639096599,
+    "ece": 0.01321999268063452,
+    "log_loss": 0.3550893629229058,
+    "mean_predicted": 0.3620593294444996,
+    "n": 43725
+   },
+   "monotonicity_calibrated": {
+    "calibrated": true,
+    "grid": [
+     0.5,
+     1.5,
+     2.5,
+     3.5,
+     4.5,
+     5.5,
+     6.5,
+     7.5,
+     8.5,
+     9.5,
+     10.5
+    ],
+    "max_increase": 0.0,
+    "monotone": true,
+    "player_games": 3975,
+    "steps": 39750,
+    "tolerance": 0.0,
+    "violating_player_games": 0,
+    "violations": 0
+   },
+   "monotonicity_raw": {
+    "grid": [
+     0.5,
+     1.5,
+     2.5,
+     3.5,
+     4.5,
+     5.5,
+     6.5,
+     7.5,
+     8.5,
+     9.5,
+     10.5
+    ],
+    "max_increase": 0.0,
+    "monotone": true,
+    "player_games": 3975,
+    "steps": 39750,
+    "tolerance": 0.0,
+    "violating_player_games": 0,
+    "violations": 0
+   },
+   "prospective": false,
+   "pts_bias_investigation": null,
+   "references": {
+    "normal_l10": {
+     "base_rate": 0.3488393367638651,
+     "brier": 0.11960701803754922,
+     "ece": 0.04090106519345117,
+     "log_loss": 0.3781556210528546,
+     "mean_predicted": 0.3897404019573162,
+     "n": 43725
+    },
+    "train_rate": {
+     "base_rate": 0.3488393367638651,
+     "brier": 0.15641458340631986,
+     "ece": 0.024446749119214052,
+     "log_loss": 0.4804122810106638,
+     "mean_predicted": 0.37328608588307916,
+     "n": 43725
+    }
+   },
+   "reliability": {
+    "bins": [
+     {
+      "bin": [
+       0.0,
+       0.1
+      ],
+      "gap": -0.010314787695695278,
+      "mean_predicted": 0.034529277438619194,
+      "n": 15404,
+      "observed_rate": 0.024214489742923916
+     },
+     {
+      "bin": [
+       0.1,
+       0.2
+      ],
+      "gap": -0.015478179866444647,
+      "mean_predicted": 0.14520034656642467,
+      "n": 5003,
+      "observed_rate": 0.12972216669998002
+     },
+     {
+      "bin": [
+       0.2,
+       0.3
+      ],
+      "gap": -0.014993617699737505,
+      "mean_predicted": 0.2477369805315959,
+      "n": 3390,
+      "observed_rate": 0.2327433628318584
+     },
+     {
+      "bin": [
+       0.3,
+       0.4
+      ],
+      "gap": -0.028678932690232972,
+      "mean_predicted": 0.3478506570743815,
+      "n": 2801,
+      "observed_rate": 0.31917172438414854
+     },
+     {
+      "bin": [
+       0.4,
+       0.5
+      ],
+      "gap": -0.0011722698848000146,
+      "mean_predicted": 0.45184008548152554,
+      "n": 2321,
+      "observed_rate": 0.45066781559672553
+     },
+     {
+      "bin": [
+       0.5,
+       0.6
+      ],
+      "gap": -0.010036174763074057,
+      "mean_predicted": 0.5497726813504094,
+      "n": 2353,
+      "observed_rate": 0.5397365065873353
+     },
+     {
+      "bin": [
+       0.6,
+       0.7
+      ],
+      "gap": -0.019530818177928566,
+      "mean_predicted": 0.6496923980702086,
+      "n": 2228,
+      "observed_rate": 0.63016157989228
+     },
+     {
+      "bin": [
+       0.7,
+       0.8
+      ],
+      "gap": -0.023679556166826154,
+      "mean_predicted": 0.751551108245871,
+      "n": 2429,
+      "observed_rate": 0.7278715520790449
+     },
+     {
+      "bin": [
+       0.8,
+       0.9
+      ],
+      "gap": -0.009143794617478052,
+      "mean_predicted": 0.853481803512449,
+      "n": 2923,
+      "observed_rate": 0.8443380088949709
+     },
+     {
+      "bin": [
+       0.9,
+       1.0
+      ],
+      "gap": -0.011587159417260628,
+      "mean_predicted": 0.9539224764704106,
+      "n": 4873,
+      "observed_rate": 0.94233531705315
+     }
+    ],
+    "ece": 0.01321999268063452
+   },
+   "result_kind": "independent_chronological_holdout",
+   "subgroups": {
+    "away": {
+     "base_rate": 0.34887809391626184,
+     "beats_reference": true,
+     "distinct_games": 205,
+     "distinct_player_games": 1965,
+     "ece": 0.012268786345404294,
+     "log_loss": 0.3551912559661314,
+     "log_loss_minus_reference": -0.021985730126111103,
+     "qualified": true,
+     "reference_log_loss": 0.3771769860922425,
+     "rows": 21615
+    },
+    "dnp_l10_1_3": {
+     "base_rate": 0.30135365041793033,
+     "beats_reference": true,
+     "distinct_games": 203,
+     "distinct_player_games": 1229,
+     "ece": 0.03139803329882948,
+     "log_loss": 0.3537609372969527,
+     "log_loss_minus_reference": -0.029728490850076505,
+     "qualified": true,
+     "reference_log_loss": 0.3834894281470292,
+     "rows": 13519
+    },
+    "dnp_l10_4_plus": {
+     "base_rate": 0.16601498859563377,
+     "beats_reference": true,
+     "distinct_games": 171,
+     "distinct_player_games": 558,
+     "ece": 0.0376603904018905,
+     "log_loss": 0.27439502558154466,
+     "log_loss_minus_reference": -0.03830890183419572,
+     "qualified": true,
+     "reference_log_loss": 0.3127039274157404,
+     "rows": 6138
+    },
+    "dnp_l10_none": {
+     "base_rate": 0.4221372777131461,
+     "beats_reference": true,
+     "distinct_games": 214,
+     "distinct_player_games": 2188,
+     "ece": 0.0065873513649827185,
+     "log_loss": 0.3764148086865145,
+     "log_loss_minus_reference": -0.01543678866011039,
+     "qualified": true,
+     "reference_log_loss": 0.3918515973466249,
+     "rows": 24068
+    },
+    "home": {
+     "base_rate": 0.34880144730891,
+     "beats_reference": true,
+     "distinct_games": 206,
+     "distinct_player_games": 2010,
+     "ece": 0.014355957441335707,
+     "log_loss": 0.3549897510672151,
+     "log_loss_minus_reference": -0.024122595208327546,
+     "qualified": true,
+     "reference_log_loss": 0.37911234627554263,
+     "rows": 22110
+    },
+    "minutes_15_24": {
+     "base_rate": 0.3114463859595104,
+     "beats_reference": true,
+     "distinct_games": 211,
+     "distinct_player_games": 1181,
+     "ece": 0.02060461295540013,
+     "log_loss": 0.35315934976736174,
+     "log_loss_minus_reference": -0.03230058087408144,
+     "qualified": true,
+     "reference_log_loss": 0.3854599306414432,
+     "rows": 12991
+    },
+    "minutes_24_32": {
+     "base_rate": 0.4329896907216495,
+     "beats_reference": true,
+     "distinct_games": 214,
+     "distinct_player_games": 1261,
+     "ece": 0.012036859364838014,
+     "log_loss": 0.3943403205144769,
+     "log_loss_minus_reference": -0.018140394933614523,
+     "qualified": true,
+     "reference_log_loss": 0.41248071544809145,
+     "rows": 13871
+    },
+    "minutes_ge_32": {
+     "base_rate": 0.4943100065402224,
+     "beats_reference": true,
+     "distinct_games": 199,
+     "distinct_player_games": 695,
+     "ece": 0.012077388525560923,
+     "log_loss": 0.38381034390212393,
+     "log_loss_minus_reference": -0.011964880348188878,
+     "qualified": true,
+     "reference_log_loss": 0.3957752242503128,
+     "rows": 7645
+    },
+    "minutes_lt_15": {
+     "base_rate": 0.15426339770015188,
+     "beats_reference": true,
+     "distinct_games": 194,
+     "distinct_player_games": 838,
+     "ece": 0.026261958053535345,
+     "log_loss": 0.27492564721069784,
+     "log_loss_minus_reference": -0.0266715515524788,
+     "qualified": true,
+     "reference_log_loss": 0.30159719876317664,
+     "rows": 9218
+    },
+    "team_changed": {
+     "base_rate": 0.3322884012539185,
+     "beats_reference": true,
+     "distinct_games": 144,
+     "distinct_player_games": 638,
+     "ece": 0.017417881752828938,
+     "log_loss": 0.36542920277931545,
+     "log_loss_minus_reference": -0.03153844626139274,
+     "qualified": true,
+     "reference_log_loss": 0.3969676490407082,
+     "rows": 7018
+    },
+    "team_stable": {
+     "base_rate": 0.35200370501539213,
+     "beats_reference": true,
+     "distinct_games": 212,
+     "distinct_player_games": 3337,
+     "ece": 0.012976785263115225,
+     "log_loss": 0.3531124921322587,
+     "log_loss_minus_reference": -0.021446463096127633,
+     "qualified": true,
+     "reference_log_loss": 0.37455895522838634,
+     "rows": 36707
+    },
+    "threshold_high": {
+     "base_rate": 0.13660377358490566,
+     "beats_reference": true,
+     "distinct_games": 214,
+     "distinct_player_games": 3975,
+     "ece": 0.011621179407316029,
+     "log_loss": 0.2675343998099359,
+     "log_loss_minus_reference": -0.013074304453612073,
+     "qualified": true,
+     "reference_log_loss": 0.28060870426354795,
+     "rows": 23850
+    },
+    "threshold_low": {
+     "base_rate": 0.6035220125786164,
+     "beats_reference": true,
+     "distinct_games": 214,
+     "distinct_player_games": 3975,
+     "ece": 0.016753296012075963,
+     "log_loss": 0.46015531865846965,
+     "log_loss_minus_reference": -0.03505660254155296,
+     "qualified": true,
+     "reference_log_loss": 0.4952119212000226,
+     "rows": 19875
+    }
+   },
+   "test": {
+    "games": 214,
+    "player_games": 3975,
+    "rows": 43725,
+    "thresholds": 11
+   },
+   "threshold_coverage": {
+    "grid": [
+     0.5,
+     1.5,
+     2.5,
+     3.5,
+     4.5,
+     5.5,
+     6.5,
+     7.5,
+     8.5,
+     9.5,
+     10.5
+    ],
+    "outside_grid_rule": "rejected, not extrapolated. The grid comes from training quantiles; a threshold beyond it has no fitted support and the model must refuse it rather than answer from the edge of its range.",
+    "per_threshold": {
+     "0.5": {
+      "base_rate": 0.8603773584905661,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "1.5": {
+      "base_rate": 0.7270440251572327,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "10.5": {
+      "base_rate": 0.04654088050314465,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "2.5": {
+      "base_rate": 0.5957232704402515,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "3.5": {
+      "base_rate": 0.4752201257861635,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "4.5": {
+      "base_rate": 0.35924528301886793,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "5.5": {
+      "base_rate": 0.2679245283018868,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "6.5": {
+      "base_rate": 0.19169811320754718,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "7.5": {
+      "base_rate": 0.14037735849056604,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "8.5": {
+      "base_rate": 0.10415094339622641,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     },
+     "9.5": {
+      "base_rate": 0.0689308176100629,
+      "min_rows_required": 200,
+      "rows": 3975,
+      "supported": true
+     }
+    },
+    "range": [
+     0.5,
+     10.5
+    ],
+    "supported": [
+     0.5,
+     1.5,
+     2.5,
+     3.5,
+     4.5,
+     5.5,
+     6.5,
+     7.5,
+     8.5,
+     9.5,
+     10.5
+    ],
+    "unsupported": []
+   },
+   "tiers_over": [
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 3176,
+     "gap": -0.013475288103234506,
+     "mean_predicted": 0.5740159841055353,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.5605406960023008,
+     "observed_frequency_ci95": [
+      0.5394634835038027,
+      0.5808301313310668
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 3477,
+     "tier": [
+      0.5,
+      0.65
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 2240,
+     "gap": -0.020748758903928355,
+     "mean_predicted": 0.7006240928309097,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.6798753339269813,
+     "observed_frequency_ci95": [
+      0.6573505942281548,
+      0.699910612997326
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 2246,
+     "tier": [
+      0.65,
+      0.75
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 2475,
+     "gap": -0.018459815595821105,
+     "mean_predicted": 0.8003623677999975,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.7819025522041764,
+     "observed_frequency_ci95": [
+      0.763606829125826,
+      0.7996058060713234
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 2586,
+     "tier": [
+      0.75,
+      0.85
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 2907,
+     "gap": -0.013157936547293247,
+     "mean_predicted": 0.9037610221012904,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.8906030855539971,
+     "observed_frequency_ci95": [
+      0.8792115436610717,
+      0.9015431397204624
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 3565,
+     "tier": [
+      0.85,
+      0.95
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 1694,
+     "gap": -0.006732110299896066,
+     "mean_predicted": 0.9716025059342753,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.9648703956343793,
+     "observed_frequency_ci95": [
+      0.9561311942779603,
+      0.9725300751879699
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 2932,
+     "tier": [
+      0.95,
+      1.0
+     ]
+    }
+   ],
+   "tiers_under": [
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 3310,
+     "gap": 0.018758234842526034,
+     "mean_predicted": 0.5767657826247229,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.5955240174672489,
+     "observed_frequency_ci95": [
+      0.5770681585937592,
+      0.6136481516408903
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 3664,
+     "tier": [
+      0.5,
+      0.65
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 2922,
+     "gap": 0.012171669864636026,
+     "mean_predicted": 0.701594048202869,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.713765718067505,
+     "observed_frequency_ci95": [
+      0.6951699046682445,
+      0.7313423305021205
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 3022,
+     "tier": [
+      0.65,
+      0.75
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 3490,
+     "gap": 0.015482176673019987,
+     "mean_predicted": 0.80260802236956,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.81809019904258,
+     "observed_frequency_ci95": [
+      0.805387291624195,
+      0.8322459004889003
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 3969,
+     "tier": [
+      0.75,
+      0.85
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 3522,
+     "gap": 0.017713529303639453,
+     "mean_predicted": 0.9065588640278102,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.9242723933314496,
+     "observed_frequency_ci95": [
+      0.915934199198601,
+      0.932596404182778
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 7078,
+     "tier": [
+      0.85,
+      0.95
+     ]
+    },
+    {
+     "distinct_games": 214,
+     "distinct_player_games": 2925,
+     "gap": 0.006961124440020061,
+     "mean_predicted": 0.9799868462376127,
+     "min_games_required": 100,
+     "min_rows_required": 500,
+     "observed_frequency": 0.9869479706776327,
+     "observed_frequency_ci95": [
+      0.9835142770271569,
+      0.9900793206094837
+     ],
+     "qualified": true,
+     "reading": "an estimated probability against an observed frequency on this sample; the estimate is not an established success rate",
+     "rows": 11186,
+     "tier": [
+      0.95,
+      1.0
+     ]
+    }
+   ],
+   "validation_reference": {
+    "games": 729,
+    "log_loss": 0.35824710429076084,
+    "player_games": 15132,
+    "rows": 166452
+   }
+  }
+ },
+ "test_split_now_spent": true,
+ "verdicts": {
+  "ast": {
+   "authorises": "entry into prospective validation under prospective_protocol",
+   "does_not_authorise": [
+    "publication",
+    "an Action Pill",
+    "a public probability",
+    "any other statistic"
+   ],
+   "evidence": {
+    "beats": {
+     "normal_l10": [
+      -0.03646461972801973,
+      -0.027842779569521976
+     ],
+     "train_rate": [
+      -0.15999133022242484,
+      -0.14264389745750589
+     ]
+    },
+    "monotonicity_violations": 0,
+    "test_brier": 0.10194244577571701,
+    "test_ece": 0.010672067045449485,
+    "test_log_loss": 0.3193013181558449,
+    "validation_log_loss": 0.34214173925872254
+   },
+   "fail_reasons": [],
+   "qualified_tiers": [
+    [
+     0.5,
+     0.65
+    ],
+    [
+     0.65,
+     0.75
+    ],
+    [
+     0.75,
+     0.85
+    ],
+    [
+     0.85,
+     0.95
+    ],
+    [
+     0.95,
+     1.0
+    ]
+   ],
+   "shortfalls": [],
+   "statistic": "ast",
+   "verdict": "PASS"
+  },
+  "pts": {
+   "authorises": "entry into prospective validation under prospective_protocol",
+   "does_not_authorise": [
+    "publication",
+    "an Action Pill",
+    "a public probability",
+    "any other statistic"
+   ],
+   "evidence": {
+    "beats": {
+     "normal_l10": [
+      -0.02447921426617361,
+      -0.01858915095719768
+     ],
+     "train_rate": [
+      -0.17407894655111042,
+      -0.15310984357431254
+     ]
+    },
+    "monotonicity_violations": 0,
+    "test_brier": 0.1067783264095641,
+    "test_ece": 0.022075774611078822,
+    "test_log_loss": 0.33692661980022887,
+    "validation_log_loss": 0.3467204373427462
+   },
+   "fail_reasons": [],
+   "qualified_tiers": [
+    [
+     0.5,
+     0.65
+    ],
+    [
+     0.65,
+     0.75
+    ],
+    [
+     0.75,
+     0.85
+    ],
+    [
+     0.85,
+     0.95
+    ],
+    [
+     0.95,
+     1.0
+    ]
+   ],
+   "shortfalls": [],
+   "statistic": "pts",
+   "verdict": "PASS"
+  },
+  "reb": {
+   "authorises": "entry into prospective validation under prospective_protocol",
+   "does_not_authorise": [
+    "publication",
+    "an Action Pill",
+    "a public probability",
+    "any other statistic"
+   ],
+   "evidence": {
+    "beats": {
+     "normal_l10": [
+      -0.02697444819799699,
+      -0.019191065518502692
+     ],
+     "train_rate": [
+      -0.13477119527892525,
+      -0.11447253865007169
+     ]
+    },
+    "monotonicity_violations": 0,
+    "test_brier": 0.11275302639096599,
+    "test_ece": 0.01321999268063452,
+    "test_log_loss": 0.3550893629229058,
+    "validation_log_loss": 0.35824710429076084
+   },
+   "fail_reasons": [],
+   "qualified_tiers": [
+    [
+     0.5,
+     0.65
+    ],
+    [
+     0.65,
+     0.75
+    ],
+    [
+     0.75,
+     0.85
+    ],
+    [
+     0.85,
+     0.95
+    ],
+    [
+     0.95,
+     1.0
+    ]
+   ],
+   "shortfalls": [],
+   "statistic": "reb",
+   "verdict": "PASS"
+  }
+ },
+ "version": "threshold-evaluation-f3.1"
+}

@@ -1,0 +1,331 @@
+{
+  "acceptance_criteria": {
+    "FAIL": [
+      "any monotonicity violation across increasing thresholds",
+      "aggregate expected calibration error above 0.03",
+      "any supported threshold with at least 500 rows above ECE 0.03",
+      "any qualified subgroup above ECE 0.03",
+      "failure to beat normal_l10 on log loss with a game-clustered CI excluding zero",
+      "failure to beat train_rate on log loss with a game-clustered CI excluding zero",
+      "prospective log loss worse than the WP-F.3 holdout by more than 10%",
+      "any row that cannot be shown to have been issued before its tip-off",
+      "a model, grid, correction spec or calibration change inside the window"
+    ],
+    "INCONCLUSIVE": [
+      "neither PASS nor FAIL is fully met; the usual case is insufficient support"
+    ],
+    "PASS": [
+      "every FAIL condition absent",
+      "at least 150 distinct games and 2500 player-games in the primary window",
+      "capture rate at or above 0.95",
+      "at least one probability tier qualified at >= 500 rows and >= 100 distinct games",
+      "no qualified subgroup worse than the reference on log loss"
+    ],
+    "declared_before_any_prospective_outcome": true,
+    "justification_for_additional_criteria": {
+      "max_log_loss_degradation": "the WP-F.3 holdout crossed a season boundary and its next-season segment was worse than validation. A prospective window is another new population, so drift is measured rather than assumed away.",
+      "max_subgroup_ece": "four qualified PTS subgroups, two REB and two AST subgroups exceeded 0.03 on the same holdout, all concentrated in recent-DNP populations. A model trained only on played games is least trustworthy exactly there.",
+      "max_threshold_ece": "WP-F.3's aggregate-only gate passed PTS at 0.0221 while eleven of its thresholds exceeded 0.03 and 7.5 reached 0.0526. A mean over a 28-point grid is not a statement about any line in it.",
+      "min_games": "threshold rows are nested inside player-games inside games. 3,975 PTS player-games in WP-F.3 were only 214 games, and the game-clustered intervals were several times the row-level ones. Distinct games is the honest unit.",
+      "single_analysis": "one analysis, after the counts are met, with no metric inspected before then. Looking repeatedly and stopping at a pass is the same error as fitting to the test split, more slowly."
+    },
+    "per_statistic": "PTS, REB and AST are judged separately; a pass on one never authorises another",
+    "thresholds": {
+      "bootstrap_reps": 2000,
+      "bootstrap_seed": 8037,
+      "max_ece": 0.03,
+      "max_log_loss_degradation": 0.1,
+      "max_monotonicity_violations": 0,
+      "max_observation_days": 120,
+      "max_subgroup_ece": 0.03,
+      "max_threshold_ece": 0.03,
+      "min_capture_rate": 0.95,
+      "min_games": 150,
+      "min_observation_days": 42,
+      "min_player_games": 2500,
+      "min_subgroup_rows": 200,
+      "min_threshold_rows": 500,
+      "min_tier_games": 100,
+      "min_tier_rows": 500,
+      "must_beat": [
+        "normal_l10",
+        "train_rate"
+      ]
+    },
+    "what_a_pass_authorises": "a reviewed decision about whether a probability could ever be shown, taken by the owner. Not publication by itself, not an Action Pill, and never a quarantined threshold."
+  },
+  "fail_closed": {
+    "hash_mismatch": "the run aborts before inference",
+    "quarantined_threshold": "issued and scored privately; never publicly eligible",
+    "source_failure": "no record is written; logged",
+    "stale_history": "abstain; never predicted from stale features",
+    "unsupported_threshold": "refused, not extrapolated"
+  },
+  "frozen_inputs": {
+    "calibration_provenance": {
+      "independently_evaluated_before_now": false,
+      "map_shape": "identity; one non-decreasing map per statistic was selected and it is the identity",
+      "method": "none",
+      "protocol_sha256": "5fa06dcdbb9a5ad724cd957069f2826a6736a301d30b48efa90e32c6cb4eba2b",
+      "selected_on": "out-of-fold training rows only",
+      "version": "threshold-calibration-f2b2.1"
+    },
+    "correction_specs": [
+      {
+        "allowlist_rows": 7,
+        "id": "d2_20261106",
+        "spec_sha256": "52bf391202c1b9ec1504f6702b779eb48d76d831a302f2ecc2ae6df79e7bfadf"
+      }
+    ],
+    "feature_definitions_sha256": "e9bd8ba194815284f0df996703f346174b979f26a05742959a731bad34875791",
+    "independent_evaluation_freeze_sha256": "1a76861634bba62794002f4522f78ef8673f296c0346e7ef121ac78a2ea3f552",
+    "model_artifacts_sha256": {
+      "ast": "8e1853524e5a38490a994f2df8166a43ea9f2b10bbd1e93443f720fa10500aad",
+      "pts": "de208d1fe1fa45dcbe92210a3312e5d6799cb407b565cf7184274fb8dd872c00",
+      "reb": "70551e9bd6dce5851b0bd58f233d623c796bc63f936da7e6af485816623fd2d4"
+    },
+    "protocol_freeze_sha256": "8802f0f605331472bdac1790e52c9da0f53af97c1ab14b173eb3ca18a7d7e7f7",
+    "threshold_grids": {
+      "ast": [
+        0.5,
+        1.5,
+        2.5,
+        3.5,
+        4.5,
+        5.5,
+        6.5,
+        7.5
+      ],
+      "pts": [
+        0.5,
+        1.5,
+        2.5,
+        3.5,
+        4.5,
+        5.5,
+        6.5,
+        7.5,
+        8.5,
+        9.5,
+        10.5,
+        11.5,
+        12.5,
+        13.5,
+        14.5,
+        15.5,
+        16.5,
+        17.5,
+        18.5,
+        19.5,
+        20.5,
+        21.5,
+        22.5,
+        23.5,
+        24.5,
+        25.5,
+        26.5,
+        27.5
+      ],
+      "reb": [
+        0.5,
+        1.5,
+        2.5,
+        3.5,
+        4.5,
+        5.5,
+        6.5,
+        7.5,
+        8.5,
+        9.5,
+        10.5
+      ]
+    },
+    "training_cutoff_utc": "2026-01-01T01:00:00+00:00"
+  },
+  "integrity": {
+    "mechanisms": {
+      "duplicate_records": "assert_unique_observations on the full row identity",
+      "modified_probabilities": "assert_block_unmodified against the recorded block digest",
+      "postgame_leakage": "the existing feature cutoff and timing rule, re-checked per record",
+      "retrospective_issuance": "assert_issued_before_tipoff against the actual tip-off",
+      "silent_changes": "assert_model_identity against the frozen hashes and grids",
+      "window_pooling": "assert_windows_not_pooled"
+    },
+    "prevented": [
+      "retrospective issuance",
+      "duplicate evaluation records",
+      "modified issued probabilities",
+      "post-game feature leakage",
+      "pooling T-90 and T-30 as independent observations",
+      "silent model, grid or threshold changes"
+    ]
+  },
+  "issuance": {
+    "abstention": "recorded with its reason; an abstained row is never a probability of 0.5",
+    "ambiguity": "one row per (athlete, game, statistic, exact threshold); a second claim is refused",
+    "block": "pregame-threshold-probabilities-1",
+    "immutability": "written O_EXCL at 0444 inside the existing pregame record, hashed into the record's own digest and carrying its own block digest",
+    "rejections": [
+      "thresholds outside the frozen grid",
+      "whole-number thresholds, until push handling exists",
+      "thresholds the independent evaluation did not support"
+    ],
+    "rule": "training cutoff < issuance < scheduled tip-off, every timestamp zoned"
+  },
+  "label": "RESEARCH_ONLY",
+  "line_coverage": {
+    "no_sportsbook_inputs": "no odds, line or spread data is an input anywhere in this pipeline",
+    "rule": "coverage of actual available lines is reported separately from research-grid performance. A research threshold is not a sportsbook line and no row may be presented as one."
+  },
+  "metrics": {
+    "baselines": [
+      "normal_l10",
+      "train_rate"
+    ],
+    "primary": "log loss",
+    "secondary": [
+      "Brier score",
+      "expected calibration error (10 equal-width bins)",
+      "reliability table with bin counts",
+      "per-threshold calibration",
+      "qualified-subgroup calibration",
+      "monotonicity audit",
+      "probability-tier reliability for OVER and UNDER"
+    ],
+    "uncertainty": {
+      "interval": "95% percentile",
+      "method": "bootstrap resampling whole games",
+      "reps": 2000,
+      "seed": 8037,
+      "why": "threshold rows nest inside player-games inside games; row-level intervals would overstate the evidence several-fold"
+    }
+  },
+  "module_version": "threshold-prospective-f3b.1",
+  "outcomes": {
+    "corrections": "a later retrieval writes a new outcome file; differences are reported, nothing is edited",
+    "derivation": "the participation label is the existing one; the threshold label is a deterministic function of it and the settled stat value. No new source.",
+    "labels": [
+      "over",
+      "under",
+      "excluded_dnp",
+      "excluded_push",
+      "unknown",
+      "pending",
+      "excluded_postponed"
+    ],
+    "settle_delay_hours": 24.0,
+    "source": "the existing settlement process: verified completed player statistics, finalized no earlier than game end + 24 h from a fresh read-only retrieval"
+  },
+  "population": {
+    "excluded_outcomes": {
+      "excluded_dnp": "the player did not play; never scored as an UNDER",
+      "excluded_postponed": "game postponed, suspended or cancelled",
+      "excluded_push": "cannot arise on a half-point grid; refused if it does",
+      "pending": "not settled yet",
+      "unknown": "no authoritative evidence; counted and excluded"
+    },
+    "game_eligible": [
+      "NBA regular season, play-in or playoff game",
+      "scheduled tip-off later than this protocol's freeze time",
+      "final status confirmed after the 24 h settle delay"
+    ],
+    "row_eligible": [
+      "the pregame record verifies and its provenance is authentic pregame",
+      "the threshold block verifies against its recorded digest",
+      "every timing check passes",
+      "the block's model hashes and grids equal this protocol's",
+      "the outcome is over or under"
+    ]
+  },
+  "relationship_to_existing_protocols": {
+    "WP-F.3": "its PASS verdicts are preserved as historical fact. They authorised this protocol and nothing else.",
+    "prospective-protocol-1": "untouched and still in force for the 8C-vs-8B pipeline comparison. Its own rules say a changed endpoint ends it, so thresholds are not added to it; this is a separate protocol with its own window.",
+    "step8d-protocol-2": "untouched; the 8D.1 INCONCLUSIVE verdict stands"
+  },
+  "rules": [
+    "every metric is reported, including failures",
+    "no public predictions; records stay in private research storage",
+    "no Action Pill is enabled by any result here",
+    "a bug found after the analysis is reported with both results; nothing is re-selected"
+  ],
+  "sample_and_stopping": {
+    "binding_count": "distinct games",
+    "enforcement": "assert_first_analysis refuses a second analysis of a statistic or population",
+    "max_observation_days": 120,
+    "min_games": 150,
+    "min_observation_days": 42,
+    "min_player_games": 2500,
+    "observation_unit": "a scored threshold row in the primary window",
+    "stopping_rule": "one analysis per statistic, on the first day both the day count and the sample counts are met. No metric is computed or inspected before then. If the counts are not met by max_observation_days the analysis runs once and the verdict can be at best INCONCLUSIVE."
+  },
+  "scope": "Prospective, pregame-issued threshold probabilities for PTS, REB and AST from the frozen no_minutes_all_train LightGBM models with identity calibration, scored against settled box-score outcomes. Private research records only; nothing is published.",
+  "semantics": {
+    "conditioning": "P(stat > threshold | the player plays). The training rows excluded DNPs, so the model has never seen a missed game.",
+    "dnp": "an excluded outcome. Never an UNDER, never a zero-stat result. A DNP row leaves the scored population and is counted.",
+    "event": "stat > threshold, strictly, on half-point thresholds only",
+    "participation_probability": "carried alongside, unmultiplied. No unconditional (availability-mixed) threshold form has been fitted or validated, so none is recorded.",
+    "point_projection": "the independently generated 8C.2 conditional value may accompany a row; it is never derived from the probability, or the two would agree by construction",
+    "research_thresholds": "a research grid from training quantiles. These are NOT sportsbook lines and no row may be presented as one.",
+    "under": "1 - OVER on the same row; not a separate estimate, reported because a reader of an UNDER row is owed it"
+  },
+  "status": "frozen before any prospective threshold probability is issued",
+  "subgroups": {
+    "groups": [
+      "home/away",
+      "back-to-back",
+      "low vs rotation minutes (L10 < 15)",
+      "DNP in last 10 (0, 1-3, 4+)",
+      "team changed in last 10",
+      "threshold band"
+    ],
+    "min_rows": 200,
+    "source": "the record's own sealed pregame subgroup labels (pregame-subgroup-labels-1), plus home/away and threshold band",
+    "unavailable": {
+      "starter_bench": "ESPN's starter flag is a post-game box-score field and no pregame lineup source is stored; playing-time bands stand in and are not the same thing"
+    }
+  },
+  "tiers": {
+    "edges": [
+      [
+        0.5,
+        0.65
+      ],
+      [
+        0.65,
+        0.75
+      ],
+      [
+        0.75,
+        0.85
+      ],
+      [
+        0.85,
+        0.95
+      ],
+      [
+        0.95,
+        1.0
+      ]
+    ],
+    "rule": "a tier below its support minimum is reported as counts, never as a rate to rely on; an estimated 85% is never stated as an established 85% success rate",
+    "sides": [
+      "over",
+      "under"
+    ],
+    "support": {
+      "min_distinct_games": 100,
+      "min_rows": 500
+    }
+  },
+  "version": "threshold-prospective-protocol-1",
+  "windows": {
+    "missed_window": "counted as missed, never back-filled or replayed into the population",
+    "names": [
+      "T-90",
+      "T-30"
+    ],
+    "primary": "T-90",
+    "secondary_note": "T-30 is scored separately with the same rules and reported. It is the same prediction a second time, so the two windows are never pooled into one population: `assert_windows_not_pooled` refuses it.",
+    "tolerance_minutes": 10.0
+  }
+}
