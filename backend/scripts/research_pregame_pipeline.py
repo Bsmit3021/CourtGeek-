@@ -45,6 +45,7 @@ from backend.services.data import player_features as pf  # noqa: E402
 from backend.services.espn.client import current_season  # noqa: E402
 from backend.services.research import pregame_inference as pi  # noqa: E402
 from backend.services.research import pregame_snapshots as snaps  # noqa: E402
+from backend.services.research import threshold_prospective as tx  # noqa: E402
 from backend.services.research import warehouse_release as wr  # noqa: E402
 from backend.services.research import warehouse_topup as wt  # noqa: E402
 import validate_warehouse_integrity as v  # noqa: E402
@@ -143,9 +144,15 @@ def run_pipeline(snapshot: Path, store_root: Path, base: Path, work: Path, sourc
                  expected_base_sha: Optional[str], replay: bool = False,
                  clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
                  validator: Optional[wt.Validator] = None, manifest=None, specs=None, frozen=None,
-                 release: Optional[wr.Resolved] = None, window_pin: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+                 release: Optional[wr.Resolved] = None, window_pin: Optional[Dict[str, Any]] = None,
+                 thresholds: Optional[Callable[..., Optional[Dict[str, Any]]]] = None) -> Dict[str, Any]:
     """`release` (from `run_pipeline_release`) makes the record pregame-prediction-5; `base` must then be
-    the release's verified cache file. Without it the record is the B1–B3 pregame-prediction-4."""
+    the release's verified cache file. Without it the record is the B1–B3 pregame-prediction-4.
+
+    `thresholds` (WP-F.3B) is an optional callable (record, history, issued_at_utc) -> block
+    or None. When it returns a block, the block is attached before the single O_EXCL write,
+    so the record's own hash covers the issued probabilities and the record becomes
+    pregame-prediction-6. Without it nothing about this pipeline changes."""
     t0 = time.time()
     started = clock()
     validator = validator or rt.validator()
@@ -268,6 +275,19 @@ def run_pipeline(snapshot: Path, store_root: Path, base: Path, work: Path, sourc
                               clock=clock, extra_source_times=topup_times, warehouse_release=prov)
     except pi.InferenceRefused as exc:
         return stop("inference_refused", reason=str(exc))
+    threshold_block = None
+    if thresholds is not None:
+        try:
+            block = thresholds(rec, histx, rec["timing"]["inference_completed_at_utc"])
+            if block is not None:
+                rec = tx.attach_to_record(rec, block)
+                threshold_block = {"block_sha256": block["block_sha256"], "rows": block["counts"]["rows"],
+                                   "abstentions": block["counts"]["abstentions"],
+                                   "public_serving_eligible": block["counts"]["public_serving_eligible"],
+                                   "dry_run": block["dry_run"]}
+        except (tx.Retrospective, tx.FreezeViolation, tx.Ineligible, tx.AmbiguousPrediction) as exc:
+            # No partial issuance: a refused block means no record at all for this snapshot.
+            return stop("threshold_issuance_refused", reason=f"{type(exc).__name__}: {exc}")
     report = availability(rec)
     target_root = Path(store_root) / ("replays" if replay else "")
     try:
@@ -279,6 +299,7 @@ def run_pipeline(snapshot: Path, store_root: Path, base: Path, work: Path, sourc
         return stop("storage_failure", error=str(exc))
     op = {**out, "status": "ok", "game": g, "snapshot_sha256": snap["snapshot_sha256"],
           "prediction_record": rel, "prediction_record_sha256": rec["record_sha256"], "provenance": rec["provenance"],
+          "schema_version": rec["schema_version"], "threshold_probabilities": threshold_block,
           "base_warehouse_sha256": base_sha, "temp_warehouse_sha256": res.record["temp_warehouse_sha256"],
           "topup_record": res.record, "freshness": rec["freshness"], "counts": counts(report), "players": report,
           "prediction_values_sha256": hashlib.sha256(json.dumps([p.get("predictions") for p in rec["players"]],
@@ -310,7 +331,9 @@ def t90_pin(store_root: Path, snap: Dict[str, Any]) -> Dict[str, Any]:
             r = json.loads(f.read_text())
         except (OSError, ValueError) as exc:
             raise wr.ReleaseRefused("t90_record_unreadable", f.name, halt=True) from exc
-        if not pi.verify_record(r) or r.get("schema_version") != pi.RECORD_SCHEMA:
+        # v6 is v5 plus a threshold_probabilities block; the release chain it pins is identical.
+        if not pi.verify_record(r) or r.get("schema_version") not in (pi.RECORD_SCHEMA,
+                                                                     pi.THRESHOLD_RECORD_SCHEMA):
             raise wr.ReleaseRefused("t90_record_not_verified_v5", f.name, halt=True)
         tags.add(r["warehouse_release"]["base"]["release_tag"])
     if len(tags) != 1:

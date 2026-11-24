@@ -312,6 +312,9 @@ def main(argv: Optional[Sequence[str]] = None, *, deps: Optional[Deps] = None) -
     p.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"))
     p.add_argument("--freeze-utc", required=True, help="protocol-1 freeze time (its commit time)")
     p.add_argument("--run-id", default=f"{os.environ.get('GITHUB_RUN_ID', 'local')}-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}")
+    p.add_argument("--threshold-protocol-dir", type=Path,
+                   help="WP-F.3B: issue threshold probabilities from this frozen protocol directory. "
+                        "Omitted (the default), the cycle behaves exactly as before and writes v5 records.")
     p.add_argument("--commit-branch", help="commit additions/appends to this research branch (CI only)")
     p.add_argument("--no-push", action="store_true")
     a = p.parse_args(argv)
@@ -325,6 +328,14 @@ def main(argv: Optional[Sequence[str]] = None, *, deps: Optional[Deps] = None) -
         if not a.repo:
             p.error("--repo is required (or set GITHUB_REPOSITORY)")
         deps = live_deps(a.repo, datetime.now(timezone.utc))
+    if a.threshold_protocol_dir:
+        from backend.scripts import research_threshold_prospective as tpx
+        try:
+            deps.pipeline_kw["thresholds"] = tpx.load_issuer(a.threshold_protocol_dir).block_for
+        except Exception as exc:                 # a bad freeze stops the run before any inference
+            print(json.dumps({"version": VERSION, "halt": [f"threshold_protocol: {exc}"],
+                              "exit_code": EXIT_HALT}, indent=2))
+            return EXIT_HALT
     s = cycle(a.store, a.tmp, freeze, deps, a.run_id)
     if a.commit_branch:
         try:
