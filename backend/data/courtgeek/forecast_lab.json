@@ -1,15 +1,15 @@
 {
   "counts": {
-    "games": 12,
+    "games": 13,
     "late_issued_games": 0,
-    "players": 424,
-    "pregame_games": 12,
-    "stat_estimates_displayed": 1095,
-    "stat_estimates_generated": 1272,
-    "stat_estimates_withheld": 177
+    "players": 459,
+    "pregame_games": 13,
+    "stat_estimates_displayed": 1173,
+    "stat_estimates_generated": 1377,
+    "stat_estimates_withheld": 204
   },
   "disclaimer": "BETA \u2014 EXPERIMENTAL MODEL ESTIMATES",
-  "forecast_sha256": "54b829e6e718d435f195d5a57be8eeb5712e4c7a900bbc9114561c2443a3fdc0",
+  "forecast_sha256": "7d81edd14c3b11a0809b9aa3b298431821131f28e05fc20a5ca92c73a369c0fa",
   "games": [
     {
       "away": "MEM",
@@ -13751,6 +13751,1131 @@
         "scheduled_tipoff_utc": "2026-11-25T01:00:00Z"
       },
       "tipoff_utc": "2026-11-25T01:00:00Z"
+    },
+    {
+      "away": "DAL",
+      "fixture": "DAL @ DEN",
+      "freshness": {
+        "DAL": "usable",
+        "DEN": "usable"
+      },
+      "game_id": "401909316",
+      "home": "DEN",
+      "players": [
+        {
+          "athlete_id": "3112335",
+          "baseline_8b": {
+            "ast": 9.6,
+            "minutes": 38.8,
+            "pts": 27.0,
+            "reb": 11.99
+          },
+          "minutes": {
+            "reason": null,
+            "value": 36.64
+          },
+          "name": "Nikola Jokic",
+          "opponent": "DAL",
+          "participation": 0.9896,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 8.86
+            },
+            "pts": {
+              "reason": null,
+              "value": 25.93
+            },
+            "reb": {
+              "reason": null,
+              "value": 10.71
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "5041939",
+          "baseline_8b": {
+            "ast": 6.28,
+            "minutes": 33.2,
+            "pts": 23.8,
+            "reb": 6.68
+          },
+          "minutes": {
+            "reason": null,
+            "value": 34.55
+          },
+          "name": "Cooper Flagg",
+          "opponent": "DEN",
+          "participation": 0.9836,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 6.42
+            },
+            "pts": {
+              "reason": null,
+              "value": 24.33
+            },
+            "reb": {
+              "reason": null,
+              "value": 6.09
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "3936299",
+          "baseline_8b": {
+            "ast": 6.33,
+            "minutes": 38.4,
+            "pts": 26.4,
+            "reb": 4.96
+          },
+          "minutes": {
+            "reason": null,
+            "value": 36.55
+          },
+          "name": "Jamal Murray",
+          "opponent": "DAL",
+          "participation": 0.9896,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 6.04
+            },
+            "pts": {
+              "reason": null,
+              "value": 23.76
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.75
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "6442",
+          "baseline_8b": {
+            "ast": 4.83,
+            "minutes": 31.0,
+            "pts": 23.6,
+            "reb": 3.67
+          },
+          "minutes": {
+            "reason": null,
+            "value": 32.98
+          },
+          "name": "Kyrie Irving",
+          "opponent": "DEN",
+          "participation": 0.9745,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 4.95
+            },
+            "pts": {
+              "reason": null,
+              "value": 22.53
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.14
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "4431767",
+          "baseline_8b": {
+            "ast": 2.72,
+            "minutes": 33.0,
+            "pts": 12.9,
+            "reb": 4.83
+          },
+          "minutes": {
+            "reason": null,
+            "value": 32.86
+          },
+          "name": "Christian Braun",
+          "opponent": "DAL",
+          "participation": 0.9789,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.92
+            },
+            "pts": {
+              "reason": null,
+              "value": 13.38
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.83
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "3138196",
+          "baseline_8b": {
+            "ast": 2.36,
+            "minutes": 29.8,
+            "pts": 13.2,
+            "reb": 3.05
+          },
+          "minutes": {
+            "reason": null,
+            "value": 30.13
+          },
+          "name": "Cameron Johnson",
+          "opponent": "DAL",
+          "participation": 0.9791,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.48
+            },
+            "pts": {
+              "reason": null,
+              "value": 12.82
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.59
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "3064290",
+          "baseline_8b": {
+            "ast": 1.78,
+            "minutes": 30.4,
+            "pts": 11.7,
+            "reb": 4.7
+          },
+          "minutes": {
+            "reason": null,
+            "value": 29.58
+          },
+          "name": "Aaron Gordon",
+          "opponent": "DAL",
+          "participation": 0.9846,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.98
+            },
+            "pts": {
+              "reason": null,
+              "value": 12.58
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.64
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4278078",
+          "baseline_8b": {
+            "ast": 1.2,
+            "minutes": 25.4,
+            "pts": 13.0,
+            "reb": 5.23
+          },
+          "minutes": {
+            "reason": null,
+            "value": 26.73
+          },
+          "name": "P.J. Washington",
+          "opponent": "DEN",
+          "participation": 0.978,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.64
+            },
+            "pts": {
+              "reason": null,
+              "value": 12.4
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.44
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "4278594",
+          "baseline_8b": {
+            "ast": 3.06,
+            "minutes": 23.8,
+            "pts": 10.3,
+            "reb": 2.66
+          },
+          "minutes": {
+            "reason": null,
+            "value": 23.6
+          },
+          "name": "Naji Marshall",
+          "opponent": "DEN",
+          "participation": 0.9802,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.9
+            },
+            "pts": {
+              "reason": null,
+              "value": 10.23
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.79
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "5211175",
+          "baseline_8b": {
+            "ast": 1.1,
+            "minutes": 23.2,
+            "pts": 9.5,
+            "reb": 4.84
+          },
+          "minutes": {
+            "reason": null,
+            "value": 23.13
+          },
+          "name": "Zaccharie Risacher",
+          "opponent": "DEN",
+          "participation": 0.9816,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.43
+            },
+            "pts": {
+              "reason": null,
+              "value": 10.23
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.62
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "4896372",
+          "baseline_8b": {
+            "ast": 3.73,
+            "minutes": 21.8,
+            "pts": 8.4,
+            "reb": 3.43
+          },
+          "minutes": {
+            "reason": null,
+            "value": 23.3
+          },
+          "name": "Walter Clayton Jr.",
+          "opponent": "DEN",
+          "participation": 0.9818,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.8
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.87
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.34
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "3978",
+          "baseline_8b": {
+            "ast": 2.48,
+            "minutes": 20.6,
+            "pts": 8.6,
+            "reb": 1.49
+          },
+          "minutes": {
+            "reason": null,
+            "value": 21.03
+          },
+          "name": "DeMar DeRozan",
+          "opponent": "DAL",
+          "participation": 0.9139,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.28
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.19
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.12
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4278049",
+          "baseline_8b": {
+            "ast": 2.27,
+            "minutes": 23.8,
+            "pts": 7.7,
+            "reb": 4.76
+          },
+          "minutes": {
+            "reason": null,
+            "value": 23.9
+          },
+          "name": "Daniel Gafford",
+          "opponent": "DEN",
+          "participation": 0.9842,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.98
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.18
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.56
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "3138160",
+          "baseline_8b": {
+            "ast": 3.85,
+            "minutes": 27.2,
+            "pts": 5.7,
+            "reb": 4.57
+          },
+          "minutes": {
+            "reason": null,
+            "value": 24.25
+          },
+          "name": "Caleb Martin",
+          "opponent": "DEN",
+          "participation": 0.9777,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.26
+            },
+            "pts": {
+              "reason": null,
+              "value": 7.48
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.02
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "4873153",
+          "baseline_8b": {
+            "ast": 1.42,
+            "minutes": 18.6,
+            "pts": 6.3,
+            "reb": 5.56
+          },
+          "minutes": {
+            "reason": null,
+            "value": 18.08
+          },
+          "name": "Morez Johnson Jr.",
+          "opponent": "DEN",
+          "participation": 0.968,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.41
+            },
+            "pts": {
+              "reason": null,
+              "value": 6.57
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.54
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "4593125",
+          "baseline_8b": {
+            "ast": 0.51,
+            "minutes": 11.4,
+            "pts": 7.8,
+            "reb": 2.65
+          },
+          "minutes": {
+            "reason": null,
+            "value": 12.76
+          },
+          "name": "Santi Aldama",
+          "opponent": "DEN",
+          "participation": 0.7077,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.79
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.91
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.46
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "5105592",
+          "baseline_8b": {
+            "ast": 0.73,
+            "minutes": 13.6,
+            "pts": 8.5,
+            "reb": 2.74
+          },
+          "minutes": {
+            "reason": null,
+            "value": 11.61
+          },
+          "name": "Cam Whitmore",
+          "opponent": "DAL",
+          "participation": 0.4933,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.83
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.76
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.01
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4277848",
+          "baseline_8b": {
+            "ast": 0.28,
+            "minutes": 10.6,
+            "pts": 6.3,
+            "reb": 3.13
+          },
+          "minutes": {
+            "reason": null,
+            "value": 11.59
+          },
+          "name": "Marvin Bagley III",
+          "opponent": "DAL",
+          "participation": 0.893,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.67
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.66
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.52
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4432582",
+          "baseline_8b": {
+            "ast": 0.45,
+            "minutes": 12.0,
+            "pts": 4.2,
+            "reb": 1.97
+          },
+          "minutes": {
+            "reason": null,
+            "value": 15.7
+          },
+          "name": "Max Christie",
+          "opponent": "DEN",
+          "participation": 0.9535,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.92
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.27
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.6
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "4698719",
+          "baseline_8b": {
+            "ast": 0.38,
+            "minutes": 15.2,
+            "pts": 5.3,
+            "reb": 3.85
+          },
+          "minutes": {
+            "reason": null,
+            "value": 14.99
+          },
+          "name": "Trevon Brazile",
+          "opponent": "DAL",
+          "participation": 0.9036,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.74
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.13
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.88
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4683688",
+          "baseline_8b": {
+            "ast": 2.01,
+            "minutes": 17.2,
+            "pts": 4.5,
+            "reb": 5.53
+          },
+          "minutes": {
+            "reason": null,
+            "value": 15.35
+          },
+          "name": "Dereck Lively II",
+          "opponent": "DEN",
+          "participation": 0.8094,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.55
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.76
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.24
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "4433629",
+          "baseline_8b": {
+            "ast": 4.74,
+            "minutes": 15.8,
+            "pts": 7.7,
+            "reb": 2.53
+          },
+          "minutes": {
+            "reason": null,
+            "value": 9.35
+          },
+          "name": "Ryan Nembhard",
+          "opponent": "DAL",
+          "participation": 0.4997,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.49
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.22
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.64
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "3135046",
+          "baseline_8b": {
+            "ast": 2.57,
+            "minutes": 10.2,
+            "pts": 2.0,
+            "reb": 0.95
+          },
+          "minutes": {
+            "reason": null,
+            "value": 11.27
+          },
+          "name": "Tyus Jones",
+          "opponent": "DAL",
+          "participation": 0.8833,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.54
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.83
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.48
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4432107",
+          "baseline_8b": {
+            "ast": 1.12,
+            "minutes": 9.0,
+            "pts": 3.8,
+            "reb": 0.77
+          },
+          "minutes": {
+            "reason": null,
+            "value": 10.31
+          },
+          "name": "Marcus Sasser",
+          "opponent": "DEN",
+          "participation": 0.5786,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.23
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.68
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.24
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "5105806",
+          "baseline_8b": {
+            "ast": 0.09,
+            "minutes": 3.6,
+            "pts": 2.0,
+            "reb": 0.18
+          },
+          "minutes": {
+            "reason": null,
+            "value": 4.46
+          },
+          "name": "Jett Howard",
+          "opponent": "DEN",
+          "participation": 0.4871,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.61
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.78
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.01
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "4701208",
+          "baseline_8b": {
+            "ast": 0.12,
+            "minutes": 4.4,
+            "pts": 1.3,
+            "reb": 0.93
+          },
+          "minutes": {
+            "reason": null,
+            "value": 3.83
+          },
+          "name": "Moussa Cisse",
+          "opponent": "DEN",
+          "participation": 0.4974,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.61
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.55
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.19
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "4065813",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Alpha Diallo",
+          "opponent": "DAL",
+          "participation": 0.4736,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4431690",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Zeke Nnaji",
+          "opponent": "DAL",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4432181",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Julian Strawther",
+          "opponent": "DAL",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4433607",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "DaRon Holmes II",
+          "opponent": "DAL",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4565698",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Bryce Hopkins",
+          "opponent": "DAL",
+          "participation": 0.4189,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4592427",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Spencer Jones",
+          "opponent": "DAL",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "5106040",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Tobi Lawal",
+          "opponent": "DEN",
+          "participation": 0.4911,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "5148538",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Tarik Biberovic",
+          "opponent": "DEN",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:insufficient_history",
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "DAL"
+        },
+        {
+          "athlete_id": "5279129",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Sergio de Larrea",
+          "opponent": "DEN",
+          "participation": 0.7462,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "DAL"
+        }
+      ],
+      "snapshot": {
+        "file": "backend/data/courtgeek/forecast_lab/snapshots/20261124T202243Z-75f0878f65e0.json.gz",
+        "forecast_sha256": "75f0878f65e006d56d5abf101b6c6c101266e7dd3a84c669676ae477c0876c55",
+        "warehouse_sha256": "6bb4803106ed46575882a90f01fce82bc1b3ad595a0f4c2f92ad550834c7c8e1"
+      },
+      "timing": {
+        "authentic_pregame": true,
+        "issued_at_utc": "2026-11-24T20:22:43Z",
+        "minutes_after_tipoff": null,
+        "minutes_before_tipoff": 397.3,
+        "mode": "pregame",
+        "note": null,
+        "scheduled_tipoff_utc": "2026-11-25T03:00:00Z"
+      },
+      "tipoff_utc": "2026-11-25T03:00:00Z"
     }
   ],
   "gate": {
@@ -13765,7 +14890,7 @@
     "uncovered_findings": [],
     "unrelated_failures": []
   },
-  "generated_at_utc": "2026-11-24T12:53:37Z",
+  "generated_at_utc": "2026-11-24T20:22:43Z",
   "label": "RESEARCH_ONLY",
   "model_provenance": {
     "baseline_8b_selection": {
@@ -13805,5 +14930,5 @@
     ]
   },
   "schema_version": "beta-forecast-1",
-  "warehouse_sha256": "d5daeedfb852ddd94d1119b21690c10a33ee0ad330456dcf89882c8b1d3b49e9"
+  "warehouse_sha256": "6bb4803106ed46575882a90f01fce82bc1b3ad595a0f4c2f92ad550834c7c8e1"
 }
