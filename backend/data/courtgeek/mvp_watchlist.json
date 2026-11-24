@@ -10,10 +10,10 @@
  },
  "statistics_source": "espn:summary via CourtGeek warehouse",
  "roster_source": "espn:team-roster",
- "roster_retrieved_at": "2026-11-18T18:25:03Z",
- "as_of": "2026-11-23T01:30:00+00:00",
- "generated_at": "2026-11-23T21:41:15Z",
- "completed_games": 248,
+ "roster_retrieved_at": "2026-11-23T21:42:00Z",
+ "as_of": "2026-11-24T03:00:00+00:00",
+ "generated_at": "2026-11-24T20:21:24Z",
+ "completed_games": 258,
  "contenders": [
   {
    "rank": 1,
@@ -27,7 +27,7 @@
    "reb": 12.4,
    "ast": 3.2,
    "last_game": "2026-11-22T01:00:00+00:00",
-   "team_wins": 14,
+   "team_wins": 15,
    "team_losses": 3
   },
   {
@@ -52,12 +52,12 @@
    "expert_points": 28,
    "team_abbreviation": "LAL",
    "team_espn_id": "13",
-   "games_played": 15,
-   "pts": 37.2,
-   "reb": 6.7,
+   "games_played": 16,
+   "pts": 36.6,
+   "reb": 6.6,
    "ast": 7.7,
-   "last_game": "2026-11-21T03:00:00+00:00",
-   "team_wins": 14,
+   "last_game": "2026-11-24T03:00:00+00:00",
+   "team_wins": 15,
    "team_losses": 3
   },
   {
@@ -67,13 +67,13 @@
    "expert_points": 26,
    "team_abbreviation": "OKC",
    "team_espn_id": "25",
-   "games_played": 16,
-   "pts": 31.7,
+   "games_played": 17,
+   "pts": 32.1,
    "reb": 4.1,
-   "ast": 4.5,
-   "last_game": "2026-11-21T01:00:00+00:00",
+   "ast": 4.6,
+   "last_game": "2026-11-24T00:30:00+00:00",
    "team_wins": 10,
-   "team_losses": 7
+   "team_losses": 8
   },
   {
    "rank": 5,
