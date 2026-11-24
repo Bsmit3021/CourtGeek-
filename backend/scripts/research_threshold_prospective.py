@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from backend.scripts import research_prospective_score as sc            # noqa: E402
 from backend.services.research import threshold_evaluation as te          # noqa: E402
 from backend.services.research import threshold_probability as tp         # noqa: E402
 from backend.services.research import threshold_prospective as tx         # noqa: E402
@@ -52,6 +53,66 @@ def _write_once(path: Path, text: str) -> Path:
     with os.fdopen(fd, "w") as fh:
         fh.write(text)
     return path
+
+
+#: Append-only analysis ledger inside the research store. One file per analysis,
+#: written with O_EXCL 0444, so an entry can be added but never edited or removed.
+ANALYSES = "threshold-analyses"
+
+
+def read_analysis_ledger(ledger_dir: Path) -> List[Dict[str, Any]]:
+    """Every analysis ever recorded under this protocol, oldest first."""
+    d = Path(ledger_dir)
+    if not d.is_dir():
+        return []
+    return [json.loads(f.read_text()) for f in sorted(d.glob("*.json"))]
+
+
+def append_analysis_ledger(ledger_dir: Path, entry: Dict[str, Any]) -> Path:
+    """One immutable entry. The name carries a counter so entries cannot collide silently."""
+    d = Path(ledger_dir)
+    n = len(list(d.glob("*.json"))) if d.is_dir() else 0
+    digest = str(entry.get("population_digest", ""))[:12]
+    return _write_once(d / f"{n:04d}-{'-'.join(entry.get('statistics') or ['none'])}-{digest}.json",
+                       json.dumps(entry, indent=2, sort_keys=True) + "\n")
+
+
+def capture_denominator(store: Path, args: argparse.Namespace,
+                        observations: Sequence[Any]) -> Dict[str, Any]:
+    """The eligible-population denominator, taken from the store rather than asserted.
+
+    `eligible/ledger.jsonl` is the independent append-only eligible-games ledger the
+    cycle already writes: it is fixed before any outcome is known, which is what
+    makes it a predefined denominator. An operator-supplied integer is not, so the
+    flags are accepted only as an explicit override and are reported as such.
+
+    A missing denominator is a refusal, never a zero. A capture rate computed
+    against nothing would read as 0% (or divide by zero) and quietly fail a market
+    on an absent input instead of on its performance.
+    """
+    if args.eligible_game_windows:
+        return {"source": "operator_override_flags", "complete": None,
+                "days_observed": args.days_observed,
+                "eligible_game_windows": args.eligible_game_windows,
+                "captured_game_windows": args.captured_game_windows}
+    ledger = Path(store) / "eligible"
+    if not (ledger / "ledger.jsonl").is_file():
+        raise SystemExit(
+            f"refusing to score: no eligible-games ledger at {ledger / 'ledger.jsonl'} and no "
+            "--eligible-game-windows override. The capture-coverage gate needs a denominator "
+            "that was fixed before the outcomes were known; scoring against an implicit zero "
+            "would fail a market on a missing input rather than on its calibration.")
+    if not (args.freeze_utc and args.as_of):
+        raise SystemExit("refusing to score: --freeze-utc and --as-of are required to read the "
+                         "eligible-games ledger (they bound the denominator window)")
+    freeze, as_of = tx.parse(args.freeze_utc), tx.parse(args.as_of)
+    games, diag = sc.ledger_games(ledger, freeze, as_of)
+    captured = len({o.game_id for o in observations} & set(games))
+    if not diag["complete"]:
+        print("WARNING  eligible-games ledger incomplete: the denominator is not final")
+    return {"source": f"eligible_games_ledger:{diag.get('ledger_head_sha256', '')[:12]}",
+            "complete": diag["complete"], "days_observed": (as_of.date() - freeze.date()).days,
+            "eligible_game_windows": len(games), "captured_game_windows": captured}
 
 
 def model_paths(models_dir: Path) -> Dict[str, Path]:
@@ -291,7 +352,18 @@ def do_score(args: argparse.Namespace) -> int:
     if not observations:
         print("nothing to score; counts only, no metric computed")
         return 0
-    previous = _read_json(args.previous_analyses) if args.previous_analyses else []
+    # The stopping rule has to be enforced by the store, not by the operator
+    # remembering a flag: an optional --previous-analyses that is simply left off
+    # would silently disable it. Every entry ever appended here is read, and
+    # --previous-analyses adds to that list rather than replacing it.
+    ledger_dir = Path(args.analysis_ledger) if args.analysis_ledger else Path(args.store) / ANALYSES
+    previous = read_analysis_ledger(ledger_dir)
+    if args.previous_analyses:
+        previous = previous + list(_read_json(args.previous_analyses))
+    print(f"analysis ledger {ledger_dir}  earlier analyses {len(previous)}")
+    denominator = capture_denominator(Path(args.store), args, observations)
+    print(f"denominator {denominator['source']}  eligible {denominator['eligible_game_windows']}  "
+          f"captured {denominator['captured_game_windows']}  days {denominator['days_observed']}")
     references = _references(args.references)
     verdicts: Dict[str, Dict[str, Any]] = {}
     results: Dict[str, Any] = {}
@@ -301,9 +373,9 @@ def do_score(args: argparse.Namespace) -> int:
             continue
         result = tx.score(stat, rows, freeze=freeze,
                           references=references.get(stat, {}), criteria=criteria,
-                          days_observed=args.days_observed,
-                          eligible_game_windows=args.eligible_game_windows,
-                          captured_game_windows=args.captured_game_windows,
+                          days_observed=denominator["days_observed"],
+                          eligible_game_windows=denominator["eligible_game_windows"],
+                          captured_game_windows=denominator["captured_game_windows"],
                           monotonicity_violations=args.monotonicity_violations,
                           previous_analyses=previous)
         results[stat] = result
@@ -325,8 +397,14 @@ def do_score(args: argparse.Namespace) -> int:
     _write_once(out / "analysis.json",
                 json.dumps({"manifest": manifest, "results": results}, indent=2, sort_keys=True,
                            default=float) + "\n")
+    entry = tx.analysis_entry(
+        tx.population_digest(observations), observations,
+        analysed_at_utc=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        out=str(out))
+    entry_path = append_analysis_ledger(ledger_dir, entry)
     print(f"recommendation {manifest['recommendation']}")
     print(f"wrote {out / 'analysis.json'}")
+    print(f"appended {entry_path}  (this population and these statistics are now closed)")
     return 0
 
 
@@ -375,9 +453,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     s.add_argument("--window", default=tx.PRIMARY_WINDOW)
     s.add_argument("--references", help="JSON of baseline probabilities per observation key")
     s.add_argument("--lines", help="JSON of actually-available lines, for coverage reporting only")
-    s.add_argument("--previous-analyses", help="JSON list of earlier analyses under this protocol")
-    s.add_argument("--days-observed", type=int, default=0)
-    s.add_argument("--eligible-game-windows", type=int, default=0)
+    s.add_argument("--previous-analyses",
+                   help="extra earlier analyses, as a JSON list; added to the store ledger, never instead of it")
+    s.add_argument("--analysis-ledger",
+                   help=f"append-only analysis ledger (default: <store>/{ANALYSES})")
+    s.add_argument("--freeze-utc", help="threshold-protocol freeze/activation time (bounds the denominator)")
+    s.add_argument("--as-of", help="analysis date; outcomes settled after it are not read")
+    s.add_argument("--days-observed", type=int, default=0,
+                   help="override; normally derived from --freeze-utc and --as-of")
+    s.add_argument("--eligible-game-windows", type=int, default=0,
+                   help="override the store's eligible-games ledger; recorded as an override")
     s.add_argument("--captured-game-windows", type=int, default=0)
     s.add_argument("--monotonicity-violations", type=int, default=0)
     s.add_argument("--out", required=True)

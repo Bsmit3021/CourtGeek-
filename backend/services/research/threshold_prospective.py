@@ -68,6 +68,8 @@ from backend.services.research import threshold_probability as tp
 VERSION = "threshold-prospective-f3b.1"
 PROTOCOL_VERSION = "threshold-prospective-protocol-1"
 BLOCK_SCHEMA = "pregame-threshold-probabilities-1"
+#: One row per completed analysis, appended in the research store, never rewritten.
+ANALYSIS_LEDGER_SCHEMA = "threshold-analysis-ledger-1"
 LABEL = "RESEARCH_ONLY"
 TARGETS = tp.TARGETS
 PRIMARY_ARM = te.PRIMARY_ARM
@@ -865,6 +867,24 @@ def population_digest(observations: Sequence[Observation]) -> str:
     return sha256(sorted([list(o.key) + [o.record_sha256, o.outcome_sha256] for o in observations]))
 
 
+def analysis_entry(digest: str, observations: Sequence[Observation], *,
+                   analysed_at_utc: str, out: str = "") -> Dict[str, Any]:
+    """The ledger row an analysis leaves behind, so the next one can be refused.
+
+    It records the population by game id as well as by digest, because a digest
+    only catches an identical re-run. Growing the window by one game changes the
+    digest and leaves the earlier games in place, which is the exact manoeuvre
+    the stopping rule exists to stop.
+    """
+    return {"schema_version": ANALYSIS_LEDGER_SCHEMA, "protocol_version": PROTOCOL_VERSION,
+            "population_digest": digest,
+            "statistics": sorted({o.stat for o in observations}),
+            "windows": sorted({o.window for o in observations}),
+            "game_ids": sorted({o.game_id for o in observations}),
+            "player_games": len({(o.game_id, o.athlete_id) for o in observations}),
+            "rows": len(observations), "analysed_at_utc": analysed_at_utc, "out": out}
+
+
 def assert_first_analysis(previous: Sequence[Mapping[str, Any]], digest: str,
                           observations: Sequence[Observation]) -> None:
     """The stopping rule, enforced rather than described.
@@ -872,14 +892,27 @@ def assert_first_analysis(previous: Sequence[Mapping[str, Any]], digest: str,
     Repeatedly analysing a growing population and stopping at a good result is
     the failure the brief names. Any earlier analysis of this statistic in this
     protocol closes it: a second look needs a new protocol version and a new window.
+
+    Three separate refusals, because one is not enough. The digest catches an
+    identical re-run. The statistic check closes a market after one look. The
+    game-overlap check catches the case the other two would let through: a
+    *different* population, of the same market, that still contains games already
+    analysed once -- which is what adding a week to the window and looking again
+    actually is.
     """
-    stats = sorted({o.stat for o in observations})
+    stats = {o.stat for o in observations}
+    games = {o.game_id for o in observations}
     for row in previous:
         if row.get("population_digest") == digest:
             raise Retrospective("this exact population has already been analysed")
-        if set(row.get("statistics") or ()) & set(stats):
-            raise Retrospective(f"{sorted(set(row.get('statistics') or ()) & set(stats))} "
-                                "already analysed once under this protocol")
+        shared_stats = set(row.get("statistics") or ()) & stats
+        if shared_stats:
+            raise Retrospective(f"{sorted(shared_stats)} already analysed once under this protocol")
+        shared_games = set(row.get("game_ids") or ()) & games
+        if shared_games:
+            raise Retrospective(
+                f"{len(shared_games)} of these {len(games)} games were already analysed "
+                f"(e.g. {sorted(shared_games)[:3]}); an overlapping population is a second look")
 
 
 # ---------------------------------------------------------- predeclared criteria

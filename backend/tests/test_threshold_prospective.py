@@ -594,6 +594,84 @@ class TestIntegrityGuards:
             tx.assert_first_analysis([{"population_digest": "other", "statistics": ["pts"]}], digest, rows)
         tx.assert_first_analysis([{"population_digest": "other", "statistics": ["reb"]}], digest, rows)
 
+    def test_an_overlapping_population_of_the_same_market_is_refused(self):
+        """Growing the window and looking again is the manoeuvre the rule exists to stop.
+
+        A digest only catches an identical re-run, and the statistic check could be
+        sidestepped by an entry that never recorded its statistics. The game-overlap
+        check is what actually closes it.
+        """
+        first = _obs(4, games=4)
+        entry = tx.analysis_entry(tx.population_digest(first), first,
+                                  analysed_at_utc="2027-02-01T00:00:00Z")
+        assert entry["game_ids"] == ["g0", "g1", "g2", "g3"]
+        assert entry["statistics"] == ["pts"]
+        # the same market, two further games added: a different digest, same games inside
+        grown = _obs(6, games=6)
+        with pytest.raises(tx.Retrospective, match="already analysed once"):
+            tx.assert_first_analysis([entry], tx.population_digest(grown), grown)
+        # and with the statistics field stripped, the overlap alone still refuses it
+        stripped = {k: v for k, v in entry.items() if k != "statistics"}
+        with pytest.raises(tx.Retrospective, match="already analysed"):
+            tx.assert_first_analysis([stripped], tx.population_digest(grown), grown)
+        # a genuinely disjoint later window is allowed
+        later = [tx.Observation(game_id=f"h{k}", athlete_id=f"a{k}", window="T-90", stat="pts",
+                                threshold=14.5, probability_over=0.6, outcome=td.OVER,
+                                issued_at_utc=ISSUED, actual_tipoff_utc=TIPOFF,
+                                record_sha256=f"r{k}", block_sha256=f"b{k}", outcome_sha256=f"o{k}")
+                 for k in range(4)]
+        stripped_games = {k: v for k, v in entry.items() if k != "statistics"}
+        tx.assert_first_analysis([stripped_games], tx.population_digest(later), later)
+
+    def test_the_analysis_ledger_is_read_from_the_store_not_a_flag(self, tmp_path):
+        """An optional --previous-analyses left off would silently disable the rule."""
+        import backend.scripts.research_threshold_prospective as cli
+        d = tmp_path / "threshold-analyses"
+        assert cli.read_analysis_ledger(d) == []
+        rows = _obs(4, games=4)
+        e = tx.analysis_entry(tx.population_digest(rows), rows, analysed_at_utc="2027-02-01T00:00:00Z")
+        first = cli.append_analysis_ledger(d, e)
+        assert first.name.startswith("0000-pts-")
+        assert cli.read_analysis_ledger(d) == [e]
+        # entries are immutable and never collide
+        second = cli.append_analysis_ledger(d, dict(e, statistics=["reb"]))
+        assert second.name.startswith("0001-reb-")
+        assert len(cli.read_analysis_ledger(d)) == 2
+        with pytest.raises(FileExistsError):
+            cli._write_once(first, "{}")
+        assert (first.stat().st_mode & 0o222) == 0
+
+    def test_a_missing_capture_denominator_is_refused_not_treated_as_zero(self, tmp_path):
+        """A capture rate against an implicit zero fails a market on a missing input."""
+        import argparse
+        import backend.scripts.research_threshold_prospective as cli
+        rows = _obs(4, games=4)
+        args = argparse.Namespace(eligible_game_windows=0, captured_game_windows=0,
+                                  days_observed=0, freeze_utc=None, as_of=None)
+        with pytest.raises(SystemExit, match="no eligible-games ledger"):
+            cli.capture_denominator(tmp_path, args, rows)
+        # the ledger exists but the window is unbounded: still a refusal, not a guess
+        (tmp_path / "eligible").mkdir()
+        (tmp_path / "eligible" / "ledger.jsonl").write_text("")
+        with pytest.raises(SystemExit, match="--freeze-utc and --as-of are required"):
+            cli.capture_denominator(tmp_path, args, rows)
+
+    def test_an_operator_denominator_is_recorded_as_an_override(self, tmp_path):
+        import argparse
+        import backend.scripts.research_threshold_prospective as cli
+        args = argparse.Namespace(eligible_game_windows=200, captured_game_windows=195,
+                                  days_observed=60, freeze_utc=None, as_of=None)
+        d = cli.capture_denominator(tmp_path, args, _obs(4, games=4))
+        assert d["source"] == "operator_override_flags"
+        assert (d["eligible_game_windows"], d["captured_game_windows"]) == (200, 195)
+
+    def test_the_default_ledger_path_is_inside_the_store(self):
+        import backend.scripts.research_threshold_prospective as cli
+        import inspect
+        src = inspect.getsource(cli.do_score)
+        assert "Path(args.store) / ANALYSES" in src
+        assert "previous = previous + list(" in src   # the flag adds, never replaces
+
     def test_the_stopping_rule_waits_for_counts_not_for_a_good_result(self):
         c = tx.Criteria()
         assert not tx.sample_met(60, 100, 3000, c)              # too few games
