@@ -2,8 +2,8 @@
  "note": "Append-only transition log of NBA availability. A row is written when a player's status changes, not every day, and `observed_at` is when THIS PIPELINE saw the change rather than when it happened. Anything scored against this must key on observed_at or it will read the future. ESPN keeps no injury history; this file is the only record of it that will exist.",
  "source": "https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/injuries",
  "first_observed": "2026-08-17T15:55:26+00:00",
- "last_observed": "2026-11-24T20:21:02+00:00",
- "n_rows": 2433,
+ "last_observed": "2026-11-25T19:35:27+00:00",
+ "n_rows": 2456,
  "rows": [
   {
    "team": "Atlanta Hawks",
@@ -24334,6 +24334,236 @@
    "return_date": null,
    "espn_date": null,
    "observed_at": "2026-11-24T20:21:02+00:00"
+  },
+  {
+   "team": "Charlotte Hornets",
+   "player": "Dennis Schroder",
+   "position": "G",
+   "status": "Out",
+   "detail": "Left hamstring strain",
+   "return_date": "2026-12-12",
+   "espn_date": "2026-11-24T22:32Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Charlotte Hornets",
+   "player": "Grayson Allen",
+   "position": "G",
+   "status": "Out",
+   "detail": "Concussion",
+   "return_date": "2026-11-28",
+   "espn_date": "2026-11-25T17:39Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Charlotte Hornets",
+   "player": "Ryan Kalkbrenner",
+   "position": "C",
+   "status": "Out",
+   "detail": "Left hip soreness",
+   "return_date": "2026-11-28",
+   "espn_date": "2026-11-25T17:41Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Charlotte Hornets",
+   "player": "Sion James",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Left undisclosed",
+   "return_date": "2026-11-25",
+   "espn_date": "2026-11-24T22:30Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Detroit Pistons",
+   "player": "Cade Cunningham",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Knee",
+   "return_date": "2026-11-27",
+   "espn_date": "2026-11-25T19:00Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Golden State Warriors",
+   "player": "Yaxel Lendeborg",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Illness",
+   "return_date": "2026-11-25",
+   "espn_date": "2026-11-24T23:20Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Memphis Grizzlies",
+   "player": "Scotty Pippen Jr.",
+   "position": "G",
+   "status": "Out",
+   "detail": "Back soreness",
+   "return_date": "2026-12-12",
+   "espn_date": "2026-11-24T23:04Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "New Orleans Pelicans",
+   "player": "Julian Reese",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Right knee",
+   "return_date": "2026-11-25",
+   "espn_date": "2026-11-25T16:11Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "New York Knicks",
+   "player": "Jalen Brunson",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Illness",
+   "return_date": "2026-11-25",
+   "espn_date": "2026-11-25T17:53Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "New York Knicks",
+   "player": "Jordan Clarkson",
+   "position": "G",
+   "status": "Out",
+   "detail": "Right foot plantar fasciitis",
+   "return_date": "2026-11-27",
+   "espn_date": "2026-11-24T21:56Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "New York Knicks",
+   "player": "Josh Hart",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Right shoulder sprain",
+   "return_date": "2026-11-25",
+   "espn_date": "2026-11-25T17:57Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "New York Knicks",
+   "player": "Karl-Anthony Towns",
+   "position": "C",
+   "status": "Day-To-Day",
+   "detail": "Right knee inflammation",
+   "return_date": "2026-11-25",
+   "espn_date": "2026-11-25T17:54Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "New York Knicks",
+   "player": "Miles McBride",
+   "position": "G",
+   "status": "Out",
+   "detail": "Left groin soreness",
+   "return_date": "2026-11-27",
+   "espn_date": "2026-11-25T17:57Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "New York Knicks",
+   "player": "OG Anunoby",
+   "position": "F",
+   "status": "Out",
+   "detail": "Left calf soreness",
+   "return_date": "2026-11-27",
+   "espn_date": "2026-11-24T21:53Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Oklahoma City Thunder",
+   "player": "Aday Mara",
+   "position": "C",
+   "status": "Out",
+   "detail": "Right lower leg bruise",
+   "return_date": "2026-11-28",
+   "espn_date": "2026-11-24T23:19Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Oklahoma City Thunder",
+   "player": "Jaylin Williams",
+   "position": "F",
+   "status": "Out",
+   "detail": "Back spasms",
+   "return_date": "2026-11-28",
+   "espn_date": "2026-11-24T23:24Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Oklahoma City Thunder",
+   "player": "Nikola Topic",
+   "position": "G",
+   "status": "Out",
+   "detail": "Left hip strain",
+   "return_date": "2026-11-28",
+   "espn_date": "2026-11-24T23:29Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Philadelphia 76ers",
+   "player": "Joel Embiid",
+   "position": "C",
+   "status": "Day-To-Day",
+   "detail": "Illness",
+   "return_date": "2026-11-27",
+   "espn_date": "2026-11-24T22:09Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Sacramento Kings",
+   "player": "Maxime Raynaud",
+   "position": "C",
+   "status": "Out",
+   "detail": "Right knee dislocated",
+   "return_date": "2026-12-02",
+   "espn_date": "2026-11-25T16:25Z",
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Charlotte Hornets",
+   "player": "Grant Williams",
+   "position": "F",
+   "status": "Available",
+   "detail": null,
+   "return_date": null,
+   "espn_date": null,
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Dallas Mavericks",
+   "player": "P.J. Washington",
+   "position": "F",
+   "status": "Available",
+   "detail": null,
+   "return_date": null,
+   "espn_date": null,
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Oklahoma City Thunder",
+   "player": "Alex Caruso",
+   "position": "G",
+   "status": "Available",
+   "detail": null,
+   "return_date": null,
+   "espn_date": null,
+   "observed_at": "2026-11-25T19:35:27+00:00"
+  },
+  {
+   "team": "Washington Wizards",
+   "player": "Tre Mann",
+   "position": "G",
+   "status": "Available",
+   "detail": null,
+   "return_date": null,
+   "espn_date": null,
+   "observed_at": "2026-11-25T19:35:27+00:00"
   }
  ]
 }
