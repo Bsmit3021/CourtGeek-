@@ -11,7 +11,7 @@ const REMOVED = ['allstar', 'seasons', 'upsets', 'preview', 'playoffs', 'lab', '
 // in the chrome AND have a route behind it: a sidebar that 404s is worse than
 // one item short.
 const RETAINED_NAV: Array<[string, string]> = [
-  ['/', ''], ['/games', 'games'], ['/players', 'players'],
+  ['/', ''], ['/games', 'games'], ['/players', 'players'], ['/forecast', 'forecast'],
   ['/standings', 'standings'], ['/saved', 'saved'], ['/about', 'about'],
 ]
 // Delinked, NOT removed. These left the chrome in the same instruction and

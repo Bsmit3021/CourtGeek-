@@ -41,6 +41,7 @@ import { cn } from '@/lib/utils'
 const ICONS: Record<string, string> = {
   '/': 'M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5',
   '/games': 'M4 6.5h16v13H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4',
+  '/forecast': 'M3.5 16.5 9 10l4 3.5 7-8M20.5 5.5h-4.2M20.5 5.5v4.2',
   '/players': 'M8.5 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM2.8 20c0-3.2 2.6-5.3 5.7-5.3s5.7 2.1 5.7 5.3M16 11.2a2.6 2.6 0 1 0 0-5.2M17.4 14.9c2.2.4 3.8 2.2 3.8 4.6',
   '/standings': 'M4 20V10.5M10 20V4.5M16 20v-7M21 20H3',
   '/saved': 'M6.5 3.5h11v17l-5.5-4-5.5 4z',
@@ -61,12 +62,16 @@ const NAV = [
   { href: '/', label: 'Today', short: 'Today' },
   { href: '/games', label: 'Games', short: 'Games' },
   { href: '/players', label: 'Players', short: 'Players' },
+  { href: '/forecast', label: 'Forecast', short: 'Cast' },
   { href: '/standings', label: 'Standings', short: 'Stand.' },
   { href: '/saved', label: 'Saved', short: 'Saved' },
   { href: '/about', label: 'About', short: 'About' },
 ]
 
-const MOBILE_BAR = ['/', '/games', '/players', '/standings']
+// Forecast takes a bar slot rather than hiding in the sheet: it is a primary
+// destination (owner instruction), and Standings is the one of the six a
+// reader reaches for least often on a phone.
+const MOBILE_BAR = ['/', '/games', '/players', '/forecast']
 const MOBILE_NAV = NAV.filter((item) => MOBILE_BAR.includes(item.href))
 const MOBILE_MORE = NAV.filter((item) => !MOBILE_BAR.includes(item.href))
 
