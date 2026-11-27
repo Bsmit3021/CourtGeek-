@@ -39,13 +39,19 @@ from backend.services.research import player_pipeline_readiness as pr
 from backend.services.research import player_stats_lgbm as ps_
 from backend.services.research import pregame_snapshots as snaps
 
-VERSION = "pregame-inference-8d3c.5"
+VERSION = "pregame-inference-8d3c.6"
 RECORD_SCHEMA = "pregame-prediction-5"          # v4 + sealed, verified warehouse release provenance (B4.3)
+#: v5 + a versioned `threshold_probabilities` block (WP-F.3B). Written only when threshold
+#: probabilities are attached; a record without them stays v5 and scores exactly as before,
+#: so `prospective-protocol-1` is unaffected. Everything v5 carries, v6 carries unchanged.
+THRESHOLD_RECORD_SCHEMA = "pregame-prediction-6"
+RELEASE_SEALED_SCHEMAS = (RECORD_SCHEMA, THRESHOLD_RECORD_SCHEMA)
 #: Written when no verified warehouse release is supplied (B1–B3 path, offline dry runs). Never prospective-eligible.
 UNRELEASED_SCHEMA = "pregame-prediction-4"
 LEGACY_SCHEMAS = ("pregame-prediction-1", "pregame-prediction-2", "pregame-prediction-3",
                   "pregame-prediction-4")       # still verify; never rewritten
-CREATION_STAMPED = ("pregame-prediction-2", "pregame-prediction-3", "pregame-prediction-4", "pregame-prediction-5")
+CREATION_STAMPED = ("pregame-prediction-2", "pregame-prediction-3", "pregame-prediction-4",
+                    "pregame-prediction-5", "pregame-prediction-6")
 WAREHOUSE_PROVENANCE_SCHEMA = "pregame-warehouse-provenance-1"
 INTERVAL_METHOD = "frozen_val_early_abs_conformal"
 INTERVAL_LEVELS = ("0.5", "0.8", "0.9")
@@ -621,11 +627,16 @@ def verify_record(rec: Dict[str, Any]) -> bool:
     schema = rec.get("schema_version")
     if schema in CREATION_STAMPED and not rec.get("record_created_at_utc"):
         return False
-    if schema == RECORD_SCHEMA and not _provenance_sealed(rec.get("warehouse_release")):
+    if schema in RELEASE_SEALED_SCHEMAS and not _provenance_sealed(rec.get("warehouse_release")):
         return False
     if schema in LEGACY_SCHEMAS and "warehouse_release" in rec:
         return False
-    return schema in (RECORD_SCHEMA, *LEGACY_SCHEMAS) and rec.get("record_sha256") == snaps.hashlib.sha256(
+    if schema == THRESHOLD_RECORD_SCHEMA and not rec.get("threshold_probabilities"):
+        return False      # the only thing v6 adds; a v6 record without it is malformed
+    if schema != THRESHOLD_RECORD_SCHEMA and "threshold_probabilities" in rec:
+        return False      # and no earlier schema may smuggle one in
+    return schema in (THRESHOLD_RECORD_SCHEMA, RECORD_SCHEMA, *LEGACY_SCHEMAS) and \
+        rec.get("record_sha256") == snaps.hashlib.sha256(
         snaps.canonical({k: v for k, v in rec.items() if k != "record_sha256"}).encode()).hexdigest()
 
 

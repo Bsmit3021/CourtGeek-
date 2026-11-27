@@ -1,0 +1,621 @@
+{
+ "acceptance_criteria": {
+  "FAIL": [
+   "any monotonicity violation on the test grids",
+   "expected calibration error above 0.03",
+   "failure to beat normal_l10 on log loss with a game-clustered CI excluding zero",
+   "failure to beat train_rate on log loss with a game-clustered CI excluding zero",
+   "test log loss worse than validation by more than 10%"
+  ],
+  "INCONCLUSIVE": [
+   "neither PASS nor FAIL is fully met"
+  ],
+  "PASS": [
+   "every FAIL condition absent",
+   "both references beaten with intervals excluding zero",
+   "at least one probability tier qualified at >= 500 rows and >= 100 distinct games",
+   "no qualified subgroup worse than the reference"
+  ],
+  "declared_before_test_access": true,
+  "per_statistic": "PTS, REB and AST are judged separately; a pass on one never authorises another",
+  "thresholds": {
+   "max_ece": 0.03,
+   "max_log_loss_degradation": 0.1,
+   "max_monotonicity_violations": 0,
+   "max_subgroup_reference_loss": 0.0,
+   "min_subgroup_rows": 200,
+   "min_threshold_rows": 200,
+   "min_tier_games": 100,
+   "min_tier_rows": 500,
+   "must_beat": [
+    "normal_l10",
+    "train_rate"
+   ]
+  },
+  "what_a_pass_authorises": "eligibility to enter prospective validation under prospective_protocol. NOT publication, NOT an Action Pill, NOT a public probability. A public forecast requires a prospective GO, which no window has produced."
+ },
+ "baselines": {
+  "fitted_on": "training split only",
+  "normal_l10": "normal tail at the row's own published L10 mean, one dispersion fitted on training log loss; exactly monotone",
+  "train_rate": "the training OVER rate at each threshold; the marginal, no context"
+ },
+ "calibration": {
+  "independently_evaluated_before_now": false,
+  "map_shape": "identity; one non-decreasing map per statistic was selected and it is the identity",
+  "method": "none",
+  "protocol_sha256": "5fa06dcdbb9a5ad724cd957069f2826a6736a301d30b48efa90e32c6cb4eba2b",
+  "selected_on": "out-of-fold training rows only",
+  "version": "threshold-calibration-f2b2.1"
+ },
+ "eligibility_rules": {
+  "dnp": "excluded from the value targets upstream, so a missed game can never enter as a nought; threshold_dataset.assert_no_dnp re-checks it",
+  "feature_cutoff": "cutoff <= tip-off, re-checked per row",
+  "source": "player_eligibility via player_baselines.eligible; nothing re-derived here",
+  "thresholds": "half-points only, so every row is strictly OVER or UNDER and there is no push"
+ },
+ "feature_definitions": {
+  "banned": [
+   "ast",
+   "attendance",
+   "away_ast",
+   "away_blk",
+   "away_dreb",
+   "away_fg3a",
+   "away_fg3m",
+   "away_fga",
+   "away_fgm",
+   "away_fta",
+   "away_ftm",
+   "away_oreb",
+   "away_pf",
+   "away_q1",
+   "away_q2",
+   "away_q3",
+   "away_q4",
+   "away_reb",
+   "away_score",
+   "away_stl",
+   "away_tov",
+   "did_not_play",
+   "dnp_reason",
+   "ejected",
+   "fetched_at",
+   "home_ast",
+   "home_blk",
+   "home_dreb",
+   "home_fg3a",
+   "home_fg3m",
+   "home_fga",
+   "home_fgm",
+   "home_fta",
+   "home_ftm",
+   "home_oreb",
+   "home_pf",
+   "home_q1",
+   "home_q2",
+   "home_q3",
+   "home_q4",
+   "home_reb",
+   "home_score",
+   "home_stl",
+   "home_tov",
+   "margin",
+   "minutes",
+   "ml_away",
+   "ml_home",
+   "observed_at",
+   "odds_provider",
+   "overtimes",
+   "participation",
+   "pts",
+   "reb",
+   "source",
+   "source_hash",
+   "source_line_count",
+   "spread_home",
+   "starter",
+   "total_points",
+   "winner"
+  ],
+  "context": [
+   "minutes_l3_mean",
+   "minutes_l5_mean",
+   "minutes_l10_mean",
+   "pts_l3_mean",
+   "pts_l5_mean",
+   "pts_l10_mean",
+   "reb_l3_mean",
+   "reb_l5_mean",
+   "reb_l10_mean",
+   "ast_l3_mean",
+   "ast_l5_mean",
+   "ast_l10_mean",
+   "dnp_last_10_team_games",
+   "listed_last_10",
+   "rest_days",
+   "is_home",
+   "season_type",
+   "team_changed_l10",
+   "games_with_team"
+  ],
+  "forbidden_tokens": [
+   "did_not_play",
+   "dnp_reason",
+   "ejected",
+   "label",
+   "line",
+   "margin",
+   "ml_",
+   "observed_at",
+   "odds",
+   "score",
+   "source",
+   "spread",
+   "starter",
+   "target",
+   "total_points",
+   "winner"
+  ],
+  "inputs": {
+   "ast": [
+    "minutes_l3_mean",
+    "minutes_l5_mean",
+    "minutes_l10_mean",
+    "pts_l3_mean",
+    "pts_l5_mean",
+    "pts_l10_mean",
+    "reb_l3_mean",
+    "reb_l5_mean",
+    "reb_l10_mean",
+    "ast_l3_mean",
+    "ast_l5_mean",
+    "ast_l10_mean",
+    "dnp_last_10_team_games",
+    "listed_last_10",
+    "rest_days",
+    "is_home",
+    "season_type",
+    "team_changed_l10",
+    "games_with_team",
+    "ast_per_min_l3",
+    "ast_per_min_l5",
+    "ast_per_min_l10",
+    "threshold",
+    "threshold_minus_ast_l10_mean"
+   ],
+   "pts": [
+    "minutes_l3_mean",
+    "minutes_l5_mean",
+    "minutes_l10_mean",
+    "pts_l3_mean",
+    "pts_l5_mean",
+    "pts_l10_mean",
+    "reb_l3_mean",
+    "reb_l5_mean",
+    "reb_l10_mean",
+    "ast_l3_mean",
+    "ast_l5_mean",
+    "ast_l10_mean",
+    "dnp_last_10_team_games",
+    "listed_last_10",
+    "rest_days",
+    "is_home",
+    "season_type",
+    "team_changed_l10",
+    "games_with_team",
+    "pts_per_min_l3",
+    "pts_per_min_l5",
+    "pts_per_min_l10",
+    "threshold",
+    "threshold_minus_pts_l10_mean"
+   ],
+   "reb": [
+    "minutes_l3_mean",
+    "minutes_l5_mean",
+    "minutes_l10_mean",
+    "pts_l3_mean",
+    "pts_l5_mean",
+    "pts_l10_mean",
+    "reb_l3_mean",
+    "reb_l5_mean",
+    "reb_l10_mean",
+    "ast_l3_mean",
+    "ast_l5_mean",
+    "ast_l10_mean",
+    "dnp_last_10_team_games",
+    "listed_last_10",
+    "rest_days",
+    "is_home",
+    "season_type",
+    "team_changed_l10",
+    "games_with_team",
+    "reb_per_min_l3",
+    "reb_per_min_l5",
+    "reb_per_min_l10",
+    "threshold",
+    "threshold_minus_reb_l10_mean"
+   ]
+  },
+  "monotone_constraints": {
+   "ast": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -1,
+    -1
+   ],
+   "pts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -1,
+    -1
+   ],
+   "reb": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -1,
+    -1
+   ]
+  },
+  "rates": {
+   "ast": [
+    "ast_per_min_l3",
+    "ast_per_min_l5",
+    "ast_per_min_l10"
+   ],
+   "pts": [
+    "pts_per_min_l3",
+    "pts_per_min_l5",
+    "pts_per_min_l10"
+   ],
+   "reb": [
+    "reb_per_min_l3",
+    "reb_per_min_l5",
+    "reb_per_min_l10"
+   ]
+  },
+  "threshold_columns": {
+   "ast": [
+    "threshold",
+    "threshold_minus_ast_l10_mean"
+   ],
+   "pts": [
+    "threshold",
+    "threshold_minus_pts_l10_mean"
+   ],
+   "reb": [
+    "threshold",
+    "threshold_minus_reb_l10_mean"
+   ]
+  }
+ },
+ "frozen_at_stage": "before any test-split outcome is read",
+ "hyperparameters": {
+  "ast": {
+   "deterministic": "1",
+   "feature_fraction": "0.8",
+   "force_row_wise": "1",
+   "lambda_l2": "1",
+   "learning_rate": "0.05",
+   "max_bin": "255",
+   "metric": "binary_logloss",
+   "min_data_in_leaf": "400",
+   "monotone_constraints_method": "advanced",
+   "num_iterations": "109",
+   "num_leaves": "31",
+   "objective": "binary",
+   "seed": "8031"
+  },
+  "pts": {
+   "deterministic": "1",
+   "feature_fraction": "0.8",
+   "force_row_wise": "1",
+   "lambda_l2": "1",
+   "learning_rate": "0.05",
+   "max_bin": "255",
+   "metric": "binary_logloss",
+   "min_data_in_leaf": "400",
+   "monotone_constraints_method": "advanced",
+   "num_iterations": "93",
+   "num_leaves": "63",
+   "objective": "binary",
+   "seed": "8031"
+  },
+  "reb": {
+   "deterministic": "1",
+   "feature_fraction": "0.8",
+   "force_row_wise": "1",
+   "lambda_l2": "1",
+   "learning_rate": "0.05",
+   "max_bin": "255",
+   "metric": "binary_logloss",
+   "min_data_in_leaf": "400",
+   "monotone_constraints_method": "advanced",
+   "num_iterations": "103",
+   "num_leaves": "31",
+   "objective": "binary",
+   "seed": "8031"
+  }
+ },
+ "label": "RESEARCH_ONLY",
+ "model_artifacts_sha256": {
+  "ast": "8e1853524e5a38490a994f2df8166a43ea9f2b10bbd1e93443f720fa10500aad",
+  "pts": "de208d1fe1fa45dcbe92210a3312e5d6799cb407b565cf7184274fb8dd872c00",
+  "reb": "70551e9bd6dce5851b0bd58f233d623c796bc63f936da7e6af485816623fd2d4"
+ },
+ "not_validated": "An independent chronological holdout, not a prospective forecast. Nothing here was issued before a game. A PASS authorises entry into prospective validation only; no probability may be published or shown as a direction.",
+ "prospective": false,
+ "provenance": {
+  "calibration_version": "threshold-calibration-f2b2.1",
+  "correction_specs": [
+   {
+    "allowlist_rows": 7,
+    "id": "d2_20261106",
+    "spec_sha256": "52bf391202c1b9ec1504f6702b779eb48d76d831a302f2ecc2ae6df79e7bfadf"
+   }
+  ],
+  "corrections_dir": "/Users/1yungbr1an/CourtGeek - NBA Research Assistant /nba_predictor-integrate/backend/data/corrections",
+  "minutes_model_sha256": "f3f7bfa4f95151ef52987cd076c934f9de2122b00886b817256fc959d496aa41",
+  "oof_minutes": {
+   "folds": [
+    "2025-01-01T00:00:00+00:00",
+    "2025-02-01T00:00:00+00:00",
+    "2025-03-01T00:00:00+00:00",
+    "2025-04-01T00:00:00+00:00",
+    "2025-05-01T00:00:00+00:00",
+    "2025-06-01T00:00:00+00:00",
+    "2025-10-01T00:00:00+00:00",
+    "2025-11-01T00:00:00+00:00",
+    "2025-12-01T00:00:00+00:00",
+    "2026-01-01T00:00:00+00:00"
+   ],
+   "in_test": 0,
+   "in_validation": 0,
+   "outside_every_split": 0,
+   "path": "/Users/1yungbr1an/CourtGeek - NBA Research Assistant /nba_predictor/backend/data/research/player_stats_lgbm/step8c2-8d54345b/oof_minutes.csv.gz",
+   "rows": 27180,
+   "sha256": "728bd81f6ecc4c6dd76b65b61fe8ce3197f6fb35ac3371ab16d67767878407cf"
+  },
+  "probability_model_version": "threshold-probability-f2b1.1",
+  "threshold_dataset_version": "threshold-dataset-f2a.1",
+  "warehouse_integrity": {
+   "checks": 24,
+   "failures": [],
+   "passed": 24
+  },
+  "warehouse_path": "/private/tmp/claude-501/-Users-1yungbr1an-CourtGeek---NBA-Research-Assistant-/d8c112c6-d3b2-41de-8163-37fe28814eca/scratchpad/warehouse-dev/warehouse.sqlite",
+  "warehouse_sqlite_sha256": "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa"
+ },
+ "reserved_test_split": {
+  "keys_sha256": {
+   "ast": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+   "pts": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3",
+   "reb": "6eadbad53758bf596417365e6fb5d6ec1cf57c86187b6378a6d186ef34fe15d3"
+  },
+  "player_games": {
+   "ast": 3975,
+   "pts": 3975,
+   "reb": 3975
+  },
+  "rule": "read once, against the criteria in this document",
+  "used_before_now_for": []
+ },
+ "result_kind": "independent_chronological_holdout",
+ "rounds": {
+  "ast": 109,
+  "pts": 93,
+  "reb": 103
+ },
+ "selection": {
+  "arm": "no_minutes_all_train",
+  "calibration_method": "none",
+  "rule": "fixed here; a change after test results invalidates this evaluation",
+  "statistics": [
+   "pts",
+   "reb",
+   "ast"
+  ],
+  "why_identity_calibration": "WP-F.2B.2 selected `none` on training out-of-fold rows for this arm on all three statistics; an in-period diagnostic confirmed no monotone map improves log loss",
+  "why_this_arm": "WP-F.2B.1 selected it on validation: it ties or beats the projection arm on PTS and AST log loss, carries the lowest uncalibrated ECE on all three, trains on 5,812 more player-games and drops the untracked 8C.2 out-of-fold dependency"
+ },
+ "slice_definitions": {
+  "available": {
+   "history_availability": "dnp_last_10_team_games: 0, 1-3, 4+",
+   "home_away": "is_home, a scheduled fact known pregame",
+   "playing_time": "minutes_l10_mean bands: <15, 15-24, 24-32, >=32",
+   "team_continuity": "team_changed_l10",
+   "threshold_band": "low (below the grid median) and high (at or above it)"
+  },
+  "unavailable": {
+   "starter_bench": "ESPN's starter flag is a post-game box-score field and no pregame lineup source is stored, so it is banned upstream in player_baselines. Playing-time bands stand in for it and are not the same thing: a high-minute bench player and a low-minute starter both exist."
+  }
+ },
+ "split_spans": {
+  "ast": {
+   "test": {
+    "first": "2026-04-14T23:30:00+00:00",
+    "last": "2026-11-07T03:00:00+00:00",
+    "player_games": 3975
+   },
+   "train": {
+    "first": "2024-11-10T00:30:00+00:00",
+    "last": "2026-01-01T01:00:00+00:00",
+    "player_games": 32992
+   },
+   "validation": {
+    "first": "2026-01-03T00:00:00+00:00",
+    "last": "2026-04-13T00:30:00+00:00",
+    "player_games": 15132
+   }
+  },
+  "pts": {
+   "test": {
+    "first": "2026-04-14T23:30:00+00:00",
+    "last": "2026-11-07T03:00:00+00:00",
+    "player_games": 3975
+   },
+   "train": {
+    "first": "2024-11-10T00:30:00+00:00",
+    "last": "2026-01-01T01:00:00+00:00",
+    "player_games": 32992
+   },
+   "validation": {
+    "first": "2026-01-03T00:00:00+00:00",
+    "last": "2026-04-13T00:30:00+00:00",
+    "player_games": 15132
+   }
+  },
+  "reb": {
+   "test": {
+    "first": "2026-04-14T23:30:00+00:00",
+    "last": "2026-11-07T03:00:00+00:00",
+    "player_games": 3975
+   },
+   "train": {
+    "first": "2024-11-10T00:30:00+00:00",
+    "last": "2026-01-01T01:00:00+00:00",
+    "player_games": 32992
+   },
+   "validation": {
+    "first": "2026-01-03T00:00:00+00:00",
+    "last": "2026-04-13T00:30:00+00:00",
+    "player_games": 15132
+   }
+  }
+ },
+ "threshold_grids": {
+  "ast": [
+   0.5,
+   1.5,
+   2.5,
+   3.5,
+   4.5,
+   5.5,
+   6.5,
+   7.5
+  ],
+  "pts": [
+   0.5,
+   1.5,
+   2.5,
+   3.5,
+   4.5,
+   5.5,
+   6.5,
+   7.5,
+   8.5,
+   9.5,
+   10.5,
+   11.5,
+   12.5,
+   13.5,
+   14.5,
+   15.5,
+   16.5,
+   17.5,
+   18.5,
+   19.5,
+   20.5,
+   21.5,
+   22.5,
+   23.5,
+   24.5,
+   25.5,
+   26.5,
+   27.5
+  ],
+  "reb": [
+   0.5,
+   1.5,
+   2.5,
+   3.5,
+   4.5,
+   5.5,
+   6.5,
+   7.5,
+   8.5,
+   9.5,
+   10.5
+  ]
+ },
+ "validation_reference": {
+  "ast": {
+   "games": 729,
+   "log_loss": 0.34214173925872254,
+   "player_games": 15132,
+   "rows": 121056
+  },
+  "pts": {
+   "games": 729,
+   "log_loss": 0.3467204373427462,
+   "player_games": 15132,
+   "rows": 423696
+  },
+  "reb": {
+   "games": 729,
+   "log_loss": 0.35824710429076084,
+   "player_games": 15132,
+   "rows": 166452
+  }
+ },
+ "version": "threshold-evaluation-f3.1"
+}

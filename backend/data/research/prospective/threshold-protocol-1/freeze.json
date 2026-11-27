@@ -1,0 +1,634 @@
+{
+  "baselines": {
+    "fitted_on": "training split only",
+    "normal_l10": "normal tail at the row's own published L10 mean, one dispersion fitted on training log loss; exactly monotone",
+    "train_rate": "the training OVER rate at each threshold; the marginal, no context"
+  },
+  "calibration_provenance": {
+    "independently_evaluated_before_now": false,
+    "map_shape": "identity; one non-decreasing map per statistic was selected and it is the identity",
+    "method": "none",
+    "protocol_sha256": "5fa06dcdbb9a5ad724cd957069f2826a6736a301d30b48efa90e32c6cb4eba2b",
+    "selected_on": "out-of-fold training rows only",
+    "version": "threshold-calibration-f2b2.1"
+  },
+  "correction_specs": [
+    {
+      "allowlist_rows": 7,
+      "id": "d2_20261106",
+      "spec_sha256": "52bf391202c1b9ec1504f6702b779eb48d76d831a302f2ecc2ae6df79e7bfadf"
+    }
+  ],
+  "eligibility_rules": {
+    "dnp": "excluded from the value targets upstream, so a missed game can never enter as a nought; threshold_dataset.assert_no_dnp re-checks it",
+    "feature_cutoff": "cutoff <= tip-off, re-checked per row",
+    "source": "player_eligibility via player_baselines.eligible; nothing re-derived here",
+    "thresholds": "half-points only, so every row is strictly OVER or UNDER and there is no push"
+  },
+  "feature_definitions": {
+    "banned": [
+      "ast",
+      "attendance",
+      "away_ast",
+      "away_blk",
+      "away_dreb",
+      "away_fg3a",
+      "away_fg3m",
+      "away_fga",
+      "away_fgm",
+      "away_fta",
+      "away_ftm",
+      "away_oreb",
+      "away_pf",
+      "away_q1",
+      "away_q2",
+      "away_q3",
+      "away_q4",
+      "away_reb",
+      "away_score",
+      "away_stl",
+      "away_tov",
+      "did_not_play",
+      "dnp_reason",
+      "ejected",
+      "fetched_at",
+      "home_ast",
+      "home_blk",
+      "home_dreb",
+      "home_fg3a",
+      "home_fg3m",
+      "home_fga",
+      "home_fgm",
+      "home_fta",
+      "home_ftm",
+      "home_oreb",
+      "home_pf",
+      "home_q1",
+      "home_q2",
+      "home_q3",
+      "home_q4",
+      "home_reb",
+      "home_score",
+      "home_stl",
+      "home_tov",
+      "margin",
+      "minutes",
+      "ml_away",
+      "ml_home",
+      "observed_at",
+      "odds_provider",
+      "overtimes",
+      "participation",
+      "pts",
+      "reb",
+      "source",
+      "source_hash",
+      "source_line_count",
+      "spread_home",
+      "starter",
+      "total_points",
+      "winner"
+    ],
+    "context": [
+      "minutes_l3_mean",
+      "minutes_l5_mean",
+      "minutes_l10_mean",
+      "pts_l3_mean",
+      "pts_l5_mean",
+      "pts_l10_mean",
+      "reb_l3_mean",
+      "reb_l5_mean",
+      "reb_l10_mean",
+      "ast_l3_mean",
+      "ast_l5_mean",
+      "ast_l10_mean",
+      "dnp_last_10_team_games",
+      "listed_last_10",
+      "rest_days",
+      "is_home",
+      "season_type",
+      "team_changed_l10",
+      "games_with_team"
+    ],
+    "forbidden_tokens": [
+      "did_not_play",
+      "dnp_reason",
+      "ejected",
+      "label",
+      "line",
+      "margin",
+      "ml_",
+      "observed_at",
+      "odds",
+      "score",
+      "source",
+      "spread",
+      "starter",
+      "target",
+      "total_points",
+      "winner"
+    ],
+    "inputs": {
+      "ast": [
+        "minutes_l3_mean",
+        "minutes_l5_mean",
+        "minutes_l10_mean",
+        "pts_l3_mean",
+        "pts_l5_mean",
+        "pts_l10_mean",
+        "reb_l3_mean",
+        "reb_l5_mean",
+        "reb_l10_mean",
+        "ast_l3_mean",
+        "ast_l5_mean",
+        "ast_l10_mean",
+        "dnp_last_10_team_games",
+        "listed_last_10",
+        "rest_days",
+        "is_home",
+        "season_type",
+        "team_changed_l10",
+        "games_with_team",
+        "ast_per_min_l3",
+        "ast_per_min_l5",
+        "ast_per_min_l10",
+        "threshold",
+        "threshold_minus_ast_l10_mean"
+      ],
+      "pts": [
+        "minutes_l3_mean",
+        "minutes_l5_mean",
+        "minutes_l10_mean",
+        "pts_l3_mean",
+        "pts_l5_mean",
+        "pts_l10_mean",
+        "reb_l3_mean",
+        "reb_l5_mean",
+        "reb_l10_mean",
+        "ast_l3_mean",
+        "ast_l5_mean",
+        "ast_l10_mean",
+        "dnp_last_10_team_games",
+        "listed_last_10",
+        "rest_days",
+        "is_home",
+        "season_type",
+        "team_changed_l10",
+        "games_with_team",
+        "pts_per_min_l3",
+        "pts_per_min_l5",
+        "pts_per_min_l10",
+        "threshold",
+        "threshold_minus_pts_l10_mean"
+      ],
+      "reb": [
+        "minutes_l3_mean",
+        "minutes_l5_mean",
+        "minutes_l10_mean",
+        "pts_l3_mean",
+        "pts_l5_mean",
+        "pts_l10_mean",
+        "reb_l3_mean",
+        "reb_l5_mean",
+        "reb_l10_mean",
+        "ast_l3_mean",
+        "ast_l5_mean",
+        "ast_l10_mean",
+        "dnp_last_10_team_games",
+        "listed_last_10",
+        "rest_days",
+        "is_home",
+        "season_type",
+        "team_changed_l10",
+        "games_with_team",
+        "reb_per_min_l3",
+        "reb_per_min_l5",
+        "reb_per_min_l10",
+        "threshold",
+        "threshold_minus_reb_l10_mean"
+      ]
+    },
+    "monotone_constraints": {
+      "ast": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1
+      ],
+      "pts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1
+      ],
+      "reb": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1
+      ]
+    },
+    "rates": {
+      "ast": [
+        "ast_per_min_l3",
+        "ast_per_min_l5",
+        "ast_per_min_l10"
+      ],
+      "pts": [
+        "pts_per_min_l3",
+        "pts_per_min_l5",
+        "pts_per_min_l10"
+      ],
+      "reb": [
+        "reb_per_min_l3",
+        "reb_per_min_l5",
+        "reb_per_min_l10"
+      ]
+    },
+    "threshold_columns": {
+      "ast": [
+        "threshold",
+        "threshold_minus_ast_l10_mean"
+      ],
+      "pts": [
+        "threshold",
+        "threshold_minus_pts_l10_mean"
+      ],
+      "reb": [
+        "threshold",
+        "threshold_minus_reb_l10_mean"
+      ]
+    }
+  },
+  "frozen_at_stage": "before any prospective threshold probability is issued",
+  "hyperparameters": {
+    "ast": {
+      "deterministic": "1",
+      "feature_fraction": "0.8",
+      "force_row_wise": "1",
+      "lambda_l2": "1",
+      "learning_rate": "0.05",
+      "max_bin": "255",
+      "metric": "binary_logloss",
+      "min_data_in_leaf": "400",
+      "monotone_constraints_method": "advanced",
+      "num_iterations": "109",
+      "num_leaves": "31",
+      "objective": "binary",
+      "seed": "8031"
+    },
+    "pts": {
+      "deterministic": "1",
+      "feature_fraction": "0.8",
+      "force_row_wise": "1",
+      "lambda_l2": "1",
+      "learning_rate": "0.05",
+      "max_bin": "255",
+      "metric": "binary_logloss",
+      "min_data_in_leaf": "400",
+      "monotone_constraints_method": "advanced",
+      "num_iterations": "93",
+      "num_leaves": "63",
+      "objective": "binary",
+      "seed": "8031"
+    },
+    "reb": {
+      "deterministic": "1",
+      "feature_fraction": "0.8",
+      "force_row_wise": "1",
+      "lambda_l2": "1",
+      "learning_rate": "0.05",
+      "max_bin": "255",
+      "metric": "binary_logloss",
+      "min_data_in_leaf": "400",
+      "monotone_constraints_method": "advanced",
+      "num_iterations": "103",
+      "num_leaves": "31",
+      "objective": "binary",
+      "seed": "8031"
+    }
+  },
+  "independent_coverage": {
+    "ast": {
+      "supported": [
+        0.5,
+        1.5,
+        2.5,
+        3.5,
+        4.5,
+        5.5,
+        6.5,
+        7.5
+      ],
+      "unsupported": []
+    },
+    "pts": {
+      "supported": [
+        0.5,
+        1.5,
+        2.5,
+        3.5,
+        4.5,
+        5.5,
+        6.5,
+        7.5,
+        8.5,
+        9.5,
+        10.5,
+        11.5,
+        12.5,
+        13.5,
+        14.5,
+        15.5,
+        16.5,
+        17.5,
+        18.5,
+        19.5,
+        20.5,
+        21.5,
+        22.5,
+        23.5,
+        24.5,
+        25.5,
+        26.5,
+        27.5
+      ],
+      "unsupported": []
+    },
+    "reb": {
+      "supported": [
+        0.5,
+        1.5,
+        2.5,
+        3.5,
+        4.5,
+        5.5,
+        6.5,
+        7.5,
+        8.5,
+        9.5,
+        10.5
+      ],
+      "unsupported": []
+    }
+  },
+  "independent_evaluation": {
+    "ece": {
+      "ast": 0.010672067045449485,
+      "pts": 0.022075774611078822,
+      "reb": 0.01321999268063452
+    },
+    "freeze_sha256": "1a76861634bba62794002f4522f78ef8673f296c0346e7ef121ac78a2ea3f552",
+    "known_weaknesses": {
+      "population_drift": {
+        "consequence": "evidence that the gap is drift rather than a fixable bias; no correction was fitted then and none is fitted here",
+        "finding": "the PTS reliability gap reversed sign between validation and the holdout (observed above predicted in 9 of 10 bins, then below in 9 of 10)"
+      },
+      "pts_threshold_calibration": {
+        "consequence": "per-threshold ECE is a predeclared gate here, and the band is quarantined from public serving",
+        "direction": "OVER over-predicted",
+        "finding": "eleven PTS thresholds (3.5 through 13.5) exceeded ECE 0.03 on the independent holdout, peaking at 0.0526 at 7.5 (mean predicted 0.569 against a 0.520 base rate), while the aggregate PTS ECE was 0.0221 and passed"
+      },
+      "subgroup_calibration": {
+        "ast": {
+          "dnp_l10_4_plus": 0.0317,
+          "team_changed": 0.0342
+        },
+        "pts": {
+          "dnp_l10_1_3": 0.0373,
+          "dnp_l10_4_plus": 0.0424,
+          "minutes_15_24": 0.0354,
+          "threshold_low": 0.0321
+        },
+        "reading": "REB and AST are not clean either. The shared pattern is availability history: players with recent DNPs are the worst-calibrated group in all three statistics, which is what a model trained only on played games would be expected to get wrong. Qualified-subgroup ECE is a predeclared gate here.",
+        "reb": {
+          "dnp_l10_1_3": 0.0314,
+          "dnp_l10_4_plus": 0.0377
+        }
+      }
+    },
+    "log_loss": {
+      "ast": 0.3193013181558449,
+      "pts": 0.33692661980022887,
+      "reb": 0.3550893629229058
+    },
+    "reference": "WP-F.3 independent chronological holdout",
+    "result_kind": "independent_chronological_holdout",
+    "verdicts": {
+      "ast": "PASS",
+      "pts": "PASS",
+      "reb": "PASS"
+    },
+    "verdicts_are_preserved": "these verdicts are historical fact and are not re-scored here; a prospective result neither confirms nor overturns them",
+    "was_prospective": false,
+    "what_a_pass_authorised": "entry into prospective validation. NOT publication, NOT an Action Pill, NOT a public probability."
+  },
+  "label": "RESEARCH_ONLY",
+  "model_artifacts_sha256": {
+    "ast": "8e1853524e5a38490a994f2df8166a43ea9f2b10bbd1e93443f720fa10500aad",
+    "pts": "de208d1fe1fa45dcbe92210a3312e5d6799cb407b565cf7184274fb8dd872c00",
+    "reb": "70551e9bd6dce5851b0bd58f233d623c796bc63f936da7e6af485816623fd2d4"
+  },
+  "module_version": "threshold-prospective-f3b.1",
+  "not_validated": "No probability in this protocol may be published, shown as a direction, or used to enable an Action Pill. Publication requires a prospective PASS that no window has produced.",
+  "prospective": true,
+  "provenance": {
+    "evaluation_freeze_dir": "/private/tmp/claude-501/-Users-1yungbr1an-CourtGeek---NBA-Research-Assistant-/d8c112c6-d3b2-41de-8163-37fe28814eca/scratchpad/f3/freeze1",
+    "evaluation_report": "/private/tmp/claude-501/-Users-1yungbr1an-CourtGeek---NBA-Research-Assistant-/d8c112c6-d3b2-41de-8163-37fe28814eca/scratchpad/f3/eval1/evaluation.json",
+    "frozen_at_utc": "2026-11-24T19:15:01.636151+00:00",
+    "module_version": "threshold-prospective-f3b.1",
+    "runner": "research_threshold_prospective.py"
+  },
+  "public_serving_quarantine": {
+    "directed": {
+      "ast": [],
+      "pts": [
+        6.5,
+        7.5,
+        8.5,
+        9.5,
+        10.5
+      ],
+      "reb": []
+    },
+    "effect": "quarantined thresholds are still issued and scored in private prospective evaluation; they are ineligible for public serving until independently cleared",
+    "effective": {
+      "ast": [],
+      "pts": [
+        3.5,
+        4.5,
+        5.5,
+        6.5,
+        7.5,
+        8.5,
+        9.5,
+        10.5,
+        11.5,
+        12.5,
+        13.5
+      ],
+      "reb": []
+    },
+    "measured_ece_exceedance": {
+      "ast": [],
+      "pts": [
+        3.5,
+        4.5,
+        5.5,
+        6.5,
+        7.5,
+        8.5,
+        9.5,
+        10.5,
+        11.5,
+        12.5,
+        13.5
+      ],
+      "reb": []
+    }
+  },
+  "result_kind": "prospective_pregame_issued",
+  "rounds": {
+    "ast": 109,
+    "pts": 93,
+    "reb": 103
+  },
+  "selection": {
+    "arm": "no_minutes_all_train",
+    "calibration_method": "none",
+    "consumed_test_split": "the WP-F.3 holdout has been observed and is spent; it is never used again for training, tuning, selection or as evidence",
+    "retained_from": "WP-F.3, unchanged",
+    "rule": "no retraining, retuning, recalibration or refitting, during or after the window. Any change to a model file, feature definition, grid, correction spec or calibration ends this protocol and requires a new version and a new window.",
+    "statistics": [
+      "pts",
+      "reb",
+      "ast"
+    ]
+  },
+  "semantics": {
+    "conditioning": "P(stat > threshold | the player plays). The training rows excluded DNPs, so the model has never seen a missed game.",
+    "dnp": "an excluded outcome. Never an UNDER, never a zero-stat result. A DNP row leaves the scored population and is counted.",
+    "event": "stat > threshold, strictly, on half-point thresholds only",
+    "participation_probability": "carried alongside, unmultiplied. No unconditional (availability-mixed) threshold form has been fitted or validated, so none is recorded.",
+    "point_projection": "the independently generated 8C.2 conditional value may accompany a row; it is never derived from the probability, or the two would agree by construction",
+    "research_thresholds": "a research grid from training quantiles. These are NOT sportsbook lines and no row may be presented as one.",
+    "under": "1 - OVER on the same row; not a separate estimate, reported because a reader of an UNDER row is owed it"
+  },
+  "threshold_grids": {
+    "ast": [
+      0.5,
+      1.5,
+      2.5,
+      3.5,
+      4.5,
+      5.5,
+      6.5,
+      7.5
+    ],
+    "pts": [
+      0.5,
+      1.5,
+      2.5,
+      3.5,
+      4.5,
+      5.5,
+      6.5,
+      7.5,
+      8.5,
+      9.5,
+      10.5,
+      11.5,
+      12.5,
+      13.5,
+      14.5,
+      15.5,
+      16.5,
+      17.5,
+      18.5,
+      19.5,
+      20.5,
+      21.5,
+      22.5,
+      23.5,
+      24.5,
+      25.5,
+      26.5,
+      27.5
+    ],
+    "reb": [
+      0.5,
+      1.5,
+      2.5,
+      3.5,
+      4.5,
+      5.5,
+      6.5,
+      7.5,
+      8.5,
+      9.5,
+      10.5
+    ]
+  },
+  "training_cutoff_utc": "2026-01-01T01:00:00+00:00",
+  "version": "threshold-prospective-protocol-1"
+}

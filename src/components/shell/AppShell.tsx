@@ -20,19 +20,58 @@ import { cn } from '@/lib/utils'
  *
  * **The mobile bar is four destinations plus More.** The sheet behind More
  * lists the rest, so every page stays one or two taps away on a phone.
+ *
+ * **Six destinations, and the research pages are not among them.** This is a
+ * consumer product: someone arrives wanting one player's points line, not a
+ * season simulation. `/season`, `/projections`, `/predict` and
+ * `/beta-forecast` keep their routes, their data and their tests — they are
+ * simply not what the chrome offers first. Nothing was deleted; a reader who
+ * has one bookmarked still lands on it.
  */
+
+/*
+ * Rail icons. Hand-written 24px stroke paths rather than an icon package:
+ * six glyphs do not justify a dependency, and these inherit `currentColor`
+ * so the active and hover states need no second asset.
+ *
+ * An icon alone is not a label. Every rail link carries its text in a
+ * visually-hidden span and in `title`, so the accessible name is the word,
+ * not a guess at the picture — and the mobile bar still shows words.
+ */
+const ICONS: Record<string, string> = {
+  '/': 'M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5',
+  '/games': 'M4 6.5h16v13H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4',
+  '/forecast': 'M3.5 16.5 9 10l4 3.5 7-8M20.5 5.5h-4.2M20.5 5.5v4.2',
+  '/players': 'M8.5 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM2.8 20c0-3.2 2.6-5.3 5.7-5.3s5.7 2.1 5.7 5.3M16 11.2a2.6 2.6 0 1 0 0-5.2M17.4 14.9c2.2.4 3.8 2.2 3.8 4.6',
+  '/standings': 'M4 20V10.5M10 20V4.5M16 20v-7M21 20H3',
+  '/saved': 'M6.5 3.5h11v17l-5.5-4-5.5 4z',
+  '/about': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5.5M12 7.6v.9',
+}
+
+function NavIcon({ href }: { href: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7}
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"
+      className="h-[19px] w-[19px]">
+      <path d={ICONS[href]} />
+    </svg>
+  )
+}
 
 const NAV = [
   { href: '/', label: 'Today', short: 'Today' },
   { href: '/games', label: 'Games', short: 'Games' },
-  { href: '/season', label: 'Current season', short: 'Season' },
-  { href: '/projections', label: 'Projections', short: 'Proj.' },
-  { href: '/beta-forecast', label: 'Forecast Lab', short: 'Lab' },
-  { href: '/predict', label: 'Head to head', short: 'H2H' },
-  { href: '/about', label: 'How it works', short: 'About' },
+  { href: '/players', label: 'Players', short: 'Players' },
+  { href: '/forecast', label: 'Forecast', short: 'Cast' },
+  { href: '/standings', label: 'Standings', short: 'Stand.' },
+  { href: '/saved', label: 'Saved', short: 'Saved' },
+  { href: '/about', label: 'About', short: 'About' },
 ]
 
-const MOBILE_BAR = ['/', '/games', '/season', '/projections']
+// Forecast takes a bar slot rather than hiding in the sheet: it is a primary
+// destination (owner instruction), and Standings is the one of the six a
+// reader reaches for least often on a phone.
+const MOBILE_BAR = ['/', '/games', '/players', '/forecast']
 const MOBILE_NAV = NAV.filter((item) => MOBILE_BAR.includes(item.href))
 const MOBILE_MORE = NAV.filter((item) => !MOBILE_BAR.includes(item.href))
 
@@ -71,36 +110,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen">
       {/* Desktop sidebar */}
-      <aside
-        className="fixed left-0 top-0 z-30 hidden h-full w-[var(--shell-sidebar-w)] flex-col border-r border-[var(--nav-border)] bg-[var(--nav-bg)] md:flex"
-        aria-label="Primary"
-      >
-        <Link
-          href="/"
-          className="flex h-[var(--shell-topbar-h)] items-center px-5"
-        >
+      {/* The desktop rail: icon-width, so the dashboard keeps the page.
+          `aria-label` belongs on the <nav> inside, not on this <aside> —
+          a complementary landmark called "Primary" named the wrong thing. */}
+      <aside className="fixed left-0 top-0 z-30 hidden h-full w-[var(--shell-sidebar-w)] flex-col items-center gap-7 border-r border-[var(--nav-border)] bg-[var(--nav-bg)] px-[11px] py-[18px] md:flex">
+        <Link href="/" aria-label="CourtGeek home"
+          className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full border-2 border-[var(--border-hover)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/favicon.svg" alt="" width={20} height={20} aria-hidden="true" />
-          <span className="ml-2.5 text-base font-semibold tracking-[-0.01em] text-[var(--accent-brand)]">
-            CourtGeek
-          </span>
+          <img src="/favicon.svg" alt="" width={22} height={22} aria-hidden="true" />
         </Link>
-        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-              className={cn(
-                'rounded-full px-4 py-2.5 text-sm transition-colors',
-                isActive(pathname, item.href)
-                  ? 'bg-[var(--selected-bg)] font-medium text-[var(--selected-text)]'
-                  : 'text-[var(--text-tertiary)] hover:bg-[var(--card-hover)] hover:text-[var(--text-primary)]',
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav aria-label="Primary" className="flex w-full flex-1 flex-col gap-[9px] overflow-y-auto">
+          {NAV.map((item) => {
+            const active = isActive(pathname, item.href)
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                title={item.label}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'grid min-h-[47px] place-items-center rounded-lg transition-colors',
+                  active
+                    ? 'bg-[var(--rail-active-bg)] text-[var(--rail-active-ink)]'
+                    : 'text-[var(--text-tertiary)] hover:bg-[var(--card-hover)] hover:text-[var(--text-primary)]',
+                )}
+              >
+                <NavIcon href={item.href} />
+                <span className="sr-only">{item.label}</span>
+              </Link>
+            )
+          })}
         </nav>
       </aside>
 

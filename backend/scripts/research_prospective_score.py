@@ -148,7 +148,10 @@ def load_protocol(d: Path = PROTOCOL_DIR) -> Tuple[Dict[str, Any], str]:
 
 def record_checks(rec: Dict[str, Any], protocol: Dict[str, Any], protocol_sha: str) -> List[str]:
     """Why a record may not be scored. Empty = admissible (schema, seal, hashes, timing, provenance)."""
-    if rec.get("schema_version") != pi.RECORD_SCHEMA:
+    # v6 is v5 plus a threshold_probabilities block (WP-F.3B). Everything protocol-1 scores
+    # is present and unchanged in a v6 record, so accepting it widens nothing and narrows
+    # nothing: a v5 record still scores exactly as before.
+    if rec.get("schema_version") not in (pi.RECORD_SCHEMA, pi.THRESHOLD_RECORD_SCHEMA):
         return [f"schema_{rec.get('schema_version')}"]
     if not pi.verify_record(rec):
         return ["record_does_not_verify"]
@@ -1079,7 +1082,8 @@ def build_manifest(op: Mapping[str, Any], protocol: Mapping[str, Any], protocol_
                                        "interval_source_sha256": fi["interval_source_sha256"],
                                        "interval_method": fi["interval_method"],
                                        "protocol_v2_sha256": fi["protocol_v2_sha256"]},
-                     "record_schema_accepted": pi.RECORD_SCHEMA},
+                     "record_schema_accepted": pi.RECORD_SCHEMA,
+                     "record_schemas_admissible": [pi.RECORD_SCHEMA, pi.THRESHOLD_RECORD_SCHEMA]},
         "warehouse_releases": {tag: sorted(shas) for tag, shas in sorted(releases.items())},
         "eligible_games_source": op["eligible_games_source"], "ledger": op["ledger"],
         "outcomes": {gid: {"outcome_sha256": o["outcome_sha256"], "finalized_at_utc": o["finalized_at_utc"],

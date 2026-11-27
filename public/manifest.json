@@ -4,8 +4,8 @@
   "description": "NBA research and predictive intelligence: calibrated game and season forecasts scored against the closing line.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1d1d",
-  "theme_color": "#0b1d1d",
+  "background_color": "#121214",
+  "theme_color": "#121214",
   "orientation": "portrait-primary",
   "icons": [
     {

@@ -306,3 +306,33 @@ def test_cli_refuses_a_failed_validation(env, monkeypatch, capsys):
                     runner=env["gh"], validator=StubValidator())
     r = json.loads(capsys.readouterr().out)
     assert (code, r["reason"]) == (pub.EXIT_REFUSED, "validation_failed") and not out.exists() and env["gh"].calls == []
+
+
+def test_a_dataclass_finding_does_not_break_the_manifest(env, monkeypatch, capsys):
+    """The real validator returns `TeamGameFinding` objects; the stubs above return plain dicts.
+
+    A warehouse that passes validation while carrying any team-game finding could not be
+    packaged at all: canonicalising the manifest raised TypeError from inside `build_manifest`,
+    after validation had already passed. The findings must survive into the manifest as data.
+    """
+    from backend.scripts.validate_warehouse_integrity import TeamGameFinding
+
+    finding = TeamGameFinding(game_id="401704652", team_espn_id="22",
+                              classification="provider_inconsistency",
+                              differences={"reb": {"players": 48.0, "team": 41.0}},
+                              reason="espn_team_totals_inconsistent")
+    monkeypatch.setattr(pub.wt, "validate",
+                        lambda db, v: {"ok": True, "integrity_failures": [],
+                                       "team_game_findings": [finding]})
+    out = env["tmp"] / "cli-finding"
+    code = pub.main(["--db", str(env["db"]), "--out", str(out), "--repo", "o/r", "--target-commitish", SHA,
+                     "--generated-at", wr.iso(GEN)], runner=env["gh"], validator=StubValidator())
+    r = json.loads(capsys.readouterr().out)
+    assert code == 0 and r["status"] == "planned" and env["gh"].writes() == []
+    m = json.loads((out / wr.MANIFEST_ASSET).read_text())
+    kept = m["validation"]["checks"]["team_game_findings"]
+    assert kept == [{"game_id": "401704652", "team_espn_id": "22",
+                     "classification": "provider_inconsistency",
+                     "differences": {"reb": {"players": 48.0, "team": 41.0}},
+                     "reason": "espn_team_totals_inconsistent"}]
+    assert wr.verify_manifest(m) == []

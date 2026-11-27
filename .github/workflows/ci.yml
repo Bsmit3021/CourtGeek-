@@ -61,6 +61,10 @@ jobs:
           backend/tests/test_player_minutes_lgbm.py
           backend/tests/test_player_stats_lgbm.py
           backend/tests/test_player_participation_lgbm.py
+          backend/tests/test_threshold_probability.py
+          backend/tests/test_threshold_calibration.py
+          backend/tests/test_threshold_evaluation.py
+          backend/tests/test_threshold_prospective.py
           backend/tests/test_player_pipeline_readiness.py
           backend/tests/test_warehouse_release.py
           -q -rs
