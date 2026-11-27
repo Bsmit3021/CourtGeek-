@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
 import { OpponentMatchup } from '@/components/players/OpponentMatchup'
+import { NextGameForecast } from '@/components/forecast/NextGameForecast'
 import { PropObservation, type PropObservationProps } from '@/components/players/PropObservation'
 import { BackLink } from '@/components/primitives/BackLink'
 import { StatTile } from '@/components/primitives/StatTile'
@@ -151,6 +152,10 @@ export function PlayerProfileView({ profile, history, freshness, basePath, match
           <p className="mt-3 text-xs leading-relaxed text-[var(--text-tertiary)]">Source: ESPN final game summary. Stats describe this game only. Source update time unavailable.</p>
         </section>
       ) : null}
+
+      {/* Above the observed props so a reader meets the forward-looking
+          state first, and learns at once that there isn't one yet. */}
+      <NextGameForecast athleteId={profile.identity.id} />
 
       {/* The Recent games table was removed from the page; its history still
           feeds Prop observations below. */}
