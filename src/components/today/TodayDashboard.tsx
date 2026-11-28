@@ -1,6 +1,5 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -152,28 +151,26 @@ function ClockGlyph() {
 /* ── Hero ────────────────────────────────────────────────────────────── */
 
 /**
- * The orange banner: type on the left, the four-player artwork on the right.
+ * The orange banner: type on the left, the drawn halftone field on the right.
  *
- * **The artwork is a supplied brand asset, not an athlete headshot.** It does
- * not go through `athleteIdentity`/`permittedAthleteImage`, which gate
- * per-player photos keyed to an ESPN id and approved per display context —
- * that registry is still empty and every player avatar on this page is
- * initials. This is one banner image, recorded here as what it is:
+ * **This banner carries no photographic asset, at any width.** It previously
+ * showed four-player artwork from `xl` up. That artwork depicted identifiable
+ * players in licensed team uniforms carrying NBA team marks and third-party
+ * sponsor logos, and no publicity, trademark or upstream-source clearance
+ * exists for it, so it must not be published. It is not deleted: it stays on
+ * the integration branch, where nothing is served from, and it is excluded
+ * from this release branch instead.
  *
- *   provenance        generated prototype artwork, supplied by the owner
- *   commercial use    CLEARANCE PENDING — not licensed, not cleared
+ * Do NOT reintroduce it, and do not substitute a stock portrait, a generated
+ * replacement or an ESPN headshot. Player photographs on this page go through
+ * `athleteIdentity`/`permittedAthleteImage`, keyed to an ESPN id and approved
+ * per display context; that registry is empty, which is why every avatar here
+ * is initials. A banner image is not a way around it.
  *
- * It is marked that way deliberately. Do not add it to the athlete image
- * registry, do not describe it as licensed, and do not reuse it for a
- * player's portrait anywhere else.
- *
- * **The artwork can never cover the words.** The text sits in its own column
- * with `z-10`; the art is `z-0`, is `pointer-events-none` so it cannot
- * swallow the CTA, and appears only from `xl`. The breakpoint is 1280 and not
- * 768 because the hero's width is set by the dashboard grid, not the viewport:
- * the games column takes a fixed 240-295px, so at a 768 viewport this banner
- * is only 372px wide and the art and the words end up 1px apart. Below `xl`
- * the hero stays the type-only banner it was.
+ * With the art gone the type column takes the width the art used to hold, so
+ * the desktop banner fills rather than leaving two thirds of it empty. The
+ * halftone field and the outlined disc are drawn in CSS, cost nothing and
+ * already applied at every width, so they carry the right side alone.
  */
 function DashboardHero({ games, day }: { games: number; day: string }) {
   return (
@@ -194,27 +191,11 @@ function DashboardHero({ games, day }: { games: number; day: string }) {
       <span aria-hidden="true"
         className="pointer-events-none absolute -right-[90px] -top-[120px] -z-10 h-[330px] w-[330px] rounded-full border border-white/30" />
 
-      {/* Decorative: the players are named in the copy and in the slate below,
-          so an alt text here would only repeat them to a screen reader.
-          `cover` with a bottom-right origin crops the transparent left margin
-          rather than the faces, and keeps the figures banner-height as the
-          column narrows. `priority` because this is the page's LCP element. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-[62%] xl:block">
-        <Image
-          src="/images/nba-hero-players.webp"
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 1280px) 42vw, 0px"
-          className="object-cover object-[right_bottom]"
-        />
-      </div>
-
-      {/* Narrower than the art's inverse, so the gap is real rather than
-          exact: the art is `cover`, so its left edge is opaque content, and
-          widening the column instead of cropping further is what keeps all
-          four faces whole. */}
-      <div className="relative z-10 max-w-full xl:max-w-[34%]">
+      {/* The halftone field occupies the right 46%, so the type stops short of
+          it at `xl` rather than running under the dots. Below `xl` the banner
+          is narrow enough that the mask has already faded out where the words
+          are, and the column takes the full width as before. */}
+      <div className="relative z-10 max-w-full xl:max-w-[60%]">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/85">
           Player props, {games === 1 ? 'one game' : `${games} games`} today
         </p>
