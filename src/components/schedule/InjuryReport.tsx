@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 import { injuryDate, type InjuryReportData } from '@/lib/espn'
 import { cn } from '@/lib/utils'
 
@@ -68,7 +66,7 @@ export function InjuryReport({ injuries, away, home }: {
       <p className="mt-4 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
         <strong className="text-[var(--text-secondary)]">The forecast above has not read this</strong>{' '}
         — the model has never seen a roster, and ESPN keeps no injury archive
-        to test one against (<Link href="/about#missing" className="text-[var(--accent-info)] underline hover:underline">why</Link>).
+        to test one against.
       </p>
     </section>
   )

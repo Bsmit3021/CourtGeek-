@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 import { BarLadder, type BarLadderRow } from '@/components/charts/BarLadder'
 import { ProjectedFinishChart } from '@/components/charts/ProjectedFinishChart'
 import { TitleRaceChart } from '@/components/charts/TitleRaceChart'
@@ -68,7 +66,7 @@ export default function ProjectionsPage() {
             <div className="mb-3 flex items-baseline justify-between gap-2">
               <h2 className="text-sm">Title odds</h2>
               <span className="font-numeric text-[10px] text-[var(--text-tertiary)]" title="Each simulated season holds one correlated strength offset per team for all 82 games.">
-                {projections.simulations.toLocaleString()} simulations · <Link href="/about#simulation" className="text-[var(--accent-info)] hover:underline">method</Link>
+                {projections.simulations.toLocaleString()} simulations
               </span>
             </div>
             <BarLadder rows={oddsRows} ariaLabel="Championship odds, top eight" />

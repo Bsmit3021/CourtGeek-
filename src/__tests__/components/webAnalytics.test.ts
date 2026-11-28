@@ -4,7 +4,7 @@ const view = (url: string) => ({ type: 'pageview' as const, url })
 
 describe('Vercel Web Analytics route filter', () => {
   test('public pages are sent unchanged', () => {
-    for (const path of ['/', '/games', '/players', '/forecast', '/projections', '/about']) {
+    for (const path of ['/', '/games', '/players', '/forecast', '/standings', '/projections']) {
       const event = view(`https://court-geek.vercel.app${path}`)
       expect(dropPrivateRoutes(event)).toBe(event)
     }

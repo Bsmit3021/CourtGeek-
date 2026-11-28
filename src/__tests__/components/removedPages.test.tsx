@@ -6,13 +6,18 @@ import { AppShell } from '@/components/shell/AppShell'
 jest.mock('next/navigation', () => ({ usePathname: () => '/', useRouter: () => ({ push: jest.fn() }) }))
 
 const APP = join(process.cwd(), 'src/app/(app)')
-const REMOVED = ['allstar', 'seasons', 'upsets', 'preview', 'playoffs', 'lab', 'bracket', 'ratings', 'accuracy']
-// The six consumer destinations (owner instruction 2026-11-18). Each must be
-// in the chrome AND have a route behind it: a sidebar that 404s is worse than
-// one item short.
+// `saved` and `about` joined this list on owner instruction: the Saved
+// placeholder and the How it works page were removed outright, routes and all,
+// unlike the delinked pages below. Nothing in the product may link to them —
+// `/about` had three deep links (#simulation, #missing, #benchmark) and those
+// went with it, because a sentence a reader cannot follow up beats one that 404s.
+const REMOVED = ['allstar', 'seasons', 'upsets', 'preview', 'playoffs', 'lab', 'bracket',
+  'ratings', 'accuracy', 'saved', 'about']
+// The five consumer destinations. Each must be in the chrome AND have a route
+// behind it: a sidebar that 404s is worse than one item short.
 const RETAINED_NAV: Array<[string, string]> = [
   ['/', ''], ['/games', 'games'], ['/players', 'players'], ['/forecast', 'forecast'],
-  ['/standings', 'standings'], ['/saved', 'saved'], ['/about', 'about'],
+  ['/standings', 'standings'],
 ]
 // Delinked, NOT removed. These left the chrome in the same instruction and
 // their routes, data and tests stay exactly as they were, so a bookmark still

@@ -21,7 +21,9 @@ it.each(['http', 'request', 'payload'] as const)('reports provider %s failure wi
   expect(screen.getByRole('region', { name: 'Availability' })).toHaveTextContent('ESPN availability could not be loaded')
   expect(screen.queryByText(/No players listed/)).not.toBeInTheDocument()
   expect(screen.getByText('The forecast above has not read this')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'why' })).toHaveAttribute('href', '/about#missing')
+  // The caveat used to end in a "why" link into How it works. That page is
+  // gone; the sentence still has to say the forecast has not read this.
+  expect(screen.queryByRole('link', { name: 'why' })).toBeNull()
 })
 
 it('shows both explicitly empty team reports with no invented freshness', () => {
