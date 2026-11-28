@@ -220,3 +220,60 @@ describe('separation from projections', () => {
     }
   })
 })
+
+/**
+ * Games behind, the last ten and the streak are OPTIONAL, unlike W–L: a
+ * missing one is null and the view prints a dash. What must not happen is a
+ * wrong one getting through, or one of them taking the whole document down.
+ */
+describe('presentation stats', () => {
+  const push = (entry: any, stat: Record<string, unknown>) => { entry.stats.push(stat); return entry }
+  const one = (stats: Record<string, unknown>[]) => {
+    const payload = feed()
+    for (const s of stats) push(entries(payload)[0], s)
+    // entries() lists worst-first, so index 0 is the 15th seed.
+    return ok(payload).teams.filter(t => t.conference === 'East').at(-1)!
+  }
+
+  test('all three are read from the provider', () => {
+    const team = one([
+      { name: 'gamesBehind', value: 10.5 },
+      { name: 'streak', value: -6, displayValue: 'L6' },
+      { name: 'Last Ten Games', displayValue: '1-9' },
+    ])
+    expect(team).toMatchObject({ gamesBehind: 10.5, streak: -6, lastTen: { wins: 1, losses: 9 } })
+  })
+  test('absent stats are null, and the document still parses', () => {
+    expect(one([])).toMatchObject({ gamesBehind: null, streak: null, lastTen: null, logo: null })
+  })
+  test('a streak whose text disagrees with its sign is refused, not guessed', () => {
+    expect(one([{ name: 'streak', value: 3, displayValue: 'L3' }]).streak).toBeNull()
+    expect(one([{ name: 'streak', value: 3, displayValue: 'W3' }]).streak).toBe(3)
+  })
+  test('a zero streak is no streak', () => {
+    expect(one([{ name: 'streak', value: 0, displayValue: 'W0' }]).streak).toBeNull()
+  })
+  test('games behind is never negative, and halves are kept', () => {
+    expect(one([{ name: 'gamesBehind', value: -1 }]).gamesBehind).toBeNull()
+    expect(one([{ name: 'gamesBehind', value: 0 }]).gamesBehind).toBe(0)
+    expect(one([{ name: 'gamesBehind', value: 9.5 }]).gamesBehind).toBe(9.5)
+  })
+  test('the last ten counts at most ten games and must be a W-L pair', () => {
+    expect(one([{ name: 'Last Ten Games', displayValue: '8-2' }]).lastTen).toEqual({ wins: 8, losses: 2 })
+    expect(one([{ name: 'Last Ten Games', displayValue: '3-0' }]).lastTen).toEqual({ wins: 3, losses: 0 })
+    expect(one([{ name: 'Last Ten Games', displayValue: '9-9' }]).lastTen).toBeNull()
+    expect(one([{ name: 'Last Ten Games', displayValue: 'W8' }]).lastTen).toBeNull()
+  })
+  test('only an espncdn default mark is taken as the logo', () => {
+    const withLogos = (logos: unknown) => {
+      const payload = feed()
+      entries(payload)[0].team.logos = logos
+      return ok(payload).teams.filter(t => t.conference === 'East').at(-1)!.logo
+    }
+    expect(withLogos([{ href: 'https://a.espncdn.com/i/teamlogos/nba/500/mil.png', rel: ['full', 'default'] }]))
+      .toBe('https://a.espncdn.com/i/teamlogos/nba/500/mil.png')
+    expect(withLogos([{ href: 'https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/mil.png', rel: ['full', 'scoreboard', 'dark'] }])).toBeNull()
+    expect(withLogos([{ href: 'https://elsewhere.example/mil.png', rel: ['default'] }])).toBeNull()
+    expect(withLogos('not a list')).toBeNull()
+  })
+})
