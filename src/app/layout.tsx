@@ -1,7 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hardwood-predictor.vercel.app'
+// The deployed domain. NEXT_PUBLIC_SITE_URL is not set on the Vercel project,
+// so this fallback is what actually ships: the live site serves og:url and
+// og:image off this value, and it still named the pre-rename domain, so every
+// shared link and preview card pointed at a host CourtGeek no longer uses.
+// Setting the variable in Vercel overrides this, exactly as before.
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://court-geek.vercel.app'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -45,7 +50,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  themeColor: '#0b1d1d',
+  themeColor: '#121214',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

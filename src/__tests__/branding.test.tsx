@@ -35,9 +35,12 @@ describe('page metadata', () => {
 })
 
 describe('the shell', () => {
-  test('the sidebar and mobile wordmark both read CourtGeek and link home', () => {
+  // The desktop rail is icon-width since Stage 2, so its mark is the glyph
+  // alone and carries the brand in `aria-label` rather than in visible text.
+  // Both marks still have to say CourtGeek to a screen reader and go home.
+  test('the rail and mobile marks both name CourtGeek and link home', () => {
     render(<AppShell><h1>Today</h1></AppShell>)
-    const marks = screen.getAllByRole('link', { name: 'CourtGeek' })
+    const marks = screen.getAllByRole('link', { name: /^CourtGeek( home)?$/ })
     expect(marks).toHaveLength(2)
     marks.forEach(mark => expect(mark).toHaveAttribute('href', '/'))
     expect(document.body.textContent).not.toMatch(/hardwood/i)
@@ -86,8 +89,9 @@ describe('source sweep', () => {
       .flatMap(file => read(file).replace(INTERNAL, '').split('\n')
         .map((line, i) => (/hardwood/i.test(line) ? `${file}:${i + 1}` : null))
         .filter((hit): hit is string => hit !== null))
-    // The one allowed line is the deployment-URL fallback in the root layout.
-    expect(offenders).toEqual(['src/app/layout.tsx:4'])
+    // No exception any more. The deployment-URL fallback in the root layout was
+    // the last one, and it now names court-geek; the guard is absolute again.
+    expect(offenders).toEqual([])
   })
 
   test('the foundation stays credited', () => {

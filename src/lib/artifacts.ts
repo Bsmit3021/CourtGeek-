@@ -16,6 +16,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { easternDay, validateForecasts } from './courtside'
+import type { CalibratedProjection, ProjectionLookup } from './forecastSignal'
 
 const PREDICTIONS_DIR = path.join(process.cwd(), 'backend', 'data', 'predictions')
 const DIAGNOSTICS_DIR = path.join(process.cwd(), 'backend', 'data', 'diagnostics')
@@ -460,4 +461,133 @@ export function groupByDay(games: GameForecast[]): Array<[string, GameForecast[]
     else buckets.set(day, [game])
   }
   return Array.from(buckets.entries()).sort((a, b) => a[0].localeCompare(b[0]))
+}
+
+/* --------------------------------------------- player projections (research) */
+
+/**
+ * The envelope `backend/scripts/publish_player_projections.py` writes.
+ *
+ * It carries the authorization evidence, not a verdict to be taken on trust.
+ * `validated` on each row is recomputed here from that evidence, so a `true`
+ * edited into the file by hand has no effect — which is the whole reason the
+ * evidence travels with the rows instead of a bare boolean.
+ */
+export const PLAYER_PROJECTIONS_SCHEMA = 'player-projections-1'
+export const PLAYER_PROJECTIONS_PATH = 'backend/data/predictions/player_projections.json'
+
+export interface ProjectionAuthorization {
+  authorized: boolean
+  checks: Record<string, boolean>
+  failed_checks: string[]
+  quarantined_thresholds: Record<string, number[]>
+  not_validated_notice?: string | null
+  freeze_sha256: string
+  model_id: string
+  trained_through_utc: string
+}
+
+export interface PlayerProjectionArtifact {
+  schema_version: typeof PLAYER_PROJECTIONS_SCHEMA
+  label: string
+  release: 'public' | 'research_only'
+  generated_at_utc: string
+  authorization: ProjectionAuthorization
+  projections: CalibratedProjection[]
+  projections_sha256: string
+}
+
+export type ProjectionSurface = 'public' | 'research'
+
+export type PlayerProjectionsResult =
+  | { status: 'ok'; artifact: PlayerProjectionArtifact; lookup: ProjectionLookup }
+  | { status: 'unavailable'; reason: string }
+
+const finiteNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+
+/**
+ * Validates the envelope and re-derives `validated` for every row. Pure, so
+ * every refusal is testable without the disk.
+ *
+ * A row is validated only when the envelope's own authorization passed AND the
+ * row carries a probability in range AND its threshold is not one the freeze
+ * quarantined. Each of those is a separate reason a direction must not appear,
+ * and none of them is the row's opinion of itself.
+ */
+export function parsePlayerProjections(doc: unknown): PlayerProjectionArtifact {
+  const a = doc as PlayerProjectionArtifact
+  if (!a || typeof a !== 'object') throw new Error('artifact is not an object')
+  if (a.schema_version !== PLAYER_PROJECTIONS_SCHEMA) {
+    throw new Error(`unsupported schema ${String(a.schema_version)}`)
+  }
+  if (a.release !== 'public' && a.release !== 'research_only') {
+    throw new Error('release must be "public" or "research_only"')
+  }
+  const auth = a.authorization
+  if (!auth || typeof auth !== 'object' || typeof auth.authorized !== 'boolean') {
+    throw new Error('authorization evidence missing')
+  }
+  if (!/^[0-9a-f]{64}$/.test(auth.freeze_sha256 ?? '')) throw new Error('freeze hash missing')
+  if (!Array.isArray(a.projections)) throw new Error('projections missing')
+
+  const quarantined = auth.quarantined_thresholds ?? {}
+  const projections = a.projections.map((row) => {
+    if (!row || typeof row.athleteId !== 'string' || typeof row.gameId !== 'string') {
+      throw new Error('a projection row has no athlete or game')
+    }
+    const banned = (quarantined[row.stat] ?? []).some(
+      (t) => Math.round(t * 100) === Math.round(row.threshold * 100),
+    )
+    const probability = finiteNumber(row.probabilityOver)
+      && row.probabilityOver >= 0 && row.probabilityOver <= 1
+    return { ...row, validated: auth.authorized && probability && !banned }
+  })
+  return { ...a, projections }
+}
+
+/**
+ * The published player projections, as a lookup the forecast board can take.
+ *
+ * `surface` is the gate, and the default is the strict one. A `research_only`
+ * artifact is refused on the public surface, so `/forecast` keeps reporting
+ * that no projection is published and nothing walks around the Forecast Lab's
+ * authentication. `COURTGEEK_PLAYER_PROJECTIONS_FILE` (absolute) overrides the
+ * path for local runs, matching the Forecast Lab loader.
+ */
+export function getPlayerProjections(
+  surface: ProjectionSurface = 'public',
+  // Only the one variable this reads, so a test supplies it without having to
+  // construct a whole ProcessEnv.
+  env: Record<string, string | undefined> = process.env,
+  cwd: string = process.cwd(),
+): PlayerProjectionsResult {
+  const override = env.COURTGEEK_PLAYER_PROJECTIONS_FILE
+  if (override && !path.isAbsolute(override)) {
+    return { status: 'unavailable', reason: 'projection path must be absolute' }
+  }
+  const file = override || path.join(cwd, PLAYER_PROJECTIONS_PATH)
+  if (!fs.existsSync(file)) {
+    return { status: 'unavailable', reason: 'No projections have been published yet.' }
+  }
+  let artifact: PlayerProjectionArtifact
+  try {
+    artifact = parsePlayerProjections(JSON.parse(fs.readFileSync(file, 'utf8')))
+  } catch (err) {
+    return { status: 'unavailable', reason: err instanceof Error ? err.message : String(err) }
+  }
+  if (surface === 'public' && artifact.release !== 'public') {
+    return {
+      status: 'unavailable',
+      reason: 'Projections are research-only and are not served on a public route.',
+    }
+  }
+  const index = new Map<string, CalibratedProjection>()
+  for (const row of artifact.projections) {
+    index.set(`${row.athleteId}|${row.gameId}|${row.stat}`, row)
+  }
+  return {
+    status: 'ok',
+    artifact,
+    lookup: (athleteId, gameId, stat) => index.get(`${athleteId}|${gameId}|${stat}`) ?? null,
+  }
 }

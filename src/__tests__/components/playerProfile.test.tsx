@@ -22,7 +22,13 @@ test('renders a name, one game line, missing cells and explicit broader coverage
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('QA Guard')
   expect(screen.getByText('29')).toBeInTheDocument()
   expect(screen.getByText('0', { exact: true })).toBeInTheDocument()
-  expect(screen.getAllByText('—').length).toBe(2)
+  // Scoped to the game line: AST and the 4th label are the two missing cells
+  // there. The page-wide count is no longer the right question — the Next
+  // game forecast band prints its own em dash per market, by design.
+  const gameLine = document.querySelector('section[aria-labelledby="profile-stats"]')!
+  expect([...gameLine.querySelectorAll('*')].filter(n => n.textContent === '—' && n.children.length === 0)).toHaveLength(2)
+  const forecast = document.querySelector('section[aria-labelledby="profile-next-forecast"]')!
+  expect([...forecast.querySelectorAll('dd')].filter(n => n.textContent === '—')).toHaveLength(3)
   expect(screen.getAllByText('Unavailable')).toHaveLength(3)
   expect(screen.getByText(/Source update time unavailable/)).toBeInTheDocument()
   expect(screen.getByText(/Results archive published Oct 5, 2026/)).toBeInTheDocument()
