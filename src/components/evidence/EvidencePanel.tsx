@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 import { StatTile } from '@/components/primitives/StatTile'
 import type { MeasuredBlock } from '@/lib/artifacts'
 import { num, stamp } from '@/lib/format'
@@ -93,13 +91,7 @@ export function EvidencePanel({ measured }: { measured: MeasuredBlock | undefine
               5,
             )}, ${num(boot.ci_high, 5)}])`
           : ''}
-        . Backfilled prices have no independently verified closing timestamp.{' '}
-        <Link
-          href="/about#benchmark"
-          className="text-[var(--accent-info)] underline underline-offset-2 hover:underline"
-        >
-          Why the market is the benchmark
-        </Link>
+        . Backfilled prices have no independently verified closing timestamp.
       </p>
     </section>
   )
