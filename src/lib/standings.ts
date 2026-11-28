@@ -40,6 +40,20 @@ export interface TeamStanding {
   winPct: number | null
   /** ESPN's seed. Null for the conference if its seeds are not a clean 1–15. */
   conferenceRank: number | null
+  /**
+   * Games behind the conference leader, as ESPN computes it. 0 for the leader.
+   * Half-games are real (10.5), so this is not an integer.
+   */
+  gamesBehind: number | null
+  /**
+   * The current run, signed: 3 is three won in a row, -2 is two lost. Never 0 —
+   * a team with no run has no streak, and ESPN omits the stat.
+   */
+  streak: number | null
+  /** The last ten completed games. Fewer than ten early in the season. */
+  lastTen: { wins: number; losses: number } | null
+  /** ESPN's default team mark. Null if the payload carries none. */
+  logo: string | null
 }
 
 export interface StandingsSnapshot {
@@ -66,6 +80,58 @@ const record = (value: unknown): Record<string, unknown> | null =>
 const reject = (reason: StandingsFailure, detail: string): ParsedStandings => ({ status: 'rejected', reason, detail })
 const count = (value: unknown): number | null =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null
+
+/**
+ * The three presentation stats below are OPTIONAL, unlike W–L.
+ *
+ * They are read the same way the record is — from ESPN, never computed here —
+ * but a missing or malformed one yields null and the cell reads `—`. The
+ * all-or-nothing rule exists so a team cannot appear with a record it does not
+ * have; it would be the wrong trade for a streak, where rejecting the document
+ * blanks all thirty teams over one cosmetic field. A present-but-wrong value is
+ * still refused: each is range-checked, and the two that ESPN also prints as
+ * text are checked against that text.
+ */
+
+/** Games behind: 0 or more, halves allowed. ESPN prints the leader's as `-`. */
+const behind = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 && value * 2 === Math.round(value * 2)
+    ? value : null
+
+/**
+ * The run, signed. ESPN gives the magnitude with a sign in `value` and the same
+ * run as `W3`/`L2` in `displayValue`; disagreement means one of them is not what
+ * this reads, so neither is used.
+ */
+function runOf(stat: Record<string, unknown> | undefined): number | null {
+  const value = stat?.value
+  if (typeof value !== 'number' || !Number.isInteger(value) || value === 0) return null
+  const shown = stat?.displayValue
+  if (typeof shown === 'string' && shown !== `${value > 0 ? 'W' : 'L'}${Math.abs(value)}`) return null
+  return value
+}
+
+/** `8-2` from ESPN's own text. At most ten games, since that is what it counts. */
+function lastTenOf(stat: Record<string, unknown> | undefined): { wins: number; losses: number } | null {
+  const shown = stat?.displayValue
+  if (typeof shown !== 'string') return null
+  const match = /^(\d{1,2})-(\d{1,2})$/.exec(shown)
+  if (!match) return null
+  const wins = Number(match[1])
+  const losses = Number(match[2])
+  return wins + losses >= 1 && wins + losses <= 10 ? { wins, losses } : null
+}
+
+/** ESPN's default mark, on the host next.config.js already allows. */
+function logoOf(team: Record<string, unknown> | null): string | null {
+  for (const raw of Array.isArray(team?.logos) ? team.logos : []) {
+    const logo = record(raw)
+    const href = logo?.href
+    const rel = Array.isArray(logo?.rel) ? logo.rel : []
+    if (typeof href === 'string' && rel.includes('default') && href.startsWith('https://a.espncdn.com/')) return href
+  }
+  return null
+}
 
 /** ESPN's end-year label, rolling in July. Mirrors `current_season` in backend/services/espn/client.py. */
 export function currentSeason(now: Date): number {
@@ -134,6 +200,11 @@ export function parseStandings(payload: unknown, context: {
       members.push({
         espnTeamId: known.espnId, abbreviation: known.abbreviation, name: known.name, conference,
         wins, losses, winPct, conferenceRank: null, seed: count(stats.get('playoffSeed')?.value),
+        gamesBehind: behind(stats.get('gamesBehind')?.value),
+        streak: runOf(stats.get('streak')),
+        // ESPN names this one in prose, not camelCase, unlike every stat above.
+        lastTen: lastTenOf(stats.get('Last Ten Games')),
+        logo: logoOf(team),
       })
     }
 
