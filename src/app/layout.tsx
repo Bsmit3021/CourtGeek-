@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { WebAnalytics } from '@/components/analytics/WebAnalytics'
 import './globals.css'
 
 // The deployed domain. NEXT_PUBLIC_SITE_URL is not set on the Vercel project,
@@ -70,6 +71,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to main content
         </a>
         {children}
+        {/* Vercel Web Analytics: page views, referrers and route popularity.
+            Mounted once, here, so every route is counted — except the gated
+            Forecast Lab, which the wrapper drops. No custom events. */}
+        <WebAnalytics />
       </body>
     </html>
   )
