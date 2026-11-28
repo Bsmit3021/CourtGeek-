@@ -1,4 +1,4 @@
-{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-26T16:46:10Z","team_count":30,"player_count":530,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
+{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-28T15:25:14Z","team_count":30,"player_count":531,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
 ["1966","LeBron James","20","PHI","F"],
 ["3195","Mike Conley","2","BOS","G"],
 ["3202","Kevin Durant","10","HOU","F"],
@@ -314,6 +314,7 @@
 ["4594326","Kris Murray","29","MEM","F"],
 ["4594327","Keegan Murray","23","SAC","F"],
 ["4595400","Olivier-Maxence Prosper","29","MEM","F"],
+["4596528","Lawson Lovering","29","MEM","C"],
 ["4600663","Zach Edey","29","MEM","C"],
 ["4601023","Oso Ighodaro","21","PHX","F"],
 ["4601025","Pelle Larsson","14","MIA","G"],
