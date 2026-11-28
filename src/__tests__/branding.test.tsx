@@ -89,8 +89,9 @@ describe('source sweep', () => {
       .flatMap(file => read(file).replace(INTERNAL, '').split('\n')
         .map((line, i) => (/hardwood/i.test(line) ? `${file}:${i + 1}` : null))
         .filter((hit): hit is string => hit !== null))
-    // The one allowed line is the deployment-URL fallback in the root layout.
-    expect(offenders).toEqual(['src/app/layout.tsx:4'])
+    // No exception any more. The deployment-URL fallback in the root layout was
+    // the last one, and it now names court-geek; the guard is absolute again.
+    expect(offenders).toEqual([])
   })
 
   test('the foundation stays credited', () => {
