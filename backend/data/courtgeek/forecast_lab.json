@@ -1,15 +1,15 @@
 {
   "counts": {
-    "games": 14,
+    "games": 15,
     "late_issued_games": 0,
-    "players": 496,
-    "pregame_games": 14,
-    "stat_estimates_displayed": 1248,
-    "stat_estimates_generated": 1488,
-    "stat_estimates_withheld": 240
+    "players": 531,
+    "pregame_games": 15,
+    "stat_estimates_displayed": 1335,
+    "stat_estimates_generated": 1593,
+    "stat_estimates_withheld": 258
   },
   "disclaimer": "BETA \u2014 EXPERIMENTAL MODEL ESTIMATES",
-  "forecast_sha256": "690e05e61c0e9ec0b1dc2b442d528fba4bde82f56e490c21c2af99d76c2a9d71",
+  "forecast_sha256": "905e7a7c530da30e9023da45884af8cdd698e63efb55a78b9a44854ba0e24594",
   "games": [
     {
       "away": "ORL",
@@ -16081,6 +16081,1137 @@
         "scheduled_tipoff_utc": "2026-11-30T01:30:00Z"
       },
       "tipoff_utc": "2026-11-30T01:30:00Z"
+    },
+    {
+      "away": "MIN",
+      "fixture": "MIN @ SAC",
+      "freshness": {
+        "MIN": "usable",
+        "SAC": "usable"
+      },
+      "game_id": "401910060",
+      "home": "SAC",
+      "players": [
+        {
+          "athlete_id": "4594268",
+          "baseline_8b": {
+            "ast": 2.92,
+            "minutes": 34.2,
+            "pts": 27.5,
+            "reb": 4.93
+          },
+          "minutes": {
+            "reason": null,
+            "value": 31.49
+          },
+          "name": "Anthony Edwards",
+          "opponent": "SAC",
+          "participation": 0.955,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.15
+            },
+            "pts": {
+              "reason": null,
+              "value": 24.18
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.31
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "5142620",
+          "baseline_8b": {
+            "ast": 7.52,
+            "minutes": 36.2,
+            "pts": 23.5,
+            "reb": 3.21
+          },
+          "minutes": {
+            "reason": null,
+            "value": 36.14
+          },
+          "name": "Darius Acuff Jr.",
+          "opponent": "MIN",
+          "participation": 0.9864,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 6.1
+            },
+            "pts": {
+              "reason": null,
+              "value": 23.06
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.6
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "4431671",
+          "baseline_8b": {
+            "ast": 3.83,
+            "minutes": 35.0,
+            "pts": 20.6,
+            "reb": 7.04
+          },
+          "minutes": {
+            "reason": null,
+            "value": 34.06
+          },
+          "name": "Jaden McDaniels",
+          "opponent": "SAC",
+          "participation": 0.984,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.65
+            },
+            "pts": {
+              "reason": null,
+              "value": 22.06
+            },
+            "reb": {
+              "reason": null,
+              "value": 6.32
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4397002",
+          "baseline_8b": {
+            "ast": 3.29,
+            "minutes": 33.6,
+            "pts": 19.7,
+            "reb": 3.6
+          },
+          "minutes": {
+            "reason": null,
+            "value": 33.91
+          },
+          "name": "Ayo Dosunmu",
+          "opponent": "SAC",
+          "participation": 0.9778,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.66
+            },
+            "pts": {
+              "reason": null,
+              "value": 18.6
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.9
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4432816",
+          "baseline_8b": {
+            "ast": 5.84,
+            "minutes": 31.4,
+            "pts": 17.4,
+            "reb": 5.42
+          },
+          "minutes": {
+            "reason": null,
+            "value": 31.9
+          },
+          "name": "LaMelo Ball",
+          "opponent": "SAC",
+          "participation": 0.9792,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 5.32
+            },
+            "pts": {
+              "reason": null,
+              "value": 18.44
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.2
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "3064440",
+          "baseline_8b": {
+            "ast": 2.38,
+            "minutes": 33.4,
+            "pts": 18.4,
+            "reb": 4.45
+          },
+          "minutes": {
+            "reason": null,
+            "value": 32.98
+          },
+          "name": "Zach LaVine",
+          "opponent": "MIN",
+          "participation": 0.9119,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.37
+            },
+            "pts": {
+              "reason": null,
+              "value": 17.07
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.27
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "4065732",
+          "baseline_8b": {
+            "ast": 2.87,
+            "minutes": 38.0,
+            "pts": 16.0,
+            "reb": 4.92
+          },
+          "minutes": {
+            "reason": null,
+            "value": 36.36
+          },
+          "name": "De'Andre Hunter",
+          "opponent": "MIN",
+          "participation": 0.9433,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.03
+            },
+            "pts": {
+              "reason": null,
+              "value": 15.86
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.82
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "3155942",
+          "baseline_8b": {
+            "ast": 4.7,
+            "minutes": 32.2,
+            "pts": 15.4,
+            "reb": 12.68
+          },
+          "minutes": {
+            "reason": null,
+            "value": 32.52
+          },
+          "name": "Domantas Sabonis",
+          "opponent": "MIN",
+          "participation": 0.9848,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 4.46
+            },
+            "pts": {
+              "reason": null,
+              "value": 15.58
+            },
+            "reb": {
+              "reason": null,
+              "value": 11.05
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "4433247",
+          "baseline_8b": {
+            "ast": 2.57,
+            "minutes": 34.0,
+            "pts": 13.9,
+            "reb": 5.47
+          },
+          "minutes": {
+            "reason": null,
+            "value": 32.33
+          },
+          "name": "Jonathan Kuminga",
+          "opponent": "SAC",
+          "participation": 0.9393,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.48
+            },
+            "pts": {
+              "reason": null,
+              "value": 14.85
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.06
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4898371",
+          "baseline_8b": {
+            "ast": 1.86,
+            "minutes": 32.8,
+            "pts": 16.3,
+            "reb": 9.18
+          },
+          "minutes": {
+            "reason": null,
+            "value": 30.28
+          },
+          "name": "Maxime Raynaud",
+          "opponent": "MIN",
+          "participation": 0.9605,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.97
+            },
+            "pts": {
+              "reason": null,
+              "value": 14.66
+            },
+            "reb": {
+              "reason": null,
+              "value": 7.01
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "4594327",
+          "baseline_8b": {
+            "ast": 2.12,
+            "minutes": 38.4,
+            "pts": 12.7,
+            "reb": 5.3
+          },
+          "minutes": {
+            "reason": null,
+            "value": 33.92
+          },
+          "name": "Keegan Murray",
+          "opponent": "MIN",
+          "participation": 0.9897,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.94
+            },
+            "pts": {
+              "reason": null,
+              "value": 12.45
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.79
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "4432847",
+          "baseline_8b": {
+            "ast": 3.41,
+            "minutes": 24.2,
+            "pts": 13.5,
+            "reb": 3.31
+          },
+          "minutes": {
+            "reason": null,
+            "value": 24.08
+          },
+          "name": "Terrence Shannon Jr.",
+          "opponent": "SAC",
+          "participation": 0.9835,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.59
+            },
+            "pts": {
+              "reason": null,
+              "value": 12.04
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.3
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4592492",
+          "baseline_8b": {
+            "ast": 3.6,
+            "minutes": 18.4,
+            "pts": 12.0,
+            "reb": 1.75
+          },
+          "minutes": {
+            "reason": null,
+            "value": 19.7
+          },
+          "name": "Bones Hyland",
+          "opponent": "SAC",
+          "participation": 0.9699,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.61
+            },
+            "pts": {
+              "reason": null,
+              "value": 11.51
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.37
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "3032976",
+          "baseline_8b": {
+            "ast": 2.5,
+            "minutes": 32.2,
+            "pts": 8.3,
+            "reb": 9.36
+          },
+          "minutes": {
+            "reason": null,
+            "value": 29.92
+          },
+          "name": "Rudy Gobert",
+          "opponent": "SAC",
+          "participation": 0.9851,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 2.15
+            },
+            "pts": {
+              "reason": null,
+              "value": 9.98
+            },
+            "reb": {
+              "reason": null,
+              "value": 8.21
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "3136196",
+          "baseline_8b": {
+            "ast": 1.54,
+            "minutes": 19.6,
+            "pts": 6.7,
+            "reb": 3.96
+          },
+          "minutes": {
+            "reason": null,
+            "value": 21.32
+          },
+          "name": "Trey Lyles",
+          "opponent": "SAC",
+          "participation": 0.9767,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.64
+            },
+            "pts": {
+              "reason": null,
+              "value": 7.38
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.98
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4066262",
+          "baseline_8b": {
+            "ast": 3.28,
+            "minutes": 14.2,
+            "pts": 7.6,
+            "reb": 0.98
+          },
+          "minutes": {
+            "reason": null,
+            "value": 15.07
+          },
+          "name": "Malik Monk",
+          "opponent": "MIN",
+          "participation": 0.9373,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 3.09
+            },
+            "pts": {
+              "reason": null,
+              "value": 6.86
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.54
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "4431679",
+          "baseline_8b": {
+            "ast": 0.72,
+            "minutes": 14.2,
+            "pts": 7.0,
+            "reb": 3.8
+          },
+          "minutes": {
+            "reason": null,
+            "value": 16.74
+          },
+          "name": "Precious Achiuwa",
+          "opponent": "MIN",
+          "participation": 0.9596,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.99
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.91
+            },
+            "reb": {
+              "reason": null,
+              "value": 4.34
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "5106058",
+          "baseline_8b": {
+            "ast": 0.84,
+            "minutes": 15.6,
+            "pts": 5.0,
+            "reb": 1.21
+          },
+          "minutes": {
+            "reason": null,
+            "value": 16.44
+          },
+          "name": "Emanuel Sharp",
+          "opponent": "MIN",
+          "participation": 0.9522,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.16
+            },
+            "pts": {
+              "reason": null,
+              "value": 5.47
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.79
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "4432247",
+          "baseline_8b": {
+            "ast": 0.78,
+            "minutes": 17.4,
+            "pts": 5.3,
+            "reb": 2.44
+          },
+          "minutes": {
+            "reason": null,
+            "value": 14.41
+          },
+          "name": "Jaylen Clark",
+          "opponent": "SAC",
+          "participation": 0.7779,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.86
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.98
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.41
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4395650",
+          "baseline_8b": {
+            "ast": 1.37,
+            "minutes": 14.6,
+            "pts": 4.1,
+            "reb": 2.28
+          },
+          "minutes": {
+            "reason": null,
+            "value": 14.99
+          },
+          "name": "Leaky Black",
+          "opponent": "MIN",
+          "participation": 0.8671,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.27
+            },
+            "pts": {
+              "reason": null,
+              "value": 4.14
+            },
+            "reb": {
+              "reason": null,
+              "value": 2.44
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "5279133",
+          "baseline_8b": {
+            "ast": 0.09,
+            "minutes": 15.4,
+            "pts": 3.3,
+            "reb": 4.89
+          },
+          "minutes": {
+            "reason": null,
+            "value": 16.22
+          },
+          "name": "Joan Beringer",
+          "opponent": "SAC",
+          "participation": 0.9581,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.73
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.85
+            },
+            "reb": {
+              "reason": null,
+              "value": 5.08
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "3137259",
+          "baseline_8b": {
+            "ast": 1.1,
+            "minutes": 13.6,
+            "pts": 3.9,
+            "reb": 0.7
+          },
+          "minutes": {
+            "reason": null,
+            "value": 13.61
+          },
+          "name": "Gabe Vincent",
+          "opponent": "MIN",
+          "participation": 0.7751,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.07
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.67
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.38
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "4279318",
+          "baseline_8b": {
+            "ast": 0.16,
+            "minutes": 6.6,
+            "pts": 3.1,
+            "reb": 0.62
+          },
+          "minutes": {
+            "reason": null,
+            "value": 8.7
+          },
+          "name": "Daeqwon Plowden",
+          "opponent": "MIN",
+          "participation": 0.5696,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.62
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.52
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.21
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "5107897",
+          "baseline_8b": {
+            "ast": 1.02,
+            "minutes": 14.2,
+            "pts": 2.7,
+            "reb": 2.49
+          },
+          "minutes": {
+            "reason": null,
+            "value": 11.48
+          },
+          "name": "Jonathan Mogbo",
+          "opponent": "MIN",
+          "participation": 0.5627,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.91
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.4
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.79
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "4433174",
+          "baseline_8b": {
+            "ast": 0.81,
+            "minutes": 9.6,
+            "pts": 3.6,
+            "reb": 3.38
+          },
+          "minutes": {
+            "reason": null,
+            "value": 10.83
+          },
+          "name": "Dylan Cardwell",
+          "opponent": "MIN",
+          "participation": 0.7763,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.0
+            },
+            "pts": {
+              "reason": null,
+              "value": 3.37
+            },
+            "reb": {
+              "reason": null,
+              "value": 3.3
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "4433569",
+          "baseline_8b": {
+            "ast": 0.21,
+            "minutes": 4.4,
+            "pts": 0.9,
+            "reb": 1.07
+          },
+          "minutes": {
+            "reason": null,
+            "value": 3.63
+          },
+          "name": "Johni Broome",
+          "opponent": "SAC",
+          "participation": 0.4802,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.62
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.62
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.41
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4895758",
+          "baseline_8b": {
+            "ast": 0.0,
+            "minutes": 5.6,
+            "pts": 0.0,
+            "reb": 0.47
+          },
+          "minutes": {
+            "reason": null,
+            "value": 5.3
+          },
+          "name": "Cody Williams",
+          "opponent": "SAC",
+          "participation": 0.5113,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.61
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.62
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.09
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "3907387",
+          "baseline_8b": {
+            "ast": 1.13,
+            "minutes": 8.4,
+            "pts": 0.6,
+            "reb": 1.45
+          },
+          "minutes": {
+            "reason": null,
+            "value": 8.27
+          },
+          "name": "Ben Simmons",
+          "opponent": "MIN",
+          "participation": 0.5665,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 1.07
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.39
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.09
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "2488653",
+          "baseline_8b": {
+            "ast": 0.28,
+            "minutes": 3.6,
+            "pts": 0.8,
+            "reb": 0.64
+          },
+          "minutes": {
+            "reason": null,
+            "value": 3.55
+          },
+          "name": "Mason Plumlee",
+          "opponent": "MIN",
+          "participation": 0.3768,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "reason": null,
+              "value": 0.6
+            },
+            "pts": {
+              "reason": null,
+              "value": 2.26
+            },
+            "reb": {
+              "reason": null,
+              "value": 1.05
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "3934673",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Donte DiVincenzo",
+          "opponent": "SAC",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4592979",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Zyon Pullin",
+          "opponent": "SAC",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "4709131",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Sean Pedulla",
+          "opponent": "MIN",
+          "participation": 0.4716,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "4917149",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Alex Karaban",
+          "opponent": "MIN",
+          "participation": 0.4736,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "SAC"
+        },
+        {
+          "athlete_id": "5061585",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Isaiah Evans",
+          "opponent": "SAC",
+          "participation": 0.4467,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "MIN"
+        },
+        {
+          "athlete_id": "5157587",
+          "baseline_8b": {},
+          "minutes": {
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Rocco Zikarsky",
+          "opponent": "SAC",
+          "participation": 0.3397,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "MIN"
+        }
+      ],
+      "snapshot": {
+        "file": "backend/data/courtgeek/forecast_lab/snapshots/20261129T181306Z-52544d840d58.json.gz",
+        "forecast_sha256": "52544d840d58255452cce2c8809affb96b8bdb8fb5823ff452487819eac94115",
+        "warehouse_sha256": "36b9810bae807ebfb467d925edf2734df2d1e291b704671920eb5b99a6e3cd7c"
+      },
+      "timing": {
+        "authentic_pregame": true,
+        "issued_at_utc": "2026-11-29T18:13:06Z",
+        "minutes_after_tipoff": null,
+        "minutes_before_tipoff": 466.9,
+        "mode": "pregame",
+        "note": null,
+        "scheduled_tipoff_utc": "2026-11-30T02:00:00Z"
+      },
+      "tipoff_utc": "2026-11-30T02:00:00Z"
     }
   ],
   "gate": {
@@ -16095,7 +17226,7 @@
     "uncovered_findings": [],
     "unrelated_failures": []
   },
-  "generated_at_utc": "2026-11-29T11:47:41Z",
+  "generated_at_utc": "2026-11-29T18:13:06Z",
   "label": "RESEARCH_ONLY",
   "model_provenance": {
     "baseline_8b_selection": {
@@ -16119,7 +17250,7 @@
       "8c3/calibrator.json": "3c59ccc9659fcdbdb57bb1a6bf3ddb1c85c25a2482cf10d02dd5ecbf38478845",
       "8c3/model.txt": "9d452a3a48f27158d28e40b890a4cf85f9d85b977f28ac1f0374ea0e83cff05f"
     },
-    "roster_index_retrieved_at": "2026-11-28T15:25:14Z"
+    "roster_index_retrieved_at": "2026-11-29T18:12:37Z"
   },
   "not_validated": "Step 8D.1 returned INCONCLUSIVE: these models are not validated for use. No calibrated probability, confidence level or accuracy figure is claimed.",
   "quarantine": {
@@ -16135,5 +17266,5 @@
     ]
   },
   "schema_version": "beta-forecast-1",
-  "warehouse_sha256": "7b5ecbe8f37806334fd19cf555acc30c09994e67c641b48d5192feda543ee85a"
+  "warehouse_sha256": "36b9810bae807ebfb467d925edf2734df2d1e291b704671920eb5b99a6e3cd7c"
 }
