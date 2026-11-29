@@ -73,3 +73,52 @@ export interface BetaForecast {
 export type BetaResult =
   | { status: 'ok'; forecast: BetaForecast }
   | { status: 'unavailable'; reason: string }
+
+/*
+ * What the page is allowed to show.
+ *
+ * The published artifact is a research record: it carries model hashes, the integrity gate's
+ * verdict, the quarantine, the warehouse and forecast digests, the 8B baseline beside every
+ * estimate, and a snapshot reference per game. None of that belongs on a public page, and the way
+ * to be sure it never appears is for the view never to hold it -- not to remember to strip it.
+ *
+ * So these types are an allowlist, not an omission: `toPublicForecast` builds each field by hand,
+ * and a field added to the research artifact tomorrow cannot reach a reader without someone
+ * adding it here on purpose. `BetaForecastSection` takes this type and not `BetaForecast`, so the
+ * component cannot render what the view model does not carry.
+ */
+export interface PublicPlayer {
+  athlete_id: string
+  name: string
+  team: string
+  opponent: string
+  participation: number | null
+  minutes: Cell
+  stats: Record<Stat, Cell>
+  /** Why an estimate is absent. Kept: an abstention that does not say why is not honest. */
+  reasons: string[]
+}
+export interface PublicTiming {
+  mode: typeof PREGAME | typeof LATE
+  issued_at_utc: string
+  note: string | null
+}
+export interface PublicGame {
+  game_id: string
+  fixture: string
+  home: string
+  away: string
+  tipoff_utc: string
+  timing: PublicTiming
+  players: PublicPlayer[]
+}
+export interface PublicForecast {
+  generated_at_utc: string
+  /** The INCONCLUSIVE notice, reproduced from the artifact rather than restated. */
+  not_validated: string
+  games: PublicGame[]
+}
+
+export type PublicResult =
+  | { status: 'ok'; forecast: PublicForecast }
+  | { status: 'unavailable'; reason: string }

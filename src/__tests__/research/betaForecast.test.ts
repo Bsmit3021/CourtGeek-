@@ -148,15 +148,21 @@ describe('published Forecast Lab', () => {
   // destinations, and Forecast Lab is not one of them. The route, its artifact
   // and its access control are untouched — only the chrome stopped offering it,
   // so what is worth guarding is the opposite of what this once asserted.
-  it('lives on the projections page now, still gated, still out of the chrome', () => {
+  it('is published on /forecast, with no gate left anywhere', () => {
     expect(fs.existsSync(path.join(ROOT, 'src/app/(app)/beta-forecast/page.tsx'))).toBe(false)
-    const page = fs.readFileSync(path.join(ROOT, 'src/app/(app)/projections/page.tsx'), 'utf8')
-    expect(page).toMatch(/BetaForecastSection/)
-    // the artifact is read only once the request has been judged, never before
-    expect(page).toMatch(/verdict === 'allow' \? loadBetaForecast\(\) : null/)
+    const forecast = fs.readFileSync(path.join(ROOT, 'src/app/(app)/forecast/page.tsx'), 'utf8')
+    expect(forecast).toMatch(/BetaForecastSection/)
+    // the page reads the narrowed view, never the research artifact itself
+    expect(forecast).toMatch(/loadPublicForecast\(\)/)
+    expect(forecast).not.toMatch(/loadBetaForecast/)
+    // /projections went back to team and season work alone
+    const projections = fs.readFileSync(path.join(ROOT, 'src/app/(app)/projections/page.tsx'), 'utf8')
+    expect(projections).not.toMatch(/BetaForecastSection|loadBetaForecast|loadPublicForecast|ProjectionsTabs/)
+    // the old route resolves, and nothing asks for a password any more
     const middleware = fs.readFileSync(path.join(ROOT, 'src/middleware.ts'), 'utf8')
-    expect(middleware).toMatch(/\/projections/)
-    expect(middleware).toMatch(/Vary/)
-    expect(fs.readFileSync(path.join(ROOT, 'src/components/shell/AppShell.tsx'), 'utf8')).not.toMatch(/'\/beta-forecast'/)
+    expect(middleware).toMatch(/\/beta-forecast/)
+    expect(middleware).toMatch(/NextResponse\.redirect/)
+    expect(middleware).not.toMatch(/WWW-Authenticate|FORECAST_LAB_PASSWORD|forecastLabAccess|401/)
+    expect(fs.existsSync(path.join(ROOT, 'src/lib/forecastLabAccess.ts'))).toBe(false)
   })
 })
