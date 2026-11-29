@@ -2,7 +2,6 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 
 import { BetaForecastSection } from '@/components/research/BetaForecast'
 import { DISCLAIMER, type BetaForecast } from '@/lib/betaForecast'
-import { recentAverage } from '@/components/research/BetaForecast'
 
 const cell = (v: number | null, reason: string | null = null) => ({ value: v, reason })
 
@@ -63,12 +62,25 @@ describe('BetaForecastSection', () => {
     expect(container.textContent).not.toMatch(/live forecast/i)
   })
 
-  it('reports eligible and withheld counts', () => {
-    render(<BetaForecastSection forecast={forecast()} />)
-    fireEvent.click(screen.getByTestId('view-table'))
-    expect(screen.getByTestId('card-eligible')).toHaveTextContent('2 / 6')
-    expect(screen.getByTestId('card-eligible')).toHaveTextContent('4 withheld')
-    expect(screen.getByTestId('card-freshness')).toHaveTextContent('1 pregame')
+  it('says the research status once, with the last update, and not again', () => {
+    const { container } = render(<BetaForecastSection forecast={forecast()} />)
+    const note = screen.getByTestId('beta-banner')
+    expect(note).toHaveTextContent(DISCLAIMER)
+    expect(note).toHaveTextContent('INCONCLUSIVE')
+    expect(screen.getByTestId('updated')).toHaveTextContent('Last updated')
+    // one notice, not a panel of them, and no methodology essay under it
+    expect(screen.queryByTestId('beta-counts')).toBeNull()
+    expect(screen.queryByTestId('methodology')).toBeNull()
+    expect(container.textContent!.match(/INCONCLUSIVE/g)).toHaveLength(1)
+  })
+
+  it('shows only the model\'s own projections: no baseline and no observed average', () => {
+    const { container } = render(<BetaForecastSection forecast={forecast()} />)
+    expect(container.textContent).not.toMatch(/baseline/i)
+    expect(container.textContent).not.toMatch(/observed|last \d+ games/i)
+    // none of the internal provenance the dashboard used to print; the INCONCLUSIVE
+    // status is the artifact's own notice and stays, so 8D.1 is not in this list
+    expect(container.textContent).not.toMatch(/warehouse|quarantin|LightGBM|post-game lag|conformal|8B/i)
   })
 
   it('hides fully withheld players until asked, then labels them', () => {
@@ -124,22 +136,13 @@ describe('BetaForecastSection', () => {
     expect(screen.getByTestId('player-a1')).toHaveTextContent(card.part!)
   })
 
-  it('features the selected statistic and shows its reason when withheld', () => {
+  it('features the selected statistic and still says why it was withheld', () => {
     render(<BetaForecastSection forecast={forecast()} />)
     fireEvent.change(screen.getByLabelText('Statistic'), { target: { value: 'reb' } })
-    expect(screen.getByTestId('card-trend-a1')).toHaveTextContent('Withheld: data_quality_quarantine:opponent_totals_unresolved')
+    expect(screen.getByTestId('card-reb-a1')).toHaveTextContent('—')
+    expect(screen.getByTestId('card-reb-a1').closest('[title]'))
+      .toHaveAttribute('title', 'data_quality_quarantine:opponent_totals_unresolved')
     expect(screen.getByTestId('card-pts-a1')).toHaveTextContent('20.4')
-  })
-
-  it('compares with observed games before tip-off only, and says when there are none', () => {
-    const history = { a1: [
-      { date_utc: '2026-11-10T00:00:00Z', minutes: 30, pts: 10, reb: 1, ast: 1 },
-      { date_utc: '2026-11-12T00:00:00Z', minutes: 30, pts: 20, reb: 1, ast: 1 },
-      { date_utc: '2026-11-14T01:00:00Z', minutes: 30, pts: 99, reb: 1, ast: 1 },
-    ] }
-    render(<BetaForecastSection forecast={forecast()} history={history} />)
-    expect(screen.getByTestId('card-trend-a1')).toHaveTextContent('Last 2 games avg 15.0 PTS (observed)')
-    expect(recentAverage([], 'pts', '2026-11-14T01:00:00Z')).toBeNull()
   })
 
   it('keeps cards and table in the same filtered, sorted order', () => {
@@ -172,59 +175,55 @@ function withIntervals(): BetaForecast {
   return f
 }
 
-describe('prediction intervals in the player breakdown', () => {
+describe('prediction intervals', () => {
   const open = (f: BetaForecast) => {
     render(<BetaForecastSection forecast={f} />)
     fireEvent.click(screen.getByTestId('view-cards'))
   }
 
-  it('shows all three nominal levels for a statistic that has them', () => {
+  it('shows the 80% range compactly beside the statistic', () => {
     open(withIntervals())
-    const range = screen.getByTestId('card-range-pts-a1')
-    expect(range).toHaveTextContent('50% 18.4–22.4')
-    expect(range).toHaveTextContent('80% 16.4–24.4')
-    expect(range).toHaveTextContent('90% 14.4–26.4')
+    expect(screen.getByTestId('range-card-pts-a1')).toHaveTextContent('16.4–24.4')
   })
 
-  it('shows expected minutes with its own range, beside the point estimate', () => {
+  it('keeps the other levels one hover away rather than on the page', () => {
+    open(withIntervals())
+    const range = screen.getByTestId('range-card-pts-a1')
+    expect(range).toHaveAttribute('title', expect.stringContaining('50% 18.4-22.4'))
+    expect(range).toHaveAttribute('title', expect.stringContaining('90% 14.4-26.4'))
+    expect(range).toHaveAttribute('title', expect.stringContaining('conditional on the player appearing'))
+    expect(screen.getByTestId('card-a1').textContent).not.toMatch(/18\.4–22\.4|14\.4–26\.4/)
+  })
+
+  it('shows minutes and its range, and the participation probability', () => {
     open(withIntervals())
     expect(screen.getByTestId('card-min-a1')).toHaveTextContent('30.0')
-    expect(screen.getByTestId('card-range-min-a1')).toHaveTextContent('50% 28.0–32.0')
+    expect(screen.getByTestId('range-card-min-a1')).toHaveTextContent('26.0–34.0')
+    expect(screen.getByTestId('card-part-a1')).toHaveTextContent('90%')
   })
 
-  it('keeps the point estimates and the baseline comparison alongside the ranges', () => {
+  it('shows the range in the table too', () => {
+    render(<BetaForecastSection forecast={withIntervals()} />)
+    fireEvent.click(screen.getByTestId('view-table'))
+    expect(screen.getByTestId('range-pts-a1')).toHaveTextContent('16.4–24.4')
+  })
+
+  it('shows nothing rather than a dash where bounds were withheld', () => {
     open(withIntervals())
-    expect(screen.getByTestId('card-pts-a1')).toHaveTextContent('20.4')
     expect(screen.getByTestId('card-ast-a1')).toHaveTextContent('5.1')
-    expect(screen.getByTestId('card-a1').textContent).toMatch(/Baseline model PTS/)
-    expect(screen.getByTestId('card-a1').textContent).toMatch(/19\.0/)
+    expect(screen.queryByTestId('range-card-ast-a1')).toBeNull()
   })
 
-  it('says why a statistic has no range rather than inventing one', () => {
-    open(withIntervals())
-    const range = screen.getByTestId('card-range-ast-a1')
-    expect(range).toHaveTextContent('—')
-    expect(range).toHaveAttribute('title', 'interval_calibration_missing_for_stat')
-  })
-
-  it('labels the ranges as nominal research estimates, not accuracy', () => {
-    open(withIntervals())
-    const note = screen.getByTestId('card-range-note-a1')
-    expect(note).toHaveTextContent('nominal 50/80/90% coverage, not guaranteed accuracy')
-    expect(note).toHaveTextContent('INCONCLUSIVE')
-    expect(note).toHaveTextContent('conditional on the player appearing')
-  })
-
-  it('shows no range row at all for a v1 artifact', () => {
+  it('shows no range at all for a v1 artifact', () => {
     open(forecast())
-    expect(screen.queryByTestId('card-range-pts-a1')).toBeNull()
-    expect(screen.queryByTestId('card-range-min-a1')).toBeNull()
-    expect(screen.queryByTestId('card-range-note-a1')).toBeNull()
+    expect(screen.queryByTestId('range-card-pts-a1')).toBeNull()
+    expect(screen.queryByTestId('range-card-min-a1')).toBeNull()
   })
 
-  it('shows no range note for a player whose every bound was withheld', () => {
-    open(withIntervals())
-    expect(screen.queryByTestId('card-range-note-a2')).toBeNull()
+  it('states the nominal-coverage caveat once, in the research notice', () => {
+    const { container } = render(<BetaForecastSection forecast={withIntervals()} />)
+    expect(screen.getByTestId('beta-banner'))
+      .toHaveTextContent('80% nominal interval, not a measured or guaranteed figure')
+    expect(container.textContent!.match(/nominal/gi)).toHaveLength(1)
   })
 })
-
