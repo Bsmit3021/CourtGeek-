@@ -132,7 +132,7 @@ def forecast(warehouse: Path, *, now: Optional[datetime] = None) -> Dict[str, An
                                              games=hist.team_games, quarantine=quarantine,
                                              espn_to_wh=hist.espn_to_wh)
             for member in roster["teams"].get(str(et), []):
-                players.append(_player(models, hist, g, team, opp, member, abbr, fresh, q_reason,
+                players.append(_player(models, frozen, hist, g, team, opp, member, abbr, fresh, q_reason,
                                        cutoff, usable))
         out_games.append({"game_id": g["game_id"], "tipoff_utc": pi.snaps.iso(tip),
                           "fixture": f"{abbr.get(g['away'])} @ {abbr.get(g['home'])}",
@@ -150,22 +150,53 @@ def forecast(warehouse: Path, *, now: Optional[datetime] = None) -> Dict[str, An
                   "evaluation_verdict": "8D.1 INCONCLUSIVE",
                   "freshness_source": "warehouse-derived schedule; the freshness check's "
                                       "'missing game' arm is not exercised offline (see "
-                                      "team_schedules), its 'stale rows' arm is"}
+                                      "team_schedules), its 'stale rows' arm is",
+                  "intervals": interval_provenance(frozen)}
     return bf.build(games=out_games, issued_at=now, warehouse_sha256=wh["sha256"],
                     model_provenance=provenance, gate=gate, quarantine=quarantine)
 
 
-def _player(models, hist, g, team, opp, member, abbr, fresh, q_reason, cutoff, usable) -> Dict[str, Any]:
+def interval_provenance(frozen: Dict[str, Any]) -> Dict[str, Any]:
+    """What the interval bounds in this artifact are, recorded once for the whole run.
+
+    Every field comes from `pregame_inference.verify_intervals`, which refuses to return anything
+    unless intervals.json hashes to what the frozen prospective protocol and the 8D.2
+    artifact_hashes.json both declare, the protocol hashes to its own PROTOCOL_SHA256 file, the
+    protocol's offsets equal the source's for the frozen method, and every offset pair is
+    symmetric, finite and widens with the level. The per-cell blocks carry only bounds and their
+    nominal level, so this is the single place the method and its provenance are stated.
+    """
+    cal = (frozen or {}).get("intervals")
+    if not cal:
+        return {"status": "unavailable",
+                "reason": "the frozen 8D.2 interval calibration was not loaded for this run"}
+    return {"status": "available", "levels": list(bf.INTERVAL_LEVELS),
+            "stats": list(bf.INTERVAL_STATS),
+            "method": cal["method"], "calibration_version": cal["calibration_version"],
+            "artifact": cal["artifact"], "artifact_sha256": cal["artifact_sha256"],
+            "prospective_protocol_sha256": cal["prospective_protocol_sha256"],
+            "postprocessing": cal["postprocessing"],
+            "target_definition": pi.INTERVAL_NOTE,
+            "unconditional": dict(pi.UNCONDITIONAL_INTERVALS),
+            "coverage_claim": bf.INTERVAL_NOTICE}
+
+
+def _player(models, frozen, hist, g, team, opp, member, abbr, fresh, q_reason, cutoff,
+            usable) -> Dict[str, Any]:
     aid = member["athlete_id"]
     base = {"athlete_id": aid, "name": member["name"], "team": abbr.get(team, str(team)),
             "opponent": abbr.get(opp, str(opp))}
+    calibration = (frozen or {}).get("intervals")
     try:
         item = pi.assemble(aid, team, opp, g["game_id"], g["home"], g["away"], g["tipoff"], 2,
                            hist, cutoff)
     except Exception as exc:                                   # no usable history for this athlete
         reason = f"no_history:{type(exc).__name__}"
-        return {**base, "participation": None, "minutes": bf.stat_cell(None, reason),
-                "stats": {s: bf.stat_cell(None, reason) for s in bf.STATS},
+        none_iv = pi.conditional_intervals(calibration, {})     # abstains, with its own reason
+        return {**base, "participation": None,
+                "minutes": bf.stat_cell(None, reason, bf.interval_cell(none_iv.get("minutes"))),
+                "stats": {s: bf.stat_cell(None, reason, bf.interval_cell(none_iv.get(s)))
+                          for s in bf.STATS},
                 "baseline_8b": {}, "reasons": [reason]}
     s = item.sample
     reasons: List[str] = []
@@ -180,24 +211,47 @@ def _player(models, hist, g, team, opp, member, abbr, fresh, q_reason, cutoff, u
     else:
         reasons.append("participation_ineligible:" + "+".join(sorted(set(s.window_reasons[10])) or ["no_earlier_listing"]))
 
-    minutes_cell = bf.stat_cell(None, "conditional_ineligible:" + "+".join(sorted(s.window_reasons[10])))
+    minutes_reason = "conditional_ineligible:" + "+".join(sorted(s.window_reasons[10]))
     mins = None
     if cond_ok:
         mins = float(models.minutes.predict([item])[0])
-        minutes_cell = bf.stat_cell(mins, None)
 
+    values: Dict[str, Optional[float]] = {st: None for st in bf.STATS}
+    why = None
     if stats_ok:
         extra = {item.key: {"pred_minutes_lgbm": mins,
                             "pred_minutes_blend": float(ps_.apply_blend(models.blend_weights, [item])[0]),
                             **s.features_opponent}}
-        stats = {st: bf.stat_cell(float(models.stats[st].predict([item], extra)[0]), None)
-                 for st in bf.STATS}
+        for st in bf.STATS:
+            values[st] = float(models.stats[st].predict([item], extra)[0])
     else:
         why = (q_reason if q_reason is not None else
                f"opponent_history_{opp_fresh}" if opp_fresh != "usable" else
                "conditional_ineligible:" + "+".join(sorted(s.window_reasons[10])))
-        stats = {st: bf.stat_cell(None, why) for st in bf.STATS}
         reasons.append(f"stats_withheld:{why}")
+
+    # The frozen 8D.2 offsets are calibrated on exactly these conditional points, and
+    # `pregame_inference.LGBM_NAMES` is the naming that ties the two together: minutes is the
+    # 8C.1 L1 conditional median, PTS/REB/AST the 8C.2 conditional point, each predicted here by
+    # the same frozen booster with the same `extra` block as `pregame_inference.predict_game`
+    # builds. `conditional_intervals` verified the offsets against the prospective protocol and
+    # the 8D.2 artifact hashes when `frozen_models()` loaded them, applies the 8D.2
+    # post-processing, and refuses anything that breaks the invariants. The unrounded point goes
+    # in, so the bounds are not derived from a display value. Only a point actually predicted is
+    # named, so a stat that abstained arrives absent and comes back abstained -- never a bound
+    # around a number this artifact does not hold.
+    cond: Dict[str, float] = {}
+    if mins is not None:
+        cond[pi.LGBM_NAMES["minutes"]] = mins
+    for st in bf.STATS:
+        if values[st] is not None:
+            cond[pi.LGBM_NAMES[st]] = values[st]
+    ivs = pi.conditional_intervals(calibration, cond)
+
+    minutes_cell = bf.stat_cell(mins, None if mins is not None else minutes_reason,
+                                bf.interval_cell(ivs.get("minutes")))
+    stats = {st: bf.stat_cell(values[st], None if values[st] is not None else why,
+                              bf.interval_cell(ivs.get(st))) for st in bf.STATS}
 
     b8: Dict[str, Any] = {}
     if cond_ok:

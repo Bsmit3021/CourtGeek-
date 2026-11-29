@@ -26,7 +26,14 @@ from typing import Any, Dict, List, Optional, Sequence
 from backend.services.research import forecast_quarantine as fq
 from backend.services.research import pregame_snapshots as snaps
 
-SCHEMA = "beta-forecast-1"
+#: Written by this module. `beta-forecast-2` adds an optional `intervals` block to a stat cell;
+#: nothing else about the artifact changed, so a reader that understands v2 reads v1 as the same
+#: artifact without intervals.
+SCHEMA = "beta-forecast-2"
+#: Read and verified. A published v1 artifact stays valid: the write-once snapshots are never
+#: rewritten, and the page view carries games forward from the previous view for `RETAIN`, so a
+#: v2 view can hold v1 games for up to 30 hours after this ships.
+SUPPORTED_SCHEMAS = ("beta-forecast-1", SCHEMA)
 LABEL = "RESEARCH_ONLY"
 DISCLAIMER = "BETA — EXPERIMENTAL MODEL ESTIMATES"
 #: Said in full wherever the estimates are shown. Deliberately makes no accuracy claim.
@@ -35,6 +42,17 @@ NOT_VALIDATED = ("Step 8D.1 returned INCONCLUSIVE: these models are not validate
 PREGAME = "pregame"
 LATE = "late_issued_historical_data_estimate"
 STATS = ("pts", "reb", "ast")
+#: The 8D.2 levels, narrowest first. `intervals_well_formed` relies on that order.
+INTERVAL_LEVELS = ("0.5", "0.8", "0.9")
+#: Every cell that can carry an interval. Minutes has its own 8D.2 calibration.
+INTERVAL_STATS = ("minutes",) + STATS
+#: Shown with the intervals, in full. Nominal is not measured: 8D.1 is INCONCLUSIVE, and the
+#: offsets were fitted on a development fold, never on an upcoming game.
+INTERVAL_NOTICE = ("Research estimates with nominal coverage only, not guaranteed accuracy. The "
+                   "levels are the 8D.2 split-conformal offsets' nominal 50%, 80% and 90%; no "
+                   "coverage was measured for an upcoming game, and Step 8D.1 remains "
+                   "INCONCLUSIVE. Each interval is conditional on the player playing and is not "
+                   "multiplied by the participation probability.")
 #: Integrity checks whose failures the quarantine can suppress. Anything else refuses the run.
 SUPPRESSIBLE_CHECKS = ("team_rebounds_assists", "team_points", "team_minutes")
 
@@ -108,6 +126,7 @@ def build(*, games: Sequence[Dict[str, Any]], issued_at: datetime, warehouse_sha
                    if p["stats"][s].get("value") is None)
     doc = {
         "schema_version": SCHEMA, "label": LABEL, "disclaimer": DISCLAIMER, "not_validated": NOT_VALIDATED,
+        "interval_notice": INTERVAL_NOTICE,
         "generated_at_utc": snaps.iso(issued_at),
         "warehouse_sha256": warehouse_sha256,
         "model_provenance": dict(model_provenance),
@@ -119,11 +138,33 @@ def build(*, games: Sequence[Dict[str, Any]], issued_at: datetime, warehouse_sha
                    "stat_estimates_displayed": displayed,
                    "stat_estimates_withheld": withheld,
                    "pregame_games": sum(1 for g in games if g["timing"]["mode"] == PREGAME),
-                   "late_issued_games": sum(1 for g in games if g["timing"]["mode"] == LATE)},
+                   "late_issued_games": sum(1 for g in games if g["timing"]["mode"] == LATE),
+                   **interval_counts(games)},
         "games": list(games),
     }
     doc["forecast_sha256"] = forecast_sha256(doc)
     return doc
+
+
+def interval_counts(games: Sequence[Dict[str, Any]]) -> Dict[str, int]:
+    """How many interval blocks this view carries, and how many of them abstain.
+
+    Cells with no `intervals` key at all -- v1 games the publisher is still carrying forward --
+    are counted in neither, because they make no claim either way.
+    """
+    predicted = abstained = 0
+    for game in games:
+        for player in game.get("players") or []:
+            for stat in INTERVAL_STATS:
+                cell = player.get(stat) if stat == "minutes" else (player.get("stats") or {}).get(stat)
+                block = cell.get("intervals") if isinstance(cell, dict) else None
+                if not isinstance(block, dict):
+                    continue
+                if block.get("status") == "predicted":
+                    predicted += 1
+                else:
+                    abstained += 1
+    return {"interval_estimates_displayed": predicted, "interval_estimates_withheld": abstained}
 
 
 def forecast_sha256(doc: Dict[str, Any]) -> str:
@@ -132,8 +173,9 @@ def forecast_sha256(doc: Dict[str, Any]) -> str:
 
 
 def verify(doc: Dict[str, Any]) -> bool:
-    return (doc.get("schema_version") == SCHEMA and doc.get("disclaimer") == DISCLAIMER
+    return (doc.get("schema_version") in SUPPORTED_SCHEMAS and doc.get("disclaimer") == DISCLAIMER
             and doc.get("forecast_sha256") == forecast_sha256(doc)
+            and intervals_consistent(doc)
             and all(g["timing"]["mode"] in (PREGAME, LATE) for g in doc.get("games") or [])
             and all(g["timing"]["authentic_pregame"] is (g["timing"]["mode"] == PREGAME)
                     for g in doc.get("games") or []))
@@ -151,7 +193,98 @@ def write_once(path: Path, doc: Dict[str, Any]) -> Path:
     return p
 
 
-def stat_cell(value: Optional[float], reason: Optional[str]) -> Dict[str, Any]:
-    """One statistic. A withheld statistic carries no number and states why."""
-    return {"value": None if value is None else round(float(value), 2),
-            "reason": reason if value is None else None}
+def stat_cell(value: Optional[float], reason: Optional[str],
+              intervals: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """One statistic. A withheld statistic carries no number and states why.
+
+    `intervals` is the cell's own interval block from `interval_cell`, or None to leave the key
+    off entirely, which is the v1 shape. The generator always passes one, so a v2 cell it builds
+    either carries bounds or says in the cell why it has none.
+    """
+    cell: Dict[str, Any] = {"value": None if value is None else round(float(value), 2),
+                            "reason": reason if value is None else None}
+    if intervals is not None:
+        cell["intervals"] = intervals
+    return cell
+
+
+def interval_cell(conditional: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """One stat's 8D.2 intervals for display, or an explicit abstention. Never fabricated.
+
+    `conditional` is one stat's entry from `pregame_inference.conditional_intervals`, which has
+    already verified the frozen offsets against the prospective protocol and the 8D.2 artifact
+    hashes, applied the 8D.2 post-processing, and refused anything that broke the invariants.
+    Nothing is recomputed here: the bounds are rounded for display exactly as the point estimate
+    is, and the rounded result is checked again, because rounding is the one step that happens
+    after `pregame_inference` has had its say.
+
+    Only the bounds and their nominal level travel per cell. The method, the calibration version
+    and the artifact hashes are the same for every cell in a run and are recorded once, in the
+    artifact's `model_provenance.intervals`.
+    """
+    if not isinstance(conditional, dict) or conditional.get("status") != "predicted":
+        reason = (conditional or {}).get("abstention_reason") or "interval_unavailable"
+        return {"status": "abstained", "reason": str(reason)}
+    levels = {}
+    for lvl in INTERVAL_LEVELS:
+        one = (conditional.get("levels") or {}).get(lvl)
+        if not one:
+            return {"status": "abstained", "reason": f"interval_level_missing:{lvl}"}
+        levels[lvl] = {"nominal_coverage": float(lvl),
+                       "lower": round(float(one["lower"]), 2),
+                       "upper": round(float(one["upper"]), 2)}
+    cell = {"status": "predicted", "levels": levels}
+    if not intervals_well_formed(cell):
+        raise ValueError(f"rounded interval bounds are not nested or not ordered: {cell}")
+    return cell
+
+
+def intervals_well_formed(cell: Any) -> bool:
+    """0 <= lower <= upper at every level, and 50% inside 80% inside 90%.
+
+    The same invariants `pregame_inference.intervals_valid` enforces before rounding, re-checked on
+    the numbers the artifact actually carries.
+    """
+    if not isinstance(cell, dict):
+        return False
+    if cell.get("status") == "abstained":
+        return bool(cell.get("reason")) and "levels" not in cell
+    if cell.get("status") != "predicted":
+        return False
+    levels = cell.get("levels")
+    if not isinstance(levels, dict) or set(levels) != set(INTERVAL_LEVELS):
+        return False
+    ordered = [levels[lvl] for lvl in INTERVAL_LEVELS]
+    for lvl, one in zip(INTERVAL_LEVELS, ordered):
+        lo, hi = one.get("lower"), one.get("upper")
+        if not all(isinstance(x, (int, float)) and x == x and abs(x) != float("inf")
+                   for x in (lo, hi)):
+            return False
+        if not 0 <= lo <= hi or one.get("nominal_coverage") != float(lvl):
+            return False
+    return all(wide["lower"] <= tight["lower"] and tight["upper"] <= wide["upper"]
+               for tight, wide in zip(ordered, ordered[1:]))
+
+
+def intervals_consistent(doc: Dict[str, Any]) -> bool:
+    """Every interval block present in `doc` is well formed, and none surrounds a withheld number.
+
+    Bounds around a withheld statistic would be the one way this artifact could imply an estimate
+    it does not hold, so they are refused. The converse is allowed and is not a defect: a shown
+    number may abstain from bounds, and says why in the cell -- the frozen calibration can be
+    absent for a run, or missing for one stat, and the point is still the model's own. A cell with
+    no `intervals` key at all is a v1 cell carried forward by the publisher for `RETAIN` and is
+    left alone; it claims nothing either way.
+    """
+    for game in doc.get("games") or []:
+        for player in game.get("players") or []:
+            for stat in INTERVAL_STATS:
+                cell = player.get(stat) if stat == "minutes" else (player.get("stats") or {}).get(stat)
+                if not isinstance(cell, dict) or "intervals" not in cell:
+                    continue
+                block = cell["intervals"]
+                if not intervals_well_formed(block):
+                    return False
+                if block.get("status") == "predicted" and cell.get("value") is None:
+                    return False
+    return True

@@ -1,12 +1,29 @@
 /** Forecast Lab artifact types and constants. Browser-safe: no Node imports. */
-export const BETA_SCHEMA = 'beta-forecast-1'
+/**
+ * `beta-forecast-2` adds an optional `intervals` block to a stat cell; nothing else changed, so v1
+ * is the same artifact without intervals. Both are read: the published snapshots are write-once and
+ * the page view carries games forward for 30 hours, so a v2 view can hold v1 games.
+ */
+export const BETA_SCHEMA = 'beta-forecast-2'
+export const SUPPORTED_SCHEMAS = ['beta-forecast-1', 'beta-forecast-2'] as const
+export type BetaSchema = (typeof SUPPORTED_SCHEMAS)[number]
 export const DISCLAIMER = 'BETA — EXPERIMENTAL MODEL ESTIMATES'
 export const PREGAME = 'pregame'
 export const LATE = 'late_issued_historical_data_estimate'
 export const STATS = ['pts', 'reb', 'ast'] as const
 export type Stat = (typeof STATS)[number]
+/** The 8D.2 levels, narrowest first. The nesting check relies on that order. */
+export const INTERVAL_LEVELS = ['0.5', '0.8', '0.9'] as const
+export type IntervalLevel = (typeof INTERVAL_LEVELS)[number]
+export const INTERVAL_LABEL: Record<IntervalLevel, string> = { '0.5': '50%', '0.8': '80%', '0.9': '90%' }
 
-export interface Cell { value: number | null; reason: string | null }
+export interface IntervalBound { nominal_coverage: number; lower: number; upper: number }
+/** Bounds, or an explicit abstention. Never a bound around a number the artifact does not hold. */
+export type Intervals =
+  | { status: 'predicted'; levels: Record<IntervalLevel, IntervalBound> }
+  | { status: 'abstained'; reason: string }
+
+export interface Cell { value: number | null; reason: string | null; intervals?: Intervals }
 export interface Timing {
   mode: typeof PREGAME | typeof LATE
   issued_at_utc: string
@@ -38,9 +55,11 @@ export interface BetaGame {
   players: BetaPlayer[]
 }
 export interface BetaForecast {
-  schema_version: typeof BETA_SCHEMA
+  schema_version: BetaSchema
   disclaimer: string
   not_validated: string
+  /** Present from v2: nominal coverage only, not an accuracy claim. */
+  interval_notice?: string
   generated_at_utc: string
   warehouse_sha256: string
   model_provenance: Record<string, unknown>

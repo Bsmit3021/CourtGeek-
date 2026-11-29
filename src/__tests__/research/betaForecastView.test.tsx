@@ -152,3 +152,79 @@ describe('BetaForecastSection', () => {
     expect(cards()).toEqual(['card-a1'])
   })
 })
+
+/** v2 bounds, as `beta_forecast.interval_cell` writes them. */
+function bounds(point: number) {
+  const at = (lvl: string, off: number) => [lvl, {
+    nominal_coverage: Number(lvl), lower: Math.max(point - off, 0), upper: Math.max(point + off, 0),
+  }] as const
+  return { status: 'predicted' as const, levels: Object.fromEntries([at('0.5', 2), at('0.8', 4), at('0.9', 6)]) }
+}
+
+function withIntervals(): BetaForecast {
+  const f = forecast()
+  f.schema_version = 'beta-forecast-2'
+  const shown: any = f.games[0].players[0]
+  shown.minutes.intervals = bounds(30)
+  shown.stats.pts.intervals = bounds(20.4)
+  shown.stats.ast.intervals = { status: 'abstained', reason: 'interval_calibration_missing_for_stat' }
+  shown.stats.reb.intervals = { status: 'abstained', reason: 'no_conditional_prediction' }
+  return f
+}
+
+describe('prediction intervals in the player breakdown', () => {
+  const open = (f: BetaForecast) => {
+    render(<BetaForecastSection forecast={f} />)
+    fireEvent.click(screen.getByTestId('view-cards'))
+  }
+
+  it('shows all three nominal levels for a statistic that has them', () => {
+    open(withIntervals())
+    const range = screen.getByTestId('card-range-pts-a1')
+    expect(range).toHaveTextContent('50% 18.4–22.4')
+    expect(range).toHaveTextContent('80% 16.4–24.4')
+    expect(range).toHaveTextContent('90% 14.4–26.4')
+  })
+
+  it('shows expected minutes with its own range, beside the point estimate', () => {
+    open(withIntervals())
+    expect(screen.getByTestId('card-min-a1')).toHaveTextContent('30.0')
+    expect(screen.getByTestId('card-range-min-a1')).toHaveTextContent('50% 28.0–32.0')
+  })
+
+  it('keeps the point estimates and the baseline comparison alongside the ranges', () => {
+    open(withIntervals())
+    expect(screen.getByTestId('card-pts-a1')).toHaveTextContent('20.4')
+    expect(screen.getByTestId('card-ast-a1')).toHaveTextContent('5.1')
+    expect(screen.getByTestId('card-a1').textContent).toMatch(/Baseline model PTS/)
+    expect(screen.getByTestId('card-a1').textContent).toMatch(/19\.0/)
+  })
+
+  it('says why a statistic has no range rather than inventing one', () => {
+    open(withIntervals())
+    const range = screen.getByTestId('card-range-ast-a1')
+    expect(range).toHaveTextContent('—')
+    expect(range).toHaveAttribute('title', 'interval_calibration_missing_for_stat')
+  })
+
+  it('labels the ranges as nominal research estimates, not accuracy', () => {
+    open(withIntervals())
+    const note = screen.getByTestId('card-range-note-a1')
+    expect(note).toHaveTextContent('nominal 50/80/90% coverage, not guaranteed accuracy')
+    expect(note).toHaveTextContent('INCONCLUSIVE')
+    expect(note).toHaveTextContent('conditional on the player appearing')
+  })
+
+  it('shows no range row at all for a v1 artifact', () => {
+    open(forecast())
+    expect(screen.queryByTestId('card-range-pts-a1')).toBeNull()
+    expect(screen.queryByTestId('card-range-min-a1')).toBeNull()
+    expect(screen.queryByTestId('card-range-note-a1')).toBeNull()
+  })
+
+  it('shows no range note for a player whose every bound was withheld', () => {
+    open(withIntervals())
+    expect(screen.queryByTestId('card-range-note-a2')).toBeNull()
+  })
+})
+

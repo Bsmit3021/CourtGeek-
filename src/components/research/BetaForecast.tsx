@@ -3,15 +3,16 @@
 import { Fragment, useMemo, useState } from 'react'
 
 import {
-  DISCLAIMER, PREGAME, STATS,
+  DISCLAIMER, INTERVAL_LABEL, INTERVAL_LEVELS, PREGAME, STATS,
   type BetaForecast as Forecast, type BetaGame, type BetaPlayer, type Cell, type Stat,
 } from '@/lib/betaForecastSchema'
 
 /*
- * Forecast Lab. Renders the published `beta-forecast-1` artifact and computes nothing: every number
- * is a frozen-model output written by the backend. A withheld statistic shows an em dash and its
- * reason, and never suppresses the statistics beside it. Participation is a model probability that
- * the player appears, not a confidence level.
+ * Forecast Lab. Renders the published `beta-forecast-2` artifact (and `beta-forecast-1`, which is
+ * the same artifact without intervals) and computes nothing: every number is a frozen-model output
+ * written by the backend, bounds included. A withheld statistic shows an em dash and its reason,
+ * and never suppresses the statistics beside it. Participation is a model probability that the
+ * player appears, not a confidence level, and the intervals are nominal coverage, not accuracy.
  */
 
 const LABEL: Record<Stat, string> = { pts: 'PTS', reb: 'REB', ast: 'AST' }
@@ -101,6 +102,46 @@ function StatusPill({ g, p }: { g: BetaGame; p: BetaPlayer }) {
   )
 }
 
+const MIN_LABEL = 'MIN'
+
+/**
+ * One row of nominal ranges, or nothing at all.
+ *
+ * Every number comes from the artifact. A cell whose bounds were withheld says so instead of
+ * showing a range, and a v1 cell, which carries no interval block, renders nothing rather than a
+ * row of dashes that would read as missing data.
+ */
+function IntervalRow({ label, cell, id }: { label: string; cell: Cell; id: string }) {
+  const iv = cell.intervals
+  if (iv === undefined) return null
+  if (iv.status !== 'predicted') {
+    return (
+      <Fragment>
+        <dt className="text-[var(--text-tertiary)]">{label} range</dt>
+        <dd className="text-right text-[var(--text-tertiary)]" title={iv.reason} data-testid={`card-range-${id}`}>—</dd>
+      </Fragment>
+    )
+  }
+  return (
+    <Fragment>
+      <dt className="text-[var(--text-tertiary)]">{label} range</dt>
+      <dd className="numeric text-right" data-testid={`card-range-${id}`}>
+        {INTERVAL_LEVELS.map((lvl) => (
+          <span key={lvl} className="ml-2 inline-block whitespace-nowrap first:ml-0">
+            <span className="text-[var(--text-tertiary)]">{INTERVAL_LABEL[lvl]} </span>
+            {num(iv.levels[lvl].lower)}–{num(iv.levels[lvl].upper)}
+          </span>
+        ))}
+      </dd>
+    </Fragment>
+  )
+}
+
+/** True when any cell on this player carries bounds, so the footnote is only shown where it applies. */
+function hasIntervals(p: BetaPlayer): boolean {
+  return [p.minutes, ...STATS.map((s) => p.stats[s])].some((c) => c.intervals?.status === 'predicted')
+}
+
 function ForecastCard({ g, p, primary, history }: { g: BetaGame; p: BetaPlayer; primary: Stat; history?: ObservedGame[] }) {
   const main = p.stats[primary]
   const trend = main.value === null ? null : recentAverage(history, primary, g.tipoff_utc)
@@ -156,11 +197,22 @@ function ForecastCard({ g, p, primary, history }: { g: BetaGame; p: BetaPlayer; 
           ))}
           <dt className="text-[var(--text-tertiary)]">Issued</dt>
           <dd className="numeric text-right">{etStamp(g.timing.issued_at_utc)}</dd>
+          <IntervalRow label={MIN_LABEL} cell={p.minutes} id={`min-${p.athlete_id}`} />
+          {STATS.map((s) => (
+            <IntervalRow key={s} label={LABEL[s]} cell={p.stats[s]} id={`${s}-${p.athlete_id}`} />
+          ))}
         </dl>
         {reasons.length > 0 && <p className="mt-2 break-words text-[var(--text-tertiary)]">Withheld because: {reasons.join('; ')}</p>}
         <p className="mt-2 text-[10px] text-[var(--text-tertiary)]">
           P(plays) is the chance the player appears, not confidence in these numbers. Baseline model = the simpler 8B reference model.
         </p>
+        {hasIntervals(p) && (
+          <p className="mt-1.5 text-[10px] text-[var(--text-tertiary)]" data-testid={`card-range-note-${p.athlete_id}`}>
+            Ranges are research estimates at nominal 50/80/90% coverage, not guaranteed accuracy: the frozen
+            conformal offsets measured on a development fold, conditional on the player appearing. No coverage
+            was measured for an upcoming game and Step 8D.1 remains INCONCLUSIVE.
+          </p>
+        )}
       </details>
     </article>
   )
@@ -468,7 +520,8 @@ export function BetaForecastSection({ forecast, history = {} }: { forecast: Fore
         <ul className="mt-3 list-disc space-y-1.5 pl-5">
           <li>Estimates come from CourtGeek&apos;s frozen LightGBM models: participation, minutes, and PTS/REB/AST. Nothing is retrained or computed in the browser.</li>
           <li>Features close at tip-off minus a 4-hour post-game lag; no statistic from the game being forecast is read.</li>
-          <li><strong>P(plays)</strong> is the participation model&apos;s probability that the player appears. It is not a confidence level, and no calibrated prediction intervals are shown.</li>
+          <li><strong>P(plays)</strong> is the participation model&apos;s probability that the player appears. It is not a confidence level.</li>
+          <li><strong>Ranges</strong> in a player&apos;s breakdown are the frozen 8D.2 split-conformal intervals at nominal 50/80/90% coverage, conditional on the player appearing and not multiplied by P(plays). The offsets were fitted on a development fold; no coverage was measured for an upcoming game, so nominal is not a measured or guaranteed figure. A stat with no range says why.</li>
           <li><strong>Pregame</strong> rows were issued before tip-off. <strong>Late-issued</strong> rows were produced after tip-off from pre-cutoff data only and are not pregame forecasts.</li>
           <li>A dash means the estimate was withheld; hover it for the reason. PTS, REB and AST are withheld together when the opponent&apos;s history is quarantined or stale; participation and minutes don&apos;t read that history.</li>
           <li>No sportsbook lines are shown: no verified, timestamped player lines are available for a valid comparison.</li>
