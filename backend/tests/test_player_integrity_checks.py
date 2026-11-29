@@ -559,9 +559,15 @@ class TestAuditedManifest:
         assert problems == []
         assert len(index) == 22
 
-    def test_227_unique_zero_minute_appearances(self):
+    def test_233_unique_zero_minute_appearances(self):
+        """227 from WP-D.4B.4, plus the 6 reviewed on 2026-11-29.
+
+        The count is pinned so the list cannot grow without a review. Each of the six added is
+        named in its game's ESPN play-by-play entering the game, and its hash is the one the
+        project's own `player_box.parse_box_score` derives from the published box score.
+        """
         verified = validator.load_coverage_manifest()["verified_zero_minute_appearances"]
-        assert len(verified) == len({item.rsplit(":", 1)[0] for item in verified}) == 227
+        assert len(verified) == len({item.rsplit(":", 1)[0] for item in verified}) == 233
         assert all(len(item.split(":")[2]) == 64 for item in verified)
 
     def test_evidence_is_dated_and_sourced_by_reason(self, entries):
