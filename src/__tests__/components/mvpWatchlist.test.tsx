@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import ProjectionsPage from '@/app/(app)/projections/page'
+import { TeamProjections } from '@/components/projections/TeamProjections'
 import { MvpWatchlist } from '@/components/today/MvpWatchlist'
 import { getMvpWatchlist, parseMvpWatchlist, type MvpWatchlist as List } from '@/lib/courtgeekMvpWatchlist'
 import { permittedAthleteImage } from '@/lib/athleteIdentity'
@@ -123,7 +123,7 @@ describe('MvpWatchlist', () => {
 
 test('leads the Projections page, before the other awards, with no standings tables', () => {
   global.fetch = jest.fn().mockRejectedValue(new Error('x')) as any
-  const view = render(<ProjectionsPage />)
+  const view = render(<TeamProjections />)
   const [mvp, awards] = ['#home-mvp', '#awards-title'].map(s => view.container.querySelector(s)!)
   expect(mvp.compareDocumentPosition(awards) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   // Standings live on /season only.

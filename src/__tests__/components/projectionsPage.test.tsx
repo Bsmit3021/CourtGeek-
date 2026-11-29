@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react'
-import ProjectionsPage from '@/app/(app)/projections/page'
+import { TeamProjections } from '@/components/projections/TeamProjections'
 import { AWARDS } from '@/components/projections/AwardWatchlists'
 
 test('MVP leads, then five award sections with honest empty states and no odds', () => {
-  const view = render(<ProjectionsPage />)
-  expect(screen.getByRole('heading', { level: 1, name: 'Projections' })).toBeInTheDocument()
+  const view = render(<TeamProjections />)
+  // the h1 now belongs to the tab shell; this is the team panel itself
   expect(view.container.querySelector('#home-mvp')).toBeInTheDocument()
   for (const award of AWARDS) {
     const card = view.container.querySelector(`[data-award="${award.id}"]`)!

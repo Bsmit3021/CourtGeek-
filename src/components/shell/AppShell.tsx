@@ -22,10 +22,11 @@ import { cn } from '@/lib/utils'
  *
  * **Five destinations, and the research pages are not among them.** This is a
  * consumer product: someone arrives wanting one player's points line, not a
- * season simulation. `/season`, `/projections`, `/predict` and
- * `/beta-forecast` keep their routes, their data and their tests — they are
- * simply not what the chrome offers first. Nothing was deleted; a reader who
- * has one bookmarked still lands on it.
+ * season simulation. `/season`, `/projections` and `/predict` keep their
+ * routes, their data and their tests — they are simply not what the chrome
+ * offers first. Nothing was deleted; a reader who has one bookmarked still
+ * lands on it, and `/beta-forecast` redirects to the player tab on
+ * `/projections`, where those estimates live now.
  */
 
 /*
