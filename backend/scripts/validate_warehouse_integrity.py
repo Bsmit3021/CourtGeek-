@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import logging
 import sqlite3
@@ -615,19 +616,101 @@ def reconcile_team_games(
     return findings, len(rows), absent
 
 
-def _zero_minute_check(conn: sqlite3.Connection, manifest: Dict[str, Any]) -> Check:
+def warehouse_sha256(warehouse) -> Optional[str]:
+    """The SHA-256 of the SQLite file behind `warehouse`, or None.
+
+    Named so a frozen, published warehouse can be recognised by the hash its
+    release manifest and every model artifact already declare. Returns None for
+    a warehouse with no readable file on disk, so a caller is never forced to
+    have one: the scoped baseline below simply falls back to the current
+    revision.
+    """
+    path = getattr(warehouse, "path", None)
+    if path is None:
+        return None
+    try:
+        digest = hashlib.sha256()
+        with open(path, "rb") as handle:
+            for block in iter(lambda: handle.read(1 << 20), b""):
+                digest.update(block)
+    except OSError:
+        return None
+    return digest.hexdigest()
+
+
+def zero_minute_baseline(
+    manifest: Dict[str, Any], warehouse_sha: Optional[str] = None
+) -> Tuple[List[str], Optional[Dict[str, Any]], List[str]]:
+    """The verified zero-minute items that apply to this warehouse, and their revision.
+
+    `verified_zero_minute_appearances` is always the current revision: the full,
+    growing set. `verified_zero_minute_revisions` pins the earlier sets to the
+    immutable warehouses they were verified against, each by that file's
+    SHA-256. A pinned revision names the items verified *after* it rather than
+    repeating its own, so a revision can never silently drop an item the current
+    list still carries, and the nesting is structural instead of a convention
+    two lists have to keep.
+
+    This exists because the baseline is global: every item has to be found in
+    whatever warehouse is under test. A frozen warehouse cannot hold a row from
+    a game played after it was frozen, so once the current list grew past it the
+    frozen file failed its own check -- not because anything was lost, but
+    because it was being asked for rows that never existed in it. Pinning the
+    file's hash to the revision it was verified against asks it for exactly the
+    set it was verified with. The frozen file itself is untouched and its hash
+    is unchanged: that hash is the key.
+
+    Returns `(items, revision or None, malformed)`. `malformed` names anything
+    in a revision's `verified_after_this_revision` that is not in the current
+    list, because that would mean a revision had been edited away from the list
+    it subtracts from.
+    """
+    current = manifest.get("verified_zero_minute_appearances")
+    if not isinstance(current, list):
+        return [], None, []
+    revisions = manifest.get("verified_zero_minute_revisions")
+    if not isinstance(revisions, list) or warehouse_sha is None:
+        return list(current), None, []
+    for revision in revisions:
+        if not isinstance(revision, dict):
+            continue
+        pinned = revision.get("frozen_warehouse_sha256") or []
+        if isinstance(pinned, str):
+            pinned = [pinned]
+        if warehouse_sha not in pinned:
+            continue
+        later = revision.get("verified_after_this_revision") or []
+        later = later if isinstance(later, list) else []
+        malformed = [f"{item} (revision {revision.get('revision')}: not in the current list)"
+                     for item in later if item not in set(current)]
+        return [item for item in current if item not in set(later)], revision, malformed
+    return list(current), None, []
+
+
+def _zero_minute_check(
+    conn: sqlite3.Connection, manifest: Dict[str, Any], warehouse_sha: Optional[str] = None
+) -> Check:
     """Each verified zero-minute appearance must still be stored exactly as verified.
 
     Baseline items are `game_id:athlete_id:source_hash`. The hash covers every
     stored observation field, so any change to the row, including one made by
     a legitimate provider correction, fails until the baseline is reviewed.
+
+    The baseline that applies is the one this warehouse was verified against
+    (`zero_minute_baseline`). Within it, an item whose game the warehouse does
+    not hold at all is out of scope rather than lost: the warehouse cannot have
+    changed a row it never stored. Out-of-scope items are counted and named in
+    the message, never dropped, and for a warehouse pinned to a revision they
+    are a failure -- the pin asserts that this file holds exactly that set.
+    Everything else is unchanged: a missing or altered row in a game the
+    warehouse does hold still fails, so does a malformed or repeated item, and
+    zero-minute rows the baseline does not cover are still counted.
     """
-    verified = manifest.get("verified_zero_minute_appearances")
-    if not isinstance(verified, list) or not verified:
+    verified, revision, malformed = zero_minute_baseline(manifest, warehouse_sha)
+    if not verified:
         return Check("zero_minute_appearances", False,
                      "verified_zero_minute_appearances is missing or empty")
     baseline: Dict[Tuple[str, str], str] = {}
-    malformed = []
     for item in verified:
         parts = item.split(":") if isinstance(item, str) else []
         if len(parts) != 3 or not all(parts) or tuple(parts[:2]) in baseline:
@@ -641,28 +724,35 @@ def _zero_minute_check(conn: sqlite3.Connection, manifest: Dict[str, Any]) -> Ch
             "FROM courtgeek_player_games WHERE did_not_play = 0 AND minutes = 0"
         )
     }
+    held = {str(r["game_id"]) for r in conn.execute(
+        "SELECT DISTINCT game_id FROM courtgeek_player_games")}
     archived = {
         (str(r["game_id"]), str(r["athlete_id"]), str(r["source_hash"]))
         for r in conn.execute(
             "SELECT game_id, athlete_id, source_hash FROM courtgeek_player_game_corrections"
         )
     }
-    intact, corrected, lost = 0, [], []
+    intact, corrected, lost, out_of_scope = 0, [], [], []
     for key, source_hash in sorted(baseline.items()):
         row = stored.get(key)
         if row is not None and row["source_hash"] == source_hash:
             intact += 1
         elif (*key, source_hash) in archived:
             corrected.append((*key, "changed by an archived correction; review the baseline"))
+        elif key[0] not in held:
+            out_of_scope.append((*key, "game not in this warehouse"))
         else:
             lost.append((*key, "changed or removed with no archived correction"))
-    offenders = [(item, "malformed or repeated") for item in malformed] + corrected + lost
+    offenders = ([(item, "malformed or repeated") for item in malformed]
+                 + corrected + lost + (out_of_scope if revision is not None else []))
+    pinned = f"revision {revision.get('revision')}" if revision is not None else "current revision"
     return Check(
         "zero_minute_appearances",
         not offenders,
-        f"{intact} of {len(verified)} verified zero-minute appearances unchanged, "
-        f"{len(corrected)} changed by an archived correction, {len(lost)} lost, "
-        f"{len(malformed)} malformed; {len(set(stored) - set(baseline))} further zero-minute rows",
+        f"{intact} of {len(verified)} verified zero-minute appearances unchanged "
+        f"({pinned}), {len(corrected)} changed by an archived correction, {len(lost)} lost, "
+        f"{len(out_of_scope)} out of scope, {len(malformed)} malformed; "
+        f"{len(set(stored) - set(baseline))} further zero-minute rows",
         offenders[:10],
     )
 
@@ -678,6 +768,7 @@ def run_player_checks(
     """
     conn = warehouse.conn
     manifest = load_coverage_manifest() if manifest is None else manifest
+    sha = warehouse_sha256(warehouse)
     checks: List[Check] = []
 
     def from_sql(name: str, sql: str, detail: str) -> None:
@@ -771,7 +862,7 @@ def run_player_checks(
             [(f.game_id, f.team_espn_id, f.classification, f.differences)
              for f in failing[:10]],
         ))
-    checks.append(_zero_minute_check(conn, manifest))
+    checks.append(_zero_minute_check(conn, manifest, sha))
     return checks, findings
 
 

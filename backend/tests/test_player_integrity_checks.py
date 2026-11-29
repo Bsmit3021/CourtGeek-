@@ -707,3 +707,107 @@ class TestDefaultBehaviorIsUnchanged:
         commands = [step.get("run", "") for step in workflow["jobs"]["forecast"]["steps"]]
         invocations = [c for c in commands if "validate_warehouse_integrity" in c]
         assert invocations and not any("--player-checks" in c for c in invocations)
+
+
+class TestVersionedZeroMinuteBaseline:
+    """The baseline that applies is the one the warehouse under test was verified against.
+
+    The baseline is global: every item has to be found in whatever warehouse is
+    checked. A frozen warehouse cannot hold a row from a game played after it
+    was frozen, so once the current list grew past it the frozen file failed its
+    own check -- not because a row was lost, but because it was being asked for
+    rows that never existed in it. `verified_zero_minute_revisions` pins each
+    earlier set to that immutable file's SHA-256, which is the same hash
+    `research_warehouse_topup.VERIFIED_RESEARCH_WAREHOUSE` and every 8C model
+    artifact already declare. The file itself is never touched.
+    """
+
+    LATER = "901:late:" + "f" * 64
+
+    def pinned(self, wh, zero_minute=(ZERO_MINUTE,), later=(LATER,)):
+        doc = manifest(zero_minute=zero_minute)
+        doc["verified_zero_minute_revisions"] = [
+            {"revision": 1,
+             "frozen_warehouse_sha256": [validator.warehouse_sha256(wh)],
+             "verified_after_this_revision": list(later)}]
+        return doc
+
+    def test_the_hash_is_the_files_own_and_is_not_invented(self, warehouse):
+        clean_game(warehouse)
+        digest = hashlib.sha256(warehouse.path.read_bytes()).hexdigest()
+        assert validator.warehouse_sha256(warehouse) == digest
+
+    def test_a_warehouse_with_no_file_falls_back_to_the_current_revision(self, tmp_path):
+        missing = Warehouse(tmp_path / "nowhere" / "absent.sqlite")
+        assert validator.warehouse_sha256(missing) is None
+        doc = {"verified_zero_minute_appearances": [ZERO_MINUTE, self.LATER],
+               "verified_zero_minute_revisions": [
+                   {"revision": 1, "frozen_warehouse_sha256": ["0" * 64],
+                    "verified_after_this_revision": [self.LATER]}]}
+        items, revision, malformed = validator.zero_minute_baseline(doc, None)
+        assert items == [ZERO_MINUTE, self.LATER] and revision is None and malformed == []
+
+    def test_an_unpinned_hash_gets_the_whole_current_list(self):
+        doc = {"verified_zero_minute_appearances": [ZERO_MINUTE, self.LATER],
+               "verified_zero_minute_revisions": [
+                   {"revision": 1, "frozen_warehouse_sha256": ["0" * 64],
+                    "verified_after_this_revision": [self.LATER]}]}
+        items, revision, _ = validator.zero_minute_baseline(doc, "1" * 64)
+        assert items == [ZERO_MINUTE, self.LATER] and revision is None
+
+    def test_a_pinned_hash_gets_the_set_that_revision_was_verified_with(self):
+        doc = {"verified_zero_minute_appearances": [ZERO_MINUTE, self.LATER],
+               "verified_zero_minute_revisions": [
+                   {"revision": 1, "frozen_warehouse_sha256": ["0" * 64],
+                    "verified_after_this_revision": [self.LATER]}]}
+        items, revision, malformed = validator.zero_minute_baseline(doc, "0" * 64)
+        assert items == [ZERO_MINUTE] and revision["revision"] == 1 and malformed == []
+
+    def test_a_later_item_missing_from_the_current_list_is_malformed(self, warehouse):
+        """A revision that drifted from the list it subtracts from is a defect, not a filter."""
+        clean_game(warehouse)
+        doc = self.pinned(warehouse, zero_minute=(ZERO_MINUTE,), later=(self.LATER,))
+        _, _, malformed = validator.zero_minute_baseline(doc, validator.warehouse_sha256(warehouse))
+        assert malformed and self.LATER in malformed[0]
+        assert not run(warehouse, doc)[0]["zero_minute_appearances"].passed
+
+    def test_the_pin_asks_for_exactly_its_own_set(self, warehouse):
+        """The pin is stricter, not looser: a pinned file must hold its whole revision.
+
+        Unpinned, an item for a game the warehouse does not hold is out of scope
+        and reported -- a warehouse that has dropped a whole game is caught by
+        `run_checks` (`season_shape`), not by this baseline. Pinned, the same
+        item is a failure, because the hash asserts which file this is and
+        therefore exactly which set it holds.
+        """
+        clean_game(warehouse)
+        wider = self.pinned(warehouse, zero_minute=(ZERO_MINUTE, self.LATER), later=())
+        pinned_check = run(warehouse, wider)[0]["zero_minute_appearances"]
+        assert not pinned_check.passed and "1 out of scope" in pinned_check.detail
+
+        doc = self.pinned(warehouse, zero_minute=(ZERO_MINUTE, self.LATER))
+        check = run(warehouse, doc)[0]["zero_minute_appearances"]
+        assert check.passed
+        assert "1 of 1 verified zero-minute appearances unchanged (revision 1)" in check.detail
+
+    def test_a_game_the_warehouse_does_not_hold_is_out_of_scope_not_lost(self, warehouse):
+        clean_game(warehouse)
+        check = run(warehouse, manifest(zero_minute=(ZERO_MINUTE, self.LATER)))[0][
+            "zero_minute_appearances"]
+        assert "0 lost, 1 out of scope" in check.detail
+
+    def test_a_row_lost_from_a_game_the_warehouse_holds_still_fails(self, warehouse):
+        """The scope is the game, so nothing inside a stored game escapes the check."""
+        clean_game(warehouse)
+        execute(warehouse, "DELETE FROM courtgeek_player_games WHERE athlete_id = 'h0'")
+        for doc in (manifest(), self.pinned(warehouse, later=())):
+            check = run(warehouse, doc)[0]["zero_minute_appearances"]
+            assert not check.passed and "1 lost, 0 out of scope" in check.detail
+
+    def test_the_checked_in_revision_is_the_227_the_frozen_base_was_verified_with(self):
+        doc = validator.load_coverage_manifest()
+        frozen = "8d54345b9e6fd677a6a92186b1bfaabe6c41ce9f9386feaf22d67a9fe2349baa"
+        assert doc["verified_zero_minute_revisions"][0]["frozen_warehouse_sha256"] == [frozen]
+        items, revision, malformed = validator.zero_minute_baseline(doc, frozen)
+        assert malformed == [] and revision["revision"] == 1 and len(items) == 227
+        assert set(items) < set(doc["verified_zero_minute_appearances"])
