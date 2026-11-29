@@ -24,6 +24,18 @@ on:
     # and stops before any API call or commit.
     - cron: '7 6 * * *'
       timezone: 'America/New_York'
+  # Second chance, and the one that actually lands on time. GitHub delivers this
+  # repository's `schedule` events five to thirteen hours late, so on most days
+  # both runs above arrive in the afternoon and the warehouse sits a full day
+  # stale until then -- last night's games un-ingested, and the Forecast Lab
+  # withholding stats for any team that played in them. Slate Refresh runs three
+  # times a day in this same concurrency group; whichever of its runs finishes
+  # first after 04:00 ET starts the day's refresh, and the `gate` below stops
+  # every later trigger before any API call or commit. No new scheduled run, no
+  # new provider: the gate job is a checkout and one local python call.
+  workflow_run:
+    workflows: ['Slate Refresh']
+    types: [completed]
   workflow_dispatch:
     inputs:
       sims:
@@ -49,7 +61,10 @@ permissions:
 jobs:
   # Inside the shared `daily-forecast` concurrency group, so this reads main
   # only after any earlier run has finished pushing. A manual run always
-  # proceeds (recovery); a scheduled one skips when today is already published.
+  # proceeds (recovery); a scheduled or event-driven one skips when today is
+  # already published, or when it is still before 04:00 ET -- last night's
+  # games have not all finished then, and Slate Refresh's own 01:07 ET run must
+  # not drag an incomplete refresh along with it.
   gate:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -63,9 +78,14 @@ jobs:
         id: check
         run: |
           python3 -m backend.scripts.daily_published | tee -a "$GITHUB_OUTPUT"
-          if [ "${{ github.event_name }}" = "schedule" ] && grep -q '^published=true' "$GITHUB_OUTPUT"; then
+          automatic=false
+          case "${{ github.event_name }}" in schedule|workflow_run) automatic=true ;; esac
+          if [ "$automatic" = true ] && grep -q '^published=true' "$GITHUB_OUTPUT"; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "::notice::Today's forecast and player stats are already published; skipping (no API calls, no commit)."
+          elif [ "$automatic" = true ] && grep -q '^early=true' "$GITHUB_OUTPUT"; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Before 04:00 ET; last night's games may still be running. Skipping (no API calls, no commit)."
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
