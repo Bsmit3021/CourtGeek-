@@ -4,13 +4,16 @@ import { useMemo, useState } from 'react'
 
 import {
   DISCLAIMER, INTERVAL_LABEL, PREGAME, STATS,
-  type BetaForecast as Forecast, type BetaGame, type BetaPlayer, type Cell, type Stat,
+  type Cell, type PublicForecast as Forecast, type PublicGame as BetaGame,
+  type PublicPlayer as BetaPlayer, type Stat,
 } from '@/lib/betaForecastSchema'
 
 /*
  * Forecast Lab. Renders the published `beta-forecast-2` artifact (and `beta-forecast-1`, which is
  * the same artifact without intervals) and computes nothing: every number is a frozen-model output
- * written by the backend, bounds included.
+ * written by the backend, bounds included. It takes `PublicForecast`, which carries the
+ * projections and nothing else, so there is no model hash, gate verdict, quarantine, digest,
+ * baseline or snapshot reference here to render even by accident.
  *
  * The page shows the model's own projections and nothing else. The 8B baseline predictions, the
  * observed recent-form average and the per-card methodology notes were all removed from the view;
@@ -187,7 +190,6 @@ const PAGE = 48
 export function BetaForecastSection({ forecast }: { forecast: Forecast }) {
   const [view, setView] = useState<'cards' | 'table'>('cards')
   const [limit, setLimit] = useState(PAGE)
-  const c = forecast.counts
   const dates = useMemo(() => Array.from(new Set(forecast.games.map((g) => etDate(g.tipoff_utc)))).sort(), [forecast])
   const teams = useMemo(() => Array.from(new Set(forecast.games.flatMap((g) => [g.away, g.home]))).sort(), [forecast])
   const pregameCount = forecast.games.filter((g) => g.timing.mode === PREGAME).length

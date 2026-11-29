@@ -25,8 +25,8 @@ import { cn } from '@/lib/utils'
  * season simulation. `/season`, `/projections` and `/predict` keep their
  * routes, their data and their tests — they are simply not what the chrome
  * offers first. Nothing was deleted; a reader who has one bookmarked still
- * lands on it, and `/beta-forecast` redirects to the player tab on
- * `/projections`, where those estimates live now.
+ * lands on it, and `/beta-forecast` redirects to `/forecast`, which the bar
+ * does offer, because the player-stat estimates are published there now.
  */
 
 /*
