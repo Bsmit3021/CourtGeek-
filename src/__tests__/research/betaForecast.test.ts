@@ -148,9 +148,15 @@ describe('published Forecast Lab', () => {
   // destinations, and Forecast Lab is not one of them. The route, its artifact
   // and its access control are untouched — only the chrome stopped offering it,
   // so what is worth guarding is the opposite of what this once asserted.
-  it('keeps its route and its password gate while staying out of the chrome', () => {
-    expect(fs.existsSync(path.join(ROOT, 'src/app/(app)/beta-forecast/page.tsx'))).toBe(true)
-    expect(fs.readFileSync(path.join(ROOT, 'src/middleware.ts'), 'utf8')).toMatch(/\/beta-forecast/)
+  it('lives on the projections page now, still gated, still out of the chrome', () => {
+    expect(fs.existsSync(path.join(ROOT, 'src/app/(app)/beta-forecast/page.tsx'))).toBe(false)
+    const page = fs.readFileSync(path.join(ROOT, 'src/app/(app)/projections/page.tsx'), 'utf8')
+    expect(page).toMatch(/BetaForecastSection/)
+    // the artifact is read only once the request has been judged, never before
+    expect(page).toMatch(/verdict === 'allow' \? loadBetaForecast\(\) : null/)
+    const middleware = fs.readFileSync(path.join(ROOT, 'src/middleware.ts'), 'utf8')
+    expect(middleware).toMatch(/\/projections/)
+    expect(middleware).toMatch(/Vary/)
     expect(fs.readFileSync(path.join(ROOT, 'src/components/shell/AppShell.tsx'), 'utf8')).not.toMatch(/'\/beta-forecast'/)
   })
 })

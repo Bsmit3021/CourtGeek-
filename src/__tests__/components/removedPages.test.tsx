@@ -24,7 +24,7 @@ const RETAINED_NAV: Array<[string, string]> = [
 // resolves. This is the half of the change that is easy to undo by accident.
 const DELINKED: Array<[string, string]> = [
   ['/season', 'season'], ['/projections', 'projections'],
-  ['/predict', 'predict'], ['/beta-forecast', 'beta-forecast'],
+  ['/predict', 'predict'],
 ]
 const sources = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name)
@@ -64,4 +64,13 @@ test('no delinked page is still offered by the shell', () => {
   render(<AppShell><h1>Today</h1></AppShell>)
   const hrefs = screen.getAllByRole('link', { hidden: true }).map((link) => link.getAttribute('href'))
   for (const [href] of DELINKED) expect(hrefs).not.toContain(href)
+})
+
+test('/beta-forecast is not a page any more: the middleware redirects it to the player tab', () => {
+  // The Forecast Lab moved onto /projections. The old route still resolves -- a bookmark lands on
+  // the player tab -- but it is a redirect in the middleware, not a page of its own.
+  expect(existsSync(join(APP, 'beta-forecast'))).toBe(false)
+  const middleware = readFileSync(join(process.cwd(), 'src/middleware.ts'), 'utf8')
+  expect(middleware).toMatch(/\/beta-forecast/)
+  expect(middleware).toMatch(/NextResponse\.redirect/)
 })
