@@ -25,7 +25,7 @@ import json
 import os
 import shutil
 import sqlite3
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field, is_dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
@@ -55,8 +55,36 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def plain(value: Any) -> Any:
+    """`value` as plain JSON, converting dataclasses on the way.
+
+    `validate` returns `team_game_findings` as `TeamGameFinding` dataclasses, and the top-up
+    record is sealed by canonicalising it with `json.dumps`. Embedding the objects raised
+    TypeError from inside `topup`, after the top-up and its validation had already succeeded, so
+    a topped-up warehouse carrying any team-game finding could not be sealed at all and the whole
+    pregame path died on it. They are converted here, never dropped: the findings are the evidence
+    the record exists to carry.
+
+    The conversion happens only at this serialising boundary. `validate` keeps handing the
+    dataclasses themselves to its in-process consumers, because `forecast_quarantine` reads them
+    by attribute (`_failing_triples`) -- turn them into dicts there and the quarantine silently
+    finds nothing to quarantine. The same reasoning is written out in
+    `backend/scripts/research_warehouse_publish.py`, which plainifies for its manifest alone.
+
+    No sealed hash moves: a record that held a finding could not be hashed before, and for one
+    that held none this is the identity.
+    """
+    if is_dataclass(value) and not isinstance(value, type):
+        return plain(asdict(value))
+    if isinstance(value, dict):
+        return {str(k): plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [plain(v) for v in value]
+    return value
+
+
 def payload_sha(payload: Any) -> str:
-    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return hashlib.sha256(json.dumps(plain(payload), sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 @dataclass
@@ -329,7 +357,9 @@ def topup(base: Path, work: Path, *, expected_base_sha: Optional[str], schedules
         "feature_cutoff_utc": snaps.iso(cutoff), "history_usable_until_utc": snaps.iso(cutoff - pf.POSTGAME_LAG),
         "target_game": target_game, "plan": plan, "unsettled_games": unsettled,
         "added_games": added, "games_added": len(added), "player_rows_added": sum(a["player_rows_added"] for a in added),
-        "quarantined": quarantined, "sources": sources, "base_validation": base_val, "final_validation": final,
+        "quarantined": quarantined, "sources": sources,
+        # plain JSON: both blocks carry `team_game_findings` dataclasses (see `plain`).
+        "base_validation": plain(base_val), "final_validation": plain(final),
         "base_unchanged": sha256_file(base) == base_sha,
         "note": "runtime warehouse SHA is recorded separately from the frozen model training-artifact hashes",
     }
