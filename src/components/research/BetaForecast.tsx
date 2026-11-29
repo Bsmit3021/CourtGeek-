@@ -1,18 +1,23 @@
 'use client'
 
-import { Fragment, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import {
-  DISCLAIMER, INTERVAL_LABEL, INTERVAL_LEVELS, PREGAME, STATS,
+  DISCLAIMER, INTERVAL_LABEL, PREGAME, STATS,
   type BetaForecast as Forecast, type BetaGame, type BetaPlayer, type Cell, type Stat,
 } from '@/lib/betaForecastSchema'
 
 /*
  * Forecast Lab. Renders the published `beta-forecast-2` artifact (and `beta-forecast-1`, which is
  * the same artifact without intervals) and computes nothing: every number is a frozen-model output
- * written by the backend, bounds included. A withheld statistic shows an em dash and its reason,
- * and never suppresses the statistics beside it. Participation is a model probability that the
- * player appears, not a confidence level, and the intervals are nominal coverage, not accuracy.
+ * written by the backend, bounds included.
+ *
+ * The page shows the model's own projections and nothing else. The 8B baseline predictions, the
+ * observed recent-form average and the per-card methodology notes were all removed from the view;
+ * the baselines are still produced and still travel in the artifact, and the evaluation path that
+ * compares against them is untouched. What is left of the explanation is one research-status
+ * notice at the top, said once. A withheld statistic still shows an em dash and still carries its
+ * own reason, and never suppresses the statistics beside it.
  */
 
 const LABEL: Record<Stat, string> = { pts: 'PTS', reb: 'REB', ast: 'AST' }
@@ -27,22 +32,6 @@ const etStamp = (iso: string) =>
 
 type SortKey = 'name' | 'pts' | 'reb' | 'ast' | 'min' | 'part'
 
-/** One observed game from the published player-history artifact (`player_history.json`). */
-export interface ObservedGame { date_utc: string; minutes: number | null; pts: number | null; reb: number | null; ast: number | null }
-export type ObservedHistory = Record<string, ObservedGame[]>
-
-/**
- * Average of the player's last five observed games that finished before this game's tip-off, so a
- * late-issued estimate is never compared against the game it describes. Null when none exist.
- */
-export function recentAverage(games: ObservedGame[] | undefined, stat: Stat, tipoffUtc: string): { avg: number; n: number } | null {
-  const tip = Date.parse(tipoffUtc)
-  const vals = (games ?? [])
-    .filter((o) => Date.parse(o.date_utc) < tip && o[stat] !== null)
-    .slice(-5)
-    .map((o) => o[stat] as number)
-  return vals.length ? { avg: vals.reduce((a, b) => a + b, 0) / vals.length, n: vals.length } : null
-}
 interface Row { p: BetaPlayer; g: BetaGame }
 
 const sortValue = (r: Row, k: SortKey): number | string | null => {
@@ -57,16 +46,6 @@ const allWithheld = (p: BetaPlayer) => STATS.every((s) => p.stats[s].value === n
 const control =
   'min-h-[40px] w-full rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-4 text-xs text-[var(--text-primary)]'
 
-function SummaryCard({ label, value, detail, testid }: { label: string; value: string; detail: string; testid: string }) {
-  return (
-    <div className="card p-4" data-testid={testid}>
-      <p className="eyebrow">{label}</p>
-      <p className="numeric mt-2 text-lg font-semibold sm:text-xl text-[var(--text-primary)]">{value}</p>
-      <p className="mt-1 text-xs leading-snug text-[var(--text-tertiary)]">{detail}</p>
-    </div>
-  )
-}
-
 function StatCell({ cell, testid }: { cell: Cell; testid: string }) {
   if (cell.value === null) {
     return (
@@ -75,7 +54,12 @@ function StatCell({ cell, testid }: { cell: Cell; testid: string }) {
       </td>
     )
   }
-  return <td className="numeric px-3 py-2 text-right font-semibold" data-testid={testid}>{num(cell.value)}</td>
+  return (
+    <td className="numeric px-3 py-2 text-right font-semibold" data-testid={testid}>
+      {num(cell.value)}
+      <Range cell={cell} id={testid} />
+    </td>
+  )
 }
 
 function status(g: BetaGame, p: BetaPlayer) {
@@ -102,51 +86,37 @@ function StatusPill({ g, p }: { g: BetaGame; p: BetaPlayer }) {
   )
 }
 
-const MIN_LABEL = 'MIN'
+/** The level shown by default. The others stay on the cell, one hover away. */
+const DEFAULT_LEVEL = '0.8' as const
 
 /**
- * One row of nominal ranges, or nothing at all.
+ * One statistic's range, compact: the 80% bounds, with 50% and 90% on the element's own title.
  *
- * Every number comes from the artifact. A cell whose bounds were withheld says so instead of
- * showing a range, and a v1 cell, which carries no interval block, renders nothing rather than a
- * row of dashes that would read as missing data.
+ * Every number comes from the artifact. A cell whose bounds were withheld, and a v1 cell that
+ * carries no interval block at all, both render nothing here rather than a dash that would read
+ * as a missing projection -- the statistic beside it is the projection, and it is shown.
  */
-function IntervalRow({ label, cell, id }: { label: string; cell: Cell; id: string }) {
+function Range({ cell, id }: { cell: Cell; id: string }) {
   const iv = cell.intervals
-  if (iv === undefined) return null
-  if (iv.status !== 'predicted') {
-    return (
-      <Fragment>
-        <dt className="text-[var(--text-tertiary)]">{label} range</dt>
-        <dd className="text-right text-[var(--text-tertiary)]" title={iv.reason} data-testid={`card-range-${id}`}>—</dd>
-      </Fragment>
-    )
-  }
+  if (iv === undefined || iv.status !== 'predicted') return null
+  const shown = iv.levels[DEFAULT_LEVEL]
+  const all = (Object.keys(INTERVAL_LABEL) as (keyof typeof INTERVAL_LABEL)[])
+    .map((lvl) => `${INTERVAL_LABEL[lvl]} ${num(iv.levels[lvl].lower)}-${num(iv.levels[lvl].upper)}`)
+    .join(' · ')
   return (
-    <Fragment>
-      <dt className="text-[var(--text-tertiary)]">{label} range</dt>
-      <dd className="numeric text-right" data-testid={`card-range-${id}`}>
-        {INTERVAL_LEVELS.map((lvl) => (
-          <span key={lvl} className="ml-2 inline-block whitespace-nowrap first:ml-0">
-            <span className="text-[var(--text-tertiary)]">{INTERVAL_LABEL[lvl]} </span>
-            {num(iv.levels[lvl].lower)}–{num(iv.levels[lvl].upper)}
-          </span>
-        ))}
-      </dd>
-    </Fragment>
+    <span
+      className="numeric block whitespace-nowrap text-[10px] font-normal text-[var(--text-tertiary)]"
+      title={`Nominal coverage, conditional on the player appearing: ${all}`}
+      data-testid={`range-${id}`}
+    >
+      {num(shown.lower)}–{num(shown.upper)}
+    </span>
   )
 }
 
-/** True when any cell on this player carries bounds, so the footnote is only shown where it applies. */
-function hasIntervals(p: BetaPlayer): boolean {
-  return [p.minutes, ...STATS.map((s) => p.stats[s])].some((c) => c.intervals?.status === 'predicted')
-}
-
-function ForecastCard({ g, p, primary, history }: { g: BetaGame; p: BetaPlayer; primary: Stat; history?: ObservedGame[] }) {
+function ForecastCard({ g, p, primary }: { g: BetaGame; p: BetaPlayer; primary: Stat }) {
   const main = p.stats[primary]
-  const trend = main.value === null ? null : recentAverage(history, primary, g.tipoff_utc)
   const others = STATS.filter((s) => s !== primary)
-  const reasons = Array.from(new Set([...STATS.map((s) => p.stats[s].reason), p.minutes.reason, ...p.reasons].filter(Boolean)))
   return (
     <article className="card flex flex-col p-4" data-testid={`card-${p.athlete_id}`}>
       <div className="flex items-start justify-between gap-2">
@@ -159,61 +129,38 @@ function ForecastCard({ g, p, primary, history }: { g: BetaGame; p: BetaPlayer; 
         <StatusPill g={g} p={p} />
       </div>
 
-      <div className="mt-3 flex items-end gap-2">
+      <div className="mt-3 flex items-end gap-2" title={main.reason ?? undefined}>
         <span className="numeric text-4xl font-semibold leading-none text-[var(--text-primary)]" data-testid={`card-${primary}-${p.athlete_id}`}>
           {num(main.value)}
         </span>
-        <span className="pb-1 text-xs font-semibold text-[var(--text-secondary)]">proj. {LABEL[primary]}</span>
+        <div className="pb-1">
+          <span className="text-xs font-semibold text-[var(--text-secondary)]">proj. {LABEL[primary]}</span>
+          <Range cell={main} id={`card-${primary}-${p.athlete_id}`} />
+        </div>
       </div>
-      <p className="mt-1.5 text-xs text-[var(--text-tertiary)]" data-testid={`card-trend-${p.athlete_id}`}>
-        {main.value === null
-          ? `Withheld: ${main.reason}`
-          : trend
-            ? <>Last {trend.n} games avg <span className="numeric text-[var(--text-secondary)]">{num(trend.avg)}</span> {LABEL[primary]} (observed)</>
-            : 'No recent observed games'}
-      </p>
 
-      <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--border-color)] pt-3 text-xs">
+      <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--border-color)] pt-3 text-xs sm:grid-cols-4">
         {others.map((s) => (
           <div key={s} title={p.stats[s].reason ?? undefined}>
             <dt className="text-[var(--text-tertiary)]">{LABEL[s]}</dt>
-            <dd className="numeric font-semibold text-[var(--text-primary)]" data-testid={`card-${s}-${p.athlete_id}`}>{num(p.stats[s].value)}</dd>
+            <dd className="numeric font-semibold text-[var(--text-primary)]" data-testid={`card-${s}-${p.athlete_id}`}>
+              {num(p.stats[s].value)}
+              <Range cell={p.stats[s]} id={`card-${s}-${p.athlete_id}`} />
+            </dd>
           </div>
         ))}
+        <div title={p.minutes.reason ?? undefined}>
+          <dt className="text-[var(--text-tertiary)]">MIN</dt>
+          <dd className="numeric font-semibold text-[var(--text-primary)]" data-testid={`card-min-${p.athlete_id}`}>
+            {num(p.minutes.value)}
+            <Range cell={p.minutes} id={`card-min-${p.athlete_id}`} />
+          </dd>
+        </div>
+        <div title={p.participation === null ? p.reasons.join('; ') || undefined : undefined}>
+          <dt className="text-[var(--text-tertiary)]">Plays</dt>
+          <dd className="numeric font-semibold text-[var(--text-primary)]" data-testid={`card-part-${p.athlete_id}`}>{pct(p.participation)}</dd>
+        </div>
       </dl>
-
-      <details className="mt-3 text-xs text-[var(--text-secondary)]">
-        <summary className="cursor-pointer text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">Breakdown</summary>
-        <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5">
-          <dt className="text-[var(--text-tertiary)]">Expected minutes</dt>
-          <dd className="numeric text-right" data-testid={`card-min-${p.athlete_id}`}>{num(p.minutes.value)}</dd>
-          <dt className="text-[var(--text-tertiary)]">P(plays)</dt>
-          <dd className="numeric text-right" data-testid={`card-part-${p.athlete_id}`}>{pct(p.participation)}</dd>
-          {(['minutes', ...STATS] as const).filter((k) => p.baseline_8b[k] !== undefined).map((k) => (
-            <Fragment key={k}>
-              <dt className="text-[var(--text-tertiary)]">Baseline model {k === 'minutes' ? 'MIN' : LABEL[k]}</dt>
-              <dd className="numeric text-right">{num(p.baseline_8b[k])}</dd>
-            </Fragment>
-          ))}
-          <dt className="text-[var(--text-tertiary)]">Issued</dt>
-          <dd className="numeric text-right">{etStamp(g.timing.issued_at_utc)}</dd>
-          <IntervalRow label={MIN_LABEL} cell={p.minutes} id={`min-${p.athlete_id}`} />
-          {STATS.map((s) => (
-            <IntervalRow key={s} label={LABEL[s]} cell={p.stats[s]} id={`${s}-${p.athlete_id}`} />
-          ))}
-        </dl>
-        {reasons.length > 0 && <p className="mt-2 break-words text-[var(--text-tertiary)]">Withheld because: {reasons.join('; ')}</p>}
-        <p className="mt-2 text-[10px] text-[var(--text-tertiary)]">
-          P(plays) is the chance the player appears, not confidence in these numbers. Baseline model = the simpler 8B reference model.
-        </p>
-        {hasIntervals(p) && (
-          <p className="mt-1.5 text-[10px] text-[var(--text-tertiary)]" data-testid={`card-range-note-${p.athlete_id}`}>
-            Ranges are research estimates at nominal 50/80/90% coverage, not guaranteed accuracy: the frozen
-            conformal offsets measured on a development fold, conditional on the player appearing. No coverage
-            was measured for an upcoming game and Step 8D.1 remains INCONCLUSIVE.
-          </p>
-        )}
-      </details>
     </article>
   )
 }
@@ -237,7 +184,7 @@ function StatusCell({ g, p }: { g: BetaGame; p: BetaPlayer }) {
 
 const PAGE = 48
 
-export function BetaForecastSection({ forecast, history = {} }: { forecast: Forecast; history?: ObservedHistory }) {
+export function BetaForecastSection({ forecast }: { forecast: Forecast }) {
   const [view, setView] = useState<'cards' | 'table'>('cards')
   const [limit, setLimit] = useState(PAGE)
   const c = forecast.counts
@@ -285,8 +232,6 @@ export function BetaForecastSection({ forecast, history = {} }: { forecast: Fore
   const primary: Stat = (STATS as readonly string[]).includes(sort.key) ? (sort.key as Stat) : 'pts'
 
   const hiddenWithheld = forecast.games.reduce((n, g) => n + g.players.filter(allWithheld).length, 0)
-  const q = forecast.quarantine as { quarantined_team_games?: unknown[] }
-  const quarantined = Array.isArray(q.quarantined_team_games) ? q.quarantined_team_games.length : 0
 
   const header = (key: SortKey, label: string, right = true) => (
     <th
@@ -321,36 +266,18 @@ export function BetaForecastSection({ forecast, history = {} }: { forecast: Fore
         </div>
       </header>
 
-      <div role="note" className="card mb-4 px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]" data-testid="beta-banner">
-        <span className="font-semibold text-[var(--text-primary)]">{DISCLAIMER}.</span> {forecast.not_validated}
+      <div
+        role="note"
+        className="card mb-4 px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
+        data-testid="beta-banner"
+      >
+        <span className="font-semibold text-[var(--text-primary)]">{DISCLAIMER}.</span> {forecast.not_validated}{' '}
+        Ranges are the 80% nominal interval, not a measured or guaranteed figure; hover one for the 50% and 90%
+        bounds. A dash means that estimate was withheld &mdash; hover it for the reason.
+        <span className="numeric mt-1.5 block text-[var(--text-tertiary)]" data-testid="updated">
+          Last updated {etStamp(forecast.generated_at_utc)}
+        </span>
       </div>
-
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="beta-counts">
-        <SummaryCard
-          testid="card-eligible"
-          label="Eligible forecasts"
-          value={`${c.stat_estimates_displayed} / ${c.stat_estimates_generated}`}
-          detail={`PTS/REB/AST estimates · ${c.players} players in ${c.games} games · ${c.stat_estimates_withheld} withheld`}
-        />
-        <SummaryCard
-          testid="card-integrity"
-          label="Data integrity"
-          value={forecast.gate.permitted ? 'Passed' : 'Refused'}
-          detail={`Player-integrity gate · ${quarantined} quarantined team-games · warehouse ${forecast.warehouse_sha256.slice(0, 8)}`}
-        />
-        <SummaryCard
-          testid="card-limitations"
-          label="Known limitations"
-          value="Not validated"
-          detail="8D.1 inconclusive · no calibrated intervals · no sportsbook comparison"
-        />
-        <SummaryCard
-          testid="card-freshness"
-          label="Forecast freshness"
-          value={etStamp(forecast.generated_at_utc)}
-          detail={`${c.pregame_games} pregame · ${c.late_issued_games} late-issued after tip-off`}
-        />
-      </section>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Forecast type" data-testid="kind">
@@ -447,7 +374,7 @@ export function BetaForecastSection({ forecast, history = {} }: { forecast: Fore
 
         <label className="mt-3 inline-flex items-center gap-2 text-xs text-[var(--text-secondary)]">
           <input type="checkbox" checked={showWithheld} onChange={(e) => setShowWithheld(e.target.checked)} />
-          Include the {hiddenWithheld} players whose PTS/REB/AST are all withheld
+          Show the {hiddenWithheld} players whose PTS/REB/AST are withheld
         </label>
       </section>
 
@@ -458,7 +385,7 @@ export function BetaForecastSection({ forecast, history = {} }: { forecast: Fore
           <section className="mt-4" aria-label="Player forecast cards">
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="cards">
               {rows.slice(0, limit).map(({ p, g }) => (
-                <ForecastCard key={`${g.game_id}-${p.athlete_id}`} g={g} p={p} primary={primary} history={history[p.athlete_id]} />
+                <ForecastCard key={`${g.game_id}-${p.athlete_id}`} g={g} p={p} primary={primary} />
               ))}
             </div>
             {rows.length > limit && (
@@ -515,22 +442,6 @@ export function BetaForecastSection({ forecast, history = {} }: { forecast: Fore
       </section>
       )}
 
-      <details className="card mt-4 p-4 text-xs leading-relaxed text-[var(--text-secondary)]" data-testid="methodology">
-        <summary className="cursor-pointer text-sm font-semibold text-[var(--text-primary)]">Methodology and data provenance</summary>
-        <ul className="mt-3 list-disc space-y-1.5 pl-5">
-          <li>Estimates come from CourtGeek&apos;s frozen LightGBM models: participation, minutes, and PTS/REB/AST. Nothing is retrained or computed in the browser.</li>
-          <li>Features close at tip-off minus a 4-hour post-game lag; no statistic from the game being forecast is read.</li>
-          <li><strong>P(plays)</strong> is the participation model&apos;s probability that the player appears. It is not a confidence level.</li>
-          <li><strong>Ranges</strong> in a player&apos;s breakdown are the frozen 8D.2 split-conformal intervals at nominal 50/80/90% coverage, conditional on the player appearing and not multiplied by P(plays). The offsets were fitted on a development fold; no coverage was measured for an upcoming game, so nominal is not a measured or guaranteed figure. A stat with no range says why.</li>
-          <li><strong>Pregame</strong> rows were issued before tip-off. <strong>Late-issued</strong> rows were produced after tip-off from pre-cutoff data only and are not pregame forecasts.</li>
-          <li>A dash means the estimate was withheld; hover it for the reason. PTS, REB and AST are withheld together when the opponent&apos;s history is quarantined or stale; participation and minutes don&apos;t read that history.</li>
-          <li>No sportsbook lines are shown: no verified, timestamped player lines are available for a valid comparison.</li>
-        </ul>
-        <p className="numeric mt-3 break-all text-[10px] text-[var(--text-tertiary)]">
-          models {String(forecast.model_provenance.inference_version)} · warehouse {forecast.warehouse_sha256.slice(0, 16)} ·
-          forecast {forecast.forecast_sha256.slice(0, 16)} · generated {forecast.generated_at_utc}
-        </p>
-      </details>
     </div>
   )
 }

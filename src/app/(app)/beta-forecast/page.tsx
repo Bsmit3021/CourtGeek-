@@ -1,6 +1,5 @@
-import { BetaForecastSection, type ObservedHistory } from '@/components/research/BetaForecast'
+import { BetaForecastSection } from '@/components/research/BetaForecast'
 import { DISCLAIMER, loadBetaForecast } from '@/lib/betaForecast'
-import { getPlayerHistoryArtifact } from '@/lib/courtgeekPlayerHistory'
 
 export const dynamic = 'force-dynamic'
 export const metadata = {
@@ -19,16 +18,5 @@ export default function ForecastLabPage() {
       </div>
     )
   }
-  // Observed games from the published player-history artifact, only for players on the page.
-  const artifact = getPlayerHistoryArtifact()
-  const history: ObservedHistory = {}
-  for (const g of r.forecast.games) {
-    for (const p of g.players) {
-      const entry = artifact?.players[`espn:${p.athlete_id}`]
-      if (entry) {
-        history[p.athlete_id] = entry.observations.map(({ date_utc, minutes, pts, reb, ast }) => ({ date_utc, minutes, pts, reb, ast }))
-      }
-    }
-  }
-  return <BetaForecastSection forecast={r.forecast} history={history} />
+  return <BetaForecastSection forecast={r.forecast} />
 }
