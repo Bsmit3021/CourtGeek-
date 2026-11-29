@@ -107,7 +107,8 @@ def counts(games: Sequence[Dict[str, Any]]) -> Dict[str, int]:
             "stat_estimates_displayed": sum(1 for c in cells if c is not None),
             "stat_estimates_withheld": sum(1 for c in cells if c is None),
             "pregame_games": sum(1 for g in games if g["timing"]["mode"] == bf.PREGAME),
-            "late_issued_games": sum(1 for g in games if g["timing"]["mode"] == bf.LATE)}
+            "late_issued_games": sum(1 for g in games if g["timing"]["mode"] == bf.LATE),
+            **bf.interval_counts(games)}
 
 
 def finalize(doc: Dict[str, Any], games: List[Dict[str, Any]]) -> Dict[str, Any]:

@@ -29,6 +29,26 @@ function synthetic(): BetaForecast {
   }
 }
 
+/** v2: the same artifact with the frozen 8D.2 bounds attached. */
+function withIntervals(): BetaForecast {
+  const f = synthetic()
+  f.schema_version = 'beta-forecast-2'
+  f.interval_notice = 'Research estimates with nominal coverage only, not guaranteed accuracy.'
+  const p: any = f.games[0].players[0]
+  p.minutes.intervals = bounds(30)
+  p.stats.pts.intervals = bounds(20)
+  p.stats.reb.intervals = bounds(5)
+  p.stats.ast.intervals = { status: 'abstained', reason: 'no_conditional_prediction' }
+  return f
+}
+
+function bounds(point: number) {
+  const at = (lvl: string, off: number) => [lvl, {
+    nominal_coverage: Number(lvl), lower: Math.max(point - off, 0), upper: Math.max(point + off, 0),
+  }] as const
+  return { status: 'predicted' as const, levels: Object.fromEntries([at('0.5', 2), at('0.8', 4), at('0.9', 6)]) }
+}
+
 describe('parseBetaForecast', () => {
   it('accepts a well-formed forecast', () => {
     expect(parseBetaForecast(synthetic()).games).toHaveLength(1)
@@ -46,6 +66,55 @@ describe('parseBetaForecast', () => {
     const f = synthetic()
     mutate(f)
     expect(() => parseBetaForecast(f)).toThrow(err)
+  })
+})
+
+describe('prediction intervals', () => {
+  it('reads a v1 artifact unchanged, with no bounds on any cell', () => {
+    const f = parseBetaForecast(synthetic())
+    const p = f.games[0].players[0]
+    expect(f.schema_version).toBe('beta-forecast-1')
+    expect(p.stats.pts.intervals).toBeUndefined()
+    expect(p.minutes.intervals).toBeUndefined()
+  })
+
+  it('accepts v2 bounds on minutes and on each statistic', () => {
+    const p = parseBetaForecast(withIntervals()).games[0].players[0]
+    expect(p.minutes.intervals).toMatchObject({ status: 'predicted' })
+    expect(p.stats.pts.intervals).toMatchObject({
+      status: 'predicted',
+      levels: { '0.5': { lower: 18, upper: 22 }, '0.9': { lower: 14, upper: 26 } },
+    })
+  })
+
+  it('accepts a shown statistic that abstains from bounds, with its reason', () => {
+    const f = withIntervals()
+    ;(f.games[0].players[0].stats.reb as any).intervals = { status: 'abstained', reason: 'interval_calibration_unavailable' }
+    expect(parseBetaForecast(f).games[0].players[0].stats.reb.intervals)
+      .toEqual({ status: 'abstained', reason: 'interval_calibration_unavailable' })
+  })
+
+  it.each([
+    ['bounds around a withheld statistic', (f: any) => { f.games[0].players[0].stats.ast.intervals = bounds(5) }, /around a withheld estimate/],
+    ['un-nested levels', (f: any) => { f.games[0].players[0].stats.pts.intervals.levels['0.5'].lower = 10 }, /not nested/],
+    ['lower above upper', (f: any) => { f.games[0].players[0].stats.pts.intervals.levels['0.9'].lower = 99 }, /bad 0\.9 bound/],
+    ['a negative bound', (f: any) => { f.games[0].players[0].stats.pts.intervals.levels['0.9'].lower = -1 }, /bad 0\.9 bound/],
+    ['a missing level', (f: any) => { delete f.games[0].players[0].stats.pts.intervals.levels['0.8'] }, /missing 0\.8 bound/],
+    ['a mislabelled level', (f: any) => { f.games[0].players[0].stats.pts.intervals.levels['0.8'].nominal_coverage = 0.85 }, /mislabelled 0\.8 bound/],
+    ['an infinite bound', (f: any) => { f.games[0].players[0].stats.pts.intervals.levels['0.9'].upper = null }, /missing 0\.9 bound/],
+    ['an abstention without a reason', (f: any) => { f.games[0].players[0].stats.ast.intervals = { status: 'abstained' } }, /withheld without a reason/],
+    ['an unknown status', (f: any) => { f.games[0].players[0].stats.ast.intervals = { status: 'estimated' } }, /unknown interval status/],
+    ['bounds on minutes around nothing', (f: any) => { f.games[0].players[0].minutes = { value: null, reason: 'x', intervals: bounds(30) } }, /minutes of a1/],
+  ])('refuses %s', (_n, mutate, err) => {
+    const f = withIntervals()
+    mutate(f)
+    expect(() => parseBetaForecast(f)).toThrow(err)
+  })
+
+  it('still refuses a schema it does not know', () => {
+    const f = withIntervals()
+    f.schema_version = 'beta-forecast-3' as any
+    expect(() => parseBetaForecast(f)).toThrow(/unsupported schema/)
   })
 })
 
