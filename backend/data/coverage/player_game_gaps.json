@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Known player-observation gaps that the warehouse cannot record itself. Read by backend/scripts/build_player_matchups.py. Recorded from the WP-A 2025-2026 backfill (2026-11-05). unavailable_games: completed games whose ESPN box score could not be retrieved, so no player observations exist for them. identity_omissions: ingested games where ESPN published one player line with no athlete id and no evidence of participation; the line is not stored, so athlete-level coverage of that game is incomplete although every identifiable player is present. reconciliation_exceptions: exact team-game differences between player rows and team totals. Each entry names its game, date, team and opponent, the exact differences, and dated source evidence. status is known_unresolved, provider_inconsistency or resolved; entries are never deleted, and a resolved entry keeps its original differences and adds a resolution with its own evidence. The validator reports an open entry whose discrepancy has gone as stale, one whose numbers changed as mismatched, and a resolved entry that differs again as regressed. verified_zero_minute_appearances: game_id:athlete_id:source_hash of the 227 zero-minute rows verified as genuine appearances in WP-D.4B.4; any change to a listed row fails until the list is reviewed. Both are read by backend/scripts/validate_warehouse_integrity.py.",
+  "description": "Known player-observation gaps that the warehouse cannot record itself. Read by backend/scripts/build_player_matchups.py. Recorded from the WP-A 2025-2026 backfill (2026-11-05). unavailable_games: completed games whose ESPN box score could not be retrieved, so no player observations exist for them. identity_omissions: ingested games where ESPN published one player line with no athlete id and no evidence of participation; the line is not stored, so athlete-level coverage of that game is incomplete although every identifiable player is present. reconciliation_exceptions: exact team-game differences between player rows and team totals. Each entry names its game, date, team and opponent, the exact differences, and dated source evidence. status is known_unresolved, provider_inconsistency or resolved; entries are never deleted, and a resolved entry keeps its original differences and adds a resolution with its own evidence. The validator reports an open entry whose discrepancy has gone as stale, one whose numbers changed as mismatched, and a resolved entry that differs again as regressed. verified_zero_minute_appearances: game_id:athlete_id:source_hash of the 235 zero-minute rows verified as genuine appearances: 227 in WP-D.4B.4, and 8 more on 2026-11-29, each named in its game's ESPN play-by-play entering the game (substitution plays; four are also named being replaced, and one commits a foul). Those six are late-game appearances of a few seconds that ESPN rounds to 0 minutes, and each row is stored exactly as ESPN published it - did_not_play stays 0 and no statistical value was altered; any change to a listed row fails until the list is reviewed. Both are read by backend/scripts/validate_warehouse_integrity.py.",
   "unavailable_games": [
     {
       "game_id": "401869402",
@@ -1350,6 +1350,8 @@
     "401873198:4397183:584b4070f50ecc2b936ebb433efffd459cd241598aac968266744588c5f0092a",
     "401909285:4433149:a37c11228eb224b44e5f4491a8c8b12067622e56f08512de5ae920a439a87b31",
     "401909285:4897449:d24c7e6716c0e618272c0b7832ab5914365e06f770c10a92944c3cf2a4136e91",
+    "401909323:4592857:43275a79c9b307c771d9a42397b669e00dcfa0ca2e1e748defe3171b4e8debd9",
+    "401909327:4277922:69b4696f85ef483e1810af77acad853994e8462e47ec806d405d771430a66571",
     "401909863:4683730:e78cc2cb7cc697a97cf0c73459effa7bc7c4c51bdf7bfacc60b05e635f22072b",
     "401909867:4395650:fae5e6dc666aa3259a878e6a5f0ebebdb9c7801cdb325a03e621d3b1f6e7a031",
     "401909872:4431752:baebb5715eafb1faeae15e9a4b0e1611326fadd9bbd7c91f8e2b9d01ea7a86e3",
@@ -1358,6 +1360,12 @@
     "401909910:4687718:5ba76be2f770e07ebe9ee3eaaf09f905256361ded9e1c62c9d74e5d41b03a714",
     "401909914:4683934:e31a8ad50481e45ec86ec118fb1799fc27b5c62d78083ff6368958e2a005dde4",
     "401909929:5105800:351cf60f2d2f11b67eb742eeb33451fa60dd877bfbf79ed54a06b464de285414",
-    "401909934:3155535:9596ffbfed53483b4f10b17155380f1ec582cdbd94156afaf38f69286c89d428"
+    "401909934:3155535:9596ffbfed53483b4f10b17155380f1ec582cdbd94156afaf38f69286c89d428",
+    "401909997:3904625:3fd0657420de4b79f1df62f9d6bd653bd0e1fe09387c32520033a00920361740",
+    "401909997:4873090:d9cc56ce9c510baf28d6f2d2f9f5b21e09ea480b79369eb3dd6cb965b8d24507",
+    "401909997:5099752:20f23bc4441600d750b54edbea3adf22f3a66664a781abcd465f0d41056f00c2",
+    "401910005:5239590:8db4ba6175b6df52c57a92b0fd8ca9392561b13affd89f439534a30a239dac6f",
+    "401910013:5107818:02b28484a6e88cd9804b830670a79cd11bcd0c8e91caf11d0fa09abc408f211f",
+    "401910039:4397475:c604a88353c0d5edda521a3db87b71e5c4008ee43c34dc2dc07375d1f59afa8c"
   ]
 }
