@@ -1,9 +1,7 @@
-import { EvidencePanel } from '@/components/evidence/EvidencePanel'
 import { DailySlate } from '@/components/schedule/DailySlate'
 import { SeasonCalendar } from '@/components/schedule/SeasonCalendar'
 import {
   getGameForecasts,
-  getSeasonProjections,
   groupByDay,
   groupByWeek,
 } from '@/lib/artifacts'
@@ -18,7 +16,6 @@ export const dynamic = 'force-static'
 /** A shareable daily slate leads; weekly calendars mount when requested. */
 export default function GamesPage() {
   const forecasts = getGameForecasts()
-  const projections = getSeasonProjections()
 
   if (!forecasts || !forecasts.games.length) {
     return (
@@ -59,8 +56,6 @@ export default function GamesPage() {
           run to anchor them.
         </p>
       ) : null}
-
-      <EvidencePanel measured={projections?.measured} />
 
       <p className="mt-4 font-numeric text-[10px] text-[var(--text-tertiary)]">
         model {forecasts.model_version} · generated {stamp(forecasts.generated_at)}
