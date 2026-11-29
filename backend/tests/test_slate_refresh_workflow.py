@@ -59,7 +59,26 @@ def test_daily_forecast_has_a_guarded_fallback_in_the_shared_queue():
     gate, forecast = DAILY["jobs"]["gate"], DAILY["jobs"]["forecast"]
     assert forecast["needs"] == "gate" and forecast["if"] == "needs.gate.outputs.run == 'true'"
     check = next(s for s in gate["steps"] if s.get("id") == "check")["run"]
-    # Only a SCHEDULED run may skip; a manual run is the recovery path and always proceeds.
-    assert "daily_published" in check and '"schedule"' in check
+    # Only an automatic run may skip; a manual run is the recovery path and always proceeds.
+    assert "daily_published" in check and "schedule|workflow_run" in check
+    assert "published=true" in check and "early=true" in check
     # The gate makes no API call and no commit.
     assert "ODDS_API_KEY" not in str(gate) and "git push" not in str(gate)
+
+
+def test_slate_refresh_finishing_starts_the_days_forecast():
+    """The trigger that lands on time.
+
+    GitHub delivers this repository's `schedule` events five to thirteen hours
+    late, so both of the daily forecast's own crons routinely arrive in the
+    afternoon and the warehouse sits a day stale until then. Slate Refresh runs
+    three times a day in the same concurrency group, so its completion is a
+    second chance to start the refresh -- no extra scheduled run, and the gate
+    stops every trigger that has nothing to do.
+    """
+    trigger = DAILY_ON["workflow_run"]
+    assert trigger["workflows"] == ["Slate Refresh"] and trigger["types"] == ["completed"]
+    check = next(s for s in DAILY["jobs"]["gate"]["steps"] if s.get("id") == "check")["run"]
+    # Slate Refresh's own 01:07 ET run must not drag an incomplete refresh along with it.
+    assert "early=true" in check
+    assert ON["schedule"][0]["cron"] == "7 1 * * *"

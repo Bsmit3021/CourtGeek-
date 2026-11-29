@@ -24,7 +24,7 @@ import sqlite3
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -46,6 +46,17 @@ LEAD = rbf.HORIZON
 RETAIN = timedelta(hours=30)
 #: A scheduled game older than this means the daily results refresh has not run: refuse.
 STALE_SCHEDULED = timedelta(hours=30)
+#: How close to tip-off a game must be before it is issued from a warehouse that is behind on one
+#: of its teams. A game is issued once, write-once, and keeps that issuance for the rest of its
+#: life on the page, so issuing it from a stale warehouse degrades it permanently: on 2026-11-29
+#: ORL @ DET was issued at 11:47Z with 19 of 36 PTS estimates withheld as `opponent_history_stale`,
+#: and the refresh that would have settled Orlando's previous game arrived at 18:12Z, six hours
+#: before tip-off and long after the issuance was sealed. While there is still this much time for a
+#: later run to see a refreshed warehouse, such a game is held back rather than spent. Inside the
+#: window it is issued as it stands: a pregame forecast with honest abstentions beats no forecast
+#: at all, and nothing here suppresses an abstention that is genuine -- a team whose history really
+#: is unavailable abstains either way, it just does so at the last run instead of the first.
+DEFER_STALE_UNTIL = timedelta(hours=3)
 
 
 class Refused(Exception):
@@ -62,17 +73,31 @@ def stale_scheduled(warehouse: Path, now: datetime) -> List[str]:
     return [str(r[0]) for r in rows]
 
 
-def select_new(doc: Dict[str, Any], issued: set, now: datetime, lead: timedelta = LEAD) -> List[Dict[str, Any]]:
-    """Games issued pregame on this run: before tip-off, inside the lead window, never issued before."""
-    out = []
+def behind(game: Dict[str, Any]) -> List[str]:
+    """Teams in this game whose history the warehouse is behind on, worst case first."""
+    return sorted(t for t, status in (game.get("freshness") or {}).items() if status != "usable")
+
+
+def select_new(doc: Dict[str, Any], issued: set, now: datetime, lead: timedelta = LEAD,
+               defer_until: timedelta = DEFER_STALE_UNTIL) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """Games issued pregame on this run, and the ones held back for a fresher warehouse.
+
+    Issued: before tip-off, inside the lead window, never issued before. Held back: a game the
+    warehouse is behind on for either team, while tip-off is still further off than
+    `defer_until`, so a later run has a real chance to issue it whole. See `DEFER_STALE_UNTIL`.
+    """
+    out, deferred = [], []
     for g in doc["games"]:
         tip = bf.snaps.parse_time(g["tipoff_utc"])
         if g["game_id"] in issued or not (now < tip <= now + lead):
             continue
         if g["timing"]["mode"] != bf.PREGAME or not g["timing"]["authentic_pregame"]:
             continue
+        if behind(g) and tip - now > defer_until:
+            deferred.append(g["game_id"])
+            continue
         out.append(g)
-    return out
+    return out, deferred
 
 
 def counts(games: Sequence[Dict[str, Any]]) -> Dict[str, int]:
@@ -127,8 +152,9 @@ def publish(warehouse: Path, *, now: datetime, lab: Path = LAB, snapshots: Path 
     kept = [g for g in (prev or {}).get("games", [])
             if bf.snaps.parse_time(g["tipoff_utc"]) >= now - RETAIN]
     issued = {g["game_id"] for g in kept if g["timing"]["mode"] == bf.PREGAME}
-    new = select_new(doc, issued, now)
-    result: Dict[str, Any] = {"status": "unchanged", "new_pregame_games": [g["game_id"] for g in new]}
+    new, deferred = select_new(doc, issued, now)
+    result: Dict[str, Any] = {"status": "unchanged", "new_pregame_games": [g["game_id"] for g in new],
+                              "deferred_stale_games": deferred}
 
     if new:
         snap = finalize(doc, new)

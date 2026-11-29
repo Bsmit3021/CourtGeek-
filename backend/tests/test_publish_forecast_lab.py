@@ -22,17 +22,17 @@ def _wh(tmp_path, scheduled=()):
     return p
 
 
-def _game(gid, tip, now):
+def _game(gid, tip, now, freshness=None):
     cell = bf.stat_cell(20.0, None)
     return {"game_id": gid, "fixture": "A @ B", "home": "B", "away": "A", "tipoff_utc": bf.snaps.iso(tip),
-            "freshness": {}, "timing": bf.issuance(tip, now),
+            "freshness": freshness if freshness is not None else {}, "timing": bf.issuance(tip, now),
             "players": [{"athlete_id": "1", "name": "P", "team": "A", "opponent": "B", "participation": 0.9,
                          "minutes": cell, "stats": {s: cell for s in bf.STATS}, "baseline_8b": {}, "reasons": []}]}
 
 
-def _fake(tips):
+def _fake(tips, freshness=None):
     def forecast(warehouse, *, now):
-        games = [_game(gid, tip, now) for gid, tip in tips]
+        games = [_game(gid, tip, now, (freshness or {}).get(gid)) for gid, tip in tips]
         doc = {"schema_version": bf.SCHEMA, "label": bf.LABEL, "disclaimer": bf.DISCLAIMER,
                "not_validated": bf.NOT_VALIDATED, "generated_at_utc": bf.snaps.iso(now),
                "warehouse_sha256": "a" * 64, "model_provenance": {}, "gate": {"permitted": True},
@@ -42,9 +42,9 @@ def _fake(tips):
     return forecast
 
 
-def _run(tmp_path, now, tips, wh=None):
+def _run(tmp_path, now, tips, wh=None, freshness=None):
     return pfl.publish(wh or _wh(tmp_path), now=now, lab=tmp_path / "lab.json",
-                       snapshots=tmp_path / "snaps", forecast=_fake(tips))
+                       snapshots=tmp_path / "snaps", forecast=_fake(tips, freshness))
 
 
 def test_issues_only_games_inside_the_lead_window_before_tipoff(tmp_path):
@@ -74,7 +74,7 @@ def test_a_game_is_issued_once_and_its_snapshot_is_never_rewritten(tmp_path):
     (snap,) = (tmp_path / "snaps").iterdir()
     first = json.loads((tmp_path / "lab.json").read_text())["games"][0]
     out = _run(tmp_path, NOW + timedelta(minutes=30), tips)
-    assert out == {"status": "unchanged", "new_pregame_games": []}
+    assert out == {"status": "unchanged", "new_pregame_games": [], "deferred_stale_games": []}
     assert list((tmp_path / "snaps").iterdir()) == [snap]
     # after tip-off the original pregame issuance stays, with its original timestamp
     _run(tmp_path, NOW + timedelta(hours=2), tips + [("g2", NOW + timedelta(hours=3))])
@@ -110,3 +110,54 @@ def test_a_refused_gate_publishes_nothing(tmp_path):
     with pytest.raises(bf.GateRefused):
         pfl.publish(_wh(tmp_path), now=NOW, lab=tmp_path / "lab.json", snapshots=tmp_path / "s", forecast=refuse)
     assert not (tmp_path / "lab.json").exists()
+
+
+STALE = {"A": "usable", "B": "stale"}
+FRESH = {"A": "usable", "B": "usable"}
+
+
+def test_a_game_the_warehouse_is_behind_on_is_held_for_a_later_run(tmp_path):
+    """Issuance is write-once, so a stale one is spent for good; wait while there is time.
+
+    On 2026-11-29 ORL @ DET was issued at 11:47Z with 19 of 36 PTS estimates withheld as
+    `opponent_history_stale`. The refresh that settled Orlando's previous game landed at 18:12Z,
+    six hours before tip-off -- too late, because the issuance was already sealed.
+    """
+    tips = [("stale", NOW + timedelta(hours=8)), ("fresh", NOW + timedelta(hours=8))]
+    out = _run(tmp_path, NOW, tips, freshness={"stale": STALE, "fresh": FRESH})
+    assert out["new_pregame_games"] == ["fresh"] and out["deferred_stale_games"] == ["stale"]
+    assert [g["game_id"] for g in json.loads((tmp_path / "lab.json").read_text())["games"]] == ["fresh"]
+
+
+def test_a_refreshed_warehouse_issues_the_held_game_whole(tmp_path):
+    tips = [("g1", NOW + timedelta(hours=8))]
+    assert _run(tmp_path, NOW, tips, freshness={"g1": STALE})["deferred_stale_games"] == ["g1"]
+    out = _run(tmp_path, NOW + timedelta(hours=1), tips, freshness={"g1": FRESH})
+    assert out["new_pregame_games"] == ["g1"] and out["deferred_stale_games"] == []
+    lab = json.loads((tmp_path / "lab.json").read_text())
+    assert lab["games"][0]["freshness"] == FRESH
+
+
+def test_close_to_tip_off_it_is_issued_anyway_with_its_abstentions(tmp_path):
+    """A degraded pregame forecast beats none at all, and every cell says why."""
+    tips = [("g1", NOW + pfl.DEFER_STALE_UNTIL - timedelta(minutes=1))]
+    out = _run(tmp_path, NOW, tips, freshness={"g1": STALE})
+    assert out["new_pregame_games"] == ["g1"] and out["deferred_stale_games"] == []
+    lab = json.loads((tmp_path / "lab.json").read_text())
+    assert lab["games"][0]["freshness"] == STALE
+
+
+def test_a_team_whose_history_never_settles_is_still_issued_before_tip_off(tmp_path):
+    """Deferring must never silently drop a game: a legitimate abstention is still published."""
+    tips = [("g1", NOW + timedelta(hours=8))]
+    assert _run(tmp_path, NOW, tips, freshness={"g1": STALE})["deferred_stale_games"] == ["g1"]
+    late = NOW + timedelta(hours=6)
+    assert _run(tmp_path, late, tips, freshness={"g1": STALE})["new_pregame_games"] == ["g1"]
+
+
+def test_behind_names_every_team_that_is_not_usable(tmp_path):
+    g = _game("g1", NOW + timedelta(hours=1), NOW, {"A": "missing", "B": "usable", "C": "unknown"})
+    assert pfl.behind(g) == ["A", "C"]
+    assert pfl.behind(_game("g1", NOW + timedelta(hours=1), NOW, FRESH)) == []
+    assert pfl.behind(_game("g1", NOW + timedelta(hours=1), NOW)) == []
+
