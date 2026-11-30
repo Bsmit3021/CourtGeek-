@@ -7,6 +7,7 @@ import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
 // Types only. `allPlayersToday` reaches the artifact reader, which reaches
 // node:fs — one value import from it would pull the filesystem into this
 // client bundle. The prominence order is applied on the server instead.
+import { barColor } from '@/lib/barColor'
 import type { AllPlayersToday, SlatePlayer } from '@/lib/allPlayersToday'
 import { PROPS, type PropKey } from '@/lib/propObservation'
 import {
@@ -259,10 +260,8 @@ function LineComparison({ series, label }: { series: RecentSeries; label: string
 /**
  * Recent published values as bars.
  *
- * ONE series, so there is no legend to carry identity and no second colour
- * to separate from — see `--viz-recent` in globals.css for the measurements
- * and for why the categorical lightness band does not apply to it. The peak
- * is the only direct label; a game the history does not publish is an empty
+ * ONE series, so there is no legend to carry identity; the highest value is
+ * picked out in mint (`barColor`). The peak is the only direct label; a game the history does not publish is an empty
  * slot, never a zero-height bar that would read as a zero-point game. The
  * same numbers are available as a table for anyone the bars do not serve.
  */
@@ -308,7 +307,7 @@ function RecentChart({ series, label, name }: { series: RecentSeries; label: str
                           {value}
                         </span>
                       )}
-                      <div className="rounded-t-[3px] bg-[var(--viz-recent)]" style={{ height: `${height}px` }} />
+                      <div data-bar-fill className="rounded-t-[3px]" style={{ height: `${height}px`, background: barColor(value, max) }} />
                     </>
                   )}
                 </div>
