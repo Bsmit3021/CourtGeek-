@@ -1,6 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 
-import { ConferenceStandings } from '@/components/standings/ConferenceStandings'
 import { StandingsPanel } from '@/components/standings/StandingsPanel'
 import { TeamRecord } from '@/components/teams/TeamRecord'
 import { TodayTeams } from '@/components/today/TodayTeams'
@@ -12,7 +11,6 @@ const retry = jest.fn()
 const none = { snapshot: null, freshness: 'unavailable' as const, retry }
 
 const surfaces = [
-  ['standings page', () => <ConferenceStandings />],
   ['standings panel', () => <StandingsPanel />],
   ['team record', () => <TeamRecord abbreviation="BOS" />],
   ['team list', () => <TodayTeams teams={[]} />],

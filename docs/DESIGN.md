@@ -387,7 +387,6 @@ as a pre-game prediction.
 |---|---|---|
 | `/season` | Teams | the 30 teams with observed record and projected chances, then projected standings |
 | `/projections` | Season Projections | championship chances, projected wins, conference-title history, power ratings, evidence, awards |
-| `/standings` | Standings | observed ESPN records only |
 | `/teams/[abbr]` | marks Teams | current record, season performance, projection, schedule, roster averages |
 
 Observed and projected never share a table without saying which is which:
@@ -396,7 +395,8 @@ carry a dashed edge on team pages, and each projection shows its simulation
 count, games used and update time, with a warning past 36 hours while games
 remain. Projected standings keep rank, team, projected record, playoffs and NBA
 title on a phone; the rest moves to a second line. Cut lines under 6th and 10th
-are borders explained in words, never rank colours. On `/season`, `/standings`
+are borders explained in words, never rank colours. There is no standings page;
+observed records show in the panel on Today and Games. On `/season`
 and the roster, tables fit 320px without sideways scrolling. Charts narrow their
 viewBox under 480px so labels stay legible.
 

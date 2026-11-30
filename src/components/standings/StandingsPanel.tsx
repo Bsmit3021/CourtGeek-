@@ -5,7 +5,6 @@ import { useState } from 'react'
 
 import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
-import { behind, winPercentage } from '@/components/standings/ConferenceStandings'
 import { StandingsRetry } from '@/components/standings/StandingsRetry'
 import { useStandings } from '@/hooks/useStandings'
 import { retrievedLabel, type Conference } from '@/lib/standings'
@@ -14,9 +13,18 @@ import { cn } from '@/lib/utils'
 const CONFERENCES: Conference[] = ['East', 'West']
 const cell = 'numeric px-1 text-right'
 
+/** ESPN's own three decimals without the leading zero — .732, as every table prints it. */
+const winPercentage = (value: number | null): string =>
+  value === null ? '—' : value.toFixed(3).replace(/^0/, '')
+
+/** The leader is level with itself, and ESPN prints that as a dash, not 0.0. */
+const behind = (value: number | null): string =>
+  value === null ? '—' : value === 0 ? '—' : value % 1 === 0 ? String(value) : value.toFixed(1)
+
 /**
- * One conference at a time, beside the games: the same observed ESPN records,
- * seed order and cut lines as `/standings`, in fewer columns. Nothing here is
+ * One conference at a time, beside the games: observed ESPN records in ESPN's
+ * seed order, which carries the league's own tiebreaks and is never re-derived
+ * from win percentage. A missing value is a dash, never a zero. Nothing here is
  * modelled.
  */
 export function StandingsPanel() {
@@ -66,7 +74,7 @@ export function StandingsPanel() {
             </thead>
             <tbody>
               {teams.map((team, index) => (
-                // The cut lines under the 6th and 10th rows, as on /standings.
+                // Cut lines: seeds 1–6 are in, 7–10 play in.
                 <tr key={team.espnTeamId} className={index === 5 || index === 9 ? 'border-b-2 border-b-[var(--border-hover)]' : undefined}>
                   <td className={`${cell} text-[var(--text-tertiary)]`}>{team.conferenceRank ?? '—'}</td>
                   <td className="px-1">
@@ -95,10 +103,6 @@ export function StandingsPanel() {
           <StandingsRetry standings={standings} show={standings.failed} />
         </>
       )}
-      <Link href="/standings" prefetch={false}
-        className="mt-1 inline-flex min-h-[44px] items-center text-xs text-[var(--accent-info)] underline underline-offset-4">
-        Full standings →
-      </Link>
     </section>
   )
 }

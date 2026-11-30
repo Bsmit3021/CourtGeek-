@@ -133,7 +133,7 @@ test('Teams keeps the projected standings; projection charts stay on Season Proj
   expect(screen.queryByText('Projected wins')).not.toBeInTheDocument()
   expect(screen.queryByText(/title chances over time/i)).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Season projections' })).toHaveAttribute('href', '/projections')
-  expect(screen.getByRole('link', { name: 'Current standings' })).toHaveAttribute('href', '/standings')
+  expect(view.container.querySelector('a[href^="/standings"]')).toBeNull()
   expect(screen.queryByRole('link', { name: /head.to.head/i })).toBeNull()
   expect(view.container.querySelector('a[href^="/predict"], a[href^="/players/compare"]')).toBeNull()
   expect(view.container.querySelector('#projected-standings')).toHaveTextContent('Projections, not results.')
