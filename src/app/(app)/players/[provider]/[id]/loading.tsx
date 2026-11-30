@@ -1,6 +1,6 @@
 export default function PlayerLoading() {
   return (
-    <div aria-busy="true" aria-label="Loading player profile">
+    <div role="group" aria-busy="true" aria-label="Loading player profile">
       <p role="status" className="mb-4 text-xs text-[var(--text-secondary)]">Loading player game line…</p>
       <div className="card flex items-center gap-4 p-4 sm:gap-5 sm:p-6">
         <div className="skeleton-shimmer h-20 w-20 shrink-0 rounded-sm sm:h-32 sm:w-32" />

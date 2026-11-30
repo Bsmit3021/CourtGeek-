@@ -1,7 +1,8 @@
 import Link from 'next/link'
 
 import { TeamLogo } from '@/components/primitives/TeamLogo'
-import type { GameForecast, GameWeek } from '@/lib/artifacts'
+import type { GameWeek } from '@/lib/artifacts'
+import type { SlateGame } from '@/lib/slateGame'
 import { pct } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -26,7 +27,7 @@ import { cn } from '@/lib/utils'
 
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
-export function WeekCalendar({ week }: { week: GameWeek }) {
+export function WeekCalendar({ week }: { week: GameWeek<SlateGame> }) {
   const byDay = new Map(week.days)
   const days = Array.from({ length: 7 }, (_, i) => {
     const day = addDays(week.start, i)
@@ -34,16 +35,17 @@ export function WeekCalendar({ week }: { week: GameWeek }) {
   })
 
   return (
-    <div className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-7">
+    <div className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-[repeat(auto-fit,minmax(min(100%,4.5rem),1fr))]">
       {days.map(({ day, name, games }) => (
         <section
           key={day}
           className={cn(
             'rounded-sm border border-[var(--border-color)] p-2',
-            games.length ? '' : 'md:opacity-45',
+            // Dashed, not faded: faded text falls under 4.5:1.
+            games.length ? '' : 'border-dashed',
           )}
         >
-          <h4 className="mb-2 flex items-baseline justify-between gap-2 border-b border-[var(--border-color)] pb-1.5">
+          <h3 className="mb-2 flex items-baseline justify-between gap-2 border-b border-[var(--border-color)] pb-1.5">
             <span className="font-numeric text-[10px] uppercase tracking-[0.12em] text-[var(--text-secondary)]">
               {name} {dayNumber(day)}
             </span>
@@ -52,7 +54,7 @@ export function WeekCalendar({ week }: { week: GameWeek }) {
                 {games.length}
               </span>
             ) : null}
-          </h4>
+          </h3>
 
           {games.length ? (
             <ul className="space-y-1">
@@ -80,25 +82,27 @@ export function WeekCalendar({ week }: { week: GameWeek }) {
  * or a colour alone at this size, where a bar would be four pixels of hue
  * carrying the only number on the chip.
  */
-function GameChip({ game }: { game: GameForecast }) {
+function GameChip({ game }: { game: SlateGame }) {
   const homeFavoured = game.p_home >= 0.5
   const favourite = homeFavoured ? game.home : game.away
 
   return (
     <Link
       href={`/games/${game.game_id}`}
+      // A week holds forty games; fetching each one before it is asked for is waste.
+      prefetch={false}
       className="block rounded-sm px-1.5 py-1.5 transition-colors hover:bg-[var(--card-hover)]"
-      aria-label={`${game.away.name} at ${game.home.name}, ${time(game.date_utc)}. ${favourite.name} favoured at ${pct(homeFavoured ? game.p_home : game.p_away, 0)}.`}
     >
       <span className="mb-1 block font-numeric text-[9px] text-[var(--text-tertiary)]">
         {time(game.date_utc)}
-        {game.value?.flagged ? (
-          <span className="ml-1 text-[var(--accent-primary)]">· edge</span>
-        ) : null}
       </span>
 
       <Row side={game.away} favoured={!homeFavoured} probability={game.p_away} />
       <Row side={game.home} favoured={homeFavoured} probability={game.p_home} />
+      {/* After the visible words: the full names, and which side is favoured. */}
+      <span className="sr-only">
+        {` ${game.away.name} at ${game.home.name}. ${favourite.name} favoured at ${pct(homeFavoured ? game.p_home : game.p_away, 0)}.`}
+      </span>
     </Link>
   )
 }
@@ -108,21 +112,22 @@ function Row({
   favoured,
   probability,
 }: {
-  side: GameForecast['home']
+  side: SlateGame['home']
   favoured: boolean
   probability: number
 }) {
   return (
-    <span className="flex items-center gap-1.5">
+    <span className="flex flex-wrap items-center gap-x-1.5">
       <TeamLogo
         logo={side.logo}
         abbreviation={side.abbreviation}
         name={side.name}
         size={14}
+        decorative
       />
       <span
         className={cn(
-          'flex-1 truncate font-numeric text-[11px]',
+          'flex-1 whitespace-nowrap font-numeric text-[11px]',
           favoured ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]',
         )}
       >

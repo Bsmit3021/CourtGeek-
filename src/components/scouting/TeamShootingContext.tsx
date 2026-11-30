@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useId, useState } from 'react'
+import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
 import { seasonLabel, shootingMetrics, shootingSelection, type ShootingContext, type ShootingRate, type ShootingSample, type ShootingTeam } from '@/lib/shootingContext'
 
 const control = 'min-h-[44px] w-full min-w-0 rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-4 text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)]'
@@ -80,14 +81,16 @@ function TeamSample({ team, sample }: { team: ShootingTeam; sample: ShootingSamp
     <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">{team.name} · normalized franchise</p>
     {results.length ? <>
       <p className="mt-2 text-[11px] text-[var(--text-tertiary)]">{date(results[results.length - 1].date)} – {date(results[0].date)} ET</p>
-      <table className="mt-3 w-full table-fixed" aria-label={`${team.abbreviation} recent shooting rates`}>
-        <thead><tr><th scope="col" className="w-[38%] !px-0 text-left">Metric</th><th scope="col" className="!px-1 text-right">Team</th><th scope="col" className="!px-0 text-right">Opponents</th></tr></thead>
+      <SidewaysScroll label={`${team.abbreviation} shooting rates table`} className="mt-3">
+      <table className="w-full min-w-[15rem] table-fixed" aria-label={`${team.abbreviation} recent shooting rates`}>
+        <thead><tr><th scope="col" className="w-[34%] !px-0 text-left">Metric</th><th scope="col" className="!px-1 text-right">Team</th><th scope="col" className="!px-0 text-right max-sm:!tracking-normal">Opponents</th></tr></thead>
         <tbody>{shootingMetrics.map(metric => <tr key={metric.key}>
           <th scope="row" className="!px-0 text-left text-[11px] font-normal text-[var(--text-secondary)]">{metric.label}</th>
           <td className="!px-1 text-right"><Rate rate={sample.offense[metric.key]} total={results.length} percent={metric.key !== 'freeThrows'} /></td>
           <td className="!px-0 text-right"><Rate rate={sample.opponent[metric.key]} total={results.length} percent={metric.key !== 'freeThrows'} /></td>
         </tr>)}</tbody>
       </table>
+      </SidewaysScroll>
       <details className="mt-4">
         <summary className="min-h-[32px] cursor-pointer text-xs text-[var(--accent-info)]">Included games ({results.length})</summary>
         <ol className="mt-2 divide-y divide-[var(--border-color)]">{results.map(result => <li key={result.id}>

@@ -28,9 +28,9 @@ export const alt = 'CourtGeek game forecast'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-const INK = '#f5f5f5'
-const MUTED = '#8a8a8a'
-const LINE = '#362718'
+const INK = '#f2f2f2'
+const MUTED = '#a1a1a1'
+const LINE = '#333333'
 
 export default async function Image({
   params,
@@ -49,7 +49,7 @@ export default async function Image({
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          background: '#0c0705',
+          background: '#121212',
           padding: '64px 72px',
           fontFamily: 'sans-serif',
         }}

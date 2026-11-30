@@ -385,11 +385,11 @@ export function getLiveRecord(): LiveRecord | null {
  * With no anchor published, weeks are counted from the earliest game we
  * hold and the caller is told, rather than the page inventing a number.
  */
-export interface GameWeek {
+export interface GameWeek<G = GameForecast> {
   week: number
   start: string
   end: string
-  days: Array<[string, GameForecast[]]>
+  days: Array<[string, G[]]>
   games: number
   anchored: boolean
 }
@@ -415,10 +415,10 @@ function addDays(day: string, count: number): string {
   return date.toISOString().slice(0, 10)
 }
 
-export function groupByWeek(
-  games: GameForecast[],
+export function groupByWeek<G extends { date_utc: string }>(
+  games: G[],
   seasonStart?: string | null,
-): GameWeek[] {
+): GameWeek<G>[] {
   const days = groupByDay(games)
   if (!days.length) return []
 
@@ -427,7 +427,7 @@ export function groupByWeek(
     seasonStart ? easternDay(seasonStart) : days[0][0],
   )
 
-  const weeks = new Map<number, GameWeek>()
+  const weeks = new Map<number, GameWeek<G>>()
   for (const [day, slate] of days) {
     const index = Math.floor(daysBetween(anchor, mondayOf(day)) / 7) + 1
     const existing = weeks.get(index)
@@ -450,8 +450,8 @@ export function groupByWeek(
 }
 
 /** Games grouped by their Eastern calendar date, in schedule order. */
-export function groupByDay(games: GameForecast[]): Array<[string, GameForecast[]]> {
-  const buckets = new Map<string, GameForecast[]>()
+export function groupByDay<G extends { date_utc: string }>(games: G[]): Array<[string, G[]]> {
+  const buckets = new Map<string, G[]>()
   for (const game of games) {
     // Bucketed on the US Eastern day, matching how the league itself talks
     // about a slate. A UTC bucket splits a normal evening across two dates.

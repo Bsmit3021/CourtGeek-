@@ -33,8 +33,8 @@ const snapshot = (over: Partial<TeamStanding>[] = []): StandingsSnapshot => {
   }
 }
 
-const view = (over: Partial<StandingsView & { loading: boolean }> = {}) =>
-  mockUseStandings.mockReturnValue({ freshness: 'current', snapshot: snapshot(), loading: false, ...over })
+const view = (over: Partial<StandingsView & { loading: boolean; failed: boolean; retry: () => void }> = {}) =>
+  mockUseStandings.mockReturnValue({ freshness: 'current', snapshot: snapshot(), loading: false, failed: false, retry: jest.fn(), ...over })
 
 beforeEach(() => mockUseStandings.mockReset())
 

@@ -1,77 +1,291 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { AppShell } from '@/components/shell/AppShell'
+import { SIDEBAR_STORAGE_KEY } from '@/components/shell/Sidebar'
 
 let mockPathname = '/'
 let mockReducedMotion = false
 jest.mock('next/navigation', () => ({ usePathname: () => mockPathname }))
 jest.mock('framer-motion', () => ({ ...jest.requireActual('framer-motion'),
   useReducedMotion: () => mockReducedMotion }))
+jest.mock('next/link', () => ({ __esModule: true,
+  default: function TestLink({ onClick, ...props }: React.ComponentProps<'a'>) {
+    return <a {...props} onClick={event => { event.preventDefault(); onClick?.(event) }} />
+  },
+}))
 
-beforeEach(() => { mockPathname = '/'; mockReducedMotion = false; window.sessionStorage.clear() })
+/** A viewport of the given width, which can change while a shell is mounted. */
+const listeners = new Set<() => void>()
+let width = 1440
+function setWidth(next: number) {
+  width = next
+  act(() => listeners.forEach(listener => listener()))
+}
+beforeAll(() => {
+  window.matchMedia = ((query: string) => ({
+    get matches() {
+      const min = /min-width: ([\d.]+)px/.exec(query)
+      const max = /max-width: ([\d.]+)px/.exec(query)
+      return (!min || width >= Number(min[1])) && (!max || width <= Number(max[1]))
+    },
+    addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+    removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+    // framer-motion still reads the legacy pair.
+    addListener: () => {},
+    removeListener: () => {},
+  })) as unknown as typeof window.matchMedia
+})
+
+beforeEach(() => {
+  mockPathname = '/'; mockReducedMotion = false; width = 1440; listeners.clear()
+  window.sessionStorage.clear(); window.localStorage.clear()
+})
 
 const chrome = (title = 'Today') =>
   <AppShell><h1 tabIndex={-1}>{title}</h1><button>Page action</button></AppShell>
 
-/**
- * The bar used to carry four destinations and hide the rest behind a More
- * sheet. Saved and How it works are gone, so five destinations remain, the bar
- * holds all five, and the sheet was removed with them rather than shipping
- * unreachable. These tests hold that shape: every destination a tap away, and
- * no More button standing in front of nothing.
- */
-const DESTINATIONS = ['/', '/games', '/players', '/forecast', '/standings']
+const sidebarNav = () => screen.getAllByRole('navigation', { name: 'Primary' })[0]
+const tabBar = () => screen.getAllByRole('navigation', { name: 'Primary' }).at(-1)!
+const hrefs = (root: HTMLElement) => within(root).getAllByRole('link').map(a => a.getAttribute('href'))
+const current = () => screen.getAllByRole('link').filter(a => a.getAttribute('aria-current') === 'page')
+  .map(a => a.getAttribute('href'))
+const moreButton = () => screen.getByRole('button', { name: 'More' })
+const menu = () => screen.getByRole('dialog', { name: 'More pages' })
+const noMenu = () => waitFor(() => expect(screen.queryByRole('dialog', { name: 'More pages' })).toBeNull())
 
-describe.each([false, true])('app chrome with reduced motion %s', reduced => {
+describe('destinations', () => {
+  test('the sidebar lists three titled groups of real destinations', () => {
+    render(chrome())
+    const nav = sidebarNav()
+    const group = (name: string) => within(within(nav).getByRole('list', { name })).getAllByRole('link')
+      .map(a => [a.textContent, a.getAttribute('href')])
+    expect(group('Discover')).toEqual([
+      ['Today', '/'], ['Games', '/games'], ['Players', '/players'],
+      ['Predictions', '/forecast'],
+    ])
+    expect(group('League Analytics')).toEqual([
+      ['Teams', '/season'], ['Season Projections', '/projections'], ['Standings', '/standings'],
+    ])
+    expect(within(nav).getAllByRole('list')).toHaveLength(3)
+  })
+
+  test('the phone bar is four tabs and More', () => {
+    render(chrome())
+    expect(Array.from(tabBar().children).map(child => child.textContent))
+      .toEqual(['Today', 'Games', 'Players', 'Predictions', 'More'])
+    expect(hrefs(tabBar())).toEqual(['/', '/games', '/players', '/forecast'])
+  })
+
+  test('More holds exactly the destinations the bar does not', () => {
+    render(chrome())
+    fireEvent.click(moreButton())
+    expect(hrefs(menu())).toEqual(['/season', '/projections', '/standings', '/how-it-works'])
+  })
+
+  test('no retired or unbuilt label appears anywhere in the chrome', () => {
+    render(chrome())
+    fireEvent.click(moreButton())
+    // Menus only: the footer disclaimer is prose and is not navigation.
+    for (const root of [sidebarNav(), tabBar(), menu()]) {
+      expect(root.textContent).not.toMatch(
+        /beta|forecast|\bcast\b|trending|playoffs|archive|model performance/i)
+    }
+  })
+})
+
+describe.each([false, true])('active route with reduced motion %s', reduced => {
   beforeEach(() => { mockReducedMotion = reduced })
 
-  test('the mobile bar carries every destination and nothing else', () => {
+  test.each([
+    ['/', '/'], ['/games', '/games'], ['/games/401909326', '/games'], ['/players', '/players'],
+    ['/players/espn/1966', '/players'], ['/forecast', '/forecast'],
+  ])('%s marks %s in the sidebar and the bar', (pathname, href) => {
+    mockPathname = pathname
     render(chrome())
-    const bar = screen.getAllByRole('navigation', { name: 'Primary' }).at(-1)!
-    expect(within(bar).getAllByRole('link').map(a => a.getAttribute('href'))).toEqual(DESTINATIONS)
+    expect(current()).toEqual([href, href])
+    expect(moreButton()).not.toHaveAttribute('aria-current')
   })
 
-  test('there is no More button, and no sheet behind it', () => {
+  test.each([
+    ['/season', '/season'], ['/teams/NY', '/season'], ['/projections', '/projections'],
+    ['/standings', '/standings'],
+  ])('%s marks %s, and More on the bar', (pathname, href) => {
+    mockPathname = pathname
     render(chrome())
-    expect(screen.queryByRole('button', { name: 'More' })).toBeNull()
-    expect(screen.queryByRole('dialog', { name: 'More pages' })).toBeNull()
+    expect(current()).toEqual([href])
+    expect(moreButton()).toHaveAttribute('aria-current', 'true')
+    fireEvent.click(moreButton())
+    expect(current()).toEqual([href, href])
   })
 
-  test('the desktop rail offers the same destinations, each named in words', () => {
+  test('a route outside the menus marks nothing', () => {
+    mockPathname = '/predict'
     render(chrome())
-    const rail = screen.getAllByRole('navigation', { name: 'Primary' })[0]
-    const links = within(rail).getAllByRole('link')
-    expect(links.map(a => a.getAttribute('href'))).toEqual(DESTINATIONS)
-    // An icon is not a label: every rail link carries its own text.
-    for (const link of links) expect(link.textContent?.trim()).toBeTruthy()
+    expect(current()).toEqual([])
+    expect(moreButton()).not.toHaveAttribute('aria-current')
+  })
+})
+
+describe('sidebar', () => {
+  const toggle = () => screen.getByRole('button', { name: /(Collapse|Expand) sidebar/ })
+  const shell = () => document.querySelector('.app-shell')!
+
+  test('starts expanded when wide, collapses, and remembers the choice', () => {
+    const view = render(chrome())
+    expect(toggle()).toHaveAccessibleName('Collapse sidebar')
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+    expect(toggle()).toHaveAttribute('aria-controls', 'primary-sidebar')
+    expect(document.getElementById('primary-sidebar')).toBe(sidebarNav())
+
+    fireEvent.click(toggle())
+    expect(shell()).toHaveAttribute('data-sidebar', 'collapsed')
+    expect(toggle()).toHaveAccessibleName('Expand sidebar')
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+    expect(window.localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe('collapsed')
+    // A rail still names every destination.
+    expect(within(sidebarNav()).getByRole('link', { name: 'Season Projections' })).toBeInTheDocument()
+
+    view.unmount()
+    render(chrome())
+    expect(shell()).toHaveAttribute('data-sidebar', 'collapsed')
+    fireEvent.click(toggle())
+    expect(window.localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe('expanded')
   })
 
-  test('the current page is the only one marked current, on both navs', () => {
+  test('still works when storage throws', () => {
+    const read = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked') })
+    const write = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
+    render(chrome())
+    fireEvent.click(toggle())
+    expect(shell()).toHaveAttribute('data-sidebar', 'collapsed')
+    read.mockRestore(); write.mockRestore()
+  })
+
+  test.each(['Escape', 'outside click', 'a link', 'focus leaving'])(
+    'on a tablet it opens over the page and %s closes it', how => {
+      width = 900
+      render(chrome())
+      expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+      fireEvent.click(toggle())
+      expect(shell()).toHaveAttribute('data-overlay', 'open')
+      expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+      const link = within(sidebarNav()).getByRole('link', { name: 'Games' })
+      if (how === 'Escape') {
+        link.focus(); fireEvent.keyDown(document, { key: 'Escape' })
+        expect(toggle()).toHaveFocus()
+      } else if (how === 'outside click') fireEvent.click(screen.getByTestId('sidebar-backdrop'))
+      else if (how === 'a link') fireEvent.click(link)
+      else fireEvent.blur(link, { relatedTarget: screen.getByRole('button', { name: 'Page action' }) })
+      expect(shell()).not.toHaveAttribute('data-overlay')
+      expect(screen.queryByTestId('sidebar-backdrop')).toBeNull()
+      // The wide-screen preference is a separate thing and was not written.
+      expect(window.localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBeNull()
+    })
+
+  test('focus moving within the overlay keeps it open, and widening drops it', () => {
+    width = 900
+    render(chrome())
+    fireEvent.click(toggle())
+    const nav = sidebarNav()
+    fireEvent.blur(toggle(), { relatedTarget: within(nav).getByRole('link', { name: 'Games' }) })
+    expect(shell()).toHaveAttribute('data-overlay', 'open')
+    setWidth(1280)
+    expect(shell()).not.toHaveAttribute('data-overlay')
+    setWidth(900)
+    expect(shell()).not.toHaveAttribute('data-overlay')
+  })
+})
+
+describe.each([false, true])('More menu with reduced motion %s', reduced => {
+  beforeEach(() => { mockReducedMotion = reduced; width = 375 })
+  const menuLink = () => within(menu()).getByRole('link', { name: 'Standings' })
+
+  test.each(['Escape', 'backdrop', 'Close', 'More'])('%s dismisses it, restores focus and allows reopening', async how => {
+    render(chrome())
+    const more = moreButton()
+    expect(more).toHaveAttribute('aria-haspopup', 'dialog')
+    more.focus(); fireEvent.click(more)
+    expect(menu()).toHaveFocus()
+    expect(more).toHaveAttribute('aria-expanded', 'true')
+    expect(more).toHaveAttribute('aria-controls', menu().id)
+    expect(document.body.style.overflow).toBe('hidden')
+    menuLink().focus()
+    if (how === 'Escape') fireEvent.keyDown(document, { key: 'Escape' })
+    else if (how === 'backdrop') fireEvent.click(screen.getByRole('button', { name: 'Close menu' }))
+    else if (how === 'Close') fireEvent.click(within(menu()).getByRole('button', { name: 'Close' }))
+    else fireEvent.click(more)
+    expect(more).toHaveFocus()
+    expect(more).toHaveAttribute('aria-expanded', 'false')
+    await noMenu()
+    expect(document.body.style.overflow).toBe('')
+    fireEvent.click(more)
+    await waitFor(() => expect(menu()).toHaveFocus())
+  })
+
+  test('a shell rerender preserves the focused menu link', () => {
+    const view = render(chrome())
+    fireEvent.click(moreButton())
+    const link = menuLink()
+    link.focus()
+    view.rerender(chrome('Updated page'))
+    expect(link).toHaveFocus()
+  })
+
+  test.each(['choosing a link', 'a route change'])('%s closes it without reclaiming focus', async how => {
+    const view = render(chrome())
+    const more = moreButton()
+    fireEvent.click(more)
+    if (how === 'choosing a link') fireEvent.click(menuLink())
     mockPathname = '/standings'
-    render(chrome('Standings'))
-    const current = screen.getAllByRole('link').filter(a => a.getAttribute('aria-current') === 'page')
-    expect(current).toHaveLength(2) // the rail and the bar
-    for (const link of current) expect(link).toHaveAttribute('href', '/standings')
+    view.rerender(chrome('Standings destination'))
+    const destination = screen.getByRole('heading', { name: 'Standings destination' })
+    destination.focus()
+    await noMenu()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(destination).toHaveFocus()
+    expect(more).not.toHaveFocus()
   })
 
-  test('a nested route keeps its parent destination marked current', () => {
-    mockPathname = '/games/401909326'
-    render(chrome('Game'))
-    const current = screen.getAllByRole('link').filter(a => a.getAttribute('aria-current') === 'page')
-    expect(current.map(a => a.getAttribute('href'))).toEqual(['/games', '/games'])
-  })
-
-  test('Today is current only at the root, never on every page', () => {
-    mockPathname = '/players'
-    render(chrome('Players'))
-    const current = screen.getAllByRole('link').filter(a => a.getAttribute('aria-current') === 'page')
-    expect(current.map(a => a.getAttribute('href'))).toEqual(['/players', '/players'])
-  })
-
-  test('the betting disclaimer stands without a link to a page that no longer exists', () => {
+  test('growing past the phone layout closes it and releases the page', async () => {
     render(chrome())
-    const footer = screen.getByText(/Nothing here is\s+betting advice/)
-    expect(footer).toBeInTheDocument()
-    expect(within(footer).queryByRole('link')).toBeNull()
-    expect(screen.queryByRole('link', { name: 'How it works' })).toBeNull()
+    fireEvent.click(moreButton())
+    setWidth(1024)
+    await noMenu()
+    expect(document.body.style.overflow).toBe('')
   })
+
+  test('unmounting an open menu removes its Escape listener and scroll lock', () => {
+    const view = render(chrome())
+    const more = moreButton()
+    fireEvent.click(more)
+    const focus = jest.spyOn(more, 'focus')
+    view.unmount()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(focus).not.toHaveBeenCalled()
+    expect(document.body.style.overflow).toBe('')
+  })
+
+  // `aria-modal="true"` promises the rest of the page is inert.
+  test('Tab and Shift+Tab cycle within the open menu', () => {
+    render(chrome())
+    fireEvent.click(moreButton())
+    const dialog = menu()
+    const first = within(dialog).getByRole('button', { name: 'Close' })
+    const last = within(dialog).getAllByRole('link').at(-1)!
+    last.focus(); fireEvent.keyDown(document, { key: 'Tab' })
+    expect(first).toHaveFocus()
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
+    expect(last).toHaveFocus()
+    dialog.focus(); fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
+    expect(last).toHaveFocus()
+    screen.getByRole('button', { name: 'Page action' }).focus()
+    fireEvent.keyDown(document, { key: 'Tab' })
+    expect(first).toHaveFocus()
+  })
+})
+
+test('the betting disclaimer stands without a link to a page that does not exist', () => {
+  render(chrome())
+  const footer = screen.getByText(/Nothing here is\s+betting advice/)
+  expect(within(footer).queryByRole('link')).toBeNull()
+  expect(screen.queryByRole('link', { name: 'How it works' })).toBeNull()
 })

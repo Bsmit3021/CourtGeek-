@@ -86,7 +86,7 @@ describe('GameCard', () => {
     expect(screen.getByText('-3.5')).toBeInTheDocument()
   })
 
-  it('explains why a small edge is not called value', () => {
+  it('does not present a market gap as a value call', () => {
     // The flag is gated on the edge clearing our own measured calibration
     // error. Below that, "value" is indistinguishable from being slightly
     // miscalibrated — and the card must say so rather than stay silent.
@@ -104,7 +104,7 @@ describe('GameCard', () => {
         }}
       />,
     )
-    expect(screen.getByText(/edge below the 2% floor/i)).toBeInTheDocument()
+    expect(screen.queryByText(/edge below/i)).toBeNull()
   })
 
   it('flags a genuine edge', () => {
@@ -122,7 +122,8 @@ describe('GameCard', () => {
         }}
       />,
     )
-    expect(screen.getByText(/Edge 7\.1%/)).toBeInTheDocument()
+    expect(screen.getByText('Market chance')).toBeInTheDocument()
+    expect(screen.queryByText(/Edge|Kelly/)).toBeNull()
   })
 })
 

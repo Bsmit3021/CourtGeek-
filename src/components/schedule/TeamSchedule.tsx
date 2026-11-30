@@ -79,14 +79,14 @@ export function TeamSchedule({ games, team, season, generatedAt, trainedThrough 
         <h2 id="team-schedule-title" className="text-lg">Team schedule</h2>
         <span className="font-numeric text-xs">{games.length} published games</span>
       </div>
-      <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">Upcoming games come first, then results. Scheduled games carry pre-game forecasts; final scores come from published results.</p>
+      <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">Upcoming games come first, then results. Scheduled games show pre-game predictions; final scores are published results.</p>
       <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
-        <div><dt className="text-[var(--text-tertiary)]">Forecast published</dt><dd className="mt-1 font-numeric">{generatedAt ? stamp(generatedAt) : 'Unavailable'}</dd></div>
+        <div><dt className="text-[var(--text-tertiary)]">Predictions updated</dt><dd className="mt-1 font-numeric">{generatedAt ? stamp(generatedAt) : 'Unavailable'}</dd></div>
         <div><dt className="text-[var(--text-tertiary)]">Results used through</dt><dd className="mt-1 font-numeric">{trainedThrough ? stamp(trainedThrough) : 'Unavailable'}</dd></div>
       </dl>
     </div>
     {games.length ? <>
-      <div className="grid gap-3 border-b border-[var(--border-color)] p-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:p-5">
+      <div className="grid gap-3 border-b border-[var(--border-color)] p-4 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] sm:items-end sm:p-5">
         <label className="min-w-0"><span className="eyebrow mb-2 block">Games</span>
           <select aria-label="Schedule status" disabled={!ready} value={selection.status ?? ''} onChange={event => choose({ ...selection, status: event.target.value as ScheduleSelection['status'], count: SCHEDULE_PAGE_SIZE })} className={`${control} w-full`}>
             <option value="">All games</option><option value="upcoming">Upcoming</option><option value="results">Results</option>
@@ -109,27 +109,27 @@ export function TeamSchedule({ games, team, season, generatedAt, trainedThrough 
       </p>
       {visible.length ? <ul className="divide-y divide-[var(--border-color)] border-t border-[var(--border-color)]">
         {visible.map(game => <li key={game.id} data-game-id={game.id}>
-          {game.result ? <Link href={`/games/${game.id}`} prefetch={false} aria-label={`${game.result.teamScore > game.result.opponentScore ? 'Win' : 'Loss'}, ${team} ${game.result.teamScore}, ${game.opponent.name} ${game.result.opponentScore}, open game`} className="flex min-h-[64px] flex-wrap items-center gap-3 px-4 py-3 hover:bg-[var(--card-hover)] sm:px-5">
+          {game.result ? <Link href={`/games/${game.id}`} prefetch={false} className="flex min-h-[64px] flex-wrap items-center gap-3 px-4 py-3 hover:bg-[var(--card-hover)] sm:px-5">
             <div className="w-28 shrink-0"><p className="font-numeric text-xs">{gameDate(game.date)}</p></div>
-            <TeamLogo logo={game.opponent.logo} name={game.opponent.name} abbreviation={game.opponent.abbreviation} size={36} />
+            <TeamLogo logo={game.opponent.logo} name={game.opponent.name} abbreviation={game.opponent.abbreviation} size={36} decorative />
             <div className="min-w-0 flex-1 basis-24"><p className="text-sm font-semibold">{game.opponent.name}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{game.neutral ? 'Neutral court' : game.home ? 'Home' : 'Away'} · Final{game.result.overtime ? ' OT' : ''}</p></div>
-            <div className="ml-auto text-right"><p className="font-numeric text-base">{game.result.teamScore > game.result.opponentScore ? 'W' : 'L'} {game.result.teamScore}–{game.result.opponentScore}</p><p className="mt-1 text-[11px] text-[var(--accent-info)]">Open game →</p></div>
+            <div className="ml-auto text-right"><p className="font-numeric text-base"><span className="sr-only">{game.result.teamScore > game.result.opponentScore ? 'Win' : 'Loss'}, {team} score first: </span>{game.result.teamScore > game.result.opponentScore ? 'W' : 'L'} {game.result.teamScore}–{game.result.opponentScore}</p><p className="mt-1 text-[11px] text-[var(--accent-info)]">Open game →</p></div>
           </Link> : (() => { const feed = live[game.id]; const started = feed?.state === 'in' || feed?.completed; const teamLive = feed ? (game.home ? feed.homeScore : feed.awayScore) : null; const opponentLive = feed ? (game.home ? feed.awayScore : feed.homeScore) : null; return <details className="group">
             <summary className="flex min-h-[80px] cursor-pointer list-none flex-wrap items-center gap-3 px-4 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-brand)] sm:px-5 [&::-webkit-details-marker]:hidden">
               <div className="w-28 shrink-0"><p className="font-numeric text-xs">{gameDate(game.date)}</p><p className="mt-1 font-numeric text-[11px] text-[var(--text-tertiary)]">{gameTime(game.date)}</p></div>
-              <TeamLogo logo={game.opponent.logo} name={game.opponent.name} abbreviation={game.opponent.abbreviation} size={36} />
+              <TeamLogo logo={game.opponent.logo} name={game.opponent.name} abbreviation={game.opponent.abbreviation} size={36} decorative />
               <div className="min-w-0 flex-1 basis-24"><p className="text-sm font-semibold">{game.opponent.name}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{game.neutral ? 'Neutral court' : game.home ? 'Home' : 'Away'} · {scheduledStatus(game.date, feed, now)}</p></div>
-              {started ? <div className="ml-auto text-right"><p className="font-numeric text-base">{scoreLine(teamLive, opponentLive)}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{team}–{game.opponent.abbreviation} · ESPN score feed</p></div> : <div className="ml-auto text-right"><p className="font-numeric text-base">{pct(game.probability)}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{team} win probability</p></div>}
-              <span className="w-full text-[11px] text-[var(--text-tertiary)] sm:w-auto"><span className="group-open:hidden">Forecast details +</span><span className="hidden group-open:inline">Close details −</span></span>
+              {started ? <div className="ml-auto text-right"><p className="font-numeric text-base">{scoreLine(teamLive, opponentLive)}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{team}–{game.opponent.abbreviation} · ESPN score feed</p></div> : <div className="ml-auto text-right"><p className="font-numeric text-base">{pct(game.probability)}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{team} win chance</p></div>}
+              <span className="w-full text-[11px] text-[var(--text-tertiary)] sm:w-auto"><span className="group-open:hidden">Prediction details +</span><span className="hidden group-open:inline">Close details −</span></span>
             </summary>
             <div className="border-t border-[var(--border-color)] bg-[var(--card-hover)] p-4 sm:px-5">
               <p className="text-xs text-[var(--text-secondary)]">{game.venue ?? 'Venue unavailable'}</p>
-              <dl className="mt-3 grid grid-cols-2 gap-3 text-xs">
+              <dl className="tiles mt-3 text-xs [--cols:2]">
                 <div><dt className="text-[var(--text-tertiary)]">Projected score · {team}–{game.opponent.abbreviation}</dt><dd className="mt-1 font-numeric text-sm">{Math.round(game.teamScore)}–{Math.round(game.opponentScore)}</dd></div>
                 <div><dt className="text-[var(--text-tertiary)]">Projected total</dt><dd className="mt-1 font-numeric text-sm">{num(game.total)}</dd></div>
               </dl>
               <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-                <Link href={`/games/${game.id}`} prefetch={false} className="inline-flex min-h-[44px] items-center text-xs font-semibold underline underline-offset-4" aria-label={`Open ${team} ${game.home ? 'vs' : 'at'} ${game.opponent.name} matchup`}>Open matchup →</Link>
+                <Link href={`/games/${game.id}`} prefetch={false} className="inline-flex min-h-[44px] items-center text-xs font-semibold underline underline-offset-4" aria-label={`Open matchup: ${team} ${game.home ? 'vs' : 'at'} ${game.opponent.name}`}>Open matchup →</Link>
                 <Link href={`/games?date=${game.day}&team=${team}`} prefetch={false} className="inline-flex min-h-[44px] items-center text-xs underline underline-offset-4">View this day’s slate →</Link>
               </div>
             </div>
@@ -137,7 +137,7 @@ export function TeamSchedule({ games, team, season, generatedAt, trainedThrough 
         </li>)}
       </ul> : <div className="border-t border-[var(--border-color)] p-5"><h3 className="text-sm">No published games match these filters</h3><p className="mt-2 text-sm text-[var(--text-secondary)]">Try another court or reset the schedule to see this team’s published fixtures.</p></div>}
       {more ? <div className="border-t border-[var(--border-color)] p-4"><button type="button" className={`${control} w-full sm:w-auto`} disabled={!ready} onClick={() => choose({ ...selection, count: selection.count + SCHEDULE_PAGE_SIZE })}>Show {Math.min(SCHEDULE_PAGE_SIZE, filtered.length - visible.length)} more games</button></div> : null}
-    </> : <div className="p-5"><h3 className="text-sm">Schedule unavailable</h3><p className="mt-2 text-sm text-[var(--text-secondary)]">This publication has no games for {team} this season. An unavailable schedule does not mean a zero chance or a completed game.</p></div>}
-    <p className="border-t border-[var(--border-color)] p-4 text-xs leading-relaxed text-[var(--text-tertiary)]">Published coverage only. Preseason and exhibition games are not included. Injuries and roster changes are not model inputs.</p>
+    </> : <div className="p-5"><h3 className="text-sm">Schedule unavailable</h3><p className="mt-2 text-sm text-[var(--text-secondary)]">No schedule for {team} is in this publication, so the games are missing rather than absent. This is not a season with no games, and it is not a result. Earlier seasons are not shown here.</p></div>}
+    <p className="border-t border-[var(--border-color)] p-4 text-xs leading-relaxed text-[var(--text-tertiary)]">Published coverage only. Preseason and exhibition games are not included. Predictions do not use injuries or roster changes.</p>
   </section>
 }

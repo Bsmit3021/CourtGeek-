@@ -22,6 +22,8 @@ import { MATCHUP_OPPONENTS } from './matchupOpponents'
 export const STANDINGS_URL = 'https://site.web.api.espn.com/apis/v2/sports/basketball/nba/standings'
 /** The route's ISR window: the one refresh interval. */
 export const STANDINGS_REVALIDATE_SECONDS = 300
+/** Longest a browser waits for the route: past the route's own 8s read of ESPN. */
+export const STANDINGS_TIMEOUT_MS = 12_000
 /** Three route windows, so one failed or unvisited refresh is not stale. */
 export const STANDINGS_STALE_AFTER_MS = 15 * 60_000
 const REGULAR_SEASON = 2
@@ -262,15 +264,24 @@ export function viewStandings(snapshot: StandingsSnapshot | null, now: Date): St
 
 /** Read the route. On any failure the previous snapshot stands, and ageing labels it. */
 export async function loadStandings(previous: StandingsSnapshot | null, signal?: AbortSignal): Promise<StandingsSnapshot | null> {
+  // A request that hangs is a failed one. `AbortSignal.any` is too new to lean on.
+  const request = new AbortController()
+  const abort = () => request.abort()
+  const timer = setTimeout(abort, STANDINGS_TIMEOUT_MS)
+  signal?.addEventListener('abort', abort)
+  if (signal?.aborted) abort()
   try {
     /* `no-cache` revalidates with the route's cache, so a recheck cannot be
        answered from the browser's own copy. It costs ESPN nothing. */
-    const response = await fetch('/api/v1/standings', { cache: 'no-cache', headers: { Accept: 'application/json' }, signal })
+    const response = await fetch('/api/v1/standings', { cache: 'no-cache', headers: { Accept: 'application/json' }, signal: request.signal })
     if (!response.ok) return previous
     const body = await response.json()
     return record(body)?.status === 'ok' && Array.isArray(body.teams) ? body as StandingsSnapshot : previous
   } catch {
     return previous
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', abort)
   }
 }
 

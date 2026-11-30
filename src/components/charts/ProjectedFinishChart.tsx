@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+
 import { pct } from '@/lib/format'
 
 import {
@@ -7,6 +9,7 @@ import {
   ChartTooltip,
   HighlightRing,
   useChartHover,
+  useNarrowWidth,
 } from './hover'
 
 /**
@@ -30,7 +33,9 @@ import {
    effective. Row height rises with it so the type still has air. */
 const ROW_H = 21
 const PAD = { top: 24, right: 56, bottom: 8, left: 50 }
-const W = 640
+const WIDE = 640
+/** Under this rendered width the viewBox narrows, so labels stay readable on a phone. */
+const NARROW = 360
 const AXIS_FONT = 12
 
 export interface FinishRow {
@@ -66,6 +71,7 @@ function FinishFigure({ rows, label }: ProjectedFinishProps) {
   const hi = Math.min(82, Math.ceil(Math.max(...ordered.map((r) => r.high)) + 2))
   const span = Math.max(1, hi - lo)
 
+  const [W, setWidth] = useState(WIDE)
   const plotW = W - PAD.left - PAD.right
   const height = PAD.top + ordered.length * ROW_H + PAD.bottom
   const x = (wins: number) => PAD.left + ((wins - lo) / span) * plotW
@@ -90,15 +96,17 @@ function FinishFigure({ rows, label }: ProjectedFinishProps) {
       y: y(index),
       title: row.name,
       lines: [
-        { label: 'mean wins', value: row.wins.toFixed(1) },
+        { label: 'average wins', value: row.wins.toFixed(1) },
         {
-          label: '10th–90th',
+          label: 'likely range',
           value: `${Math.round(row.low)}–${Math.round(row.high)}`,
         },
         { label: 'playoffs', value: pct(row.p_playoffs, 0), muted: true },
       ],
     }
   })
+
+  useNarrowWidth(containerRef, () => setWidth(NARROW), () => setWidth(WIDE))
 
   return (
     <figure className="m-0">
@@ -186,7 +194,7 @@ function FinishFigure({ rows, label }: ProjectedFinishProps) {
               stroke="var(--viz-reference)"
               strokeWidth="6"
               strokeLinecap="round"
-              opacity="0.55"
+              opacity="0.9"
             />
             <circle
               cx={x(row.wins)}
@@ -225,10 +233,8 @@ function FinishFigure({ rows, label }: ProjectedFinishProps) {
       </div>
 
       <figcaption className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-        The dot is the mean projected win total; the bar is the 10th to 90th
-        percentile across the simulated seasons. The dashed line is .500.
-        Read the overlap, not the order — where two bars cover the same
-        ground, the model is not claiming to know which team finishes ahead.
+        Dot: average projected wins. Bar: the middle 80% of simulated seasons. Dashed line: an even record (41 wins).
+        Where two bars overlap, the order of those teams is uncertain.
       </figcaption>
     </figure>
   )

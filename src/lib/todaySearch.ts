@@ -52,6 +52,19 @@ function playerDetail(player: SearchPlayer, rosterSeasonCurrent: boolean): strin
 /** Age past which the index is disclosed as possibly out of date. */
 export const ROSTER_STALE_AFTER_MS = 7 * 24 * 3_600_000
 
+const playerRank = (query: string, player: SearchPlayer) => best(query, [player.name, player.shortName])
+
+/** Players only, best match first then by name, for choosing a player. */
+export function searchPlayerCatalog(rawQuery: string, players: ReadonlyArray<SearchPlayer>, limit = SEARCH_RESULT_LIMIT): SearchPlayer[] {
+  const query = fold(rawQuery)
+  if (!query) return []
+  return players
+    .flatMap(player => { const rank = playerRank(query, player); return rank === null ? [] : [{ rank, player }] })
+    .sort((a, b) => a.rank - b.rank || a.player.name.localeCompare(b.player.name) || a.player.id.localeCompare(b.player.id))
+    .slice(0, limit)
+    .map(row => row.player)
+}
+
 export function searchTodayIndex(rawQuery: string, players: SearchPlayer[], rosterSeasonCurrent = true): SearchResult[] {
   const query = fold(rawQuery)
   if (!query) return []
@@ -69,7 +82,7 @@ export function searchTodayIndex(rawQuery: string, players: SearchPlayer[], rost
     } })
   }
   for (const player of players) {
-    const rank = best(query, [player.name, player.shortName])
+    const rank = playerRank(query, player)
     if (rank !== null) ranked.push({ rank, result: {
       kind: 'player', key: `player:${player.id}`, label: player.name,
       detail: playerDetail(player, rosterSeasonCurrent),

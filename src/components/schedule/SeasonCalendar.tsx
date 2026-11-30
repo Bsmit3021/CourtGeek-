@@ -2,10 +2,11 @@
 
 import { useState } from 'react'
 import type { GameWeek } from '@/lib/artifacts'
+import type { SlateGame } from '@/lib/slateGame'
 import { WeekCalendar } from './WeekCalendar'
 
 /** Mount calendars only on request; collapsed weeks do not render 1,200 chips. */
-export function SeasonCalendar({ weeks }: { weeks: GameWeek[] }) {
+export function SeasonCalendar({ weeks }: { weeks: GameWeek<SlateGame>[] }) {
   const [expanded, setExpanded] = useState(false)
   const [openWeeks, setOpenWeeks] = useState<number[]>(weeks[0] ? [weeks[0].week] : [])
   return <details className="card mt-8 p-4" onToggle={event => setExpanded(event.currentTarget.open)}>

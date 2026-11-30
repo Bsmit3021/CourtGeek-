@@ -3,161 +3,141 @@
 @tailwind utilities;
 
 /* ────────────────────────────────────────────────────────────
-   Design tokens — CourtGeek charcoal. Dark only.
+   Design tokens — CourtGeek charcoal and mint. Dark only.
 
-   Deep charcoal and black canvas, orange-red chrome, warm neutral featured
-   surfaces, a tight radius scale and pill controls. `--accent-brand` is
-   chrome ONLY: wordmark, active nav, selected controls, focus. It never
-   colours a probability, a result or a chart series; the four semantic
-   accents below own the data, and the chart tokens further down were
-   re-validated against this canvas rather than carried over on trust.
+   Flat charcoal-black canvas, one step darker chrome, opaque panels, a
+   restrained mint brand and compact, flat surfaces. `--accent-brand` is
+   chrome ONLY: wordmark, active nav, selected controls, focus and links. It
+   never colours a probability, a result or a chart series; the data accents
+   below own the data.
 
    Dark-only by design. `<html class="dark">` is hardcoded and there is no
    theme provider; :root is the single source of truth and `.dark` below is
-   intentionally empty so the hardcoded class stays harmless. The light
-   surface is a token scope (`.surface-light`), not a second theme.
+   intentionally empty so the hardcoded class stays harmless.
    ──────────────────────────────────────────────────────────── */
 :root {
   color-scheme: dark;
-  --background: #121214;
-  --background-secondary: #202023;
-  --background-tertiary: #292a2e;
-  /* Static page atmosphere. Painted once, on a fixed layer behind the shell. */
-  --background-atmosphere:
-    radial-gradient(110% 65% at 88% -8%, rgba(250, 84, 47, 0.14) 0%, rgba(250, 84, 47, 0.06) 32%, rgba(250, 84, 47, 0.02) 56%, transparent 78%),
-    radial-gradient(85% 55% at -5% 18%, rgba(237, 54, 29, 0.09) 0%, rgba(237, 54, 29, 0.04) 34%, rgba(237, 54, 29, 0.014) 58%, transparent 80%),
-    linear-gradient(180deg, #202023 0%, #121214 52%, #09090a 100%);
+  --background: #121212;
+  --background-secondary: #181818;
+  --background-tertiary: #262626;
 
-  /* --card-bg stays opaque: charts punch rings with it and menus sit on it. */
-  --card-bg: #202124;
-  --card-surface: linear-gradient(160deg, #26272b 0%, #1c1d20 100%);
-  --card-hover: #292a2e;
-  --input-bg: #1a1b1e;
-  --muted-bg: #2e2f34;
-  /* Translucent over the fixed atmosphere, so the chrome has no seam. */
-  --nav-bg: rgba(17, 18, 20, 0.68);
-  --nav-border: rgba(255, 255, 255, 0.09);
-  --sheet-bg: #1b1c1f;
-  --skeleton-highlight: rgba(250, 84, 47, 0.13);
+  /* --card-bg stays opaque: charts punch rings with it and menus sit on it.
+     --card-surface is the same flat colour; there are no card gradients. */
+  --card-bg: #1e1e1e;
+  --card-surface: var(--card-bg);
+  --card-hover: #262626;
+  --input-bg: #181818;
+  /* The edge of a text field or menu. It is how the control is found, so it
+     clears 3:1 against the canvas, panels and selected surface (WCAG 1.4.11). */
+  --field-border: #747474;
+  /* Bar tracks and inert fills. It has to read on a panel. */
+  --muted-bg: #2a2a2a;
+  /* Sidebar, mobile bars and sheets. Opaque. */
+  --nav-bg: #181818;
+  --nav-border: #333333;
+  --sheet-bg: #181818;
+  --skeleton-highlight: rgba(242, 242, 242, 0.07);
 
-  --text-primary: #fcfaf6;
-  --text-secondary: #d6d6da;
-  --text-tertiary: #a6a6aa;
+  /* Two ink levels. `--text-tertiary` is kept as a name for existing
+     components and resolves to the secondary ink: a dimmer third step would
+     fall under 4.5:1 on the selected surface. */
+  --text-primary: #f2f2f2;
+  --text-secondary: #a1a1a1;
+  --text-tertiary: #a1a1a1;
 
-  /* Brand, not signal. See the header comment. Orange-red reads as the
-     product's own colour at 4.89:1 on a card and 5.68:1 on the canvas, so
-     the focus ring and the active nav mark carry it without a second fill.
-     `--selected-text` is near-black because #fcfaf6 on this orange measures
-     3.16:1 — large text and UI only, not a label. */
-  --accent-brand: #fa542f;
-  --accent-brand-soft: #ff7f5f;
-  --accent-brand-deep: #ed361d;
-  /* Yellow. Reserved for the Today hero's featured highlight (Stage 2); it
-     is a chrome highlight, never a data colour. 13.01:1 on the canvas. */
-  --accent-highlight: #f1d82f;
-  --selected-bg: #fa542f;
-  --selected-text: #16100e;
+  /* Brand, not signal. See the header comment. 11.02:1 on a panel and
+     12.38:1 on the canvas. A selected control is a raised neutral surface
+     carrying mint ink and a mint hairline, not a mint fill; the hairline is
+     3.63:1 against the selected surface. */
+  --accent-brand: #7de3db;
+  --accent-brand-soft: #a5ece6;
+  --accent-brand-deep: #5bc4bc;
+  /* Formerly a yellow chrome highlight. Now plain primary ink. */
+  --accent-highlight: var(--text-primary);
+  --selected-bg: #262626;
+  --selected-border: rgba(125, 227, 219, 0.5);
+  --selected-text: #7de3db;
 
-  /* Shape: card > panel-inner > control, one hierarchy everywhere. A
-     workstation reads as precise, so the scale is tight: the corner marks
-     the edge of a surface instead of softening it. `--radius-pill` stays
-     round for what is meant to be round — chips, the nav indicator and
-     player avatars. */
+  /* Shape: 6-10px. `--radius-pill` stays round for what is meant to be
+     round — chips, the nav indicator and player avatars. */
   --radius-panel: 10px;
   --radius-card: 8px;
   --radius-inner: 6px;
   --radius-small: 5px;
   --radius-pill: 999px;
 
-  /* Four signals, muted. Anything that is not one of these is not carrying
-     meaning and should be a hairline or a shade of grey instead. */
+  /* Data accents. Positive, stable and negative carry meaning; anything that
+     is not one of these is a hairline or a shade of grey. Positive and stable
+     sit close together (dE 14.3 normal vision, 4.8 protan), so none of them
+     is ever the only cue: a word, sign or shape always says the same thing. */
   --accent-primary: #6fd08c;      /* positive / favoured / model edge */
   --accent-primary-soft: #93dea9;
-  --accent-warn: #e6b84f;         /* uncertainty / play-in / caution */
-  --accent-warn-soft: #efcb78;
-  --accent-loss: #ef8a80;         /* negative / eliminated / live */
-  --accent-loss-soft: #f4a79f;
-  --accent-info: #a9dcf5;         /* links, market, informational */
-  --accent-info-soft: #c6e8f8;
-  --accent-market: var(--accent-info);
+  --accent-warn: #e0b56c;         /* stable / uncertainty / play-in */
+  --accent-warn-soft: #eacb96;
+  --accent-loss: #e16d70;         /* negative / eliminated / live */
+  --accent-loss-soft: #ea9597;
+  /* Links and informational text wear the brand mint: a separate pale blue
+     sat dE 6.6 from it and read as the same colour done twice. */
+  --accent-info: var(--accent-brand);
+  --accent-info-soft: var(--accent-brand-soft);
+  --accent-market: var(--viz-market);
 
-  --border-color: rgba(255, 255, 255, 0.11);
-  --border-hover: rgba(250, 84, 47, 0.5);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.5);
+  --border-color: #333333;
+  --border-hover: rgba(125, 227, 219, 0.5);
+  /* Minimal elevation, for floating chrome only. `--shadow-sm` is an explicit
+     empty shadow so it stays valid inside a shadow list. */
+  --shadow-sm: 0 0 0 0 transparent;
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 6px 18px rgba(0, 0, 0, 0.4);
 
   --success: var(--accent-primary);
   --warning: var(--accent-warn);
   --danger: var(--accent-loss);
-  --live-bg: rgba(239, 138, 128, 0.14);
-  --live-border: rgba(239, 138, 128, 0.42);
-  --live-text: #f19088;
+  --live-bg: rgba(225, 109, 112, 0.14);
+  --live-border: rgba(225, 109, 112, 0.42);
+  /* A lighter step of the negative accent: #e16d70 is 4.35:1 on --live-bg. */
+  --live-text: #e8888a;
 
-  --accent-on-primary: #16100e;
-  --overlay-bg: rgba(9, 9, 10, 0.74);
+  --accent-on-primary: #121212;
+  --overlay-bg: rgba(10, 10, 10, 0.74);
 
   --radius: var(--radius-panel);
 
-  /* The desktop rail is icon-width (reference composition, Stage 2): the
-     dashboard needs the horizontal room more than the nav needs its words,
-     and every rail link keeps its label in a visually-hidden span. */
-  --shell-sidebar-w: 72px;
-  --shell-topbar-h: 56px;
-  /* Widened with the rail: a three-column dashboard at 1440 would otherwise
-     sit in a 1160px well with the space given back to the margins. */
+  /* The labelled sidebar, and the icon rail it collapses to. */
+  --shell-sidebar-w: 208px;
+  --shell-rail-w: 64px;
+  --shell-topbar-h: 52px;
+  /* A three-column dashboard needs this much on a wide screen. */
   --shell-content-max: 1360px;
-  /* The active rail tile. The reference marks it with a light plate rather
-     than the brand fill, which keeps orange meaning "this product" in the
-     hero instead of "you are here" twice on one screen. */
-  --rail-active-bg: #f3f2ec;
-  --rail-active-ink: #141416;
 
   /* ────────────────────────────────────────────────────────────
      Chart tokens.
 
-     VALIDATED, not chosen. The surface moved from teal #12302f to charcoal
-     #202124, which invalidates a validation done on the old surface, so
-     `scripts/validate_palette.js` was RE-RUN against #202124 (2026-11-18).
-     Both categorical slots still pass all six checks unchanged:
+     VALIDATED, not chosen. The dataviz skill's `validate_palette.js` was
+     RE-RUN against the panel #1e1e1e (2026-11-29). Both categorical slots
+     keep their earlier values and pass lightness band, chroma floor, CVD
+     separation (all-pairs worst dE 10.6), normal vision and 3:1 contrast.
+     A series colour follows the entity, not the decor. Only the grid, axis,
+     reference grey and sequential ramp moved with the theme.
 
-       lightness band   both inside L 0.48-0.67
-       chroma floor     both >= 0.1 (neither reads gray)
-       CVD separation   worst adjacent dE 24.2 (protan)
-       normal vision    worst adjacent dE 24.9
-       contrast         both >= 3:1 on the surface
-
-     Keeping a passing value across a theme change is the point: the series
-     colour follows the entity, not the decor. What did have to change is
-     below — the grid, the axis and the sequential ramp were teal, and teal
-     is not a neutral on charcoal.
-
-     The first attempt used --accent-info (#c3d9f3) for the market series and
-     FAILED two checks: L 0.877 is far outside the band and chroma 0.043
-     reads as gray. That colour is a link and caption colour; a chart mark is
-     a different job and needs its own step.
-
-     Tritan separation for this green/blue pair is 5.7, inside the band that
-     is only legal WITH secondary encoding — so both series are always
-     direct-labelled as well as coloured. That is not optional styling.
+     Tritan separation for the categorical set is 5.7, which is only legal
+     WITH secondary encoding — so series are always direct-labelled as well
+     as coloured. That is not optional styling.
      ──────────────────────────────────────────────────────────── */
   --viz-model: #5fa657;      /* categorical slot 1 — this model */
   --viz-market: #3987e5;     /* categorical slot 2 — the closing line */
-  --viz-reference: #83858c;  /* de-emphasis: baselines, the ideal diagonal */
-  --viz-grid: #2e2f34;       /* recessive gridlines */
-  --viz-axis: #45464c;
+  --viz-reference: #858585;  /* de-emphasis: baselines, the ideal diagonal */
+  --viz-grid: #2a2a2a;       /* recessive gridlines */
+  --viz-axis: #474747;
   --viz-surface: var(--card-bg);
-  /* Sequential ramp, one hue, light->dark. For magnitude (seed likelihood,
-     schedule density). Never a rainbow. Re-stepped in the brand hue and
-     checked with `validateOrdinal` against #202124: lightness monotone,
-     every adjacent dL >= 0.06, hue spread 6 degrees, and the dark end at
-     2.07:1 on the surface. An earlier, prettier ramp starting at #3d1a0d
-     FAILED that last check at 1.04:1 — it was invisible on the card. */
-  --viz-seq-1: #8a3a19;
-  --viz-seq-2: #b4511f;
-  --viz-seq-3: #d96b2c;
-  --viz-seq-4: #f08f52;
-  --viz-seq-5: #fcb182;
+  /* Sequential ramp, one hue, dark->light, for magnitude. Never a rainbow.
+     Checked with `validateOrdinal` against #1e1e1e: monotone, every adjacent
+     dL >= 0.06, hue spread 1 degree, dark end 2.86:1 on the surface. */
+  --viz-seq-1: #24706a;
+  --viz-seq-2: #318e87;
+  --viz-seq-3: #45ada5;
+  --viz-seq-4: #66cdc5;
+  --viz-seq-5: #9ceae3;
 
   /* ────────────────────────────────────────────────────────────
      Categorical scale, for charts that carry team identity (the title
@@ -169,7 +149,7 @@
      actually confuses:
 
        #5fa657,#3987e5,#c25ba6   ALL PASS
-         worst all-pairs CVD  dE 10.6 (protan), tritan 4.6
+         worst all-pairs CVD  dE 10.6 (protan), tritan 5.7
          worst normal vision  dE 21.4
 
      Every four-hue set tried FAILED, and the failures are instructive
@@ -185,36 +165,29 @@
      three named contenders plus the field account for everything — nothing
      is dropped, it is aggregated, and the chart says so.
 
-     Tritan separation is 4.6, below the floor, so team identity is ALWAYS
+     Tritan separation is 5.7, below the floor, so team identity is ALWAYS
      carried by a direct label at the line's right edge as well as by
      colour. Slots 1 and 2 are the same validated steps as the model and
      market series above; that is deliberate reuse of passing values, not a
      semantic claim about the team.
      ──────────────────────────────────────────────────────────── */
-  /* Recent-performance bars (Today's featured panel). ONE series, so the
-     categorical checks mostly do not apply to it: CVD separation and the
-     normal-vision floor both return n/a with nothing to separate it from.
-     It is 11.20:1 on the surface. It DOES fail the lightness band at L 0.877
-     — and that check is scoped to categorical palettes, where the band keeps
-     several series at a comparable weight; a lone series has no such
-     neighbour. Never add a second series to this chart in this colour.
-     Note it sits 1.29:1 from `--accent-warn`, so the two must never meet
-     inside one chart. Owner instruction 2026-11-18 (the reference design). */
-  --viz-recent: #f1d82f;
+  /* Recent-performance bars. ONE observed series with nothing to separate it
+     from, so it is neutral (6.45:1 on the surface): neither the brand nor a
+     data accent, both of which would claim something the bars do not say. */
+  --viz-recent: #a1a1a1;
 
   --viz-cat-1: #5fa657;
   --viz-cat-2: #3987e5;
   --viz-cat-3: #c25ba6;
   /* The aggregated tail — deliberately recessive, and the one slot that is
-     MEANT to fail the chroma floor: it is explicitly not a fourth hue. This
-     is the reference template's own faint grey, 3.55:1 on the surface (the
-     teal-grey it replaced was 4.15:1), above the 3:1 non-text floor. */
-  --viz-cat-field: #74767c;
+     MEANT to fail the chroma floor: it is explicitly not a fourth hue.
+     3.57:1 on the surface, above the 3:1 non-text floor. */
+  --viz-cat-field: #747474;
 
   /* Team logos are authored for light backgrounds — several NBA marks go
      invisible on pure black. Every product of this class (ESPN, FotMob)
      seats them on a light tile for exactly this reason, and this canvas is
-     darker than the teal one was, so the tile matters more, not less. */
+     near-black, so the tile matters more, not less. */
   --logo-plate: #f4f2ee;
   --logo-plate-ink: #141416;
   --logo-plate-ring: rgba(20, 20, 22, 0.12);
@@ -232,43 +205,12 @@
    */
 }
 
-/* A warm neutral surface inside the dark shell. Every foreground and control
-   token is re-scoped together, so anything placed on it stays AA-legible
-   without knowing it is on a light card. Every value below was measured
-   against this scope's own card (#eceae5), not inherited from the dark one:
-   the lowest is --text-tertiary at 5.46:1. */
+/* `.surface-light` and `.team-schedule` were a warm light surface under the
+   previous theme. The class names stay, because components carry them, and
+   they now inherit the dark panel tokens. */
 .surface-light,
 .team-schedule {
-  color-scheme: light;
   color: var(--text-primary);
-  --background: #f4f2ee;
-  --card-bg: #eceae5;
-  --card-surface: linear-gradient(160deg, #f4f2ee 0%, #e2dfd8 100%);
-  --card-hover: #e2dfd8;
-  --input-bg: #f4f2ee;
-  --muted-bg: #d8d4cc;
-  --text-primary: #141416;
-  --text-secondary: #3d3e42;
-  --text-tertiary: #5c5d63;
-  --border-color: rgba(20, 20, 22, 0.16);
-  --border-hover: #a8400f;
-  /* #b84a12 was the first pick and measured 4.34:1 — large text and UI
-     only. This step clears AA for a label as well. */
-  --accent-brand: #a8400f;
-  --accent-brand-soft: #a8400f;
-  --selected-bg: #b43f14;
-  --selected-text: #fcfaf6;
-  --accent-primary: #1c6b3c;
-  --accent-primary-soft: #1c6b3c;
-  --accent-warn: #7a5600;
-  --accent-warn-soft: #7a5600;
-  --accent-loss: #a32f27;
-  --accent-loss-soft: #a32f27;
-  --accent-info: #0f5c86;
-  --accent-info-soft: #0f5c86;
-  --live-bg: rgba(163, 47, 39, 0.1);
-  --live-border: rgba(163, 47, 39, 0.4);
-  --live-text: #a32f27;
 }
 .team-schedule select,
 .team-schedule button {
@@ -279,7 +221,7 @@
    legible on the selected fill. */
 .is-selected {
   background: var(--selected-bg);
-  border-color: var(--selected-bg);
+  border-color: var(--selected-border);
   color: var(--selected-text);
   --text-primary: var(--selected-text);
   --text-secondary: var(--selected-text);
@@ -295,17 +237,6 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-/* A fixed layer rather than `background-attachment: fixed`: it never repaints
-   on scroll, and it cannot add overflow. Static by owner instruction. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--background-atmosphere);
 }
 
 /* Clean sentence-case display type; contrast, not decoration, makes the
@@ -440,11 +371,11 @@ th {
   letter-spacing: 0.06em;
   color: var(--text-tertiary);
   font-weight: 500;
-  padding: 0.5rem 0.5rem;
+  padding: 0.375rem 0.5rem;
   border-bottom: 1px solid var(--border-color);
 }
 td {
-  padding: 0.5rem 0.5rem;
+  padding: 0.375rem 0.5rem;
   border-bottom: 1px solid var(--border-color);
   font-size: 0.8125rem;
 }
@@ -461,7 +392,83 @@ tbody tr:has(a):hover { background: var(--card-hover); }
   }
 }
 
+/* ── App shell ───────────────────────────────────────────────
+   Widths are decided here, not in script, so the first paint is already
+   right. Below 768px there is no sidebar. From 768px it is a rail that can
+   open over the page; from 1024px it is expanded unless the reader collapsed
+   it. The 1024px breakpoint is repeated in components/shell/Sidebar.tsx.
+   Rail labels are hidden visually only, so every link keeps its name. */
+.app-shell { --sidebar-current: var(--shell-rail-w); }
+.shell-sidebar { width: var(--sidebar-current); }
+.shell-section + .shell-section {
+  margin-top: 0.5rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--nav-border);
+}
+@media (min-width: 768px) {
+  .shell-content { margin-left: var(--sidebar-current); }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .app-shell[data-overlay='open'] .shell-sidebar {
+    width: var(--shell-sidebar-w);
+    box-shadow: var(--shadow-lg);
+  }
+  .app-shell:not([data-overlay='open']) .shell-sidebar .shell-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (min-width: 1024px) {
+  .app-shell:not([data-sidebar='collapsed']) { --sidebar-current: var(--shell-sidebar-w); }
+  .app-shell[data-sidebar='collapsed'] .shell-sidebar .shell-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* Identical server/client structure, including with reduced motion enabled. */
 @keyframes page-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .page-enter { animation: page-enter 150ms ease-out; }
 @media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
+
+/* Form fields: one visible edge everywhere, over the hairline utilities. Focus
+   and hover keep their own mint edge, which carries higher specificity or the
+   focus ring. */
+:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden']), select, textarea):not(:hover, :focus-visible) {
+  border-color: var(--field-border);
+}
+
+/* Phones have a sticky top bar and a fixed tab bar. Keyboard focus must scroll
+   clear of both rather than land underneath (WCAG 2.4.11). */
+@media (max-width: 767px) {
+  html {
+    scroll-padding-top: calc(var(--shell-topbar-h) + 8px);
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  /* The padding above already clears the bar for section links. */
+  [class*='scroll-mt-'] { scroll-margin-top: 8px; }
+}
+
+/* Screen-reader text is absolutely positioned. A sideways-scrolling table must
+   be its containing block, or that text sits off the page and widens it. */
+.overflow-x-auto { position: relative; }
+
+/* Words longer than their box break instead of spilling when text is enlarged.
+   `break-word` leaves table and grid sizing alone. */
+body { overflow-wrap: break-word; }
+
+/* Figure tiles drop columns as text grows. `--cols` is the most they show and
+   `--tile` the narrowest a tile may be, in rem so that it follows the text. */
+.tiles {
+  display: grid;
+  gap: var(--gap, 0.75rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--tile, 7rem), (100% - (var(--cols, 4) - 1) * var(--gap, 0.75rem)) / var(--cols, 4))), 1fr));
+}

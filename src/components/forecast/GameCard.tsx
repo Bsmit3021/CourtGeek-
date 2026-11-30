@@ -83,11 +83,6 @@ export function GameCard({
         ) : (
           <span className="eyebrow">{gameTime(game.date_utc)}</span>
         )}
-        {value?.flagged ? (
-          <span className="font-numeric text-[10px] uppercase tracking-[0.14em] text-[var(--accent-primary)]">
-            Edge {pct(value.edge, 1)}
-          </span>
-        ) : null}
       </div>
 
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -147,24 +142,13 @@ export function GameCard({
             <StatTile dl label="Total">
               {value.total_points ? num(value.total_points, 1) : '—'}
             </StatTile>
-            <StatTile dl label="No-vig">
+            <StatTile dl label="Market chance">
               {`${pct(value.fair_away, 0)} / ${pct(value.fair_home, 0)}`}
             </StatTile>
           </dl>
-          <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <span className="font-numeric text-xs text-[var(--text-secondary)]">
-              EV {signed(value.expected_value * 100, 1)}%
-            </span>
-            <span className="font-numeric text-xs text-[var(--text-secondary)]">
-              Kelly {pct(value.kelly, 2)}
-            </span>
-            {!value.flagged ? (
-              <span className="text-[10px] text-[var(--text-tertiary)]">
-                edge below the {pct(value.min_edge, 0)} floor — inside our own
-                calibration error, so it is not called value
-              </span>
-            ) : null}
-          </div>
+          <p className="mt-3 text-[10px] leading-relaxed text-[var(--text-tertiary)]">
+            Betting-market comparison, for research only. Not betting advice.
+          </p>
         </div>
       ) : (
         <p className="mt-3 border-t border-[var(--border-color)] pt-3 text-[11px] text-[var(--text-tertiary)]">

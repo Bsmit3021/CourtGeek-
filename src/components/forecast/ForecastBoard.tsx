@@ -101,7 +101,7 @@ export function ForecastBoard({ data, teamNames, day, projectionFor }: {
             className={cn(
               'min-h-[38px] min-w-[64px] rounded-md border px-3 text-[11px] font-extrabold transition-colors',
               stat === prop.key
-                ? 'border-[var(--selected-bg)] bg-[var(--selected-bg)] text-[var(--selected-text)]'
+                ? 'border-[var(--selected-border)] bg-[var(--selected-bg)] text-[var(--selected-text)]'
                 : 'border-[var(--border-color)] bg-[var(--muted-bg)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
             )}>
             {prop.label}
@@ -146,7 +146,7 @@ function ForecastStatus({ total, withCall, published }: {
   return (
     <section role="status" aria-labelledby="forecast-status" className="card mb-4 p-4">
       <p className="eyebrow">Model status</p>
-      <h2 id="forecast-status" className="mt-1 text-sm">No calibrated projections are published</h2>
+      <h2 id="forecast-status" className="mt-1 text-sm">No validated projections are published</h2>
       <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
         None of the {total} rows below can state an over or under. The published
         player model is marked research-only and its last evaluation returned
@@ -179,7 +179,7 @@ function ForecastRow({ player, signal, stat, teamNames, expanded, onToggle }: {
   return (
     <li className="card p-3">
       <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
-        <span className="shrink-0 rounded-full ring-2 ring-[var(--accent-brand)]">
+        <span className="shrink-0 rounded-full ring-1 ring-[var(--border-color)]">
           <PlayerHeadshot identity={{ provider: 'espn', id: player.athleteId }} name={player.name} context="today-props" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">

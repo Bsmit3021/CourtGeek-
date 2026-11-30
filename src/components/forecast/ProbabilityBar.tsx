@@ -25,10 +25,10 @@ export function ProbabilityBar({
   return (
     <div className={cn('w-full', className)}>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <span className="truncate text-xs text-[var(--text-secondary)]">
+        <span className="min-w-0 break-words text-xs text-[var(--text-secondary)]">
           {awayLabel}
         </span>
-        <span className="truncate text-xs text-[var(--text-secondary)]">
+        <span className="min-w-0 break-words text-xs text-[var(--text-secondary)]">
           {homeLabel}
         </span>
       </div>

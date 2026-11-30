@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+
 import { pct } from '@/lib/format'
 import type { TitleRace, TitleRaceTeam } from '@/lib/history'
 
@@ -9,6 +11,7 @@ import {
   HighlightDot,
   nearestIndex,
   useChartHover,
+  useNarrowWidth,
 } from './hover'
 
 /**
@@ -40,7 +43,9 @@ import {
    640-unit viewBox scales to ~343px on a phone, a 0.54 factor, so a 9px axis
    label lands under 5px effective. Axis text is 12 and the end labels — the
    only channel carrying identity for a colour-blind reader — are 13. */
-const W = 640
+const WIDE = 640
+/** Under this rendered width the viewBox narrows, so labels stay readable on a phone. */
+const NARROW = 360
 const H = 260
 const PAD = { top: 14, right: 88, bottom: 32, left: 46 }
 const AXIS_FONT = 12
@@ -128,6 +133,7 @@ function RaceFigure({
   )
   const yMax = Math.min(1, Math.ceil((peak + 0.05) * 10) / 10)
 
+  const [W, setWidth] = useState(WIDE)
   const plotW = W - PAD.left - PAD.right
   const plotH = H - PAD.top - PAD.bottom
   const x = (i: number) => PAD.left + ((times[i] - tMin) / span) * plotW
@@ -176,6 +182,7 @@ function RaceFigure({
     }
   })
   const hoverIndex = active ? nearestIndex(checkpointXs, active.target.x) : -1
+  useNarrowWidth(containerRef, () => setWidth(NARROW), () => setWidth(WIDE))
 
   return (
     <figure className="m-0">
@@ -202,7 +209,8 @@ function RaceFigure({
       <div ref={containerRef} className="relative max-w-[720px]">
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="h-auto w-full"
+        // End labels may run into the card's padding when readers widen letter spacing.
+        className="h-auto w-full overflow-visible"
         role="img"
         {...svgProps}
         aria-label={`${conference} title probability over the ${race.season - 1}-${String(
@@ -211,9 +219,9 @@ function RaceFigure({
           .map(
             (t) =>
               `${t.isField ? 'The field' : t.label}: ${pct(
-                t.values[0] ?? 0,
+                t.values[0],
                 0,
-              )} at the start, ${pct(t.values[t.values.length - 1] ?? 0, 0)} at the end.`,
+              )} at the start, ${pct(t.values[t.values.length - 1], 0)} at the end.`,
           )
           .join(' ')}`}
       >
@@ -254,7 +262,6 @@ function RaceFigure({
                 stroke={track.color}
                 strokeWidth={track.isField ? 1.5 : 2}
                 strokeDasharray={track.isField ? '4 3' : undefined}
-                opacity={track.isField ? 0.75 : 1}
               />
               {/* Hit targets larger than the mark, per the interaction spec —
                   an invisible 7px circle on a 2px line. */}
@@ -377,11 +384,12 @@ function RaceFigure({
         nothing is dropped.
       </figcaption>
 
-      <details className="mt-3">
-        <summary className="cursor-pointer text-[11px] text-[var(--accent-info)]">
+      <details className="mt-1">
+        <summary className="min-h-[44px] cursor-pointer py-3 text-[11px] text-[var(--accent-info)]">
           Table view
         </summary>
-        <div className="card mt-2 overflow-x-auto">
+        <div className="card mt-2 overflow-x-auto" role="region" tabIndex={0}
+          aria-label={`${members[0]?.conference ?? ''} title chances table`}>
           <table>
             <thead>
               <tr>
@@ -436,8 +444,8 @@ function NotYetALine({
   )
   const latest = race.checkpoints?.[race.checkpoints.length - 1]
   const leaders = members
-    .map((t) => ({ team: t, p: latest?.probabilities?.[t.abbreviation] ?? 0 }))
-    .sort((a, b) => b.p - a.p)
+    .map((t) => ({ team: t, p: latest?.probabilities?.[t.abbreviation] ?? null }))
+    .sort((a, b) => (b.p ?? -1) - (a.p ?? -1))
     .slice(0, 5)
 
   return (

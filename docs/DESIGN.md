@@ -5,22 +5,21 @@ spacing, the components, and **the reasoning behind them**. Written in the
 [getdesign.md](https://getdesign.md/) format so an agent picking up a new
 page produces something that belongs here rather than a generic layout.
 
-The visual language is **CourtGeek charcoal**, approved by the owner on
-2026-11-18. It supersedes CourtGeek teal (2026-11-06), which superseded the
-walnut Bugatti/Arena theme: deep charcoal canvas, orange-red chrome, warm
-neutral featured surfaces, a tight radius scale and pill controls. Monospace
-numerics and colour ON DATA that only ever carries meaning are unchanged, and
-the validated chart steps carried across the theme change untouched — §2 has
-the measurements. Dated QA notes in `docs/` describe the theme of their own
-date.
+The visual language is **CourtGeek charcoal and mint**, approved by the owner
+on 2026-11-29. It supersedes CourtGeek charcoal and orange (2026-11-18),
+CourtGeek teal (2026-11-06) and the walnut Bugatti/Arena theme: a flat
+charcoal-black dashboard, a restrained mint brand, opaque panels and compact,
+nearly shadowless surfaces. Monospace numerics and colour ON DATA that only
+ever carries meaning are unchanged. Dated QA notes in `docs/` describe the
+theme of their own date.
 
 ---
 
 ## 1. The one-sentence brief
 
-> A consumer sports app in charcoal and orange-red: direct, legible and
-> sharp-edged, where every number is monospaced and every colour on data
-> means something.
+> A compact consumer analytics dashboard in charcoal and mint: direct and
+> legible, where every number is monospaced and every colour on data means
+> something.
 
 If a change makes the page louder without making a number clearer, it is
 wrong.
@@ -29,48 +28,33 @@ wrong.
 
 ## 2. Colour
 
-**CourtGeek charcoal — owner-approved 2026-11-18**, superseding CourtGeek teal
-(2026-11-06), which superseded the walnut Bugatti/Arena theme. The product
-changed audience: it is a consumer NBA player-prop app, not an analyst's
-workstation, and the charcoal/orange identity belongs to that reader.
-
-What the change did **not** touch is as important as what it did. The four
-semantic accents and both categorical chart sets are the same values as under
-teal — re-run through `validate_palette.js` against the new surface `#202124`
-and passing all six checks unchanged. A series colour follows the entity, not
-the decor, so a theme swap is not a licence to repaint data. Only the tokens
-that were *teal as such* moved: the gridline, the axis, the sequential ramp,
-the logo plate and the light scope.
+**CourtGeek charcoal and mint — owner-approved 2026-11-29.** The palette is
+defined once in `src/app/globals.css`; components name tokens, never hexes.
 
 ### Canvas and surfaces
 
 | Token | Value | Used for |
 |---|---|---|
-| `--background` | `#121214` | the page base and solid fallback |
-| `--background-atmosphere` | orange radial and charcoal linear gradients | the static page atmosphere, on one fixed layer |
-| `--card-bg` | `#202124` | opaque card colour; chart rings and solid controls use it |
-| `--card-surface` | `#26272b` → `#1c1d20` | the `.card` fill |
-| `--card-hover` | `#292a2e` | row and nav hover |
-| `--input-bg` | `#1a1b1e` | inputs and pill controls |
-| `--muted-bg` | `#2e2f34` | bar tracks, inert fills |
-| `--nav-bg` | `rgba(17, 18, 20, 0.68)` | translucent shell chrome |
-| `--sheet-bg` | `#1b1c1f` | the opaque mobile More sheet |
-| `--border-color` | `rgba(255, 255, 255, 0.11)` | hairlines and dividers |
-| `--border-hover` | `rgba(250, 84, 47, 0.5)` | hover only |
-| `--skeleton-highlight` | `rgba(250, 84, 47, 0.13)` | the loading shimmer sweep |
-| `--shadow-sm/md/lg` | soft black | elevation for cards and floating chrome |
+| `--background` | `#121212` | the flat page canvas |
+| `--nav-bg`, `--sheet-bg` | `#181818` | sidebar, mobile bars, sheets |
+| `--input-bg` | `#181818` | inputs |
+| `--card-bg`, `--card-surface` | `#1e1e1e` | opaque panels; no card gradients |
+| `--selected-bg`, `--card-hover`, `--background-tertiary` | `#262626` | selected controls, hover, tooltips |
+| `--muted-bg` | `#2a2a2a` | bar tracks, inert fills |
+| `--border-color`, `--nav-border` | `#333333` | hairlines and dividers |
+| `--border-hover` | mint at 50% | hover only |
+| `--skeleton-highlight` | white at 7% | the loading shimmer sweep |
+| `--shadow-sm` | empty | cards sit flat |
+| `--shadow-md/lg` | soft black | floating chrome only |
 
-**Depth is restrained.** Gradients stay low-contrast and are defined as tokens.
-Shadows are soft, with no glow or neon. Card surfaces stay opaque so that
-dropdowns and dense tables keep predictable contrast. Translucency belongs to
-the shell chrome, and backdrop blur only to the sticky mobile top bar, where
-content actually scrolls beneath it. Do not add blur to cards.
+**No decorative depth.** There is no page atmosphere, background gradient, glow
+or blur effect to add. Structure comes from the surface steps and hairlines.
 
 ### Shape
 
 | Token | Value | Used for |
 |---|---|---|
-| `--radius-panel` | `10px` | large panels and the More sheet (Tailwind `rounded-lg`) |
+| `--radius-panel` | `10px` | large panels and sheets (Tailwind `rounded-lg`) |
 | `--radius-card` | `8px` | `.card` |
 | `--radius-inner` | `6px` | a card inside a card, date tiles (`rounded-md`) |
 | `--radius-small` | `5px` | small elements, logo plates, tooltips (`rounded`, `rounded-sm`) |
@@ -80,65 +64,67 @@ content actually scrolls beneath it. Do not add blur to cards.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--text-primary` | `#fcfaf6` | headings, the number that matters |
-| `--text-secondary` | `#d6d6da` | body copy |
-| `--text-tertiary` | `#a6a6aa` | captions, labels, absent values |
+| `--text-primary` | `#f2f2f2` | headings, the number that matters |
+| `--text-secondary` | `#a1a1a1` | body copy |
+| `--text-tertiary` | `#a1a1a1` | captions, labels, absent values |
 
-### Light surfaces and selected controls
+There are two ink levels. The tertiary name remains for existing components; a
+dimmer third grey would fall under 4.5:1 on `#262626`. Hierarchy below primary
+comes from size, weight and the eyebrow treatment.
 
-`.surface-light` (and `.team-schedule`) is a **scoped token override**, not a
-second theme. It re-points every surface, ink, control and accent token at once,
-so anything placed on it stays legible without knowing it is on a light card:
-warm neutral surface `#eceae5`/`#e2dfd8`, ink `#141416`/`#3d3e42`/`#5c5d63`, and
-darker accent steps. Its brand step is `#a8400f` at 5.13:1; the first pick
-`#b84a12` measured 4.34:1 and was rejected as large-text-only. Today's game
-cards, the team schedule and the mobile bottom bar use it. Reserve it for
-featured surfaces.
+### Selected controls and the former light surface
 
-`.is-selected` is the selected state: `--selected-bg` fill with `--selected-text`
-ink (orange with near-black text on dark surfaces, a deeper orange with light
-text on light surfaces). It re-scopes nested ink so muted text inside stays
-readable. The dark-surface ink is near-black `#16100e` and not white for a
-measured reason: `#fcfaf6` on `#fa542f` is 3.16:1, which is large text and UI
-only. A selected nav label is neither.
+`.is-selected` is the selected state: `--selected-bg` fill, `--selected-border`
+(mint at 50%, 3.63:1 on the fill) and `--selected-text` mint ink, 10.00:1. It
+re-scopes nested ink to the same mint. A control styled with utility classes uses
+the same three tokens. The mint hairline and ink carry the state, because the
+fill alone is only a small step from the panel.
 
-### Accents — four signals, one brand hue, and nothing else
+`.surface-light` and `.team-schedule` were a warm light surface. The class names
+remain on components and now inherit the dark panel tokens.
 
-`--accent-brand` (`#fa542f`) is **chrome only**: the wordmark, active nav,
-selected controls and the focus ring. It never colours a probability, a result,
-or a chart series — the four semantic signals below own the data.
-`--accent-brand-soft` (`#ff7f5f`) and `--accent-brand-deep` (`#ed361d`) are
-further brand steps under the same rule. It measures 5.68:1 on the canvas and
-4.89:1 on a card, so the focus ring is legible without a second fill behind it.
+### Brand
 
-`--accent-highlight` (`#f1d82f`) is the yellow of the reference design. It is a
-**chrome** highlight for the Today hero's featured surface and nothing else —
-it is not a fifth signal, and it never colours a stat, a probability or a chart
-series. Stage 1 defines it; Stage 2 is the first page to use it.
+`--accent-brand` (`#7de3db`, soft `#a5ece6`, deep `#5bc4bc`) is **chrome
+only**: the wordmark, active nav, selected controls, the focus ring, links and
+disclosure labels. It never colours a probability, a result, a market line or a
+chart series. It is 12.38:1 on the canvas and 11.02:1 on a panel. Keep it
+restrained: no mint fills behind blocks of content and no mint rings on lists of
+avatars.
 
-| Token | Value | Means |
-|---|---|---|
-| `--accent-primary` | `#6fd08c` | positive, favoured, model edge, playoff berth |
-| `--accent-warn` | `#e6b84f` | uncertainty, play-in band, champion, backtest label |
-| `--accent-loss` | `#ef8a80` | negative, eliminated, a miss |
-| `--accent-info` | `#a9dcf5` | links and informational text **only** |
+This matters more than it did under orange. Mint and the positive green measure
+only ΔE 10.8 apart in normal vision (below the 15 floor the validator uses for
+telling two series apart), so a mint number would read as a favourable one.
 
-All four, and the live text `#f19088`, clear 4.5:1 on the opaque card colour
-`#202124` and on the hover step `#292a2e`. They are the **same four values** as
-under the teal theme: re-measured on the charcoal card they read 8.49:1,
-8.69:1, 6.61:1 and 10.92:1, so none of them needed a new step. `.surface-light` carries its own
-darker steps. Inline links in prose and section headings keep a visible
-underline, including footers.
+`--accent-info` resolves to the brand mint, so links are chrome. The former pale
+blue measured ΔE 6.6 from the mint. Inline links keep a visible underline.
+`--accent-market` resolves to `--viz-market`, so market data cannot inherit the
+brand.
+
+### Data accents
+
+| Token | Value | Means | On `#1e1e1e` |
+|---|---|---|---|
+| `--accent-primary` | `#6fd08c` | positive, favoured, model edge, playoff berth | 8.79:1 |
+| `--accent-warn` | `#e0b56c` | stable, uncertainty, play-in, champion, backtest label | 8.73:1 |
+| `--accent-loss` | `#e16d70` | negative, eliminated, a miss | 5.26:1 |
+
+All three clear 4.5:1 on `#262626` (the lowest is negative at 4.77:1). Live text
+uses `--live-text` `#e8888a`, 5.46:1 on `--live-bg`, where `#e16d70` itself is
+only 4.35:1.
+
+**These three are never the only cue.** As a set they fail the validator's
+categorical separation: positive and stable are ΔE 4.8 under protanopia and 14.3
+in normal vision. Every use carries a word, sign, letter or shape that says the
+same thing. (The previous set had the same property, at ΔE 3.5 deutan.)
 
 The root declares `color-scheme: dark` so native date/select controls inherit
 the same theme on every page under either system preference. Wide evidence
 tables use labeled focusable scroll regions for keyboard readers on phones.
 
-**Colour carries meaning only, never decoration.** A hue that is not one of
-these four is not saying anything, and should be a neutral grey. If a new
-state needs a colour, first ask whether it is really one of these four. The
-brand orange is the sharpest test of this rule under the new theme: it is
-everywhere in the chrome and must stay out of the data.
+**Colour carries meaning only, never decoration.** A hue that is not one of the
+data accents or a chart token is not saying anything, and should be a neutral
+grey.
 
 ### Chart colour is VALIDATED, not chosen
 
@@ -149,35 +135,31 @@ from a link or a caption:
 |---|---|---|
 | `--viz-model` | `#5fa657` | categorical 1 — this model |
 | `--viz-market` | `#3987e5` | categorical 2 — the closing line |
-| `--viz-reference` | `#83858c` | de-emphasis: baselines, the ideal diagonal |
-| `--viz-grid` / `--viz-axis` | `#2e2f34` / `#45464c` | recessive gridlines and axes |
-| `--viz-seq-1..5` | `#8a3a19` → `#fcb182` | sequential, one hue; reserved, no component reads it today |
+| `--viz-reference` | `#858585` | de-emphasis: baselines, the ideal diagonal |
+| `--viz-grid` / `--viz-axis` | `#2a2a2a` / `#474747` | recessive gridlines and axes |
+| `--viz-recent` | `#a1a1a1` | the single observed series in recent-form bars |
+| `--viz-seq-1..5` | `#24706a` → `#9ceae3` | sequential, one hue; reserved, no component reads it today |
 | `--viz-cat-1..3` | `#5fa657`, `#3987e5`, `#c25ba6` | categorical, for team identity |
-| `--viz-cat-field` | `#74767c` | the aggregated tail, deliberately recessive |
+| `--viz-cat-field` | `#747474` | the aggregated tail, deliberately recessive (3.57:1) |
 
-The series hexes are unchanged by **either** theme. On 2026-11-06 the dataviz
-validator was run against the teal card `#12302f`; on 2026-11-18 it was re-run
-against the charcoal card `#202124`, because a validation performed on a
-surface that no longer exists proves nothing. Both the model/market pair and
-the three-team set passed every check again, with identical margins (worst
-adjacent ΔE 24.2 protan, 24.9 normal; worst all-pairs ΔE 10.6 protan, 21.4
-normal). Re-run it before changing any series hex, and re-run it whenever the
-surface changes.
+The series hexes are unchanged across theme changes. On 2026-11-29 the dataviz
+skill's `validate_palette.js` was re-run against the panel `#1e1e1e`, because a
+validation performed on a surface that no longer exists proves nothing:
 
-Three tokens **did** have to move, because they were teal as such rather than
-validated steps: the gridline, the axis and the `--viz-reference` grey are now
-neutral, and the sequential ramp is re-stepped in the brand hue. The ramp was
-checked with `validateOrdinal` against `#202124`: lightness monotone, every
-adjacent ΔL ≥ 0.06, hue spread 6°, dark end 2.07:1 on the surface. A
-better-looking first ramp beginning at `#3d1a0d` **failed** that last check at
-1.04:1 — it was invisible on the card it sits on. **The first attempt used `--accent-info` for the market series and
-failed two checks** — L 0.877 is far outside the 0.48–0.67 band and chroma 0.043
-reads as grey. Data text colours are not chart marks: `--viz-model` stays
-`#5fa657` while `--accent-primary` is a lighter step for small text.
+```
+validate_palette.js "#5fa657,#3987e5,#c25ba6" --mode dark --surface "#1e1e1e" --pairs all
+  all checks pass; worst all-pairs ΔE 10.6 protan, 21.4 normal, 5.7 tritan
+validate_palette.js "#24706a,#318e87,#45ada5,#66cdc5,#9ceae3" --ordinal --mode dark --surface "#1e1e1e"
+  all checks pass; hue spread 1°, dark end 2.86:1
+```
 
-Tritan separation for the green/blue pair is ΔE 5.7, which is only legal
-**with secondary encoding**, so both series are always direct-labelled as
-well as coloured. That is a requirement, not styling.
+Re-run it before changing any series hex, and whenever the surface changes. Data
+text colours are not chart marks: `--viz-model` stays `#5fa657` while
+`--accent-primary` is a lighter step for small text.
+
+Tritan separation for the categorical set is ΔE 5.7, which is only legal
+**with secondary encoding**, so series are always direct-labelled as well as
+coloured. That is a requirement, not styling.
 
 **The categorical scale stops at three, and that is a measurement.** Re-run
 with `--pairs all` — every line on a title-race chart is visible at once, so
@@ -194,8 +176,7 @@ Every four-hue set attempted failed:
 So a fourth contender is never given a fourth hue. It folds into an explicit
 "field" line — and because conference-title probabilities sum to one, three
 named contenders plus the field is the entire distribution rather than a
-truncation. Tritan separation for the trio is below the floor (the 2026-11-06
-and 2026-11-18 runs both reported 5.7; earlier runs 4.6), so a team is ALWAYS
+truncation. Tritan separation for the trio is below the floor (5.7 in the 2026-11-29 run), so a team is ALWAYS
 direct-labelled at its line's right edge, with the labels nudged
 apart so two never land on one row.
 
@@ -235,22 +216,228 @@ Two families, and the split is functional:
 
 ## 4. Spacing and layout
 
-- Content shell: `--shell-content-max: 1160px`, sidebar `220px`, topbar `56px`.
+- Content shell: `--shell-content-max: 1360px`, sidebar `208px`, rail `64px`,
+  phone top bar `52px`.
+- Page gutters are `16px` on phones and `24px` from `md`; top padding `16px`.
+- Table cells are `6px 8px`.
 - Section rhythm: `mb-8` between sections, `mb-3` between a heading and its
-  content, `p-4` inside cards (`p-5` for a hero card).
+  content, `p-4` inside cards (`p-3` for compact cards).
 - Stat tiles: a `grid-cols-2 sm:grid-cols-4` row of `.card p-3`.
 - Tables: full-bleed inside a `.card overflow-x-auto`. Never let the page
   body scroll horizontally — the table scrolls inside its own container.
 
+### Application shell
+
+`src/components/shell/navigation.tsx` is the one list of destinations. It names
+only routes that exist; a new destination joins in the change that builds its
+page. Detail routes mark their parent (`owns`), so a team page marks Teams; a
+child route with its own entry is excluded from its parent (`excludes`).
+
+| Width | Navigation |
+|---|---|
+| under `768px` | top bar, plus bottom tabs: Today, Games, Players, Predictions, More |
+| `768–1023px` | icon rail; expanding lays the sidebar over the page, closing on Escape, outside click, navigation or focus leaving |
+| `1024px` and up | labelled sidebar; collapsing to the rail moves the page and is remembered |
+
+Sidebar widths are set in CSS so the first paint is right. Only a remembered
+collapse is applied after load. The current page is marked by `aria-current`,
+the selected surface, mint ink and a mint edge. Rail labels are hidden
+visually, never removed. More is a modal sheet: focus moves in, Tab cycles,
+Escape, Close and the backdrop return focus to the button.
+
+### Today and Games
+
+Both lead with `DailySlate`: a one-row date strip (five dates on a phone,
+seven from `sm`), then compact game cards in one auto-filling grid ordered live,
+upcoming, final, with
+`StandingsPanel` beside them from `lg` and directly below them on narrower
+screens. `/games` adds All Games, Live, Upcoming and Final filters, a date
+field and a team filter, all held in the URL. Today shows two weeks of the
+schedule, search above it and that day's players below it. There is no banner,
+hero or artwork.
+
+Game state is always a word (`src/lib/gameStatus.ts`). Live and Final come only
+from ESPN's current scoreboard. A passed tip-off with no scoreboard row reads
+`Checking score` or `Status unavailable`, never `Upcoming`.
+
+### Players
+
+The directory (`/players`) is one compact table: per-game MIN, PTS, REB and AST
+over each player's last 20 completed appearances, with GP stating how many were
+averaged. It lists every published player (current rosters plus athletes known
+from game history), with an "On this slate" view; players off the slate say so
+and carry no line or injury status. Without a published slate, the slate
+controls are removed rather than disabled. The period is written above the table. Search, game, team, position
+and "with a line" filters, a sort menu and sortable headers share it. The table
+is fixed-layout so it never scrolls sideways; GP and MIN appear from `sm`, the
+line column from `lg`, and below that the line sits under the name.
+
+A profile reads identity, then **estimates** (dashed edges, the words
+"Estimate, not a result"), then **actual results**. Estimates keep their
+conditioning in words: minutes and statistics assume the player appears,
+minutes is a median, ranges are nominal 80%, and testing was inconclusive.
+
+Game history is one view of up to 20 appearances: neutral bars, one statistic
+at a time, average, highest, lowest and sample, and a table of every game. A cut
+window is "Latest N of M", never a season average. Bars are one tab stop moved
+with arrows, Home and End. Line comparison is closed until asked for; over,
+under and push carry a shape and a word as well as a colour.
+
+### Trends and consistency
+
+`src/lib/playerTrends.ts` is the one calculation. Latest 20 appearances, at
+least 10, every value present. Two equal windows of 5–10 games at the newest
+end (the oldest of an odd sample is left out of the trend only). A change is
+**Trending Up** or **Trending Down** only if it is at or beyond ±2.0 points,
+±1.0 rebounds or ±1.0 assists **and** at least twice its estimated standard
+error, `sqrt((var(recent) + var(previous)) / k)`; everything else is **No Clear
+Trend** (adopted 2026-11-30; `docs/phase-11a-trend-evaluation.md`). With no
+variation the threshold alone decides. Median and quartiles interpolate
+linearly; standard deviation is n−1.
+
+Every classification is a word and a symbol beside its colour (positive green,
+stable amber, declining red, insufficient grey). `TREND_RULE_TEXT` is the one
+explanation, shown on profiles, comparisons and Today: these describe past
+games, some happen by chance and none predicts a game. Never call a label
+significant or reliable. Historical spread is not a prediction's uncertainty. No
+consistency score. The codes stay `improving`, `declining` and `stable`.
+
+Consistency columns read **Middle half of games**, **Lowest–highest** and
+**Game-to-game variation** (abbreviated SD on the profile table). Profiles and comparisons show no 80% range: the
+projection ranges on `/forecast` and the simulation ranges on Teams and Season
+Projections are the only ones, each labelled where it appears.
+
+### Comparison (deferred)
+
+Not served: `/players/compare` redirects to `/players` until after public
+testing (`docs/deferred-features.md`). Nothing links to it. The design below is
+kept for restoration.
+
+`/players/compare` holds both choices in the URL (`a=espn:<id>&b=espn:<id>`).
+The same player cannot fill both sides. Player 1 is blue with a circle, Player 2
+magenta with a square (categorical slots 2 and 3), everywhere both appear.
+Sections run: identity, recent averages, game by game, trends, consistency,
+estimates. Say plainly when samples, trend windows or projected games differ.
+A higher average gets a triangle and weight, never a positive colour: it is not
+a rating. The chart aligns games by recency on one zero-based scale, leaves a
+gap for a missing value, has a keyboard slider and a full table.
+
+### Trending Players
+
+Trending Players is on Today only, per slate date, ranked by change
+(`src/lib/trendingPlayers.ts`). It lists only players who qualify, up to five
+each way, and a list may be short or empty; never fill it. It uses no sportsbook line. Posted lines stay
+secondary in the player panel below it.
+
+### Predictions
+
+`/forecast` is titled Predictions and never says Beta. It has two views held in
+the URL: Player projections and Game predictions. One line at the top says that
+player testing was inconclusive; the test record and the scored record of saved
+game predictions sit in "Evidence" disclosures. Both views are compact tables
+with search, sort and filters; offer a control only when it can change
+something. Every estimate keeps its issue time, 80% range or standard
+deviation and conditioning, and a publication without ranges says so rather than
+describing ranges. Started games are set aside by default and labelled
+when shown; a publication older than 36 hours says so. Estimates issued after
+tip-off are never mixed with pre-game ones. A withheld figure is a dash with a
+plain reason.
+
+### Head to head (deferred)
+
+Not served: `/predict` redirects to Predictions and nothing links to it
+(`docs/deferred-features.md`). Kept for restoration: `/predict` figures are current only while `matchups.json` is for the same season
+and every team's rating equals the published power rating
+(`lib/matchupFreshness.ts`). Otherwise the page says "Out of date" at the top
+and beside the figures. A build older than 36 hours also says that rest and form
+may have changed. The result is always labelled with its build date.
+
+### Projection timing
+
+Player projection empty states use `PROJECTION_TIMING`: they generally appear
+within 14 hours of tip-off, subject to successful publication.
+
+### How It Works
+
+`/how-it-works` is a plain-language account of data, player history,
+estimates, season projections, trends, accuracy and limits. It sits under an
+Information heading in the sidebar and in the More sheet on phones. Every
+claim on it is traceable to code or a published artifact; numbers that move
+(such as accuracy figures) link to the page that carries them.
+
+### Game details
+
+Every game leads with `Scoreboard`: away over home, points by period where
+published and consistent with the score, and the state as a word. A game not yet
+archived follows ESPN in the browser (`LiveGame`): upcoming, live, final,
+postponed, checking or unavailable. A score ESPN has not confirmed is a dash.
+
+Upcoming: game prediction, then player projections, availability, meetings,
+trends and odds. Completed: prediction vs result first, then team totals and
+player box scores. A comparison appears only for a saved pre-game record that
+matches the archived result (`lib/gameComparison.ts`) and sealed pre-game
+player snapshots (`lib/savedForecast.ts`). Actual figures are large and
+primary; saved estimates are smaller and prefixed "Est". The backtest is a
+closed disclosure called "After-the-game reconstruction" and is never presented
+as a pre-game prediction.
+
+### League analytics
+
+| Route | Sidebar | Holds |
+|---|---|---|
+| `/season` | Teams | the 30 teams with observed record and projected chances, then projected standings |
+| `/projections` | Season Projections | championship chances, projected wins, conference-title history, power ratings, evidence, awards |
+| `/standings` | Standings | observed ESPN records only |
+| `/teams/[abbr]` | marks Teams | current record, season performance, projection, schedule, roster averages |
+
+Observed and projected never share a table without saying which is which:
+"Actual results" and "Estimates, not results" head their sections, projections
+carry a dashed edge on team pages, and each projection shows its simulation
+count, games used and update time, with a warning past 36 hours while games
+remain. Projected standings keep rank, team, projected record, playoffs and NBA
+title on a phone; the rest moves to a second line. Cut lines under 6th and 10th
+are borders explained in words, never rank colours. On `/season`, `/standings`
+and the roster, tables fit 320px without sideways scrolling. Charts narrow their
+viewBox under 480px so labels stay legible.
+
 ---
+
+### Accessibility rules (audited 2026-11-30)
+
+- Text meets 4.5:1. Never fade a panel with opacity to show it is empty; use a
+  dashed edge. Text fields and menus take `--field-border` (#747474, 3:1), applied
+  in `globals.css` over hairline utilities. Chart marks that carry information
+  stay at 3:1 against the panel.
+- Phones set `scroll-padding-bottom` and a focus `scroll-margin-top` so keyboard
+  focus never lands under the sticky top bar or the tab bar.
+- An accessible name starts with the visible words ("PTS: sort by points").
+- A team mark beside a written name is `decorative`. Where a phone shows only
+  the code, the full name stays in the text for assistive technology.
+- Player and team names wrap; do not truncate them.
+- A control narrower than 24px needs an equivalent of at least 44px (game
+  history bars have Previous game and Next game under 640px).
+- A wide table sits in a box that scrolls sideways. Where focus can already
+  reach every column (sortable headers) the box needs nothing more; otherwise use
+  `SidewaysScroll`, which is a named tab stop only while columns are out of view.
+- Table column widths and the table's minimum width are in `rem`, so enlarged
+  text widens the table rather than cutting figures off. The minimum must fit a
+  320px screen at normal text size.
+- Grids of figures use the `.tiles` class (`--cols`, `--tile`, `--gap`) so they
+  drop columns as text grows. Rows that pair a name with figures wrap.
+- A scroll box is positioned (set in `globals.css`), or screen-reader text inside
+  it widens the page.
+- One `h1` and one `main` on every page, including not found.
 
 ## 5. Components
 
 | Component | Rule |
 |---|---|
-| `TeamLogo` | Official mark on a **light plate**. NBA logos are authored for light backgrounds and several vanish on black. Missing logo falls back to the abbreviation, never a broken image. |
+| `TeamLogo` | Official mark on a **light plate**. NBA logos are authored for light backgrounds and several vanish on black. ESPN marks are requested at 96px from ESPN's resizer, then at the published address, and a missing logo falls back to the abbreviation, never a broken image. |
 | `ProbabilityBar` | The number is **always** text beside the bar. A reader cannot read 63% off a bar. |
 | `GameCard` | A missing market renders as "no line published", never as a zero edge. A pre-game score reads `vs`, never `– - –`. |
+| `ScoreCard` | The compact card on Today and Games. State in words, a dash until a score exists, the loser set back by ink and weight rather than opacity. |
+| `Scoreboard` | The matchup table on a game page. Same rules as `ScoreCard`; team names become abbreviations on a phone. |
+| `ProjectionTable` | Published player estimates. Chance and minutes move under the name on a phone. |
 | `EvidencePanel` | **Not a tab.** Every percentage on the site is unfalsifiable without it. |
 | `CalibrationChart` | Dot area = sample size. Ships a `<details>` table view. |
 | `PlayoffBracket` | Geometry is computed in `bracketLayout.ts` and asserted by tests. Never nested flexbox. Pans; never scaled down. |
@@ -258,8 +445,8 @@ Two families, and the split is functional:
 Team-mark plates use a warm off-white (`--logo-plate: #f4f2ee`), with
 `--logo-plate-ink` for the placeholder, rather than pure white. This keeps dark
 marks readable without changing the semantic data colours, and it matters more
-under charcoal than it did under teal: several NBA marks are near-black and
-would vanish straight into the canvas.
+on a near-black canvas: several NBA marks are near-black and would vanish
+straight into it.
 
 ---
 
@@ -272,7 +459,7 @@ ease-out curve, two springs) and the full inventory is:
 - **Route transition** (`<PageTransition>`, mounted once in the shell):
   enter-only CSS fade-and-rise, 150ms, with a reduced-motion media query. No exit animation — an exit blocks the
   navigation the reader just asked for.
-- **The mobile active-tab pill** slides between tabs via a shared
+- **The mobile active-tab marker** slides between tabs via a shared
   framer-motion `layoutId`.
 - **Probability bars glide** (`.prob-fill` / `.prob-segment`, 800ms) when a
   value changes — the predictor's Swap, a refreshed number.
@@ -296,27 +483,20 @@ the reader did (navigated, swapped, loaded) — it never happens by itself.
 
 ---
 
-## 6a. Static sports backgrounds
+## 6a. Backgrounds
 
-**Owner instruction, 2026-10-12: remove animated backgrounds entirely. It still
-applies under the teal theme.** The page atmosphere (`--background-atmosphere`)
-is a static gradient painted once on a fixed `body::before` layer. It has no
-keyframes, listeners or animation frames, it never repaints on scroll, and it
-cannot add overflow. Every page uses this shell under either system color
-preference; the app still has one deliberate dark theme.
+**Owner instruction, 2026-10-12: no animated backgrounds. Owner instruction,
+2026-11-29: no decorative background gradients or atmosphere either.** The page
+is the flat `--background` colour. The former fixed `body::before` gradient
+layer and the `--background-atmosphere` token are removed, along with the
+earlier court canvas and ambient animation. Existing `hardwood-ambient` storage
+is ignored without being cleared or rewritten.
 
-The former chalk court canvas, perpetual game simulation, drifting ember
-layers, plank gradients, CSS keyframes, Court dial and pre-paint preference
-script are deleted. This includes the resize/visibility/preference listeners
-and animation-frame loop. No hidden background continues rendering, and no
-reduced-motion still remains. Existing `hardwood-ambient` storage is ignored
-without being cleared or rewritten.
+The loading shimmer is the one gradient that remains, because it reports that
+something is loading. Chart hover, bracket navigation, route feedback, menu
+transitions, probability updates and live-status badges remain meaningful UI.
 
-Decorative background motion is no longer an exception to the design rules.
-Chart hover, bracket navigation, route feedback, menu transitions, probability
-updates, live-status badges and actual loading skeletons remain meaningful UI.
-Historical Court screenshots and investigations remain in their dated QA docs;
-see [current scope and verification](STATIC_BACKGROUND_2026-10.md).
+---
 
 ## 7. The honesty rules that are also design rules
 
@@ -339,21 +519,21 @@ These are not editorial preferences — they change what components render:
 
 ## 8. What NOT to add
 
-- **A global search or command palette.** Every destination is one tap from
-  the chrome; a shortcut chip advertises a bigger product than this is.
-- **Animated or decorative backgrounds, glow, neon, or per-component blur.**
-  Gradients, shadows and translucency are allowed only as the restrained tokens
-  in §2. Charts stay flat, and a gradient never stands in for meaning. The
-  loading shimmer remains the one moving gradient in the product.
+- **A global search or command palette.** Every destination is at most two taps
+  from the chrome, and player and team search stays on Today and Players, which
+  already load its index. A shortcut chip advertises a bigger product than this
+  is.
+- **Animated or decorative backgrounds, gradients, glow, neon, or
+  per-component blur.** Surfaces are flat. Charts stay flat, and a gradient never
+  stands in for meaning. The loading shimmer remains the one moving gradient.
 - **A light theme.** `<html class="dark">` is hardcoded, `:root` is the only
-  source of truth, `.dark` is intentionally empty. `.surface-light` is a scoped
-  surface, not a theme toggle.
+  source of truth, `.dark` is intentionally empty. There is no light surface.
 - **Tailwind palette colours.** `text-gray-400` bypasses the token layer.
   Always `text-[var(--text-tertiary)]`.
 - **A second place a probability is computed.** The frontend renders
   published JSON. A component that recomputes is a model nobody benchmarked.
 
-## Forecast Lab (2026-09-18)
+## Courtside and filters (2026-09-18)
 
 Courtside adds an interactive matchup, slate selection, team following, and links
 into game detail, season and bracket pages. `/lab` adds shareable matchups and

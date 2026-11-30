@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import TeamPage, { generateStaticParams } from '@/app/(app)/teams/[abbr]/page'
 import { TeamRecord } from '@/components/teams/TeamRecord'
 import { TeamRoster } from '@/components/teams/TeamRoster'
@@ -57,16 +57,16 @@ describe('TeamSchedule statuses', () => {
     jest.mocked(useLiveScores).mockReturnValue({ live: { id: 'live', state: 'in', completed: false, period: 3, displayClock: '5:30', homeScore: 70, awayScore: 66 } } as any)
     const view = show()
     expect(row(view, 'sched')).toHaveTextContent('Home · scheduled')
-    expect(row(view, 'sched')).toHaveTextContent('BOS win probability')
+    expect(row(view, 'sched')).toHaveTextContent('BOS win chance')
     expect(row(view, 'live')).toHaveTextContent(/Home · Live .*5:30/)
     expect(row(view, 'live')).toHaveTextContent('70–66')
-    expect(row(view, 'live')).not.toHaveTextContent('win probability')
+    expect(row(view, 'live')).not.toHaveTextContent('win chance')
     expect(row(view, 'gone')).toHaveTextContent('Result not yet published')
     expect(row(view, 'gone')).not.toHaveTextContent('Final')
     expect(row(view, 'f')).toHaveTextContent('Away · Final')
     expect(row(view, 'f')).toHaveTextContent('L 113–121')
     expect(within(row(view, 'f')).getByRole('link')).toHaveAttribute('href', '/games/f')
-    expect(within(row(view, 'sched')).getByRole('link', { name: /Open BOS vs/ })).toHaveAttribute('href', '/games/sched')
+    expect(within(row(view, 'sched')).getByRole('link', { name: /Open matchup: BOS vs/ })).toHaveAttribute('href', '/games/sched')
   })
   test('a confirmed feed final shows the feed score; a postponed game is not final', () => {
     jest.mocked(useLiveScores).mockReturnValue({
@@ -120,22 +120,52 @@ describe('TeamRecord', () => {
   })
 })
 
+describe('TeamRecord form', () => {
+  test('shows ESPN’s last ten and streak, and a dash where none is published', async () => {
+    const body = snapshot()
+    body.teams = [{ ...body.teams[0], lastTen: { wins: 7, losses: 3 }, streak: -2 } as any]
+    global.fetch = answer(body)
+    const view = render(<TeamRecord abbreviation="BOS" />)
+    await waitFor(() => expect(screen.getByText('7–3')).toBeInTheDocument())
+    expect(screen.getByText('Lost 2')).toBeInTheDocument()
+    view.unmount()
+    global.fetch = answer(snapshot())
+    render(<TeamRecord abbreviation="BOS" />)
+    await waitFor(() => expect(screen.getByText('6–2')).toBeInTheDocument())
+    expect(screen.getAllByText('—')).toHaveLength(2)
+  })
+})
+
 describe('TeamRoster', () => {
   const players = [{ id: '2', name: 'Zed', team: 'BOS', position: null }, { id: '1', name: 'Amy', team: 'BOS', position: 'G' }]
   const fresh = { season: 2027, retrievedAt: '2026-11-06T05:00:00Z' }
   const links = () => screen.getAllByRole('link') as HTMLAnchorElement[]
-  test('sorted, with position, ID, disclaimer and next-opponent links', () => {
+  test('sorted by name, with position, disclaimer and next-opponent links', () => {
     render(<TeamRoster team="BOS" players={players} snapshot={fresh} games={build([], [forecast('g1', '2026-11-07T00:00:00Z')])} />)
     expect(links()[0]).toHaveTextContent('Amy')
-    expect(links()[0]).toHaveTextContent('ESPN 1')
     expect(links()[0]).toHaveAttribute('href', '/players/espn/1?vs=NY&from=g1')
-    // One table: the id and the position are now the row's own cells, so the
-    // record is read column by column instead of out of one run of text.
+    // Without published statistics every figure is a dash, and there is nothing to sort.
     const rows = screen.getAllByRole('row')
-    expect(within(rows[0]).getAllByRole('columnheader').map(c => c.textContent)).toEqual(['Player', 'Pos', 'ESPN ID'])
-    expect(within(rows[1]).getAllByRole('cell').map(c => c.textContent)).toEqual(['G', '1'])
-    expect(within(rows[2]).getAllByRole('cell').map(c => c.textContent)).toEqual(['—', '2'])
+    expect(within(rows[0]).getAllByRole('columnheader').map(c => c.textContent)).toEqual(['Player', 'GP', 'MIN', 'PTS', 'REB', 'AST'])
+    expect(within(rows[1]).getAllByRole('cell').map(c => c.textContent)).toEqual(['—', '—', '—', '—', '—'])
+    expect(screen.getByText(/Player statistics are unavailable/)).toBeInTheDocument()
+    expect(screen.queryByRole('combobox')).toBeNull()
+    expect(screen.queryByText(/ESPN 1/)).toBeNull()
     expect(screen.getByText(/does not show who is available, starts or plays/)).toBeInTheDocument()
+  })
+  test('shows recent averages and sorts by them, missing values last', () => {
+    const stat = (average: number | null) => ({ average, sample: average === null ? 0 : 12 })
+    const form = (pts: number) => ({ games: 12, completed: 12, min: stat(30), pts: stat(pts), reb: stat(5), ast: stat(null), over: {} as any })
+    render(<TeamRoster team="BOS" players={[...players, { id: '3', name: 'Cal', team: 'BOS', position: 'F' }]} snapshot={fresh} games={[]}
+      forms={{ '1': form(8.25), '2': form(21) }} />)
+    expect(screen.getByText(/last 20 completed appearances this season/)).toBeInTheDocument()
+    const names = () => links().map(link => link.getAttribute('data-roster-player'))
+    expect(names()).toEqual(['1', '3', '2'])
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sort players by' }), { target: { value: 'pts' } })
+    expect(names()).toEqual(['2', '1', '3'])
+    const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell').map(c => c.textContent)
+    expect(cells).toEqual(['12', '30.0', '21.0', '5.0', '—'])
+    expect(within(screen.getAllByRole('row')[3]).getAllByRole('cell').map(c => c.textContent)).toEqual(['—', '—', '—', '—', '—'])
   })
   test('with no next game, links carry no opponent', () => {
     render(<TeamRoster team="BOS" players={players} snapshot={fresh} games={[] as TeamScheduleGame[]} />)
@@ -167,8 +197,16 @@ describe('the team page', () => {
     const view = render(await TeamPage({ params: Promise.resolve({ abbr: 'BOS' }) }))
     await act(async () => {})
     for (const name of ['Boston Celtics', 'Team schedule', 'Current roster']) expect(screen.getByRole('heading', { name })).toBeInTheDocument()
-    expect(screen.getByText('Playoff chance (model)')).toBeInTheDocument()
-    expect(screen.getByText('Title chance (model)')).toBeInTheDocument()
+    for (const name of ['Current record', 'Season performance', 'Season projection']) expect(screen.getByRole('heading', { name })).toBeInTheDocument()
+    for (const label of ['Points per game', 'Home record', 'Playoff chance', 'Play-in chance', 'Conference title', 'NBA title']) expect(screen.getByText(label)).toBeInTheDocument()
+    expect(view.container.querySelector('#team-projection')).toHaveTextContent('Estimates, not results.')
+    expect(view.container.querySelector('#team-performance')).toHaveTextContent('Actual results')
+    expect(screen.queryByRole('link', { name: /head.to.head/i })).toBeNull()
+    expect(view.container.querySelector('a[href^="/predict"], a[href^="/players/compare"]')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Teams' })).toHaveAttribute('href', '/season')
+    for (const link of screen.getByRole('navigation', { name: 'Team sections' }).querySelectorAll('a[href^="#"]')) {
+      expect(view.container.querySelector(link.getAttribute('href')!)).not.toBeNull()
+    }
     expect(view.container.querySelectorAll('[data-roster-player]').length).toBe(getRosterIndex()!.players.filter(p => p.team === 'BOS').length)
     const text = view.container.textContent!
     for (const gone of ['Last season', 'Rating history', 'Where they finish', 'Explore players', 'power rating', 'Elo']) {

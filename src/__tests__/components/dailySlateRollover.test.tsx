@@ -4,7 +4,7 @@ import { DailySlate } from '@/components/schedule/DailySlate'
 import type { GameForecast } from '@/lib/artifacts'
 
 jest.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(window.location.search) }))
-jest.mock('@/components/live/LiveScores', () => ({ useLiveScores: () => ({}) }))
+jest.mock('@/components/live/LiveScores', () => ({ useLiveScoreboard: () => ({ scores: {}, status: 'ok' }) }))
 
 const game = (id: string, date: string): GameForecast => ({
   game_id: id, date_utc: date, venue: 'X', neutral_site: false,

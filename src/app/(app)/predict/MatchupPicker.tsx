@@ -2,14 +2,16 @@
 
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { ProbabilityBar } from '@/components/forecast/ProbabilityBar'
 import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
+import { etDay } from '@/components/predictions/format'
 import { StatTile } from '@/components/primitives/StatTile'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
-import { gameTime, num, signed } from '@/lib/format'
+import { gameDate, gameTime, num, signed } from '@/lib/format'
 import type { Matchups } from '@/lib/history'
+import { PROJECTION_STALE_AFTER_MS } from '@/lib/playerProjection'
 
 export interface ScheduledMeeting {
   id: string
@@ -82,18 +84,29 @@ function syncUrl(pair: Pair) {
 export function MatchupPicker({
   data,
   scheduled = {},
+  outOfDate = false,
 }: {
   data: Matchups
   scheduled?: Record<string, ScheduledMeeting>
+  /** The build no longer matches the ratings the site serves. */
+  outOfDate?: boolean
 }) {
+  // Age is judged in the reader's browser: the page itself is static.
+  const [aged, setAged] = useState(false)
+  useEffect(() => setAged(Date.now() - Date.parse(data.generated_at) > PROJECTION_STALE_AFTER_MS), [data.generated_at])
   const teams = useMemo(
     () => [...data.teams].sort((a, b) => a.name.localeCompare(b.name)),
     [data.teams],
   )
   const params = useSearchParams()
-  const [pair, setPair] = useState<Pair>(() =>
-    initialPair(teams, params?.get('home') ?? null, params?.get('away') ?? null),
-  )
+  // The static page is prerendered without a query, so the first render must be
+  // too: reading the URL during it made the browser disagree with the server.
+  const [pair, setPair] = useState<Pair>(() => initialPair(teams, null, null))
+  const queryHome = params?.get('home') ?? null
+  const queryAway = params?.get('away') ?? null
+  useEffect(() => {
+    setPair(initialPair(teams, queryHome, queryAway))
+  }, [teams, queryHome, queryAway])
   const homeKey = pair.home
   const awayKey = pair.away
 
@@ -130,9 +143,9 @@ export function MatchupPicker({
           <button
             type="button"
             onClick={swap}
-            className="h-9 rounded-full border border-[var(--border-color)] px-4 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+            className="min-h-[44px] rounded-full border border-[var(--border-color)] px-4 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
             aria-label="Swap home and away"
-            title="Flip the venue — the difference is what home court is worth"
+            title="Swap which team is at home"
           >
             Swap
           </button>
@@ -148,13 +161,22 @@ export function MatchupPicker({
 
       {home && away && result ? (
         <div className="card mt-4 p-5">
-          <div className="mb-4 flex items-center justify-between gap-4">
-            <Side team={away} elo={data.elo[away.abbreviation]} />
-            <span className="font-numeric text-xs text-[var(--text-tertiary)]">
+          <div className="mb-4 grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:gap-4">
+            <Side team={away} elo={data.elo[away.abbreviation]} venue="Away" />
+            <span className="self-center font-numeric text-xs text-[var(--text-tertiary)]">
               at
             </span>
-            <Side team={home} elo={data.elo[home.abbreviation]} align="right" />
+            <Side team={home} elo={data.elo[home.abbreviation]} venue="Home" align="right" />
           </div>
+
+          <p className="eyebrow mb-1.5">Win chance · built {etDay(data.generated_at)}</p>
+          {outOfDate || aged ? (
+            <p role="status" data-stale="figures" className="mb-2 text-xs text-[var(--accent-warn)]">
+              {outOfDate
+                ? 'Out of date. Not a current prediction.'
+                : 'Built more than 36 hours ago; rest and recent form may have changed.'}
+            </p>
+          ) : null}
 
           <ProbabilityBar
             awayLabel={away.abbreviation}
@@ -181,7 +203,7 @@ export function MatchupPicker({
               {'–'}
               <AnimatedNumber value={result.exp_home_score} />
             </StatTile>
-            <StatTile dl label="Rating gap">
+            <StatTile dl label="Rating difference" hint="Home minus away">
               <AnimatedNumber
                 value={
                   (data.elo[home.abbreviation] ?? 1500) -
@@ -192,10 +214,17 @@ export function MatchupPicker({
             </StatTile>
           </dl>
 
-          {/* The published basis, verbatim and alone. */}
-          <p className="mt-4 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-            {data.note}
-          </p>
+          {/* The published basis. An older build described itself as neutral-court
+              and rest-neutral, which its figures never were, so such a note is
+              corrected rather than repeated as fact. */}
+          {/neutral-court|rest-neutral/i.test(data.note) ? (
+            <p className="mt-4 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+              The home team gets home-court advantage, and form and rest are as of the build date. This build’s own note, which
+              calls the matchups neutral-court and rest-neutral, does not match these figures.
+            </p>
+          ) : (
+            <p className="mt-4 text-[11px] leading-relaxed text-[var(--text-tertiary)]">{data.note} Swap the teams to move home court.</p>
+          )}
 
           {/* When the hypothetical is also a real fixture, hand the reader
               the real one. This surface is a lookup at current ratings; the
@@ -206,7 +235,7 @@ export function MatchupPicker({
               href={`/games/${fixture.id}`}
               className="mt-3 inline-flex items-center gap-1.5 text-xs text-[var(--accent-info)] hover:underline"
             >
-              They meet {gameTime(fixture.date)} — full match detail
+              Scheduled meeting: {gameDate(fixture.date)}, {gameTime(fixture.date)}
               <svg
                 width="10" height="10" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" strokeWidth="2.5" aria-hidden="true"
@@ -216,7 +245,7 @@ export function MatchupPicker({
             </Link>
           ) : (
             <p className="mt-3 font-numeric text-[11px] text-[var(--text-tertiary)]">
-              No scheduled meeting with these two in this venue order.
+              No scheduled game with this home and away order.
             </p>
           )}
         </div>
@@ -252,7 +281,7 @@ function Picker({
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-9 w-full rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-3 text-xs text-[var(--text-primary)] focus-visible:border-[var(--accent-primary)]"
+        className="min-h-[44px] w-full min-w-0 rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-3 text-xs text-[var(--text-primary)] focus-visible:border-[var(--accent-brand)]"
       >
         {teams.map((team) => (
           <option
@@ -271,16 +300,20 @@ function Picker({
 function Side({
   team,
   elo,
+  venue,
   align = 'left',
 }: {
   team: Matchups['teams'][number]
   elo?: number
+  venue: 'Home' | 'Away'
   align?: 'left' | 'right'
 }) {
   return (
-    <div
-      className={`flex min-w-0 items-center gap-3 ${
-        align === 'right' ? 'flex-row-reverse text-right' : ''
+    <Link
+      href={`/teams/${team.abbreviation}`}
+      prefetch={false}
+      className={`flex min-h-[44px] min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 ${
+        align === 'right' ? 'items-end text-right sm:flex-row-reverse' : 'items-start'
       }`}
     >
       <TeamLogo
@@ -289,12 +322,12 @@ function Side({
         name={team.name}
         size={40}
       />
-      <div className="min-w-0">
-        <p className="truncate text-sm text-[var(--text-primary)]">{team.name}</p>
-        <p className="numeric text-[11px] text-[var(--text-tertiary)]">
-          {elo !== undefined ? Math.round(elo) : '—'}
-        </p>
-      </div>
-    </div>
+      <span className="min-w-0">
+        <span className="block text-sm leading-snug text-[var(--text-primary)] underline-offset-4 hover:underline">{team.name}</span>
+        <span className="numeric block text-[11px] text-[var(--text-tertiary)]">
+          {venue} · Rating {elo !== undefined ? Math.round(elo) : '—'}
+        </span>
+      </span>
+    </Link>
   )
 }

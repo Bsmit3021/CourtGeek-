@@ -20,19 +20,12 @@ export interface PropGame {
   gameId: string
   dateUtc: string
   opponent: string | null
+  home?: boolean | null
   minutes: number | null
   pts: number | null
   reb: number | null
   ast: number | null
 }
-
-export type HitWindow = 'l3' | 'l5' | 'l10'
-
-export const HIT_WINDOWS: ReadonlyArray<{ key: HitWindow; label: string; size: number }> = [
-  { key: 'l3', label: 'L3', size: 3 },
-  { key: 'l5', label: 'L5', size: 5 },
-  { key: 'l10', label: 'L10', size: 10 },
-]
 
 /** One game's value for a prop; null when the source lacks any part of it. */
 export function propValue(game: Pick<PropGame, 'pts' | 'reb' | 'ast'>, key: PropKey): number | null {
@@ -86,8 +79,28 @@ export function lastGames<T>(games: T[], size: number): T[] {
   return games.slice(-size)
 }
 
-/** A starting threshold: the L10 average rounded to the nearest half. */
+export interface Summary {
+  average: number | null
+  highest: number | null
+  lowest: number | null
+  /** Games with a published value; the rest are left out, never read as zero. */
+  sample: number
+  missing: number
+}
+
+export function summarize(values: Array<number | null>): Summary {
+  const known = values.filter((v): v is number => v !== null)
+  return {
+    average: average(known),
+    highest: known.length ? Math.max(...known) : null,
+    lowest: known.length ? Math.min(...known) : null,
+    sample: known.length,
+    missing: values.length - known.length,
+  }
+}
+
+/** A starting threshold: the average of the games shown, to the nearest half. */
 export function defaultLine(values: Array<number | null>): number {
-  const mean = average(values.slice(-10))
+  const mean = average(values)
   return mean === null ? 0.5 : Math.max(0.5, Math.round(mean * 2) / 2)
 }

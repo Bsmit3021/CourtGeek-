@@ -4,22 +4,29 @@ import { notFound } from 'next/navigation'
 import { PlayerBoxScores } from '@/components/players/PlayerBoxScores'
 import { TeamRosters } from '@/components/players/TeamRosters'
 import { WinProbabilityChart } from '@/components/charts/WinProbabilityChart'
-import { LiveGameStrip } from '@/components/live/LiveGameStrip'
+import { GameProjections } from '@/components/game/GameProjections'
+import { PredictionTiming } from '@/components/game/PredictionTiming'
+import { SavedPrediction } from '@/components/game/SavedPrediction'
+import { Scoreboard } from '@/components/game/Scoreboard'
+import { TeamTotals } from '@/components/game/TeamTotals'
 import { BackLink } from '@/components/primitives/BackLink'
 import { StatTile } from '@/components/primitives/StatTile'
-import { TeamLogo } from '@/components/primitives/TeamLogo'
 import { MatchupHeader } from '@/components/schedule/MatchupHeader'
 import { MatchupSections } from '@/components/schedule/MatchupSections'
 import { GameOutlook } from '@/components/forecast/GameOutlook'
 import { InjuryReport } from '@/components/schedule/InjuryReport'
 import { ShootingContextSection } from '@/components/scouting/ShootingContextSection'
-import { getGameForecasts } from '@/lib/artifacts'
+import { getGameForecasts, getLiveRecord } from '@/lib/artifacts'
+import { getPlayerHistoryArtifact } from '@/lib/courtgeekPlayerHistory'
+import { savedOutcome, savedPlayerComparison, type PlayerComparisonView, type SavedOutcome } from '@/lib/gameComparison'
+import type { PublicGame } from '@/lib/betaForecastSchema'
+import { loadPublicForecast } from '@/lib/publicForecast'
+import { getSavedPlayerForecast } from '@/lib/savedForecast'
 import {
   getEspnBoxScore,
   getEspnInjuries,
   getEspnWinProbability,
   type GameBoxScore,
-  type TeamBoxScore,
   type InjuryReportData,
   type WinProbability,
 } from '@/lib/espn'
@@ -109,6 +116,8 @@ export default async function GamePage({
         seasonFile={archived.season}
         box={box}
         winProbability={winProbability}
+        outcome={savedOutcome(archived.game, getLiveRecord())}
+        players={savedPlayerComparison(archived.game, getSavedPlayerForecast(id), getPlayerHistoryArtifact(), box)}
       />
     )
   }
@@ -134,7 +143,13 @@ export default async function GamePage({
       upcoming.home.name,
       upcoming.away.name,
     ])
+    // The published view, or the saved snapshot once the view has dropped the
+    // game. Neither is ever recalculated.
+    const published = loadPublicForecast()
+    const projected = (published.status === 'ok' ? published.forecast.games.find((g) => g.game_id === id) : undefined)
+      ?? getSavedPlayerForecast(id)?.game ?? null
     return <UpcomingGame game={upcoming} injuries={injuries}
+      projected={projected} projectionsPublished={published.status === 'ok'}
       gameSeason={forecasts.season}
       generatedAt={forecasts.generated_at} trainedThrough={forecasts.trained_through} />
   }
@@ -156,35 +171,21 @@ function AllStarGame({
   event: AllStarEvent
   box: GameBoxScore | null
 }) {
-  const homeWon = event.home_score > event.away_score
+  const side = (team: AllStarEvent['home']) => ({
+    abbreviation: team.abbreviation ?? team.name, name: team.name, logo: team.logo,
+  })
   return (
     <div>
-      <header className="mb-6">
+      <header className="mb-4">
         <BackLink href="/games" label="Games" />
         <p className="eyebrow mt-3">
           {event.label} · {event.season - 1}-{String(event.season).slice(2)}
         </p>
-
-        <div className="mt-3 flex items-center justify-between gap-4">
-          <ScoreSide
-            team={event.away.abbreviation ?? event.away.name}
-            meta={event.away}
-            score={event.away_score}
-            won={!homeWon}
-          />
-          <span className="font-numeric text-xs text-[var(--text-tertiary)]">
-            final
-          </span>
-          <ScoreSide
-            team={event.home.abbreviation ?? event.home.name}
-            meta={event.home}
-            score={event.home_score}
-            won={homeWon}
-            align="right"
-          />
-        </div>
-
-        <p className="mt-3 text-xs text-[var(--text-tertiary)]">
+        <h1 className="mb-2 mt-1 text-lg leading-snug sm:text-2xl">{event.away.name} at {event.home.name}</h1>
+        <Scoreboard away={side(event.away)} home={side(event.home)} status="final"
+          score={{ away: event.away_score, home: event.home_score }}
+          periods={event.q_away && event.q_home ? { away: event.q_away, home: event.q_home } : null} />
+        <p className="mt-2 text-xs text-[var(--text-tertiary)]">
           {new Date(event.date).toLocaleString('en-US', {
             weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
             timeZone: 'America/New_York',
@@ -193,19 +194,7 @@ function AllStarGame({
         </p>
       </header>
 
-      {event.q_home && event.q_away ? (
-        <div className="mb-6">
-          <PeriodTable
-            awayLabel={event.away.abbreviation ?? event.away.name}
-            homeLabel={event.home.abbreviation ?? event.home.name}
-            qAway={event.q_away}
-            qHome={event.q_home}
-            ot={0}
-            awayTotal={event.away_score}
-            homeTotal={event.home_score}
-          />
-        </div>
-      ) : (
+      {event.q_home && event.q_away ? null : (
         <section className="card mb-6 p-4">
           <h2 className="text-sm">No period breakdown</h2>
           <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
@@ -248,52 +237,43 @@ function PlayedGame({
   seasonFile,
   box,
   winProbability,
+  outcome,
+  players,
 }: {
   game: ArchiveGame
   standings: Parameters<typeof teamMetaFromStandings>[0]
   seasonFile: SeasonFile
   box: GameBoxScore | null
   winProbability?: WinProbability | null
+  outcome: SavedOutcome
+  players: PlayerComparisonView | null
 }) {
   const teams = teamMetaFromStandings(standings)
   const homeWon = game.home_score > game.away_score
   const margin = Math.abs(game.home_score - game.away_score)
-  // The head-to-head surface knows current franchises only, so an archived
-  // game between, say, the SuperSonics and the Nets gets no link into it.
+  // Only current franchises have a team page, so an archived game between, say,
+  // the SuperSonics and the Nets gets no link for them. The published team list
+  // in the matchup artifact names them.
   const current = new Set((getMatchups()?.teams ?? []).map((t) => t.abbreviation))
-  const priceable = current.has(game.home) && current.has(game.away)
+  const side = (code: string) => ({
+    abbreviation: code, name: teams[code]?.name ?? code, logo: teams[code]?.logo,
+    href: current.has(code) ? `/teams/${code}` : null,
+  })
+  const periods = periodsOf(game)
 
   return (
     <div>
-      <header className="mb-6">
-        <h1 className="sr-only">{teams[game.away]?.name ?? game.away} at {teams[game.home]?.name ?? game.home} · final</h1>
+      <header className="mb-4">
         <BackLink href="/games" label="Games" />
         <p className="eyebrow mt-3">
-          {SEASON_TYPE_LABEL[game.type] ?? ''}
-          {game.phase ? ` · ${game.phase}` : ''}
-          {game.ot > 0 ? ` · ${game.ot === 1 ? 'OT' : `${game.ot}OT`}` : ''}
+          {[SEASON_TYPE_LABEL[game.type], game.phase, game.ot > 0 ? (game.ot === 1 ? 'OT' : `${game.ot}OT`) : null].filter(Boolean).join(' · ')}
         </p>
-
-        <div className="mt-3 flex items-center justify-between gap-4">
-          <ScoreSide
-            team={game.away}
-            meta={teams[game.away]}
-            score={game.away_score}
-            won={!homeWon}
-          />
-          <span className="font-numeric text-xs text-[var(--text-tertiary)]">
-            final
-          </span>
-          <ScoreSide
-            team={game.home}
-            meta={teams[game.home]}
-            score={game.home_score}
-            won={homeWon}
-            align="right"
-          />
-        </div>
-
-        <p className="mt-3 text-xs text-[var(--text-tertiary)]">
+        <h1 className="mb-2 mt-1 text-lg leading-snug sm:text-2xl">
+          {side(game.away).name} <span className="text-[var(--text-tertiary)]">at</span> {side(game.home).name}
+        </h1>
+        <Scoreboard away={side(game.away)} home={side(game.home)} status="final" running
+          score={{ away: game.away_score, home: game.home_score }} periods={periods} />
+        <p className="mt-2 text-xs text-[var(--text-tertiary)]">
           {new Date(game.date).toLocaleString('en-US', {
             weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
             timeZone: 'America/New_York',
@@ -301,22 +281,20 @@ function PlayedGame({
           {game.venue ? ` · ${game.venue}` : ''}
           {game.neutral ? ' · neutral court' : ''}
         </p>
+        {!periods ? (
+          <p className="mt-1 text-xs text-[var(--text-tertiary)]" data-no-periods>
+            The source published no usable quarter scores for this game — shown as absent, not as four zeros.
+          </p>
+        ) : game.ot > 0 ? (
+          <p className="mt-1 text-[11px] text-[var(--text-tertiary)]">
+            The OT column is the balance between regulation and the final score — the source publishes period totals, not each overtime separately.
+          </p>
+        ) : null}
         <MatchupSections mode="played" />
       </header>
 
-      {game.q_home && game.q_away ? (
-        <div id="game-stats" className="mb-6 scroll-mt-20">
-          <PeriodTable
-            awayLabel={game.away}
-            homeLabel={game.home}
-            qAway={game.q_away}
-            qHome={game.q_home}
-            ot={game.ot}
-            awayTotal={game.away_score}
-            homeTotal={game.home_score}
-          />
-        </div>
-      ) : null}
+      <SavedPrediction outcome={outcome} players={players}
+        game={{ id: game.id, date: game.date, home: game.home, away: game.away }} />
 
       {/* The curve goes directly beneath the running score it explains: the
           quarters say who won the third, and this says when it stopped being
@@ -332,24 +310,17 @@ function PlayedGame({
         </section>
       ) : null}
 
-      {!game.q_home || !game.q_away ? (
-        <section id="game-stats" className="card mb-6 scroll-mt-20 p-4">
-          <h2 className="text-sm">No period breakdown</h2>
-          <p className="mt-2 text-[11px] text-[var(--text-tertiary)]">
-            The source published no quarter scores for this game — shown as
-            absent, not as four zeros.
-          </p>
-        </section>
-      ) : null}
-
       <details id="recorded-forecast" className="card mb-4 scroll-mt-20 p-4">
-        <summary className="min-h-[44px] cursor-pointer text-sm text-[var(--text-secondary)]">Reconstructed model details <span className="ml-2 text-[10px] text-[var(--accent-warn)]">{game.p_model !== undefined ? 'Backtest' : 'No forecast'}</span></summary>
+        <summary className="min-h-[44px] cursor-pointer py-1 text-sm text-[var(--text-secondary)]">After-the-game reconstruction <span className="ml-2 text-[10px] text-[var(--accent-warn)]">{game.p_model !== undefined ? 'Backtest' : 'No forecast'}</span></summary>
+        <p className="mb-3 text-xs leading-relaxed text-[var(--text-secondary)]" data-reconstruction-note>
+          Calculated after the game by replaying the model on earlier data. It is not a pre-game prediction and was not
+          saved before tip-off; the saved prediction, where there is one, is shown above.
+        </p>
       {game.p_model !== undefined ? (
         <RecordedForecast
           game={game}
           homeWon={homeWon}
           margin={margin}
-          priceable={priceable}
         />
       ) : (
         <section className="card mb-6 p-4">
@@ -376,7 +347,7 @@ function PlayedGame({
 
       {box ? (
         <>
-          <TeamComparison box={box} />
+          <div id="game-stats" className="scroll-mt-20"><TeamTotals box={box} /></div>
           <PlayerBoxScores box={box} gameDate={game.date} />
         </>
       ) : (
@@ -389,11 +360,11 @@ function PlayedGame({
               above are unaffected.
             </p>
           </section>
-          {game.box_home && game.box_away ? (
-            <div className="mb-6">
-              <BoxScore game={game} />
-            </div>
-          ) : null}
+          <div id="game-stats" className="mb-6 scroll-mt-20">
+            {game.box_home && game.box_away ? <BoxScore game={game} /> : (
+              <p className="card p-4 text-xs text-[var(--text-secondary)]">No team statistics are published for this game.</p>
+            )}
+          </div>
         </>
       )}
 
@@ -416,13 +387,10 @@ function RecordedForecast({
   game,
   homeWon,
   margin,
-  priceable,
 }: {
   game: ArchiveGame
   homeWon: boolean
   margin: number
-  /** Both sides exist in the current matchup grid, so /predict can take them. */
-  priceable: boolean
 }) {
   const pModel = game.p_model!
   const gaveOutcome = homeWon ? pModel : 1 - pModel
@@ -437,13 +405,13 @@ function RecordedForecast({
   return (
     <section className="card mb-6 p-4">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-sm">What the model said</h2>
+        <h2 className="text-sm">Reconstructed estimate</h2>
         <span className="font-numeric text-[10px] uppercase tracking-[0.12em] text-[var(--accent-warn)]">
           Backtest
         </span>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="tiles [--cols:3] [--gap:1rem] [--tile:9rem]">
         <div>
           <p className="eyebrow">It gave the winner</p>
           <p
@@ -458,7 +426,7 @@ function RecordedForecast({
           </p>
         </div>
         <div>
-          <p className="eyebrow">Brier</p>
+          <p className="eyebrow" title="Brier score: the average squared error of the win chance; lower is better">Error score</p>
           <p className="numeric mt-1 text-2xl text-[var(--text-primary)]">
             {num(brier, 4)}
           </p>
@@ -471,8 +439,8 @@ function RecordedForecast({
         </div>
       </div>
 
-      <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--border-color)] pt-3 sm:grid-cols-4">
-        <StatTile dl label="Proj. margin">{signed(game.exp_margin ?? 0)}</StatTile>
+      <dl className="tiles mt-4 border-t border-[var(--border-color)] pt-3">
+        <StatTile dl label="Proj. margin">{signed(game.exp_margin)}</StatTile>
         <StatTile dl label="Actual margin">
           {`${homeWon ? '+' : '-'}${margin}`}
         </StatTile>
@@ -480,8 +448,8 @@ function RecordedForecast({
         <StatTile dl label="Actual total">
           {String(game.home_score + game.away_score)}
         </StatTile>
-        <StatTile dl label="Elo, away">{num(game.elo_away, 0)}</StatTile>
-        <StatTile dl label="Elo, home">{num(game.elo_home, 0)}</StatTile>
+        <StatTile dl label="Strength rating, away">{num(game.elo_away, 0)}</StatTile>
+        <StatTile dl label="Strength rating, home">{num(game.elo_home, 0)}</StatTile>
         <StatTile dl label="Spread">{spread(game.spread_home ?? null)}</StatTile>
         <StatTile dl label="Moneyline">
           {game.ml_away !== undefined && game.ml_home !== undefined
@@ -497,7 +465,6 @@ function RecordedForecast({
         — the model never saw the result, but nobody read this number before
         tip-off either, and one game is no evidence either way.
       </p>
-      {priceable ? <PredictLinks home={game.home} away={game.away} /> : null}
     </section>
   )
 }
@@ -509,94 +476,6 @@ const BOX_ROWS: Array<[string, string]> = [
   ['oreb', 'Off. reb'], ['ast', 'Assists'], ['stl', 'Steals'],
   ['blk', 'Blocks'], ['tov', 'Turnovers'], ['pf', 'Fouls'],
 ]
-
-/**
- * Team totals, side by side, from the SUMMARY endpoint.
- *
- * **This replaced a table that had one row in it.** The warehouse's team
- * columns were parsed with the summary endpoint's stat names while the
- * warehouse is built from the scoreboard, which spells them differently —
- * exactly one column matched, `assists`, so every archived game rendered a
- * "team box score" consisting of the assist count. The loader is fixed for
- * future ingests, but the complete set was already arriving here with the
- * player lines, so this reads it from there and needs no re-ingest at all.
- *
- * The percentage rows are derived from made and attempted rather than read
- * from the feed's own `FG%`, so a shooting line and its percentage can never
- * disagree on the same row.
- */
-function TeamComparison({ box }: { box: GameBoxScore }) {
-  if (box.teams.length < 2) return null
-  const [first, second] = box.teams
-  const labels = first.labels.filter(
-    (label) => label !== 'MIN' && label !== '+/-',
-  )
-  if (!labels.length) return null
-
-  const shooting: Array<[string, string]> = [
-    ['FG', 'Field goals'],
-    ['3PT', 'Three-pointers'],
-    ['FT', 'Free throws'],
-  ]
-
-  return (
-    <section className="mb-6">
-      <h2 className="mb-3 text-sm">Team totals</h2>
-      <div className="card overflow-x-auto" tabIndex={0} role="region" aria-label="Game team totals">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Stat</th>
-              <th scope="col" className="numeric text-right">
-                {first.abbreviation ?? first.displayName}
-              </th>
-              <th scope="col" className="numeric text-right">
-                {second.abbreviation ?? second.displayName}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {labels.map((label) => {
-              const a = first.totals[label]
-              const b = second.totals[label]
-              if (a === undefined && b === undefined) return null
-              const shot = shooting.find(([key]) => key === label)
-              return (
-                <tr key={label}>
-                  <td className="text-[var(--text-secondary)]">
-                    {shot ? shot[1] : label}
-                  </td>
-                  <td className="numeric text-right">
-                    {a ?? '—'}
-                    {shot ? <Percent value={a} /> : null}
-                  </td>
-                  <td className="numeric text-right">
-                    {b ?? '—'}
-                    {shot ? <Percent value={b} /> : null}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  )
-}
-
-/** The percentage behind a "36-92" shooting line, derived not read. */
-function Percent({ value }: { value?: string }) {
-  if (!value || !value.includes('-')) return null
-  const [made, attempted] = value.split('-').map(Number)
-  if (!Number.isFinite(made) || !Number.isFinite(attempted) || attempted <= 0) {
-    return null
-  }
-  return (
-    <span className="ml-1.5 text-[10px] text-[var(--text-tertiary)]">
-      {pct(made / attempted, 1)}
-    </span>
-  )
-}
 
 function BoxScore({ game }: { game: ArchiveGame }) {
   const home = game.box_home!
@@ -648,8 +527,12 @@ function UpcomingGame({
   injuries,
   generatedAt,
   trainedThrough,
+  projected,
+  projectionsPublished,
 }: {
   game: NonNullable<ReturnType<typeof getGameForecasts>>['games'][number]
+  projected: PublicGame | null
+  projectionsPublished: boolean
   gameSeason: number
   injuries: InjuryReportData
   generatedAt: string
@@ -660,20 +543,21 @@ function UpcomingGame({
       <MatchupHeader game={game} generatedAt={generatedAt} trainedThrough={trainedThrough}
         records={{ home: recordLine(game.home.abbreviation), away: recordLine(game.away.abbreviation) }} />
 
-      {/* Client island: silent until this event is actually happening, then
-          score, period, clock and ESPN's own win probability, labelled as
-          ESPN's. Polls only while the game is `in`; the offseason reader
-          costs nothing. */}
-      <LiveGameStrip
-        gameId={game.game_id}
-        dateUtc={game.date_utc}
-        homeAbbr={game.home.abbreviation}
-        awayAbbr={game.away.abbreviation}
-      />
+      {/* A forecast made after its game began is not a pre-game prediction. */}
+      {Date.parse(generatedAt) < Date.parse(game.date_utc) ? (
+        <>
+          <div className="mb-1"><PredictionTiming label="Game prediction issued" issuedAt={generatedAt} tipoff={game.date_utc} /></div>
+          <GameOutlook game={game} />
+        </>
+      ) : (
+        <section id="forecast" className="card mb-4 scroll-mt-20 p-4">
+          <h2 className="text-sm">No pre-game prediction shown</h2>
+          <p className="mt-2 text-xs text-[var(--text-secondary)]">The current publication was made after this game&apos;s tip-off time, so it is not presented as a pre-game prediction.</p>
+        </section>
+      )}
 
-      <GameOutlook game={game}>
-        <PredictLinks home={game.home.abbreviation} away={game.away.abbreviation} />
-      </GameOutlook>
+      <GameProjections projected={projected} published={projectionsPublished} tipoff={game.date_utc}
+        teams={[game.away, game.home].map((t) => ({ abbreviation: t.abbreviation, name: t.name }))} />
 
       <TeamRosters gameId={game.game_id} awayAbbreviation={game.away.abbreviation} homeAbbreviation={game.home.abbreviation} />
 
@@ -688,14 +572,14 @@ function UpcomingGame({
 
       {game.value ? (
         <section className="mt-3">
-          <h2 className="mb-3 text-sm">Value surface</h2>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <h2 className="mb-1 text-sm">Betting market comparison</h2>
+          <p className="mb-3 text-[11px] leading-relaxed text-[var(--text-tertiary)]">For research only. This is not betting advice, and it does not recommend any wager.</p>
+          <dl className="tiles">
             <StatTile dl label="Moneyline">
               {`${moneyline(game.value.ml_away)} / ${moneyline(game.value.ml_home)}`}
             </StatTile>
-            <StatTile dl label="No-vig home">{pct(game.value.fair_home)}</StatTile>
-            <StatTile dl label="Edge">{pct(game.value.edge, 2)}</StatTile>
-            <StatTile dl label="Kelly">{pct(game.value.kelly, 2)}</StatTile>
+            <StatTile dl label="Market chance, home">{pct(game.value.fair_home)}</StatTile>
+            <StatTile dl label="Model minus market">{signed(game.value.edge * 100, 2)} pts</StatTile>
           </dl>
         </section>
       ) : (
@@ -798,7 +682,7 @@ function SeriesHistory({
 function MeetingRow({ meeting }: { meeting: Meeting }) {
   const homeWon = meeting.home_score > meeting.away_score
   return (
-    <Link
+    <Link prefetch={false}
       href={`/games/${meeting.id}`}
       className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 transition-colors hover:bg-[var(--card-hover)]"
     >
@@ -808,7 +692,7 @@ function MeetingRow({ meeting }: { meeting: Meeting }) {
           timeZone: 'America/New_York',
         })}
       </span>
-      <span className="min-w-0 flex-1 font-numeric text-xs">
+      <span className="min-w-[min(100%,9rem)] flex-1 font-numeric text-xs">
         <span
           className={
             homeWon ? 'text-[var(--text-tertiary)]' : 'text-[var(--text-primary)]'
@@ -869,7 +753,7 @@ function FormPanel({
     <section className="card p-4">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-sm">
-          <Link href={`/teams/${abbreviation}`} className="hover:underline">
+          <Link prefetch={false} href={`/teams/${abbreviation}`} className="hover:underline">
             {name}
           </Link>
         </h2>
@@ -882,7 +766,7 @@ function FormPanel({
 
       <div className="mb-3 flex flex-wrap gap-1">
         {games.map((game) => (
-          <Link
+          <Link prefetch={false}
             key={game.id}
             href={`/games/${game.id}`}
             title={`${game.home ? 'vs' : 'at'} ${game.opponent} · ${game.scored}-${game.allowed}`}
@@ -909,36 +793,18 @@ function FormPanel({
 /* --------------------------------------------------------------- shared */
 
 /**
- * Into the head-to-head surface with this pairing prefilled — and with the
- * venue flipped, which is the one question a fixture page cannot answer
- * about itself. Both are links, not buttons: /predict is a page.
+ * Points by period for the scoreboard, overtime as one column. Null unless both
+ * sides publish periods that agree with the final score.
  */
-function PredictLinks({ home, away }: { home: string; away: string }) {
-  const link =
-    'inline-flex min-h-[32px] items-center gap-1 text-xs text-[var(--accent-info)] hover:underline'
-  const arrow = (
-    <svg
-      width="10" height="10" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="2.5" aria-hidden="true"
-    >
-      <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-  return (
-    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-t border-[var(--border-color)] pt-3">
-      <Link href={{ pathname: '/predict', query: { home, away } }} className={link}>
-        Price this matchup
-        {arrow}
-      </Link>
-      <Link
-        href={{ pathname: '/predict', query: { home: away, away: home } }}
-        className={link}
-      >
-        Flip venue
-        {arrow}
-      </Link>
-    </div>
-  )
+function periodsOf(game: ArchiveGame): { away: number[]; home: number[] } | null {
+  if (!game.q_away?.length || !game.q_home?.length || game.q_away.length !== game.q_home.length) return null
+  const side = (quarters: number[], total: number) => {
+    const rest = total - quarters.reduce((a, b) => a + b, 0)
+    if (game.ot > 0) return rest >= 0 ? [...quarters, rest] : null
+    return rest === 0 ? quarters : null
+  }
+  const away = side(game.q_away, game.away_score), home = side(game.q_home, game.home_score)
+  return away && home ? { away, home } : null
 }
 
 /** The most recent completed regular-season record, as a caption. */
@@ -946,163 +812,4 @@ function recordLine(abbreviation: string): string | undefined {
   const record = getGameContext()?.records[abbreviation]
   if (!record) return undefined
   return `${record.wins}–${record.losses} · ${record.season - 1}-${String(record.season).slice(2)}`
-}
-
-function ScoreSide({
-  team,
-  meta,
-  score,
-  probability,
-  won,
-  record,
-  align = 'left',
-}: {
-  team: string
-  meta?: { name?: string; logo?: string | null }
-  score?: number
-  probability?: number
-  won?: boolean
-  record?: string
-  align?: 'left' | 'right'
-}) {
-  return (
-    <div
-      className={cn(
-        'flex min-w-0 items-center gap-3',
-        align === 'right' && 'flex-row-reverse text-right',
-      )}
-    >
-      <TeamLogo logo={meta?.logo} abbreviation={team} name={meta?.name} size={36} />
-      <div className="min-w-0">
-        <p className="break-words text-sm leading-snug text-[var(--text-primary)]">
-          {meta?.name ?? team}
-        </p>
-        {score !== undefined ? (
-          <p
-            className={cn(
-              'numeric text-2xl',
-              won ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]',
-            )}
-          >
-            {score}
-          </p>
-        ) : null}
-        {probability !== undefined ? (
-          <p className="numeric text-lg text-[var(--text-secondary)]">
-            {pct(probability)}
-          </p>
-        ) : null}
-        {record ? (
-          <p className="font-numeric text-[10px] text-[var(--text-tertiary)]">
-            {record}
-          </p>
-        ) : null}
-      </div>
-    </div>
-  )
-}
-
-/**
- * The point breakdown by period, with the running score beside it.
- *
- * **The cumulative column is the one people actually read.** Q1-Q4 answers
- * "who won the third", but the question a reader is reconstructing is "when
- * did this get away from them", and that needs the running total. Both are
- * here; neither is derivable at a glance from the other.
- */
-function PeriodTable({
-  awayLabel,
-  homeLabel,
-  qAway,
-  qHome,
-  ot,
-  awayTotal,
-  homeTotal,
-}: {
-  awayLabel: string
-  homeLabel: string
-  qAway: number[]
-  qHome: number[]
-  ot: number
-  awayTotal: number
-  homeTotal: number
-}) {
-  const periods = Math.max(qAway.length, qHome.length)
-  const running = (quarters: number[], upTo: number) =>
-    quarters.slice(0, upTo + 1).reduce((a, b) => a + b, 0)
-
-  return (
-    <section>
-      <h2 className="mb-3 text-sm">Scoring by period</h2>
-      <div className="card overflow-x-auto" tabIndex={0} role="region" aria-label="Game period scores">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Team</th>
-              {Array.from({ length: periods }, (_, i) => (
-                <th key={i} scope="col" className="numeric text-right">
-                  Q{i + 1}
-                </th>
-              ))}
-              {ot > 0 ? (
-                <th scope="col" className="numeric text-right">OT</th>
-              ) : null}
-              <th scope="col" className="numeric text-right">Final</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              { label: awayLabel, quarters: qAway, total: awayTotal },
-              { label: homeLabel, quarters: qHome, total: homeTotal },
-            ].map((side) => {
-              const regulation = side.quarters.reduce((a, b) => a + b, 0)
-              return (
-                <tr key={side.label}>
-                  <td className="text-[var(--text-primary)]">{side.label}</td>
-                  {Array.from({ length: periods }, (_, i) => (
-                    <td key={i} className="numeric text-right">
-                      {side.quarters[i] ?? '—'}
-                    </td>
-                  ))}
-                  {ot > 0 ? (
-                    <td className="numeric text-right">
-                      {side.total - regulation}
-                    </td>
-                  ) : null}
-                  <td className="numeric text-right text-[var(--text-primary)]">
-                    {side.total}
-                  </td>
-                </tr>
-              )
-            })}
-            <tr>
-              <td className="text-[var(--text-tertiary)]">Running score</td>
-              {Array.from({ length: periods }, (_, i) => (
-                <td
-                  key={i}
-                  className="numeric text-right text-[var(--text-tertiary)]"
-                >
-                  {running(qAway, i)}–{running(qHome, i)}
-                </td>
-              ))}
-              {ot > 0 ? (
-                <td className="numeric text-right text-[var(--text-tertiary)]">
-                  {awayTotal}–{homeTotal}
-                </td>
-              ) : null}
-              <td className="numeric text-right text-[var(--text-tertiary)]">
-                {awayTotal}–{homeTotal}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      {ot > 0 ? (
-        <p className="mt-2 text-[11px] text-[var(--text-tertiary)]">
-          The OT column is the balance between regulation and the final score
-          — the source publishes period totals, not each overtime separately.
-        </p>
-      ) : null}
-    </section>
-  )
 }

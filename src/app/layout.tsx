@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: '%s · CourtGeek',
   },
   description:
-    'NBA research and predictive intelligence: calibrated game and season forecasts scored against the closing line on 14,600 priced games, beside observed player history.',
+    'NBA game and season forecasts, checked against betting-market prices, beside observed player results.',
   manifest: '/manifest.json',
   appleWebApp: { capable: true, statusBarStyle: 'default', title: 'CourtGeek' },
   // Chrome probes /favicon.ico before it reads these tags, so the .ico is
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     siteName: 'CourtGeek',
     title: 'CourtGeek — NBA Research & Predictive Intelligence Dashboard',
     description:
-      'NBA research and predictive intelligence: calibrated forecasts scored against the closing line.',
+      'NBA game and season forecasts, checked against betting-market prices.',
     url: siteUrl,
     images: [{ url: '/brand/og-default.png', width: 1200, height: 630, alt: 'CourtGeek — NBA Research & Predictive Intelligence Dashboard' }],
   },
@@ -51,7 +51,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  themeColor: '#121214',
+  themeColor: '#121212',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

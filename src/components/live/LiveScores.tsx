@@ -37,10 +37,21 @@ export interface SlateGameRef {
   dateUtc: string
 }
 
+/** Whether the last read of ESPN's board has landed, and whether it worked. */
+export type ScoreboardStatus = 'loading' | 'ok' | 'unavailable'
+
 export function useLiveScores(
   slate: SlateGameRef[],
 ): Record<string, LiveScore> {
+  return useLiveScoreboard(slate).scores
+}
+
+/** The same poll, for a surface that must say when it could not read the board. */
+export function useLiveScoreboard(
+  slate: SlateGameRef[],
+): { scores: Record<string, LiveScore>; status: ScoreboardStatus } {
   const [live, setLive] = useState<Record<string, LiveScore>>({})
+  const [status, setStatus] = useState<ScoreboardStatus>('loading')
 
   // The slate arrives as a fresh array every render; a ref keeps the tick
   // closure stable so the poll loop never restarts over a re-render.
@@ -49,6 +60,7 @@ export function useLiveScores(
 
   const tick = useCallback(async () => {
     const scores = await fetchLiveScoreboard()
+    setStatus(scores ? 'ok' : 'unavailable')
     const known = new Set(slateRef.current.map((game) => game.id))
     const next: Record<string, LiveScore> = {}
     if (scores) {
@@ -69,5 +81,5 @@ export function useLiveScores(
   // Another day's games (the 1:00 AM switch, or a date pick) restart the loop.
   useVisibilityPolling(tick, slate.map((game) => game.id).join(','))
 
-  return live
+  return { scores: live, status }
 }

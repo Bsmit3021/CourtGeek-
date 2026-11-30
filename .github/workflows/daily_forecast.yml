@@ -269,7 +269,7 @@ jobs:
         if: steps.player_ingest.outcome == 'success'
         # Reads the SAME warehouse every other step reads — restored from the
         # `warehouse-latest` release asset — read-only, and only after the
-        # integrity check has passed on it. It publishes the last 10 played
+        # integrity check has passed on it. It publishes the last 20 played
         # observations per athlete, and refuses an empty result, a source
         # older than schema v4, a result covering fewer athletes or
         # observations than the live artifact, and a file that will not read

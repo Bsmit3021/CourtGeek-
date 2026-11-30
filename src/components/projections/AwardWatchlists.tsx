@@ -16,14 +16,14 @@ export function AwardWatchlists() {
   return (
     <section aria-labelledby="awards-title" className="mb-8">
       <h2 id="awards-title" className="mb-3 text-sm">Other awards</h2>
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="card divide-y divide-[var(--border-color)]">
         {AWARDS.map((award) => (
-          <li key={award.id} id={`award-${award.id}`} data-award={award.id} className="card p-4">
+          <li key={award.id} id={`award-${award.id}`} data-award={award.id} className="px-3 pt-3">
             <h3 className="text-sm">{award.name}</h3>
-            <p role="status" className="mt-1 text-xs text-[var(--text-secondary)]">No verified contender list published.</p>
-            <details className="mt-1 text-[11px] text-[var(--text-tertiary)]">
+            <p role="status" className="mt-0.5 text-xs text-[var(--text-secondary)]">No verified contender list published.</p>
+            <details className="text-[11px] text-[var(--text-tertiary)]">
               <summary className="min-h-[44px] cursor-pointer py-3">What it needs</summary>
-              <p className="pb-1 leading-relaxed">Needs {award.needs}. No odds or probabilities are shown.</p>
+              <p className="pb-3 leading-relaxed">Needs {award.needs}. No odds or probabilities are shown.</p>
             </details>
           </li>
         ))}

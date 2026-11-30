@@ -60,7 +60,8 @@ function CoverageNote({ coverage, opponent }: { coverage: MatchupCoverage; oppon
 function MeetingRows({ observations, opponent, selectedGameId }: { observations: MatchupObservation[]; opponent: string; selectedGameId?: string }) {
   return (
     <div className="card overflow-x-auto" role="region" aria-label={`Latest recorded played meetings against the ${opponent}`} tabIndex={0}>
-      <table>
+      {/* Tighter cells on phones: six columns fit at 320px. */}
+      <table className="[&_td]:px-1 [&_th]:px-1 sm:[&_td]:px-2 sm:[&_th]:px-2">
         <caption className="sr-only">Played meetings, newest first. Missing values show as a dash.</caption>
         <thead>
           <tr>
@@ -123,10 +124,10 @@ export function OpponentMatchup({ view, selection, action, params, selectedGame 
           Last 3 Games vs. {opponent.name}{' '}
           <span className="ml-1 font-numeric text-[10px] uppercase tracking-[0.1em] text-[var(--text-tertiary)]">observed</span>
         </h2>
-        <form method="get" action={`${action}#opponent-matchup`} className="flex items-center gap-2">
+        <form method="get" action={`${action}#opponent-matchup`} className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           {params.map(([key, value], i) => <input key={`${key}-${i}`} type="hidden" name={key} value={value} />)}
           <label htmlFor="matchup-opponent" className="text-xs text-[var(--text-secondary)]">Opponent</label>
-          <select id="matchup-opponent" name="vs" defaultValue={opponent.abbreviation} className="card min-h-[44px] max-w-[11rem] px-2 text-xs">
+          <select id="matchup-opponent" name="vs" defaultValue={opponent.abbreviation} className="card min-h-[44px] w-[min(11rem,100%)] min-w-0 px-2 text-xs">
             {MATCHUP_OPPONENTS.map(team => <option key={team.abbreviation} value={team.abbreviation}>{team.name}</option>)}
           </select>
           <button type="submit" className="min-h-[44px] px-2 text-xs text-[var(--accent-info)] hover:underline">View</button>

@@ -132,13 +132,13 @@ describe('committed artifacts', () => {
 })
 
 // The matchup feature must not invent a player route of its own. The consumer
-// directory at /players arrived with the six-page navigation (Stage 1), so the
-// list is pinned to exactly those two: a third entry means something added a
-// route sideways.
+// directory at /players arrived with the six-page navigation (Stage 1) and the
+// comparison page with player comparison, so the list is pinned to exactly those
+// three: another entry means something added a route sideways.
 test('the feature adds no player route', () => {
   const root = path.join(process.cwd(), 'src/app/(app)/players')
   const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.relative(root, path.join(d, e.name))])
-  expect(walk(root).filter(f => f.endsWith('page.tsx')).sort()).toEqual(['[provider]/[id]/page.tsx', 'page.tsx'])
+  expect(walk(root).filter(f => f.endsWith('page.tsx')).sort()).toEqual(['[provider]/[id]/page.tsx', 'compare/page.tsx', 'page.tsx'])
 })
 
 describe('abbreviation aliases', () => {

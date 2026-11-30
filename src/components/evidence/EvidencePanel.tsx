@@ -1,6 +1,6 @@
 import { StatTile } from '@/components/primitives/StatTile'
 import type { MeasuredBlock } from '@/lib/artifacts'
-import { num, stamp } from '@/lib/format'
+import { num, signed, stamp } from '@/lib/format'
 
 /**
  * The evidence panel.
@@ -15,7 +15,11 @@ import { num, stamp } from '@/lib/format'
  * model. And it labels the basis: this is a historical walk-forward, not a
  * live published record, and the two are never merged.
  */
-export function EvidencePanel({ measured }: { measured: MeasuredBlock | undefined }) {
+export function EvidencePanel({ measured, note }: {
+  measured: MeasuredBlock | undefined
+  /** What these checks do and do not cover on the page showing them. */
+  note?: string
+}) {
   if (!measured?.available) {
     return (
       <section className="card mt-8 p-5">
@@ -30,6 +34,10 @@ export function EvidencePanel({ measured }: { measured: MeasuredBlock | undefine
   }
 
   const boot = measured.bootstrap
+  const gap = measured.gap_to_market
+  const verdict = gap === undefined ? null
+    : gap > 0 ? 'In past testing, the betting market was more accurate than this model.'
+      : 'In past testing, this model was not behind the betting market.'
 
   return (
     <section className="card mt-8 p-5">
@@ -40,59 +48,64 @@ export function EvidencePanel({ measured }: { measured: MeasuredBlock | undefine
         </span>
       </div>
 
-      <div className="mt-4 overflow-x-auto">
+      {verdict ? <p className="mt-2 text-xs leading-relaxed text-[var(--text-primary)]">{verdict}</p> : null}
+      {note ? <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">{note}</p> : null}
+
+      <div className="mt-3 overflow-x-auto" role="region" aria-label="Model and market accuracy table" tabIndex={0}>
         <table>
           <thead>
             <tr>
-              <th scope="col">Forecaster</th>
-              <th scope="col" className="numeric text-right">Brier</th>
-              <th scope="col" className="numeric text-right">Gap to market</th>
+              <th scope="col">Forecast</th>
+              <th scope="col" className="numeric text-right">Error score</th>
+              <th scope="col" className="numeric text-right">Behind market</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Historical market</td>
+              <td>Betting market</td>
               <td className="numeric text-right">{num(measured.market_brier, 4)}</td>
               <td className="numeric text-right text-[var(--text-tertiary)]">—</td>
             </tr>
             <tr>
-              <td>This model</td>
+              <td>CourtGeek model</td>
               <td className="numeric text-right">{num(measured.model_brier, 4)}</td>
               <td className="numeric text-right">
-                +{num(measured.gap_to_market, 4)}
+                {signed(measured.gap_to_market, 4)}
               </td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <StatTile dl label="Games scored">
-          {measured.paired_n?.toLocaleString() ?? '—'}
-        </StatTile>
-        <StatTile dl label="Walk-forward n">
-          {measured.walk_forward_n?.toLocaleString() ?? '—'}
-        </StatTile>
-        <StatTile dl label="Walk-forward Brier">
-          {num(measured.walk_forward_brier, 4)}
-        </StatTile>
-        <StatTile dl label="Calibration error">
-          {num(measured.walk_forward_ece, 4)}
-        </StatTile>
-      </dl>
-
-      <p className="mt-4 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-        {measured.basis ??
-          'historical walk-forward; not a live published record'}
-        {' - the historical market is better'}
-        {boot
-          ? ` (paired bootstrap ${num(boot.mean_diff, 5)}, 95% CI [${num(
-              boot.ci_low,
-              5,
-            )}, ${num(boot.ci_high, 5)}])`
-          : ''}
-        . Backfilled prices have no independently verified closing timestamp.
+      <p className="mt-3 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+        Error score is the Brier score of win probabilities: lower is better. Basis:{' '}
+        {measured.basis ?? 'historical walk-forward; not a live published record'}. Backfilled prices
+        have no independently verified closing timestamp.
       </p>
+
+      <details className="mt-1 text-xs">
+        <summary className="min-h-[44px] cursor-pointer py-3 text-[var(--accent-info)]">Technical detail</summary>
+        <dl className="tiles [--gap:1rem] [--tile:8rem]">
+          <StatTile dl label="Games compared">
+            {measured.paired_n?.toLocaleString() ?? '—'}
+          </StatTile>
+          <StatTile dl label="Games tested">
+            {measured.walk_forward_n?.toLocaleString() ?? '—'}
+          </StatTile>
+          <StatTile dl label="Error, all tested">
+            {num(measured.walk_forward_brier, 4)}
+          </StatTile>
+          <StatTile dl label="Calibration error">
+            {num(measured.walk_forward_ece, 4)}
+          </StatTile>
+        </dl>
+        {boot ? (
+          <p className="mt-3 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+            Gap to market, paired bootstrap: {num(boot.mean_diff, 5)}, 95% interval {num(boot.ci_low, 5)} to{' '}
+            {num(boot.ci_high, 5)}. Tests are walk-forward: each game is scored using only earlier games.
+          </p>
+        ) : null}
+      </details>
     </section>
   )
 }

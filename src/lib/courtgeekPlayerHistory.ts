@@ -27,8 +27,10 @@ import { providerId, type AthleteIdentity } from './athleteIdentity'
 const COURTGEEK_DIR = path.join(process.cwd(), 'backend', 'data', 'courtgeek')
 
 /** The windows the published contract serves. */
-export const PLAYER_HISTORY_WINDOWS = [3, 5, 10] as const
+export const PLAYER_HISTORY_WINDOWS = [3, 5, 10, 20] as const
 export type PlayerHistoryWindow = (typeof PLAYER_HISTORY_WINDOWS)[number]
+/** The most observations any published athlete may carry. */
+export const PLAYER_HISTORY_MAX_WINDOW = 20
 
 export interface PlayerHistoryIdentity {
   provider: string
@@ -97,8 +99,68 @@ function readJson<T>(dir: string, file: string): T | null {
   }
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0
+/** A published number or an explicit absence. Anything else is neither. */
+const isStatistic = (value: unknown): boolean => value === null || Number.isFinite(value)
+
+/**
+ * What is wrong with a published artifact, or null if it keeps the contract.
+ *
+ * It checks the promises the readers rely on: the observed basis, a window no
+ * wider than the contract and honoured by every athlete, counts that match the
+ * rows, canonical keys, one season, oldest-first order with no repeated game,
+ * and statistics that are numbers or null. A narrower window (a file published
+ * before the contract widened) is valid.
+ */
+export function playerHistoryProblem(value: unknown): string | null {
+  if (!isRecord(value) || !isRecord(value.players)) return 'not a player-history artifact'
+  const { basis, window_max: max, players } = value
+  if (basis !== 'observed') return 'basis is not observed'
+  if (typeof value.generated_at !== 'string' || !isCount(value.schema_version)) return 'publication stamp missing'
+  if (!isCount(max) || max < 1 || max > PLAYER_HISTORY_MAX_WINDOW) return `window_max ${String(max)} is outside the contract`
+  let rows = 0
+  const seasons = new Set<unknown>()
+  for (const [key, entry] of Object.entries(players)) {
+    if (!isRecord(entry) || !isRecord(entry.identity) || !Array.isArray(entry.observations)) return `${key}: malformed entry`
+    if (key !== `${String(entry.identity.provider)}:${String(entry.identity.athlete_id)}`) return `${key}: key does not match identity`
+    if (entry.basis !== 'observed') return `${key}: basis is not observed`
+    const { observations, completed_observations: completed } = entry
+    if (observations.length > max) return `${key}: more observations than window_max`
+    if (!isCount(completed) || completed < observations.length || !isCount(entry.dnp_games)) return `${key}: counts disagree with rows`
+    const games = new Set<unknown>()
+    let previous = -Infinity
+    for (const row of observations) {
+      if (!isRecord(row) || typeof row.game_id !== 'string' || typeof row.date_utc !== 'string') return `${key}: malformed observation`
+      const at = Date.parse(row.date_utc)
+      if (!(at >= previous)) return `${key}: observations are not oldest first`
+      previous = at
+      games.add(row.game_id)
+      seasons.add(row.season)
+      if (![row.minutes, row.pts, row.reb, row.ast].every(isStatistic)) return `${key}: a statistic is neither a number nor null`
+    }
+    if (games.size !== observations.length) return `${key}: repeated game`
+    rows += observations.length
+  }
+  if (seasons.size > 1) return 'observations span more than one season'
+  if (value.athletes !== Object.keys(players).length || value.observations !== rows) return 'totals disagree with the entries'
+  return null
+}
+
+/**
+ * The published artifact, or null when it is absent or breaks the contract:
+ * a file that cannot be trusted reads as unpublished, never as short histories.
+ */
 export function getPlayerHistoryArtifact(): PlayerHistoryArtifact | null {
-  return readJson<PlayerHistoryArtifact>(COURTGEEK_DIR, 'player_history.json')
+  const raw = readJson<unknown>(COURTGEEK_DIR, 'player_history.json')
+  if (raw === null) return null
+  const problem = playerHistoryProblem(raw)
+  if (problem) {
+    console.error(`player_history.json rejected: ${problem}`)
+    return null
+  }
+  return raw as PlayerHistoryArtifact
 }
 
 /** `provider:athlete_id` — the artifact's key, and the identity it mirrors. */
@@ -264,17 +326,4 @@ export function playerHistoryFreshness(
   return finals && ingestion.status === 'fresh'
     ? { ...base, status: 'checked' }
     : { ...base, status: 'unconfirmed' }
-}
-
-/**
- * The window a `?games=` parameter asks for.
- *
- * Anything unrecognised falls back to the widest published window rather
- * than the narrowest: a bad parameter must not quietly hide observations.
- */
-export function playerHistoryWindow(value: unknown): PlayerHistoryWindow {
-  const asked = Number(Array.isArray(value) ? value[0] : value)
-  return (PLAYER_HISTORY_WINDOWS as readonly number[]).includes(asked)
-    ? (asked as PlayerHistoryWindow)
-    : 10
 }

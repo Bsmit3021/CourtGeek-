@@ -20,7 +20,7 @@ import { permittedAthleteImage, type AthleteIdentity, type AthleteImageAsset, ty
  */
 const SIZES = {
   sm: { box: 'h-9 w-9 rounded-full text-xs', px: 36 },
-  lg: { box: 'h-20 w-20 rounded-sm text-3xl sm:h-32 sm:w-32 sm:text-4xl', px: 128 },
+  lg: { box: 'h-16 w-16 rounded-md text-2xl sm:h-20 sm:w-20 sm:text-3xl', px: 128 },
 } as const
 
 export function initialsOf(name: string | null): string {
@@ -44,7 +44,7 @@ export function PlayerHeadshot({ identity, name, context, size = 'sm', jersey = 
   const showImage = !!permitted && failedSrc !== permitted.src
   return (
     <div aria-hidden="true" data-headshot={showImage ? 'image' : 'initials'}
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-[var(--border-hover)] bg-[var(--muted-bg)] ${box}`}>
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-[var(--border-color)] bg-[var(--muted-bg)] ${box}`}>
       {showImage ? (
         // Permission and subject checked above; no CDN URLs are synthesized.
         // eslint-disable-next-line @next/next/no-img-element

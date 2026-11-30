@@ -74,7 +74,7 @@ export function BackLink({
   }
 
   return (
-    <Link href={href} className={classes}>
+    <Link prefetch={false} href={href} className={classes}>
       {arrow}
       {label}
     </Link>

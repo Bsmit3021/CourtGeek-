@@ -3,6 +3,19 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 
+const ESPN_MARK = /^https:\/\/a\.espncdn\.com(\/i\/teamlogos\/[\w/.-]+\.png)$/
+/** Sharp at twice the largest size a mark is drawn. */
+const MARK_PIXELS = 96
+
+/**
+ * ESPN publishes its marks at 500px, about 55KB each; its own resizer returns
+ * the same file at the size drawn for a few KB. Any other address is left alone.
+ */
+export function sizedLogo(src: string): string {
+  const path = ESPN_MARK.exec(src)?.[1]
+  return path ? `https://a.espncdn.com/combiner/i?img=${path}&w=${MARK_PIXELS}&h=${MARK_PIXELS}` : src
+}
+
 /**
  * An official NBA team mark, seated on a light plate.
  *
@@ -23,15 +36,20 @@ export function TeamLogo({
   name,
   size = 24,
   className,
+  decorative = false,
 }: {
   logo?: string | null
   abbreviation?: string | null
   name?: string | null
   size?: number
   className?: string
+  /** The team is already named beside the mark, so it adds nothing to hear. */
+  decorative?: boolean
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
+  // If the resized copy fails, the published address is tried before giving up.
+  const [unsized, setUnsized] = useState<string | null>(null)
   const label = name || abbreviation || 'Team'
 
   if (!logo || failedSrc === logo) {
@@ -42,8 +60,9 @@ export function TeamLogo({
           className,
         )}
         style={{ width: size, height: size, fontSize: Math.max(8, size * 0.36) }}
-        aria-label={label}
-        role="img"
+        aria-label={decorative ? undefined : label}
+        aria-hidden={decorative || undefined}
+        role={decorative ? undefined : 'img'}
       >
         {(abbreviation || '?').slice(0, 3)}
       </span>
@@ -52,6 +71,7 @@ export function TeamLogo({
 
   return (
     <span
+      aria-hidden={decorative || undefined}
       className={cn(
         'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-sm',
         className,
@@ -69,14 +89,14 @@ export function TeamLogo({
           serverless hop per logo on a page that renders thirty of them. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={logo}
-        alt={label}
+        src={unsized === logo ? logo : sizedLogo(logo)}
+        alt={decorative ? '' : label}
         width={size}
         height={size}
         loading="lazy"
         decoding="async"
         onLoad={() => setLoadedSrc(logo)}
-        onError={() => setFailedSrc(logo)}
+        onError={() => (unsized !== logo && sizedLogo(logo) !== logo ? setUnsized(logo) : setFailedSrc(logo))}
         style={{ position: 'absolute', opacity: loadedSrc === logo ? 1 : 0, width: size * 0.82, height: size * 0.82, objectFit: 'contain' }}
       />
     </span>
@@ -101,8 +121,8 @@ export function TeamLabel({
 }) {
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-2', className)}>
-      <TeamLogo logo={logo} abbreviation={abbreviation} name={name} size={size} />
-      <span className="truncate">{showAbbreviation ? abbreviation : name}</span>
+      <TeamLogo logo={logo} abbreviation={abbreviation} name={name} size={size} decorative={!showAbbreviation} />
+      <span className="min-w-0 break-words">{showAbbreviation ? abbreviation : name}</span>
     </span>
   )
 }

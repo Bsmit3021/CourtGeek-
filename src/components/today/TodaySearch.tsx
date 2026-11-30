@@ -68,7 +68,7 @@ export function TodaySearch({ players, roster = null }: { players: SearchPlayer[
         onMouseDown={event => event.preventDefault()} onClick={() => go(result.href)}
         className={`flex min-h-[44px] cursor-pointer items-center gap-3 rounded-sm px-2 text-sm ${index === active ? 'bg-[var(--muted-bg)]' : 'hover:bg-[var(--muted-bg)]'}`}>
         <span className="w-12 shrink-0 font-numeric text-[10px] uppercase tracking-[0.1em] text-[var(--text-tertiary)]">{result.kind === 'team' ? 'Team' : 'Player'}</span>
-        <span className="min-w-0 flex-1 truncate text-[var(--text-primary)]">{result.label}</span>
+        <span className="min-w-0 flex-1 break-words text-[var(--text-primary)]">{result.label}</span>
         <span className="shrink-0 font-numeric text-[11px] text-[var(--text-secondary)]">{result.detail}</span>
       </li>)}
     </ul>

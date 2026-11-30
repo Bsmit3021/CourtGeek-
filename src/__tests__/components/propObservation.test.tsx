@@ -1,81 +1,130 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { PropObservation, type PropObservationProps } from '@/components/players/PropObservation'
-import { average, defaultLine, hitRate, type PropGame } from '@/lib/propObservation'
+/** Synthetic games test boundaries; they are never published coverage. */
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { periodLabel, PropObservation, type PropObservationProps } from '@/components/players/PropObservation'
+import { average, defaultLine, hitRate, summarize, type PropGame } from '@/lib/propObservation'
 import { selectPlayerOdds, type PlayerOdds } from '@/lib/courtgeekPlayerProps'
 
-const g = (i: number, pts: number | null, ast: number | null = 2, reb: number | null = 5): PropGame => ({
-  gameId: `g${i}`, dateUtc: `2026-10-${String(10 + i).padStart(2, '0')}T00:00:00Z`, opponent: 'BOS', minutes: 30, pts, reb, ast,
+// 7:00 PM Eastern on October (10 + i), so the UTC date is a day later.
+const g = (i: number, pts: number | null, extra: Partial<PropGame> = {}): PropGame => ({
+  gameId: `g${i}`, dateUtc: new Date(Date.UTC(2026, 9, 10 + i, 23, 0)).toISOString(), opponent: 'BOS', home: true,
+  minutes: 30, pts, reb: 5, ast: 2, ...extra,
 })
 
-describe('prop observation maths', () => {
+describe('history maths', () => {
   test('genuine zeroes count, missing values do not, and an exact line is a push', () => {
     expect(hitRate([0, 10, 12, null, 20], 10)).toEqual({ over: 2, under: 1, push: 1, sample: 4, missing: 1, rate: 0.5 })
     expect(hitRate([null], 10).rate).toBeNull()
     expect(average([0, null, 10])).toBe(5)
     expect(average([null])).toBeNull()
   })
-  test('the starting line is the L10 average to the nearest half', () => {
+  test('average, highest, lowest and sample come from published values only', () => {
+    expect(summarize([0, null, 10, 5])).toEqual({ average: 5, highest: 10, lowest: 0, sample: 3, missing: 1 })
+    expect(summarize([null, null])).toEqual({ average: null, highest: null, lowest: null, sample: 0, missing: 2 })
+    expect(summarize([])).toEqual({ average: null, highest: null, lowest: null, sample: 0, missing: 0 })
+  })
+  test('the starting line is the average of the games shown, to the nearest half', () => {
     expect(defaultLine([10, 11, 12])).toBe(11)
     expect(defaultLine([null])).toBe(0.5)
   })
+  test('a cut window is never described as the whole season', () => {
+    expect(periodLabel(20, 21)).toBe('Latest 20 of 21 appearances this season')
+    expect(periodLabel(12, 12)).toBe('All 12 appearances this season')
+    expect(periodLabel(1, 1)).toBe('The only appearance this season')
+    expect(periodLabel(0, 0)).toBe('No completed appearances this season')
+  })
 })
 
-// Twelve games, oldest first: the last ten are 1..10 points except a null.
-const games = [g(1, 50), g(2, 50), g(3, 1), g(4, 2), g(5, 3), g(6, 4), g(7, 5), g(8, 6), g(9, null), g(10, 8), g(11, 9), g(12, 10)]
+// Twenty-two games: the two oldest are outliers that must not be shown.
+const many = Array.from({ length: 22 }, (_, i) => g(i + 1, i < 2 ? 90 : i - 1))
 const base = (over: Partial<PropObservationProps> = {}): PropObservationProps => ({
-  games, dnpGames: 1, opponent: { abbreviation: 'BOS', name: 'Boston Celtics' }, h2h: [g(20, 30)], h2hMeetings: 3, ...over,
+  games: many, completed: 25, windowMax: 20, dnpGames: 1, opponent: { abbreviation: 'BOS', name: 'Boston Celtics' },
+  h2h: [g(30, 30)], h2hMeetings: 3, ...over,
 })
-const bars = (c: HTMLElement) => c.querySelectorAll('[data-result]')
+const bars = () => Array.from(document.querySelectorAll<HTMLButtonElement>('[data-bar]'))
+const rows = () => Array.from(document.querySelectorAll('[data-game-row]'))
+const summary = () => Array.from(document.querySelectorAll('[data-history-summary] dd')).map(n => n.textContent)
+const text = (selector: string) => document.querySelector(selector)!.textContent
 
-test('offers only PTS, REB, AST and L3, L5, L10', () => {
+test('one history view shows the latest twenty appearances, with no L3, L5 or L10 control', () => {
   render(<PropObservation {...base()} />)
-  expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['PTS', 'REB', 'AST'])
-  expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['L3', 'L5', 'L10'])
+  expect(screen.getByRole('heading', { level: 2, name: 'Game history' })).toBeInTheDocument()
+  expect(screen.getByText('Actual results')).toBeInTheDocument()
+  expect(text('[data-history-period]')).toBe('Latest 20 of 25 appearances this season. 1 did-not-play game is excluded.')
+  expect(bars()).toHaveLength(20)
+  expect(rows()).toHaveLength(20)
+  expect(summary()).toEqual(['10.5', '20', '1', '20'])
+  expect(document.body.textContent).not.toMatch(/\bL(3|5|10)\b|season average|FG%|shooting/i)
+  expect(screen.queryByRole('button', { name: /^L\d/ })).toBeNull()
+  // Newest first in the table; oldest first in the chart; Eastern dates.
+  expect(rows()[0]).toHaveAttribute('data-game-row', 'g22')
+  expect(bars()[0]).toHaveAttribute('data-bar', 'g3')
+  expect(within(rows()[0] as HTMLElement).getByRole('link', { name: /box score, Nov 1, 2026/ })).toHaveAttribute('href', '/games/g22#player-box-scores')
+  expect(rows()[0]).toHaveTextContent('11/1vs BOS302052')
 })
 
-test('each timeframe redraws the chart and recounts average, hit rate and sample', () => {
-  const view = render(<PropObservation {...base()} />)
-  fireEvent.change(screen.getByLabelText('Your line'), { target: { value: '8' } })
-  const sample = view.container.querySelector('[data-hit-sample]')!
-  expect(bars(view.container)).toHaveLength(10)
-  expect(sample).toHaveTextContent('2 over · 6 under · 1 push · n = 9 · 1 without a published value')
-  expect(screen.getByText('L10 average').nextSibling).toHaveTextContent('5.3')
-
-  fireEvent.click(screen.getByRole('button', { name: 'L5' }))
-  expect(bars(view.container)).toHaveLength(5)
-  expect(sample).toHaveTextContent('2 over · 1 under · 1 push · n = 4 · 1 without a published value')
-  expect(screen.getByText('L5 average').nextSibling).toHaveTextContent('8.3')
-
-  fireEvent.click(screen.getByRole('button', { name: 'L3' }))
-  expect(bars(view.container)).toHaveLength(3)
-  expect(sample).toHaveTextContent('2 over · 0 under · 1 push · n = 3')
-  expect(view.container.querySelectorAll('[data-result="push"]')).toHaveLength(1)
-  expect(screen.getByText('Hit rate · L3').nextSibling).toHaveTextContent('67%')
-
-  // Moving the line recolours the same bars and recounts immediately.
-  fireEvent.change(screen.getByLabelText('Your line'), { target: { value: '20' } })
-  expect(view.container.querySelectorAll('[data-result="under"]')).toHaveLength(3)
-  expect(sample).toHaveTextContent('0 over · 3 under · 0 push · n = 3')
-  expect(view.container.querySelector('[data-line]')).toBeInTheDocument()
-  expect(screen.getByText('Line 20')).toBeInTheDocument()
+test('selecting Points, Rebounds or Assists redraws the chart and summary', () => {
+  render(<PropObservation {...base({ games: [g(1, 10, { reb: 2, ast: 8 }), g(2, 20, { reb: 4, ast: 0, home: false })] })} />)
+  const pick = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+  expect(screen.getByRole('button', { name: 'Points' })).toHaveAttribute('aria-pressed', 'true')
+  expect(summary()).toEqual(['15.0', '20', '10', '2'])
+  pick('Rebounds')
+  expect(summary()).toEqual(['3.0', '4', '2', '2'])
+  pick('Assists')
+  expect(summary()).toEqual(['4.0', '8', '0', '2'])
+  expect(bars()[1]).toHaveAccessibleName('Oct 12, 2026 @ BOS: 0 assists')
 })
 
-test('a short history shows only the games it has and says so', () => {
-  const view = render(<PropObservation {...base({ games: games.slice(-2) })} />)
-  expect(bars(view.container)).toHaveLength(2)
-  expect(view.container.querySelector('[data-hit-sample]')).toHaveTextContent('n = 2 · only 2 published games available · 1 DNP excluded')
-  fireEvent.click(screen.getByRole('button', { name: 'L3' }))
-  expect(bars(view.container)).toHaveLength(2)
-  expect(view.container.querySelector('[data-hit-sample]')).toHaveTextContent('only 2 published games available')
+test('the bars are one tab stop and move with arrows, Home, End and click', () => {
+  render(<PropObservation {...base()} />)
+  const stops = () => bars().filter(b => b.tabIndex === 0)
+  expect(stops()).toEqual([bars()[19]])
+  expect(text('[data-selected-readout]')).toBe('Nov 1, 2026 vs BOS · 20 points · 30 min')
+  bars()[19].focus()
+  fireEvent.keyDown(bars()[19], { key: 'ArrowLeft' })
+  expect(bars()[18]).toHaveFocus()
+  expect(stops()).toEqual([bars()[18]])
+  expect(text('[data-selected-readout]')).toContain('19 points')
+  fireEvent.keyDown(bars()[18], { key: 'Home' })
+  expect(bars()[0]).toHaveFocus()
+  fireEvent.keyDown(bars()[0], { key: 'ArrowLeft' })
+  expect(bars()[0]).toHaveFocus()
+  fireEvent.keyDown(bars()[0], { key: 'End' })
+  expect(bars()[19]).toHaveFocus()
+  fireEvent.click(bars()[4])
+  expect(bars()[4]).toHaveAttribute('aria-pressed', 'true')
+  expect(text('[data-selected-readout]')).toContain('5 points')
 })
 
-test('no games and unavailable meetings are stated; opponent context stays', () => {
-  const view = render(<PropObservation {...base()} />)
-  expect(screen.getByText('vs BOS').parentElement).toHaveTextContent('latest 1 of 3 meetings')
-  view.rerender(<PropObservation {...base({ h2h: null })} />)
-  expect(screen.getByText('vs BOS').parentElement).toHaveTextContent('meetings unavailable')
-  view.rerender(<PropObservation {...base({ games: [] })} />)
+test('a short history shows only what exists', () => {
+  render(<PropObservation {...base({ games: many.slice(-2), completed: 2, dnpGames: 0 })} />)
+  expect(text('[data-history-period]')).toBe('All 2 appearances this season.')
+  expect(bars()).toHaveLength(2)
+  expect(rows()).toHaveLength(2)
+  expect(summary()[3]).toBe('2')
+})
+
+test('a ten-game publication is shown as ten and disclosed', () => {
+  render(<PropObservation {...base({ games: many.slice(-10), completed: 25, windowMax: 10, dnpGames: 0 })} />)
+  expect(text('[data-history-period]')).toBe('Latest 10 of 25 appearances this season. The current publication carries up to 10 games per player.')
+  expect(bars()).toHaveLength(10)
+})
+
+test('a missing value is a dash and a stub, a published zero is a zero', () => {
+  render(<PropObservation {...base({ games: [g(1, null, { minutes: null, opponent: null }), g(2, 0)], completed: 2 })} />)
+  expect(summary()).toEqual(['0.0', '0', '0', '1'])
+  expect(text('[data-history-sample]')).toBe('Points over 1 game with a published value; 1 without one is left out.')
+  expect(bars()[0]).toHaveAccessibleName('Oct 11, 2026 opponent unavailable: not published')
+  expect(rows()[1]).toHaveTextContent('10/11——')
+  fireEvent.click(bars()[0])
+  expect(text('[data-selected-readout]')).toBe('Oct 11, 2026 opponent unavailable · Points not published · minutes not published')
+})
+
+test('a player with no appearances gets a statement, not an empty chart', () => {
+  render(<PropObservation {...base({ games: [], completed: 0, dnpGames: 2 })} />)
+  expect(text('[data-history-period]')).toBe('No completed appearances this season. 2 did-not-play games are excluded.')
   expect(screen.getByRole('status')).toHaveTextContent('No completed games published')
+  expect(screen.queryByRole('table')).toBeNull()
+  expect(bars()).toHaveLength(0)
 })
 
 // Shape recorded from the published artifact (build_player_props.py).
@@ -89,6 +138,7 @@ const artifact = {
   ] },
 }
 const NOW = new Date('2026-11-07T12:00:00Z')
+const open = () => fireEvent.click(screen.getByRole('button', { name: 'Compare with a line' }))
 
 describe('sportsbook odds reader', () => {
   test('maps markets to props, keeps paired prices verbatim, and labels staleness', () => {
@@ -107,31 +157,64 @@ describe('sportsbook odds reader', () => {
   })
 })
 
-test('choosing a sportsbook line redraws the chart and hit rates; the custom line still works', () => {
+const ten = [50, 1, 2, 3, 4, 5, 6, null, 8, 9, 10].slice(1).map((v, i) => g(i + 1, v))
+
+test('line comparison is closed until asked for, then counts the games shown', () => {
+  render(<PropObservation {...base({ games: ten, completed: 10 })} />)
+  expect(document.querySelector('[data-line-comparison]')).toBeNull()
+  expect(document.querySelector('[data-line]')).toBeNull()
+  expect(bars()[0]).not.toHaveAttribute('data-result')
+  open()
+  expect(screen.getByRole('button', { name: 'Hide line comparison' })).toHaveAttribute('aria-expanded', 'true')
+  fireEvent.change(screen.getByLabelText('Your line'), { target: { value: '8' } })
+  expect(text('[data-hit-sample]')).toBe('2 over · 6 under · 1 push · n = 9 · 1 without a published value')
+  expect(screen.getByText('Games over').parentElement).toHaveTextContent('22%2 of 9 past games')
+  expect(screen.getByText('Average vs BOS').parentElement).toHaveTextContent('30.0latest 1 of 3 meetings')
+  // A shape and a word beside the colour, on the bar and in the table.
+  expect(bars().map(b => b.getAttribute('data-result'))).toEqual(['under', 'under', 'under', 'under', 'under', 'under', 'missing', 'push', 'over', 'over'])
+  expect(bars()[9]).toHaveAccessibleName(/10 points, over 8$/)
+  expect(rows()[0]).toHaveTextContent('▲over 10')
+  expect(document.querySelector('[data-line]')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Hide line comparison' }))
+  expect(bars()[9]).not.toHaveAttribute('data-result')
+})
+
+test('choosing a sportsbook line recounts; the custom line still works', () => {
   const odds = selectPlayerOdds(artifact, '2490149', NOW) as PlayerOdds
-  const view = render(<PropObservation {...base({ odds })} />)
-  const sample = view.container.querySelector('[data-hit-sample]')!
+  render(<PropObservation {...base({ games: ten, completed: 10, odds })} />)
+  open()
   expect(screen.getByRole('region', { name: 'PTS sportsbook lines' })).toHaveTextContent('-128')
   fireEvent.click(screen.getByRole('button', { name: 'Use DraftKings PTS line 7' }))
   expect(screen.getByLabelText('DraftKings line')).toHaveValue(7)
-  expect(screen.getByText('Line 7')).toBeInTheDocument()
-  expect(view.container.querySelector('[data-line-source]')).toHaveTextContent('DraftKings sportsbook line')
-  expect(sample).toHaveTextContent('3 over · 6 under · 0 push · n = 9')
+  expect(text('[data-line-source]')).toBe('Chart line: DraftKings sportsbook line')
+  expect(text('[data-hit-sample]')).toContain('3 over · 6 under · 0 push · n = 9')
   expect(screen.getByRole('button', { name: 'Use DraftKings PTS line 7' })).toHaveAttribute('aria-pressed', 'true')
-
-  fireEvent.click(screen.getByRole('button', { name: 'L3' }))
-  expect(sample).toHaveTextContent('3 over · 0 under · 0 push · n = 3')
-
   fireEvent.change(screen.getByLabelText('DraftKings line'), { target: { value: '9' } })
   expect(screen.getByLabelText('Your line')).toHaveValue(9)
-  expect(view.container.querySelector('[data-line-source]')).toHaveTextContent('your custom line')
-
-  fireEvent.click(screen.getByRole('tab', { name: 'REB' }))
-  expect(view.container.querySelector('[data-sportsbook-lines]')).toHaveTextContent('No sportsbook lists a REB line')
+  expect(text('[data-line-source]')).toContain('your custom line')
+  fireEvent.click(screen.getByRole('button', { name: 'Rebounds' }))
+  expect(document.querySelector('[data-sportsbook-lines]')).toHaveTextContent('No sportsbook lists a REB line')
 })
 
-test('unavailable odds say why and leave the observations intact', () => {
-  render(<PropObservation {...base({ odds: { status: 'unavailable', reason: 'quota_exhausted', generatedAt: null } })} />)
+test('unavailable odds say why and unavailable meetings are stated', () => {
+  render(<PropObservation {...base({ h2h: null, odds: { status: 'unavailable', reason: 'quota_exhausted', generatedAt: null } })} />)
+  open()
   expect(screen.getByText(/request limit was reached/)).toBeInTheDocument()
-  expect(screen.getAllByRole('button').filter((b) => /^L\d/.test(b.textContent ?? '')).map((b) => b.textContent)).toEqual(['L3', 'L5', 'L10'])
+  expect(screen.getByText('Average vs BOS').parentElement).toHaveTextContent('meetings unavailable')
+})
+
+test('step buttons give small bars an equivalent control, and stop at each end', () => {
+  render(<PropObservation {...base()} />)
+  const previous = screen.getByRole('button', { name: 'Previous game' })
+  const next = screen.getByRole('button', { name: 'Next game' })
+  const selected = () => bars().findIndex((bar) => bar.getAttribute('aria-pressed') === 'true')
+  expect(selected()).toBe(19)
+  expect(next).toBeDisabled()
+  fireEvent.click(previous)
+  expect(selected()).toBe(18)
+  fireEvent.click(next)
+  expect(selected()).toBe(19)
+  for (let i = 0; i < 19; i += 1) fireEvent.click(previous)
+  expect(selected()).toBe(0)
+  expect(previous).toBeDisabled()
 })

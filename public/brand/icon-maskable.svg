@@ -1,20 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-label="CourtGeek">
   <title>CourtGeek</title>
-  <defs>
-    <linearGradient id="hw-mask-grad" x1="64" y1="64" x2="448" y2="448" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#f0913a"/>
-      <stop offset="0.55" stop-color="#e2682a"/>
-      <stop offset="1" stop-color="#c1443c"/>
-    </linearGradient>
-  </defs>
 
   <!-- Full-bleed fill so the platform mask (circle / squircle / rounded
        square) never clips a transparent corner. The glyph sits inside the
        maskable safe zone, the central ~80%. -->
-  <rect width="512" height="512" fill="url(#hw-mask-grad)"/>
+  <rect width="512" height="512" fill="#7de3db"/>
 
   <g transform="translate(256 256) scale(8.2) translate(-24 -24)"
-     stroke="#1a0d06" stroke-width="2.6" stroke-linecap="round" fill="none">
+     stroke="#121212" stroke-width="2.6" stroke-linecap="round" fill="none">
     <circle cx="24" cy="24" r="13.5"/>
     <path d="M24 10.5v27"/>
     <path d="M10.5 24h27"/>

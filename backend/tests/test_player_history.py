@@ -17,6 +17,7 @@ import pytest
 
 from backend.scripts import build_player_history as script
 from backend.scripts.build_player_history import build
+from backend.services.data import player_features
 from backend.services.data.player_history import (
     MAX_WINDOW,
     WINDOWS,
@@ -147,11 +148,11 @@ def test_window_is_the_newest_games_returned_oldest_first(warehouse):
 
 @pytest.mark.parametrize("window", WINDOWS)
 def test_each_served_window_takes_the_last_n(warehouse, window):
-    _played(warehouse, 12)
+    _played(warehouse, 24)
     history = read_player_history(warehouse, "espn", ATHLETE, window)
     assert len(history.observations) == window
-    assert history.observations[-1].game_id == "g12"
-    assert history.observations[0].game_id == f"g{13 - window:02d}"
+    assert history.observations[-1].game_id == "g24"
+    assert history.observations[0].game_id == f"g{25 - window:02d}"
     assert history.window == window
 
 
@@ -330,8 +331,43 @@ def test_the_contract_publishes_no_prediction(warehouse):
 # ------------------------------------------------------------------ artifact
 
 
+def test_the_served_contract_is_twenty_and_the_model_windows_are_not(warehouse):
+    assert WINDOWS == (3, 5, 10, 20)
+    assert MAX_WINDOW == 20
+    # The feature pipeline owns its own windows; widening the publication
+    # contract must never reach a model input.
+    assert player_features.WINDOWS == (3, 5, 10)
+
+
+@pytest.mark.parametrize("played,shown,truncated",
+                         [(1, 1, False), (19, 19, False), (20, 20, False), (21, 20, True)])
+def test_the_default_window_serves_up_to_twenty_and_never_pads(
+    warehouse, played, shown, truncated
+):
+    _played(warehouse, played)
+    history = read_player_history(warehouse, "espn", ATHLETE)
+    assert history.window == 20
+    assert len(history.observations) == shown
+    assert history.completed_observations == played
+    assert history.truncated is truncated
+
+
+def test_twenty_counts_appearances_not_games_so_a_dnp_takes_no_slot(warehouse):
+    _played(warehouse, 22)
+    for day in (23, 24):
+        _completed_game(warehouse, f"d{day}", day)
+        _line(warehouse, f"d{day}", day, dnp=True)
+    history = read_player_history(warehouse, "espn", ATHLETE)
+    assert [o.game_id for o in history.observations] == [f"g{d:02d}" for d in range(3, 23)]
+    assert history.completed_observations == 22
+    assert history.dnp_games == 2
+
+
+# ------------------------------------------------------------------ artifact
+
+
 def test_the_artifact_is_bounded_by_the_window_and_reports_what_it_omits(warehouse):
-    _played(warehouse, 14)
+    _played(warehouse, 24)
     with warehouse.transaction() as conn:
         conn.execute(
             "INSERT INTO courtgeek_athletes (provider, athlete_id, guid, display_name, "
@@ -344,14 +380,14 @@ def test_the_artifact_is_bounded_by_the_window_and_reports_what_it_omits(warehou
 
     payload = build(warehouse, window=MAX_WINDOW, generated_at="2026-10-28T00:00:00+00:00")
     assert payload["basis"] == "observed"
-    assert payload["window_max"] == 10
+    assert payload["window_max"] == 20
     assert payload["athletes"] == 2
-    # Bounded: 14 played games publish 10 rows, not 14.
-    assert payload["observations"] == 11
+    # Bounded: 24 played games publish 20 rows, not 24; one game stays one.
+    assert payload["observations"] == 21
 
     entry = payload["players"][f"espn:{ATHLETE}"]
-    assert len(entry["observations"]) == 10
-    assert entry["completed_observations"] == 14
+    assert len(entry["observations"]) == 20
+    assert entry["completed_observations"] == 24
     assert entry["truncated"] is True
     assert entry["basis"] == "observed"
     assert [o["game_id"] for o in entry["observations"]][0] == "g05"
@@ -509,9 +545,9 @@ class TestDailyPublication:
     def test_a_daily_run_publishes_a_verified_artifact(
         self, warehouse, tmp_path, monkeypatch
     ):
-        _played(warehouse, 12)
-        _completed_game(warehouse, "g90", 20)
-        _line(warehouse, "g90", 20, dnp=True)
+        _played(warehouse, 22)
+        _completed_game(warehouse, "g90", 25)
+        _line(warehouse, "g90", 25, dnp=True)
         warehouse.close()
         out_dir = tmp_path / "courtgeek"
 
@@ -519,11 +555,11 @@ class TestDailyPublication:
 
         payload = json.loads(self._artifact(out_dir).read_text())
         entry = payload["players"][f"espn:{ATHLETE}"]
-        # The bounded L10 contract, the DNP count, attribution and schema
+        # The bounded 20-game contract, the DNP count, attribution and schema
         # metadata all survive the round trip to disk.
-        assert payload["window_max"] == 10
-        assert len(entry["observations"]) == 10
-        assert entry["completed_observations"] == 12
+        assert payload["window_max"] == 20
+        assert len(entry["observations"]) == 20
+        assert entry["completed_observations"] == 22
         assert entry["truncated"] is True
         assert entry["dnp_games"] == 1
         assert payload["basis"] == entry["basis"] == "observed"
@@ -836,7 +872,7 @@ class TestRetractionShrink:
         """ATHLETE has a full window and plays again (oldest slides out);
         OTHER's only played game is retracted. Net shrink of one."""
         self._other_athlete(warehouse)
-        _played(warehouse, 10)
+        _played(warehouse, 20)
         _completed_game(warehouse, "o1", 5, home=2)
         _line(warehouse, "o1", 5, athlete_id=self.OTHER, team_id=2, opponent_team_id=1)
         _completed_game(warehouse, "o2", 6, home=2)
@@ -844,17 +880,41 @@ class TestRetractionShrink:
               opponent_team_id=1, dnp=True)
         out = tmp_path / "courtgeek"
         assert self._publish(warehouse.path, out, monkeypatch) == 0
-        assert self._read(out)["observations"] == 11
+        assert self._read(out)["observations"] == 21
 
-        _played(warehouse, 1, first_day=11)
+        _played(warehouse, 1, first_day=21)
         self._retract(warehouse, "o1", self.OTHER)
         assert self._publish(warehouse.path, out, monkeypatch) == 0
         after = self._read(out)
-        assert after["observations"] == 10
+        assert after["observations"] == 20
         mine = [o["game_id"] for o in after["players"][f"espn:{ATHLETE}"]["observations"]]
-        assert mine == [f"g{d:02d}" for d in range(2, 12)]
+        assert mine == [f"g{d:02d}" for d in range(2, 22)]
         assert after["players"][f"espn:{self.OTHER}"]["observations"] == []
         assert after["players"][f"espn:{self.OTHER}"]["dnp_games"] == 1
+
+    def test_widening_a_ten_game_artifact_keeps_every_published_row(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        _played(warehouse, 22)
+        out = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out, monkeypatch, "--window", "10") == 0
+        before = self._read(out)["players"][f"espn:{ATHLETE}"]["observations"]
+        assert self._publish(warehouse.path, out, monkeypatch) == 0
+        after = self._read(out)
+        rows = after["players"][f"espn:{ATHLETE}"]["observations"]
+        assert after["window_max"] == 20 and len(rows) == 20
+        assert rows[-10:] == before
+
+    def test_narrowing_a_twenty_game_artifact_is_refused(
+        self, warehouse, tmp_path, monkeypatch
+    ):
+        """An older publisher run against a widened file cannot shrink it."""
+        _played(warehouse, 22)
+        out = tmp_path / "courtgeek"
+        assert self._publish(warehouse.path, out, monkeypatch) == 0
+        good = self._read(out)
+        assert self._publish(warehouse.path, out, monkeypatch, "--window", "10") == 1
+        assert self._read(out) == good
 
     def test_allow_shrink_is_unchanged(self, warehouse, tmp_path, monkeypatch):
         _played(warehouse, 3)
@@ -1003,12 +1063,12 @@ class TestSeasonRolloverGuard:
         self, warehouse, tmp_path, monkeypatch, caplog
     ):
         other = self._other(warehouse)
-        _played(warehouse, 12)
+        _played(warehouse, 22)
         _completed_game(warehouse, "o1", 3, home=2)
         _line(warehouse, "o1", 3, athlete_id=other, team_id=2, opponent_team_id=1)
         out = tmp_path / "courtgeek"
         assert self._publish(warehouse.path, out, monkeypatch) == 0
-        assert self._read(out)["observations"] == 11
+        assert self._read(out)["observations"] == 21
 
         # 1 July: season 2028, nothing played. Every 2027 game leaves.
         assert self._publish(warehouse.path, out, monkeypatch, "--season", "2028") == 0

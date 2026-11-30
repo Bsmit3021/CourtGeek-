@@ -41,18 +41,18 @@ export function MvpWatchlist({ watchlist }: { watchlist: Watchlist | null }) {
       {watchlist && ok ? <>Order: {watchlist.rankingSource.publisher} preseason expert forecast, {longDate(watchlist.rankingSource.publishedOn, 'UTC')} · stats from {seasonLabel(watchlist.season)} games</> : 'ESPN expert forecast candidates'}
     </p>
     {ok ? <>
-      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <ol className="tiles [--cols:5] [--tile:8rem] sm:[--tile:11rem]">
         {watchlist.contenders.map(c => <li key={c.athleteId} className="min-w-0">
           <Link href={`/players/espn/${c.athleteId}`} prefetch={false} data-mvp-card={c.athleteId} className="card flex h-full flex-col gap-2 p-3 transition-colors hover:border-[var(--accent-brand)]">
             <Portrait contender={c} />
-            <p className="font-numeric text-[11px] text-[var(--accent-brand)]">#{c.rank} in ESPN forecast</p>
+            <p className="font-numeric text-[11px] text-[var(--text-secondary)]">#{c.rank} in ESPN forecast</p>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-[var(--text-primary)]">{c.name}</p>
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{c.teamName ? <>{c.teamName}{c.teamWins !== null && c.teamLosses !== null ? ` · ${c.teamWins}–${c.teamLosses}` : ''}</> : 'Current team unavailable'}</p>
               <p className="mt-0.5 font-numeric text-[11px] text-[var(--text-tertiary)]">{c.expertPoints} {watchlist.rankingSource.pointsLabel}</p>
             </div>
             {c.gamesPlayed > 0 ? <>
-              <dl className="mt-auto grid grid-cols-3 gap-1 border-t border-[var(--border-color)] pt-2 text-center">
+              <dl className="mt-auto flex flex-wrap justify-around gap-x-2 gap-y-1 border-t border-[var(--border-color)] pt-2 text-center">
                 {([['PTS', c.pts], ['REB', c.reb], ['AST', c.ast]] as const).map(([label, value]) => <div key={label}>
                   <dt className="font-numeric text-[10px] text-[var(--text-tertiary)]">{label}</dt>
                   <dd className="numeric text-sm text-[var(--text-primary)]">{value!.toFixed(1)}</dd>

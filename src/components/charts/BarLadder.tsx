@@ -68,19 +68,19 @@ export function BarLadder({
               name={row.name}
               size={22}
             />
-            <span className="min-w-0 w-[7.25rem] sm:w-40 sm:shrink-0">
-              <span className="block truncate font-numeric text-xs text-[var(--text-primary)]">
+            <span className="w-[min(6rem,45%)] min-w-0 shrink-0 sm:w-[min(10rem,45%)]">
+              <span className="block break-words font-numeric text-xs text-[var(--text-primary)]">
                 {row.label}
               </span>
               {row.caption ? (
-                <span className="block truncate font-numeric text-[10px] text-[var(--text-tertiary)]">
+                <span className="block font-numeric text-[10px] text-[var(--text-tertiary)]">
                   {row.caption}
                 </span>
               ) : null}
             </span>
             <span
               aria-hidden="true"
-              className="h-1.5 min-w-[2.5rem] flex-1 bg-[var(--muted-bg)]"
+              className="h-1.5 min-w-[2rem] flex-1 bg-[var(--muted-bg)]"
             >
               <span
                 data-bar-fill
@@ -88,16 +88,16 @@ export function BarLadder({
                 style={{ width, background: 'var(--viz-model)' }}
               />
             </span>
-            <span className="numeric w-14 shrink-0 text-right text-xs text-[var(--text-primary)]">
+            <span className="numeric ml-auto min-w-14 shrink-0 text-right text-xs text-[var(--text-primary)]">
               {row.value}
             </span>
           </>
         )
-        const rowClass = 'flex items-center gap-2.5 px-3 py-2'
+        const rowClass = 'flex flex-wrap items-center gap-2.5 px-3 py-2'
         return (
           <li key={row.key}>
             {row.href ? (
-              <Link
+              <Link prefetch={false}
                 href={row.href}
                 title={`${row.name} · ${row.value}`}
                 className={cn(rowClass, 'transition-colors hover:bg-[var(--card-hover)]')}

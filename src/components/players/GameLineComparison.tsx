@@ -58,7 +58,7 @@ export function GameLineComparison({ lines, gameDate }: { lines: ComparisonLine[
             <button type="button" className={`${control} sm:w-auto`} onClick={() => choose({ left: pair.right, right: pair.left })}>Swap players</button>
             <LinePicker label="Second player" value={pair.right} other={pair.left} lines={lines} onChange={key => choose({ ...pair, right: key })} />
           </div>
-          <div className="grid grid-cols-2 gap-4 border-y border-[var(--border-color)] bg-[var(--muted-bg)] p-4 sm:px-5" aria-live="polite" aria-atomic="true">
+          <div className="tiles [--cols:2] [--gap:1rem] border-y border-[var(--border-color)] bg-[var(--muted-bg)] p-4 sm:px-5" aria-live="polite" aria-atomic="true">
             <LineSummary line={left} />
             <LineSummary line={right} />
           </div>
