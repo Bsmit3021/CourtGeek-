@@ -12,7 +12,7 @@ team head-to-head predictions wait until after public testing.
 Selections in old links are dropped. Tests for both implementations still run.
 `playerComparison.ts`, `playerTrends.ts` and the shared statistics are unchanged.
 Not affected: scheduled-game predictions, meeting history, opponent statistics, the
-game page's box-score line comparison, trends, consistency and player projections.
+game page's box-score line comparison, trends and player projections.
 
 `matchups.json` is still read by game pages, only to know which team codes have a team
 page.

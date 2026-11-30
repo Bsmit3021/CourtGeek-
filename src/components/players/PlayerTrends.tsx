@@ -59,7 +59,7 @@ function Rolling({ stat, rolling }: { stat: TrendStat; rolling: number[] }) {
 }
 
 /**
- * Trends and consistency for one player, computed from the published games by
+ * Performance trends for one player, computed from the published games by
  * `lib/playerTrends`. All of it describes games already played.
  */
 export function PlayerTrends({ games }: { games: ReadonlyArray<TrendGame> }) {
@@ -131,60 +131,6 @@ export function PlayerTrends({ games }: { games: ReadonlyArray<TrendGame> }) {
         ) : null}
         <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
           {TREND_RULE_TEXT}
-        </p>
-      </section>
-
-      <section id="consistency" aria-labelledby="consistency-title" className="mb-6 scroll-mt-20">
-        <h2 id="consistency-title" className="text-base">Consistency</h2>
-        <p className="mt-1 text-xs text-[var(--text-secondary)]">How much recent results varied from game to game.</p>
-        <div className="card mt-2 overflow-x-auto" role="region" aria-label="Consistency table" tabIndex={0}>
-          <table data-consistency-table>
-            <caption className="sr-only">Median, middle half, lowest to highest, and standard deviation of recent games</caption>
-            <thead>
-              <tr>
-                <th scope="col" className={cell}>Stat</th>
-                <th scope="col" className={`numeric text-right ${cell}`}>Median</th>
-                <th scope="col" className={`numeric text-right ${cell}`}>Middle half</th>
-                <th scope="col" className={`numeric text-right ${cell}`}>Lowest–highest</th>
-                <th scope="col" className={`numeric text-right ${cell}`}><abbr title="Game-to-game variation (standard deviation)" className="no-underline">SD</abbr></th>
-                <th scope="col" className={`numeric text-right ${cell}`}><abbr title="Games" className="no-underline">GP</abbr></th>
-              </tr>
-            </thead>
-            <tbody>
-              {TREND_STATS.map((stat) => {
-                const trend = trends[stat]
-                return (
-                  <tr key={stat} data-consistency-row={stat}>
-                    <th scope="row" className={`${cell} py-2 font-numeric text-xs text-[var(--text-primary)]`}>{SHORT[stat]}</th>
-                    {trend.status === 'insufficient' ? (
-                      <td colSpan={5} className={`${cell} text-xs text-[var(--text-tertiary)]`}>Insufficient history — {trendReason(trend)}</td>
-                    ) : (
-                      <>
-                        <td className={`numeric text-right ${cell} text-[var(--text-primary)]`}>{plain(trend.spread.median)}</td>
-                        <td className={`numeric whitespace-nowrap text-right ${cell}`}>{plain(trend.spread.q1)}–{plain(trend.spread.q3)}</td>
-                        <td className={`numeric whitespace-nowrap text-right ${cell}`}>{plain(trend.spread.min)}–{plain(trend.spread.max)}</td>
-                        <td className={`numeric text-right ${cell}`}>{one(trend.spread.standardDeviation)}</td>
-                        <td className={`numeric text-right ${cell}`}>{trend.spread.sample}</td>
-                      </>
-                    )}
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-        {eligible.length ? (
-          <ul data-typical-ranges className="mt-2 space-y-0.5 text-xs text-[var(--text-secondary)]">
-            {eligible.map(({ stat, trend }) => (
-              <li key={stat}>
-                {NAME[stat]}: the middle half of {trend.spread.sample} games ran from {plain(trend.spread.q1)} to {plain(trend.spread.q3)}
-                {' '}(width {plain(trend.spread.iqr)}).
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-          SD is game-to-game variation (standard deviation). This describes games already played, not the uncertainty of a prediction. No single consistency score is given.
         </p>
       </section>
     </>

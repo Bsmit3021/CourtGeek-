@@ -303,8 +303,10 @@ games, some happen by chance and none predicts a game. Never call a label
 significant or reliable. Historical spread is not a prediction's uncertainty. No
 consistency score. The codes stay `improving`, `declining` and `stable`.
 
-Consistency columns read **Middle half of games**, **Lowest–highest** and
-**Game-to-game variation** (abbreviated SD on the profile table). Profiles and comparisons show no 80% range: the
+Profiles have no consistency section (removed on owner instruction,
+2026-11-30); only the deferred comparison shows one, with columns **Middle half
+of games**, **Lowest–highest** and **Game-to-game variation**. Profiles and
+comparisons show no 80% range: the
 projection ranges on `/forecast` and the simulation ranges on Teams and Season
 Projections are the only ones, each labelled where it appears.
 
