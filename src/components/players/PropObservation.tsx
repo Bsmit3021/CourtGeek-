@@ -15,6 +15,7 @@ import {
   type PropKey,
   type PropResult,
 } from '@/lib/propObservation'
+import { barColor } from '@/lib/barColor'
 import type { PlayerOdds, SportsbookLine } from '@/lib/courtgeekPlayerProps'
 
 /** The most appearances the view shows. */
@@ -236,7 +237,7 @@ function Fact({ label, value, note }: { label: string; value: string; note?: str
 const PLOT = 132
 
 /**
- * One neutral bar per game, oldest first. The bars are one tab stop: arrows,
+ * One bar per game, oldest first; the chosen one is outlined. The bars are one tab stop: arrows,
  * Home and End move between games, and the chosen game is read out below. The
  * table carries the same values for anyone the bars do not serve.
  */
@@ -253,6 +254,8 @@ function Chart({ rows, prop, label, selected, onSelect, line }: {
   const values = rows.map((g) => propValue(g, prop))
   const max = Math.max(line ?? 0, ...values.map((v) => v ?? 0), 1)
   const height = (v: number) => Math.round((v / max) * (PLOT - 18))
+  // The highest game, which a comparison line above every bar must not hide.
+  const peak = Math.max(...values.map((v) => v ?? 0), 0)
   const game = rows[selected]
   const value = values[selected]
 
@@ -287,7 +290,7 @@ function Chart({ rows, prop, label, selected, onSelect, line }: {
                 {v === null
                   ? <span aria-hidden="true" className="block h-3 w-full rounded-t-sm border border-dashed border-[var(--text-tertiary)]" />
                   : <span aria-hidden="true" className="block w-full rounded-t-sm"
-                      style={{ height: Math.max(2, height(v)), background: active ? 'var(--text-primary)' : 'var(--viz-recent)', opacity: active ? 1 : 0.7 }} />}
+                      style={{ height: Math.max(2, height(v)), background: barColor(v, peak), boxShadow: active ? 'inset 0 0 0 2px var(--text-primary)' : undefined }} />}
               </button>
             )
           })}

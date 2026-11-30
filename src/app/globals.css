@@ -171,10 +171,12 @@
      market series above; that is deliberate reuse of passing values, not a
      semantic claim about the team.
      ──────────────────────────────────────────────────────────── */
-  /* Recent-performance bars. ONE observed series with nothing to separate it
-     from, so it is neutral (6.45:1 on the surface): neither the brand nor a
-     data accent, both of which would claim something the bars do not say. */
-  --viz-recent: #a1a1a1;
+  /* Player and team stat bars (owner, 2026-11-30): orange, the highest bar or
+     tied bars in mint. Validated as a pair on #1e1e1e: CVD dE 22.5, normal 29.3,
+     both >= 3:1. Mint sits above the categorical lightness band on purpose; it
+     marks the maximum, and the heights and values say the same thing. */
+  --viz-bar: #d9772b;
+  --viz-bar-peak: var(--accent-brand);
 
   --viz-cat-1: #5fa657;
   --viz-cat-2: #3987e5;

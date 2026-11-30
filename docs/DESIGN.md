@@ -137,7 +137,8 @@ from a link or a caption:
 | `--viz-market` | `#3987e5` | categorical 2 — the closing line |
 | `--viz-reference` | `#858585` | de-emphasis: baselines, the ideal diagonal |
 | `--viz-grid` / `--viz-axis` | `#2a2a2a` / `#474747` | recessive gridlines and axes |
-| `--viz-recent` | `#a1a1a1` | the single observed series in recent-form bars |
+| `--viz-bar` | `#d9772b` | player and team stat bars |
+| `--viz-bar-peak` | brand mint | the highest bar, or tied bars, in those graphs (`barColor`) |
 | `--viz-seq-1..5` | `#24706a` → `#9ceae3` | sequential, one hue; reserved, no component reads it today |
 | `--viz-cat-1..3` | `#5fa657`, `#3987e5`, `#c25ba6` | categorical, for team identity |
 | `--viz-cat-field` | `#747474` | the aggregated tail, deliberately recessive (3.57:1) |
@@ -277,7 +278,7 @@ A profile reads identity, then **estimates** (dashed edges, the words
 conditioning in words: minutes and statistics assume the player appears,
 minutes is a median, ranges are nominal 80%, and testing was inconclusive.
 
-Game history is one view of up to 20 appearances: neutral bars, one statistic
+Game history is one view of up to 20 appearances: orange bars with the highest in mint and the chosen one outlined, one statistic
 at a time, average, highest, lowest and sample, and a table of every game. A cut
 window is "Latest N of M", never a season average. Bars are one tab stop moved
 with arrows, Home and End. Line comparison is closed until asked for; over,

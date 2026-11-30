@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 
 import { ActionPill } from '@/components/forecast/ActionPill'
 import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
+import { barColor } from '@/lib/barColor'
 import type { AllPlayersToday, SlatePlayer } from '@/lib/allPlayersToday'
 import {
   evaluateSignal, historyPhrase, publishedAverage,
@@ -231,8 +232,8 @@ function ForecastDetail({ id, player, signal, stat }: {
               <div key={i} className="flex h-[60px] min-w-0 flex-1 flex-col justify-end">
                 {value === null
                   ? <div className="h-[10px] rounded-t-[2px] border border-dashed border-[var(--border-color)]" />
-                  : <div className="rounded-t-[2px] bg-[var(--viz-recent)]"
-                      style={{ height: `${peak ? Math.max(4, (value / peak) * 58) : 4}px` }} />}
+                  : <div className="rounded-t-[2px]"
+                      style={{ height: `${peak ? Math.max(4, (value / peak) * 58) : 4}px`, background: barColor(value, peak) }} />}
               </div>
             ))}
           </div>

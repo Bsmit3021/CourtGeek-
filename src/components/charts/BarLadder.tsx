@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { TeamLogo } from '@/components/primitives/TeamLogo'
+import { barColor } from '@/lib/barColor'
 import { cn } from '@/lib/utils'
 
 /**
@@ -14,7 +15,7 @@ import { cn } from '@/lib/utils'
  * (a share of the leader, a position between the published best and
  * worst); this component draws what it is given and derives nothing.
  *
- * One measure, one hue: `--viz-model`, the validated model-series slot.
+ * One measure: orange bars with the leader in mint (`barColor`).
  * Rows that name a team are links, and only those rows highlight on
  * hover, because hover is an affordance and a static row cannot honour it.
  */
@@ -47,6 +48,7 @@ export function BarLadder({
   className?: string
 }) {
   const showRank = rows.some((row) => row.rank !== undefined)
+  const peak = Math.max(...rows.map((row) => row.fill), 0)
 
   return (
     <ol
@@ -85,7 +87,7 @@ export function BarLadder({
               <span
                 data-bar-fill
                 className="block h-full"
-                style={{ width, background: 'var(--viz-model)' }}
+                style={{ width, background: barColor(row.fill, peak) }}
               />
             </span>
             <span className="numeric ml-auto min-w-14 shrink-0 text-right text-xs text-[var(--text-primary)]">
