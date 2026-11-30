@@ -104,6 +104,11 @@ export interface LiveSummary {
   espnHomeWinProbability: number | null
   /** Player lines from the same document; null when ESPN publishes none yet. */
   box: GameBoxScore | null
+  /**
+   * Points by period, overtimes included, or null unless both sides publish the
+   * same periods and each side's periods add up to its score.
+   */
+  periods: { home: number[]; away: number[] } | null
 }
 
 /**
@@ -202,6 +207,17 @@ export function parseScoreboard(payload: unknown): LiveScore[] | null {
   return out
 }
 
+function periodsOf(home: any, away: any): LiveSummary['periods'] {
+  const read = (side: any): number[] | null => {
+    if (!Array.isArray(side?.linescores) || !side.linescores.length) return null
+    const points = side.linescores.map((p: any) => scoreOrNull(p?.value ?? p?.displayValue))
+    return points.every((p: number | null) => p !== null) &&
+      points.reduce((a: number, b: number) => a + b, 0) === scoreOrNull(side.score) ? points : null
+  }
+  const h = read(home), a = read(away)
+  return h && a && h.length === a.length ? { home: h, away: a } : null
+}
+
 /**
  * The live slice of a summary document: `header.competitions[0]` carries
  * status and competitors on the same shapes as the scoreboard, and
@@ -252,6 +268,7 @@ export function parseLiveSummary(payload: unknown): LiveSummary | null {
       awayScore: scoreOrNull(away?.score),
       espnHomeWinProbability: winProbability,
       box: parseBoxScore(root, String(root?.header?.id ?? '')),
+      periods: periodsOf(home, away),
     }
   } catch {
     return null

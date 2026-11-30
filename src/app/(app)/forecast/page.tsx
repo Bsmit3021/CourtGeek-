@@ -1,38 +1,52 @@
-import { BetaForecastSection } from '@/components/research/BetaForecast'
+import type { GamePublication } from '@/components/predictions/GamePanel'
+import { PredictionsView } from '@/components/predictions/PredictionsView'
+import { getGameForecasts, getLiveRecord } from '@/lib/artifacts'
+import { easternDay } from '@/lib/courtside'
 import { loadPublicForecast } from '@/lib/publicForecast'
 
-export const metadata = { title: 'Forecast' }
+export const metadata = { title: 'Predictions', description: 'NBA player projections and pre-game predictions, with their issue times and limits.' }
 export const dynamic = 'force-static'
 
+/** Days of upcoming game predictions carried onto the page; the rest are on Games. */
+const DAYS_AHEAD = 14
+
 /**
- * The forecast page: the frozen LightGBM player-stat estimates for the published slate.
+ * Published predictions, in two views.
  *
- * These are experimental research estimates and the page says so, once, at the top: Step 8D.1
- * returned INCONCLUSIVE, and nothing here claims the models are validated. They are shown because
- * the owner decided to publish them as experimental, which is not a commercial licensing
- * clearance and is not claimed as one.
- *
- * What reaches the reader is `PublicForecast` and only that: the projections, their intervals and
- * the abstention reasons. The model hashes, the integrity gate, the quarantine, the warehouse and
- * forecast digests, the 8B baselines and the snapshot references stay in the research artifact,
- * because `loadPublicForecast` builds the view field by field rather than hiding fields.
- *
- * No Action Pill and no OVER/UNDER signal: `getPlayerProjections('public')` still refuses a
- * `research_only` artifact on that surface, and nothing here goes near it. A projection is a
- * number; a signal would be a recommendation, and none of these models has earned one.
+ * Player estimates reach the reader only as `PublicForecast`: the numbers,
+ * ranges, issue times and reasons for what is withheld. Model hashes, gate
+ * records and baselines stay in the research artifact because
+ * `loadPublicForecast` builds the view field by field. No betting signal is
+ * derived from any of it. Game predictions are the published game forecasts,
+ * made before tip-off, with the scored record of saved ones as evidence.
  */
-export default function ForecastPage() {
-  const read = loadPublicForecast()
-  if (read.status !== 'ok') {
-    return (
-      <div className="card p-6" data-testid="forecast-unavailable">
-        <p className="eyebrow">Forecast</p>
-        <h1 className="mt-2 text-xl">Player projections</h1>
-        <p className="mt-2 text-sm text-[var(--text-secondary)]">
-          No projections are published right now: {read.reason}
-        </p>
-      </div>
-    )
+export default function PredictionsPage() {
+  return <PredictionsView players={loadPublicForecast()} games={gamePublication()} />
+}
+
+function gamePublication(): GamePublication | null {
+  const forecasts = getGameForecasts()
+  if (!forecasts) return null
+  const published = Date.parse(forecasts.generated_at)
+  const first = easternDay(forecasts.generated_at)
+  const last = easternDay(new Date(published + DAYS_AHEAD * 86_400_000).toISOString())
+  // A prediction made after its game began is not a pre-game prediction.
+  const games = forecasts.games
+    .filter((g) => Date.parse(g.date_utc) > published && easternDay(g.date_utc) >= first && easternDay(g.date_utc) <= last)
+    .map((g) => ({
+      game_id: g.game_id, date_utc: g.date_utc, p_home: g.p_home, p_away: g.p_away, exp_margin: g.exp_margin,
+      exp_total: g.exp_total, exp_home_score: g.exp_home_score, exp_away_score: g.exp_away_score,
+      margin_sd: g.margin_sd, total_sd: g.total_sd,
+      home: { abbreviation: g.home.abbreviation, name: g.home.name },
+      away: { abbreviation: g.away.abbreviation, name: g.away.name },
+    }))
+  const record = getLiveRecord()
+  return {
+    generatedAt: forecasts.generated_at,
+    trainedThrough: forecasts.trained_through ?? null,
+    through: forecasts.games.some((g) => easternDay(g.date_utc) > last) ? last : null,
+    games,
+    record: record ? { n: record.n, model: record.model, margin: record.margin, total: record.total,
+      paired_vs_market: record.paired_vs_market, median_lead_hours: record.median_lead_hours } : null,
   }
-  return <BetaForecastSection forecast={read.forecast} />
 }

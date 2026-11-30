@@ -1,10 +1,13 @@
 /** Synthetic observations test boundaries; they are never published coverage. */
 import {
   getPlayerHistory,
+  getPlayerHistoryArtifact,
+  PLAYER_HISTORY_MAX_WINDOW,
+  PLAYER_HISTORY_WINDOWS,
   playerHistoryFreshness,
   playerHistoryKey,
+  playerHistoryProblem,
   playerHistoryView,
-  playerHistoryWindow,
   selectPlayerHistory,
   type PlayerHistory,
   type PlayerHistoryArtifact,
@@ -120,13 +123,64 @@ test('the view tells the three absences apart', () => {
     .toMatchObject({ status: 'artifact_unavailable', artifact: null, history: null })
 })
 
-test('an unrecognised window falls back to the widest, never the narrowest', () => {
-  expect(playerHistoryWindow('3')).toBe(3)
-  expect(playerHistoryWindow('5')).toBe(5)
-  expect(playerHistoryWindow(10)).toBe(10)
-  expect(playerHistoryWindow(['3', '5'])).toBe(3)
-  for (const bad of [undefined, null, '', '4', '0', '-5', '1e3', 'nonsense', {}, '10; drop table'])
-    expect(playerHistoryWindow(bad)).toBe(10)
+const twentyFour = Array.from({ length: 24 }, (_, i) => observation(i + 1))
+
+test('the contract serves up to twenty appearances, newest kept, oldest first', () => {
+  expect(PLAYER_HISTORY_WINDOWS).toEqual([3, 5, 10, 20])
+  expect(PLAYER_HISTORY_MAX_WINDOW).toBe(20)
+  const history = selectPlayerHistory(artifact({ 'espn:900000001': entry(twentyFour) }), identity, 20)!
+  expect(history.observations.map(o => o.game_id)).toEqual(Array.from({ length: 20 }, (_, i) => `g${i + 5}`))
+  expect(history).toMatchObject({ window: 20, truncated: true, completed_observations: 24 })
+})
+
+test('fewer than twenty appearances are served as they are, never padded', () => {
+  for (const count of [0, 1, 19]) {
+    const history = selectPlayerHistory(artifact({ 'espn:900000001': entry(twentyFour.slice(0, count)) }), identity, 20)!
+    expect(history.observations).toHaveLength(count)
+    expect(history.truncated).toBe(false)
+  }
+  // A file published before the contract widened still reads, at its own width.
+  const narrow = selectPlayerHistory(artifact({ 'espn:900000001': entry(twentyFour.slice(-10), { completed_observations: 24 }) }), identity, 20)!
+  expect(narrow.observations).toHaveLength(10)
+  expect(narrow.truncated).toBe(true)
+})
+
+describe('artifact validation', () => {
+  const sized = (rows: PlayerObservation[], max: number, extra: Partial<PlayerHistoryArtifact> = {}) =>
+    ({ ...artifact({ 'espn:900000001': entry(rows) }), window_max: max, ...extra })
+
+  test('accepts twenty rows at twenty, and an earlier ten-row publication', () => {
+    expect(playerHistoryProblem(sized(twentyFour.slice(-20), 20))).toBeNull()
+    expect(playerHistoryProblem(sized(twentyFour.slice(-10), 10))).toBeNull()
+    expect(playerHistoryProblem(sized([], 20))).toBeNull()
+    expect(playerHistoryProblem(sized([observation(1, { minutes: null, pts: 0 })], 20))).toBeNull()
+  })
+
+  const two = [observation(1), observation(2)]
+  test.each<[string, unknown, RegExp]>([
+    ['not an object', [], /not a player-history artifact/],
+    ['a window wider than the contract', sized(two, 21), /outside the contract/],
+    ['a zero window', sized([], 0), /outside the contract/],
+    ['more rows than the window', sized(twentyFour.slice(-11), 10), /more observations/],
+    ['a predicted basis', sized(two, 20, { basis: 'predicted' as 'observed' }), /basis/],
+    ['a key that is not the identity', { ...sized(two, 20), players: { 'espn:2': entry(two) } }, /key does not match/],
+    ['rows out of order', sized([observation(2), observation(1)], 20), /oldest first/],
+    ['a repeated game', sized([observation(1), observation(1)], 20), /repeated game/],
+    ['a statistic as text', sized([observation(1, { pts: '12' as unknown as number })], 20), /neither a number nor null/],
+    ['a missing statistic field', sized([observation(1, { reb: undefined })], 20), /neither a number nor null/],
+    ['two seasons', sized([observation(1, { season: 2026 }), observation(2)], 20), /more than one season/],
+    ['fewer completed games than rows', { ...sized(two, 20), players: { 'espn:900000001': entry(two, { completed_observations: 1 }) } }, /counts disagree/],
+    ['wrong totals', sized(two, 20, { observations: 3 }), /totals disagree/],
+  ])('rejects %s', (_, value, problem) => {
+    expect(playerHistoryProblem(value)).toMatch(problem)
+  })
+
+  test('the committed artifact keeps the contract', () => {
+    const published = getPlayerHistoryArtifact()
+    expect(published).not.toBeNull()
+    expect(playerHistoryProblem(published)).toBeNull()
+    expect(published!.window_max).toBeLessThanOrEqual(PLAYER_HISTORY_MAX_WINDOW)
+  })
 })
 
 /* -------------------------------------------------------------- freshness */

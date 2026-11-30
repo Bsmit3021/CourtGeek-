@@ -13,17 +13,16 @@ const APP = join(process.cwd(), 'src/app/(app)')
 // went with it, because a sentence a reader cannot follow up beats one that 404s.
 const REMOVED = ['allstar', 'seasons', 'upsets', 'preview', 'playoffs', 'lab', 'bracket',
   'ratings', 'accuracy', 'saved', 'about']
-// The five consumer destinations. Each must be in the chrome AND have a route
-// behind it: a sidebar that 404s is worse than one item short.
+// Every destination in the chrome. Each must be linked AND have a route behind
+// it: a sidebar that 404s is worse than one item short.
 const RETAINED_NAV: Array<[string, string]> = [
   ['/', ''], ['/games', 'games'], ['/players', 'players'], ['/forecast', 'forecast'],
-  ['/standings', 'standings'],
+  ['/standings', 'standings'], ['/season', 'season'], ['/projections', 'projections'],
+  ['/players/compare', 'players/compare'],
 ]
-// Delinked, NOT removed. These left the chrome in the same instruction and
-// their routes, data and tests stay exactly as they were, so a bookmark still
-// resolves. This is the half of the change that is easy to undo by accident.
+// Delinked, NOT removed. Its route, data and tests stay, so a bookmark and the
+// links on game pages still resolve.
 const DELINKED: Array<[string, string]> = [
-  ['/season', 'season'], ['/projections', 'projections'],
   ['/predict', 'predict'],
 ]
 const sources = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
@@ -66,9 +65,9 @@ test('no delinked page is still offered by the shell', () => {
   for (const [href] of DELINKED) expect(hrefs).not.toContain(href)
 })
 
-test('/beta-forecast is not a page any more: the middleware redirects it to the player tab', () => {
-  // The Forecast Lab moved onto /projections. The old route still resolves -- a bookmark lands on
-  // the player tab -- but it is a redirect in the middleware, not a page of its own.
+test('/beta-forecast is not a page any more: the middleware redirects it to /forecast', () => {
+  // The old route still resolves -- a bookmark lands on /forecast -- but it is a redirect in the
+  // middleware, not a page of its own.
   expect(existsSync(join(APP, 'beta-forecast'))).toBe(false)
   const middleware = readFileSync(join(process.cwd(), 'src/middleware.ts'), 'utf8')
   expect(middleware).toMatch(/\/beta-forecast/)

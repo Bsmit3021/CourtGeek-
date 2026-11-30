@@ -45,7 +45,7 @@ export function MvpWatchlist({ watchlist }: { watchlist: Watchlist | null }) {
         {watchlist.contenders.map(c => <li key={c.athleteId} className="min-w-0">
           <Link href={`/players/espn/${c.athleteId}`} prefetch={false} data-mvp-card={c.athleteId} className="card flex h-full flex-col gap-2 p-3 transition-colors hover:border-[var(--accent-brand)]">
             <Portrait contender={c} />
-            <p className="font-numeric text-[11px] text-[var(--accent-brand)]">#{c.rank} in ESPN forecast</p>
+            <p className="font-numeric text-[11px] text-[var(--text-secondary)]">#{c.rank} in ESPN forecast</p>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-[var(--text-primary)]">{c.name}</p>
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{c.teamName ? <>{c.teamName}{c.teamWins !== null && c.teamLosses !== null ? ` · ${c.teamWins}–${c.teamLosses}` : ''}</> : 'Current team unavailable'}</p>

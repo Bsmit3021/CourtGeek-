@@ -10,7 +10,7 @@ one is a decision the caller must not be left to make:
 
 1. **Completed only.** A row is admitted only if its `game_id` is in `games`,
    which is results-only. A line observed while the game is still in
-   `scheduled_games` is a live, unfinished fact and has no place in an L5.
+   `scheduled_games` is a live, unfinished fact and has no place in a window.
    The ingest already refuses incomplete games; this join means the contract
    does not *depend* on that holding.
 2. **A DNP is not a game played.** `did_not_play = 1` rows are excluded from
@@ -27,7 +27,7 @@ one is a decision the caller must not be left to make:
    then returned oldest-first, so a caller may index positionally.
 5. **One season at a time, when asked.** `season` (ESPN's end-year number,
    as stored) scopes the window, both counts and the athlete list together.
-   Without it, games from earlier seasons enter an L10 the moment they are
+   Without it, games from earlier seasons enter a window the moment they are
    backfilled, and `completed_observations` stops meaning "this season". The
    publisher always passes one; `None` reads every season, for a caller that
    genuinely wants the whole corpus.
@@ -52,9 +52,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from backend.services.data.warehouse import Warehouse
 
-#: Windows the research surfaces ask for. Not a validation list — any
-#: positive `limit` is legal — but these are the three that are tested.
-WINDOWS: Tuple[int, ...] = (3, 5, 10)
+#: Windows the consumer surfaces ask for. Not a validation list — any
+#: positive `limit` is legal — but these are the ones that are tested. The
+#: model features keep their own `player_features.WINDOWS` (3, 5, 10), which
+#: this tuple neither reads nor changes.
+WINDOWS: Tuple[int, ...] = (3, 5, 10, 20)
 
 #: The widest window served, and therefore how many observations per athlete
 #: a published artifact needs to carry. Bounding the artifact at the contract
@@ -271,8 +273,8 @@ def read_player_history(
 
     `limit` is clamped at zero; a non-positive window is an empty window, not
     an unbounded one. Nothing here raises for a short history: three games is
-    an L10 of three games, reported as such through `truncated` and
-    `completed_observations`.
+    a 20-game window of three games, never padded, reported as such through
+    `truncated` and `completed_observations`.
 
     `season` scopes the window and both counts to one season (rule 5). A
     known athlete with no completed game in it is an empty history, never a

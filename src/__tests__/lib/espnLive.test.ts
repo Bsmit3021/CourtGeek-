@@ -252,6 +252,7 @@ describe('parseLiveSummary', () => {
       awayScore: 90,
       espnHomeWinProbability: 0.874,
       box: null,
+      periods: null,
     })
   })
 

@@ -42,11 +42,11 @@ const CONFERENCE_NAME: Record<Conference, string> = {
 }
 
 /** ESPN's own three decimals without the leading zero — .732, as every table prints it. */
-const winPercentage = (value: number | null): string =>
+export const winPercentage = (value: number | null): string =>
   value === null ? '—' : value.toFixed(3).replace(/^0/, '')
 
 /** The leader is level with itself, and ESPN prints that as a dash, not 0.0. */
-const behind = (value: number | null): string =>
+export const behind = (value: number | null): string =>
   value === null ? '—' : value === 0 ? '—' : value % 1 === 0 ? String(value) : value.toFixed(1)
 
 const run = (value: number | null): string =>
@@ -66,11 +66,11 @@ function Row({ team, rank }: { team: TeamStanding; rank: number }) {
       <td className="numeric w-8 px-1 text-right text-[var(--text-tertiary)] sm:px-2">
         {team.conferenceRank ?? '—'}
       </td>
-      <td className="px-1 sm:px-2">
+      <td className="px-0.5 sm:px-2">
         <Link
           href={`/teams/${team.abbreviation}`}
           prefetch={false}
-          className="flex items-center gap-2 hover:text-[var(--accent-primary)]"
+          className="flex min-h-[32px] items-center gap-1.5 hover:text-[var(--accent-brand)] sm:gap-2"
         >
           <TeamLogo logo={team.logo} abbreviation={team.abbreviation} name={team.name} size={22} />
           <span className="font-numeric text-xs uppercase tracking-wide sm:hidden">{team.abbreviation}</span>
@@ -81,7 +81,7 @@ function Row({ team, rank }: { team: TeamStanding; rank: number }) {
       <td className="numeric px-1 text-right sm:px-2">{team.losses}</td>
       <td className="numeric px-1 text-right sm:px-2">{winPercentage(team.winPct)}</td>
       <td className="numeric px-1 text-right sm:px-2">{behind(team.gamesBehind)}</td>
-      <td className="numeric px-1 text-right sm:px-2">{lastTen(team.lastTen)}</td>
+      <td className="numeric whitespace-nowrap px-1 text-right sm:px-2">{lastTen(team.lastTen)}</td>
       <td className="numeric px-1 text-right sm:px-2">{run(team.streak)}</td>
     </tr>
   )
@@ -89,26 +89,27 @@ function Row({ team, rank }: { team: TeamStanding; rank: number }) {
 
 function ConferenceTable({ conference, teams }: { conference: Conference; teams: TeamStanding[] }) {
   return (
-    <section className="card p-4" aria-labelledby={`standings-${conference.toLowerCase()}`}>
+    <section className="card min-w-0 px-2 py-3 sm:p-4" aria-labelledby={`standings-${conference.toLowerCase()}`}>
       <h2 id={`standings-${conference.toLowerCase()}`} className="mb-3 text-sm">
         {CONFERENCE_NAME[conference]}
       </h2>
-      <table>
+      {/* Tighter on a phone, so all eight columns fit 320px with no record broken in two. */}
+      <table className="max-sm:[&_td]:text-xs max-sm:[&_th]:tracking-normal">
         <caption className="sr-only">
           {CONFERENCE_NAME[conference]} standings in the provider&rsquo;s seed order, with wins,
           losses, win percentage, games behind the leader, the last ten games and the current
-          streak. A horizontal rule marks the playoff and play-in cut lines.
+          streak. A heavier line sits under 6th and under 10th place.
         </caption>
         <thead>
           <tr>
             <th scope="col" className="numeric w-8 px-1 text-right sm:px-2">#</th>
-            <th scope="col" className="px-1 sm:px-2">Team</th>
+            <th scope="col" className="px-0.5 sm:px-2">Team</th>
             <th scope="col" className="numeric px-1 text-right sm:px-2">W</th>
             <th scope="col" className="numeric px-1 text-right sm:px-2">L</th>
-            <th scope="col" className="numeric px-1 text-right sm:px-2">PCT</th>
-            <th scope="col" className="numeric px-1 text-right sm:px-2">GB</th>
-            <th scope="col" className="numeric px-1 text-right sm:px-2">L10</th>
-            <th scope="col" className="numeric px-1 text-right sm:px-2">STRK</th>
+            <th scope="col" className="numeric px-1 text-right sm:px-2"><abbr title="Win percentage" className="no-underline">PCT</abbr></th>
+            <th scope="col" className="numeric px-1 text-right sm:px-2"><abbr title="Games behind the conference leader" className="no-underline">GB</abbr></th>
+            <th scope="col" className="numeric px-1 text-right sm:px-2"><abbr title="Last 10 games" className="no-underline">L10</abbr></th>
+            <th scope="col" className="numeric px-1 text-right sm:px-2"><abbr title="Current streak" className="no-underline">STRK</abbr></th>
           </tr>
         </thead>
         <tbody>
@@ -171,13 +172,16 @@ export function ConferenceStandings() {
 
   return (
     <div>
+      <p className="mb-3 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+        PCT win percentage · GB games behind first place · L10 last 10 games · STRK current win (W) or loss (L) streak
+      </p>
       <div className="grid gap-4 xl:grid-cols-2">
         <ConferenceTable conference="East" teams={east} />
         <ConferenceTable conference="West" teams={west} />
       </div>
       <p className="mt-3 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-        The rules above the 6th and 10th rows are the playoff and play-in cut lines as the bracket
-        currently stands. They describe today&rsquo;s seeding, not a forecast of how the season ends.
+        The heavier lines under 6th and 10th place separate direct playoff places (1–6) from play-in
+        places (7–10) in the current order. They describe today, not a forecast of how the season ends.
       </p>
       <ProvenanceNote standings={standings} />
     </div>

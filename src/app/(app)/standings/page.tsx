@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import { ConferenceStandings } from '@/components/standings/ConferenceStandings'
 
 export const metadata = { title: 'Standings' }
@@ -19,13 +21,16 @@ export const dynamic = 'force-static'
 export default function StandingsPage() {
   return (
     <div>
-      <header className="mb-6">
-        <p className="eyebrow">Observed records</p>
-        <h1 className="mt-1 text-2xl sm:text-3xl">Standings</h1>
-        <p className="mt-2 text-xs leading-relaxed text-[var(--text-tertiary)]">
-          Eastern and Western Conference tables with record, win percentage, games behind, last ten
-          and streak, as the provider reports them.
+      <header className="mb-4">
+        <p className="eyebrow">Actual results</p>
+        <h1 className="mt-1 text-2xl">Standings</h1>
+        <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+          Current-season conference records, as ESPN reports them.
         </p>
+        <Link href="/season#projected-standings" prefetch={false}
+          className="inline-flex min-h-[44px] items-center text-xs text-[var(--accent-info)] underline underline-offset-4">
+          Looking for projected standings? →
+        </Link>
       </header>
 
       <ConferenceStandings />

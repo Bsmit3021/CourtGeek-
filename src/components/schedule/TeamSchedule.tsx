@@ -79,9 +79,9 @@ export function TeamSchedule({ games, team, season, generatedAt, trainedThrough 
         <h2 id="team-schedule-title" className="text-lg">Team schedule</h2>
         <span className="font-numeric text-xs">{games.length} published games</span>
       </div>
-      <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">Upcoming games come first, then results. Scheduled games carry pre-game forecasts; final scores come from published results.</p>
+      <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">Upcoming games come first, then results. Scheduled games show pre-game predictions; final scores are published results.</p>
       <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
-        <div><dt className="text-[var(--text-tertiary)]">Forecast published</dt><dd className="mt-1 font-numeric">{generatedAt ? stamp(generatedAt) : 'Unavailable'}</dd></div>
+        <div><dt className="text-[var(--text-tertiary)]">Predictions updated</dt><dd className="mt-1 font-numeric">{generatedAt ? stamp(generatedAt) : 'Unavailable'}</dd></div>
         <div><dt className="text-[var(--text-tertiary)]">Results used through</dt><dd className="mt-1 font-numeric">{trainedThrough ? stamp(trainedThrough) : 'Unavailable'}</dd></div>
       </dl>
     </div>
@@ -119,8 +119,8 @@ export function TeamSchedule({ games, team, season, generatedAt, trainedThrough 
               <div className="w-28 shrink-0"><p className="font-numeric text-xs">{gameDate(game.date)}</p><p className="mt-1 font-numeric text-[11px] text-[var(--text-tertiary)]">{gameTime(game.date)}</p></div>
               <TeamLogo logo={game.opponent.logo} name={game.opponent.name} abbreviation={game.opponent.abbreviation} size={36} />
               <div className="min-w-0 flex-1 basis-24"><p className="text-sm font-semibold">{game.opponent.name}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{game.neutral ? 'Neutral court' : game.home ? 'Home' : 'Away'} · {scheduledStatus(game.date, feed, now)}</p></div>
-              {started ? <div className="ml-auto text-right"><p className="font-numeric text-base">{scoreLine(teamLive, opponentLive)}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{team}–{game.opponent.abbreviation} · ESPN score feed</p></div> : <div className="ml-auto text-right"><p className="font-numeric text-base">{pct(game.probability)}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{team} win probability</p></div>}
-              <span className="w-full text-[11px] text-[var(--text-tertiary)] sm:w-auto"><span className="group-open:hidden">Forecast details +</span><span className="hidden group-open:inline">Close details −</span></span>
+              {started ? <div className="ml-auto text-right"><p className="font-numeric text-base">{scoreLine(teamLive, opponentLive)}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{team}–{game.opponent.abbreviation} · ESPN score feed</p></div> : <div className="ml-auto text-right"><p className="font-numeric text-base">{pct(game.probability)}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{team} win chance</p></div>}
+              <span className="w-full text-[11px] text-[var(--text-tertiary)] sm:w-auto"><span className="group-open:hidden">Prediction details +</span><span className="hidden group-open:inline">Close details −</span></span>
             </summary>
             <div className="border-t border-[var(--border-color)] bg-[var(--card-hover)] p-4 sm:px-5">
               <p className="text-xs text-[var(--text-secondary)]">{game.venue ?? 'Venue unavailable'}</p>
@@ -137,7 +137,7 @@ export function TeamSchedule({ games, team, season, generatedAt, trainedThrough 
         </li>)}
       </ul> : <div className="border-t border-[var(--border-color)] p-5"><h3 className="text-sm">No published games match these filters</h3><p className="mt-2 text-sm text-[var(--text-secondary)]">Try another court or reset the schedule to see this team’s published fixtures.</p></div>}
       {more ? <div className="border-t border-[var(--border-color)] p-4"><button type="button" className={`${control} w-full sm:w-auto`} disabled={!ready} onClick={() => choose({ ...selection, count: selection.count + SCHEDULE_PAGE_SIZE })}>Show {Math.min(SCHEDULE_PAGE_SIZE, filtered.length - visible.length)} more games</button></div> : null}
-    </> : <div className="p-5"><h3 className="text-sm">Schedule unavailable</h3><p className="mt-2 text-sm text-[var(--text-secondary)]">This publication has no games for {team} this season. An unavailable schedule does not mean a zero chance or a completed game.</p></div>}
-    <p className="border-t border-[var(--border-color)] p-4 text-xs leading-relaxed text-[var(--text-tertiary)]">Published coverage only. Preseason and exhibition games are not included. Injuries and roster changes are not model inputs.</p>
+    </> : <div className="p-5"><h3 className="text-sm">Schedule unavailable</h3><p className="mt-2 text-sm text-[var(--text-secondary)]">No schedule for {team} is in this publication, so the games are missing rather than absent. This is not a season with no games, and it is not a result. Earlier seasons are not shown here.</p></div>}
+    <p className="border-t border-[var(--border-color)] p-4 text-xs leading-relaxed text-[var(--text-tertiary)]">Published coverage only. Preseason and exhibition games are not included. Predictions do not use injuries or roster changes.</p>
   </section>
 }

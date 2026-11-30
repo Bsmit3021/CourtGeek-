@@ -1,0 +1,188 @@
+'use client'
+
+import { useEffect, useMemo, useState } from 'react'
+
+import { check, choice, control, more } from '@/components/predictions/controls'
+import { etStamp } from '@/components/predictions/format'
+import { hasNoEstimate, hasRanges, ProjectionConditions, ProjectionTable, type ProjectionRow, type ProjectionSortKey } from '@/components/predictions/ProjectionTable'
+import { LATE, PREGAME, type PublicForecast } from '@/lib/betaForecastSchema'
+import { PROJECTION_STALE_AFTER_MS } from '@/lib/playerProjection'
+
+const PAGE = 40
+const SORTS: Array<{ key: ProjectionSortKey; label: string }> = [
+  { key: 'pts', label: 'Points' }, { key: 'reb', label: 'Rebounds' }, { key: 'ast', label: 'Assists' },
+  { key: 'min', label: 'Expected minutes' }, { key: 'part', label: 'Chance of playing' }, { key: 'name', label: 'Name' },
+]
+const natural = (key: ProjectionSortKey) => ({ key, descending: key !== 'name' })
+
+const value = ({ player }: ProjectionRow, key: Exclude<ProjectionSortKey, 'name'>) =>
+  key === 'part' ? player.participation : key === 'min' ? player.minutes.value : player.stats[key].value
+
+/** A player with no value sorts last in either direction; ties go by name. */
+export function sortRows(rows: ProjectionRow[], { key, descending }: { key: ProjectionSortKey; descending: boolean }): ProjectionRow[] {
+  const byName = (a: ProjectionRow, b: ProjectionRow) => a.player.name.localeCompare(b.player.name)
+  return [...rows].sort((a, b) => {
+    if (key === 'name') return descending ? -byName(a, b) : byName(a, b)
+    const x = value(a, key), y = value(b, key)
+    if (x === null || y === null) return x === y ? byName(a, b) : x === null ? 1 : -1
+    return (descending ? y - x : x - y) || byName(a, b)
+  })
+}
+
+/** Search, filter and sort over the published player estimates. */
+export function PlayerPanel({ forecast, now, initialGame = '' }: {
+  forecast: PublicForecast
+  now: number | null
+  initialGame?: string
+}) {
+  const counts = useMemo(() => ({
+    pregame: forecast.games.filter((g) => g.timing.mode === PREGAME).length,
+    late: forecast.games.filter((g) => g.timing.mode === LATE).length,
+  }), [forecast])
+  const [kindChoice, setKind] = useState<typeof PREGAME | typeof LATE | null>(null)
+  const kind = kindChoice ?? (counts.pregame || !counts.late ? PREGAME : LATE)
+  const [query, setQuery] = useState('')
+  const [game, setGame] = useState(initialGame)
+  const [team, setTeam] = useState('')
+  const [sort, setSort] = useState(natural('pts'))
+  const [startedChoice, setStarted] = useState<boolean | null>(null)
+  const [empties, setEmpties] = useState(false)
+  const [shown, setShown] = useState(PAGE)
+  useEffect(() => setGame(initialGame), [initialGame])
+
+  const ofKind = useMemo(() => forecast.games.filter((g) => g.timing.mode === kind), [forecast, kind])
+  const started = now === null ? [] : ofKind.filter((g) => Date.parse(g.tipoff_utc) <= now)
+  // A game reached by link, or a publication with nothing left ahead, is shown.
+  const includeStarted = startedChoice ?? (started.length === ofKind.length || started.some((g) => g.game_id === game))
+  const games = useMemo(
+    () => ofKind.filter((g) => now === null || includeStarted || Date.parse(g.tipoff_utc) > now),
+    [ofKind, now, includeStarted],
+  )
+  const chosen = games.some((g) => g.game_id === game) ? game : ''
+  const teams = useMemo(() => Array.from(new Set(games.filter((g) => !chosen || g.game_id === chosen).flatMap((g) => [g.away, g.home]))).sort(), [games, chosen])
+  const side = teams.includes(team) ? team : ''
+
+  const matching = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return games.filter((g) => !chosen || g.game_id === chosen).flatMap((g) => g.players
+      .filter((p) => (!side || p.team === side) && (!q || p.name.toLowerCase().includes(q)))
+      .map((player) => ({ player, game: g })))
+  }, [games, chosen, side, query])
+  const empty = matching.filter((r) => hasNoEstimate(r.player)).length
+  const rows = useMemo(() => sortRows(matching.filter((r) => empties || !hasNoEstimate(r.player)), sort), [matching, empties, sort])
+  useEffect(() => setShown(PAGE), [kind, query, chosen, side, sort, empties, includeStarted])
+
+  const ranges = useMemo(() => hasRanges(forecast.games.flatMap((g) => g.players)), [forecast])
+  const outdated = now !== null && now - Date.parse(forecast.generated_at_utc) > PROJECTION_STALE_AFTER_MS
+  const clear = () => { setQuery(''); setGame(''); setTeam('') }
+
+  return (
+    <section aria-labelledby="player-projections-title">
+      <h2 id="player-projections-title" className="sr-only">Player projections</h2>
+      <p className="mb-2 font-numeric text-[11px] text-[var(--text-tertiary)]" data-testid="updated">
+        Last published {etStamp(forecast.generated_at_utc)}
+      </p>
+      {outdated ? (
+        <p role="status" data-stale="publication" className="mb-2 text-xs text-[var(--accent-warn)]">
+          This publication is more than 36 hours old and may be out of date.
+        </p>
+      ) : null}
+      {now !== null && ofKind.length > 0 && started.length === ofKind.length ? (
+        <p role="status" data-stale="started" className="mb-2 text-xs text-[var(--accent-warn)]">
+          Every listed game has tipped off. These are saved estimates, not upcoming or live figures.
+        </p>
+      ) : null}
+
+      {counts.pregame && counts.late ? (
+        <div role="group" aria-label="When issued" className="mb-2 flex flex-wrap gap-1">
+          {([[PREGAME, `Issued before tip-off (${counts.pregame} ${counts.pregame === 1 ? 'game' : 'games'})`, 'kind-pregame'],
+            [LATE, `Issued after tip-off (${counts.late})`, 'kind-late']] as const).map(([k, text, id]) => (
+            <button key={k} type="button" data-testid={id} aria-pressed={kind === k} className={choice(kind === k)}
+              onClick={() => { setKind(k); setGame(''); setTeam('') }}>{text}</button>
+          ))}
+        </div>
+      ) : null}
+      {kind === LATE && counts.late ? (
+        <p role="note" data-testid="late-note" className="mb-2 text-xs text-[var(--accent-warn)]">
+          Issued after tip-off using earlier data only. These are not pre-game predictions.
+        </p>
+      ) : null}
+
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-[minmax(160px,1.4fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <label className="col-span-2 min-w-0 md:col-span-1"><span className="sr-only">Search players</span>
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search players" className={control} />
+        </label>
+        <label className="col-span-2 min-w-0 md:col-span-1"><span className="sr-only">Game</span>
+          <select value={chosen} onChange={(e) => { setGame(e.target.value); setTeam('') }} className={control}>
+            <option value="">All games</option>
+            {games.map((g) => <option key={g.game_id} value={g.game_id}>{g.fixture} · {etStamp(g.tipoff_utc)}</option>)}
+          </select>
+        </label>
+        <label className="min-w-0"><span className="sr-only">Team</span>
+          <select value={side} onChange={(e) => setTeam(e.target.value)} className={control}>
+            <option value="">All teams</option>
+            {teams.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </label>
+        <label className="min-w-0"><span className="sr-only">Sort by</span>
+          <select value={sort.key} onChange={(e) => setSort(natural(e.target.value as ProjectionSortKey))} className={control}>
+            {SORTS.map((s) => <option key={s.key} value={s.key}>Sort: {s.label}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className="mb-1 flex flex-wrap items-center gap-x-4">
+        {started.length ? (
+          <label className={check}>
+            <input type="checkbox" checked={includeStarted} onChange={(e) => setStarted(e.target.checked)} />
+            Include started games ({started.length})
+          </label>
+        ) : null}
+        {empty ? (
+          <label className={check}>
+            <input type="checkbox" checked={empties} onChange={(e) => setEmpties(e.target.checked)} />
+            Include players with no estimate ({empty})
+          </label>
+        ) : null}
+        <span role="status" className="ml-auto flex min-h-[44px] items-center font-numeric text-[11px] text-[var(--text-tertiary)]">
+          {rows.length} {rows.length === 1 ? 'player' : 'players'}
+        </span>
+      </div>
+
+      {rows.length ? (
+        <ProjectionTable rows={rows.slice(0, shown)} caption="Published player estimates" now={now} sort={sort}
+          onSort={(key) => setSort((s) => (s.key === key ? { key, descending: !s.descending } : natural(key)))} />
+      ) : (
+        <div className="card p-4">
+          <p data-testid="empty" className="text-sm text-[var(--text-secondary)]">
+            {forecast.games.length ? 'No estimates match these filters.' : 'No games are listed in this publication.'}
+          </p>
+          {query || chosen || side ? (
+            <button type="button" onClick={clear} className="mt-2 min-h-[44px] text-xs text-[var(--accent-info)] underline underline-offset-4">Clear filters</button>
+          ) : null}
+        </div>
+      )}
+      {rows.length > shown ? (
+        <button type="button" data-testid="show-more" onClick={() => setShown((n) => n + PAGE)} className={more}>
+          Show more ({rows.length - shown} left)
+        </button>
+      ) : null}
+
+      <div className="mt-2"><ProjectionConditions ranges={ranges} /></div>
+      <details className="card mt-3 px-4 py-1 text-xs text-[var(--text-secondary)]" data-testid="player-evidence">
+        <summary className="min-h-[44px] cursor-pointer py-3">Evidence and technical details</summary>
+        <div className="space-y-2 pb-3 leading-relaxed">
+          <p>
+            These estimates come from fixed models that were tested on past games. The test did not settle whether they are
+            reliable enough to rely on, so they are published as experimental.
+          </p>
+          <p data-testid="validation-notice">Test record: {forecast.not_validated}</p>
+          <p>
+            {ranges ? 'Hover a range to see its 50% and 90% versions. The percentages are the levels the ranges were built for, not a measured hit rate. ' : ''}
+            A dash means the publisher held that estimate back, for the reason shown under the name. Each game is issued
+            once and is not revised.
+          </p>
+        </div>
+      </details>
+    </section>
+  )
+}

@@ -11,6 +11,8 @@ jest.mock('next/navigation', () => ({ useRouter: () => ({ back: jest.fn() }) }))
 const game = openingSlate[2] as GameForecast
 
 beforeEach(() => {
+  // The scoreboard's own reads are covered with the live tests; here none lands.
+  global.fetch = jest.fn(() => new Promise<never>(() => {}))
   window.history.replaceState({ marker: 'next-state' }, '', `/games/${game.game_id}?source=slate`)
   window.sessionStorage.clear()
 })
@@ -24,11 +26,13 @@ test('renders one matchup with scalar forecast timing and the correct Eastern pa
   expect(screen.getByText(stamp(generatedAt))).toBeInTheDocument()
   expect(screen.getByText(stamp(trainedThrough))).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Daily slate' })).toHaveAttribute('href', '/games?date=2026-10-20')
-  expect(screen.getByText('2025–26 · 62–20')).toBeInTheDocument()
+  expect(screen.getByText('Home · 2025–26 · 62–20')).toBeInTheDocument()
   const timing = screen.getByText('Win chances & forecast timing').closest('details')!
   expect(timing.open).toBe(false)
   fireEvent.click(screen.getByText('Win chances & forecast timing'))
   expect(timing.open).toBe(true)
+  expect(document.querySelector('[data-scoreboard]')).toBeInTheDocument()
+  expect(screen.getAllByRole('link', { name: new RegExp(game.home.name) })[0]).toHaveAttribute('href', `/teams/${game.home.abbreviation}`)
   expect(screen.getByRole('img', { name: /OKC 41.5%, SA 58.5%/ })).toBeInTheDocument()
 })
 
@@ -75,11 +79,17 @@ test('a shared player-comparison deep link reveals its new optional disclosure',
 test('keeps an absent results cutoff explicit', () => {
   render(<MatchupHeader game={game} generatedAt="2026-10-06T06:20:00Z" trainedThrough={null} records={{}} />)
   expect(screen.getByText('Results used through').nextElementSibling).toHaveTextContent('unknown')
-  expect(screen.getAllByText('Record unavailable')).toHaveLength(2)
+  expect(screen.getAllByText(/Record unavailable/)).toHaveLength(2)
+})
+
+test('a forecast made after the tip-off is not offered as pre-game timing', () => {
+  render(<MatchupHeader game={game} generatedAt="2027-01-01T00:00:00Z" records={{}} />)
+  expect(screen.queryByText('Win chances & forecast timing')).toBeNull()
 })
 
 test.each([
   ['Prediction', 'forecast'],
+  ['Player projections', 'player-projections'],
   ['Odds', 'market'],
   ['Availability', 'availability'],
   ['Meetings', 'context'],

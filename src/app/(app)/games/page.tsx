@@ -1,6 +1,7 @@
 import { EvidencePanel } from '@/components/evidence/EvidencePanel'
 import { DailySlate } from '@/components/schedule/DailySlate'
 import { SeasonCalendar } from '@/components/schedule/SeasonCalendar'
+import { StandingsPanel } from '@/components/standings/StandingsPanel'
 import {
   getGameForecasts,
   getSeasonProjections,
@@ -40,13 +41,15 @@ export default function GamesPage() {
 
   return (
     <div>
-      <header className="mb-6">
+      <header className="mb-4">
         <p className="eyebrow">Season {forecasts.season - 1}–{String(forecasts.season).slice(-2)}</p>
-        <h1 className="mt-1 text-2xl sm:text-3xl">Games</h1>
-        <p className="mt-2 font-numeric text-xs text-[var(--text-tertiary)]">Forecast published {stamp(forecasts.generated_at)} · {forecasts.n_games.toLocaleString()} scheduled games</p>
+        <h1 className="mt-1 text-2xl">Games</h1>
+        <p className="mt-1 font-numeric text-[11px] text-[var(--text-tertiary)]">Forecast published {stamp(forecasts.generated_at)} · {forecasts.n_games.toLocaleString()} scheduled games</p>
       </header>
 
-      <DailySlate games={forecasts.games} initialDay={initialDay} />
+      <div className="mb-6">
+        <DailySlate games={forecasts.games} initialDay={initialDay} aside={<StandingsPanel />} />
+      </div>
 
       <SeasonCalendar weeks={weeks} />
 

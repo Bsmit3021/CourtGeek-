@@ -7,6 +7,7 @@ import {
   recentSeries,
   slateDay,
   tipoffLabel,
+  withRecentHistory,
 } from '@/lib/todayDashboard'
 import { easternDay } from '@/lib/courtside'
 import type { SlatePlayer, SlatePropMarket } from '@/lib/allPlayersToday'
@@ -177,5 +178,27 @@ describe('Eastern timestamps are deterministic across ICU builds', () => {
     expect(slateDay('2026-11-19T00:30:00Z')).toBe(easternDay('2026-11-19T00:30:00Z'))
     expect(slateDay('2026-11-19T00:30:00Z')).toBe('2026-11-18')
     expect(slateDay('not a date')).toBeNull()
+  })
+})
+
+describe('the twenty-appearance Today window', () => {
+  const market = { line: 20.5, books: 2, price: null, l5: null, l10: null, values: [1, 2] }
+  const slatePlayer = { athleteId: '1', markets: { pts: market, reb: market, ast: market }, dates: [],
+    prominence: { tier: 3, minutes: 30, production: 25, games: 10 } } as never
+
+  test('takes up to twenty published appearances and keeps the order inputs and lines', () => {
+    const observations = Array.from({ length: 22 }, (_, i) => ({ pts: i, reb: null, ast: 0, minutes: i, date_utc: `d${i}` }))
+    const player = withRecentHistory(slatePlayer, { players: { 'espn:1': { observations } } } as never)
+    expect(player.markets.pts.values).toEqual(Array.from({ length: 20 }, (_, i) => i + 2))
+    expect(player.markets.reb.values.every((v) => v === null)).toBe(true)
+    expect(player.markets.ast.values.every((v) => v === 0)).toBe(true)
+    expect(player.markets.pts).toMatchObject({ line: 20.5, books: 2 })
+    expect(player.prominence).toMatchObject({ tier: 3, production: 25, games: 20, minutes: 11.5 })
+  })
+
+  test('no history stays empty, never padded', () => {
+    const player = withRecentHistory(slatePlayer, null)
+    expect(player.markets.pts.values).toEqual([])
+    expect(player.prominence).toMatchObject({ games: 0, minutes: null })
   })
 })

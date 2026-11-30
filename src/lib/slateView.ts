@@ -14,10 +14,12 @@ import { getGameForecasts, groupByDay } from './artifacts'
 import { getPlayerHistoryArtifact, type PlayerHistoryArtifact } from './courtgeekPlayerHistory'
 import { readPlayerPropsArtifact } from './courtgeekPlayerProps'
 import { getRosterIndex, mergeSearchPlayers, type RosterIndex } from './courtgeekRosterIndex'
+import { historySearchPlayers } from './playerCatalog'
 import { selectSlateIndex } from './slate'
 import type { SearchPlayer } from './todaySearch'
 
 type Days = ReturnType<typeof groupByDay>
+
 export type SlateDay = Days[number]
 export type SlateGames = SlateDay[1]
 
@@ -43,13 +45,6 @@ export function loadSlateView(now: Date = new Date()): SlateView {
   const history = getPlayerHistoryArtifact()
   const roster = getRosterIndex()
 
-  const historyPlayers: SearchPlayer[] = Object.values(history?.players ?? {}).map((player) => ({
-    id: player.identity.athlete_id,
-    name: player.identity.display_name,
-    shortName: player.identity.short_name,
-    lastTeam: player.observations.at(-1)?.team_abbreviation ?? null,
-  }))
-
   return {
     days,
     slate: slateIndex === -1 ? undefined : days[slateIndex],
@@ -57,7 +52,7 @@ export function loadSlateView(now: Date = new Date()): SlateView {
     roster,
     history,
     props: readPlayerPropsArtifact(),
-    searchPlayers: mergeSearchPlayers(historyPlayers, roster),
+    searchPlayers: mergeSearchPlayers(historySearchPlayers(history), roster),
   }
 }
 

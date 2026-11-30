@@ -3,11 +3,11 @@
 import { useEffect } from 'react'
 
 const upcoming = [
-  ['forecast', 'Prediction'], ['availability', 'Availability'], ['context', 'Meetings'],
-  ['shooting-context', 'Team trends'], ['market', 'Odds'],
+  ['forecast', 'Prediction'], ['player-projections', 'Player projections'], ['availability', 'Availability'],
+  ['context', 'Meetings'], ['shooting-context', 'Team trends'], ['market', 'Odds'],
 ] as const
 const played = [
-  ['player-box-scores', 'Players & box score'], ['game-stats', 'Game stats'],
+  ['saved-prediction', 'Prediction vs result'], ['player-box-scores', 'Players & box score'], ['game-stats', 'Game stats'],
   ['recorded-forecast', 'Model details'], ['shooting-context', 'Team trends'],
 ] as const
 

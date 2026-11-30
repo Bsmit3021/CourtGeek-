@@ -60,7 +60,8 @@ function CoverageNote({ coverage, opponent }: { coverage: MatchupCoverage; oppon
 function MeetingRows({ observations, opponent, selectedGameId }: { observations: MatchupObservation[]; opponent: string; selectedGameId?: string }) {
   return (
     <div className="card overflow-x-auto" role="region" aria-label={`Latest recorded played meetings against the ${opponent}`} tabIndex={0}>
-      <table>
+      {/* Tighter cells on phones: six columns fit at 320px. */}
+      <table className="[&_td]:px-1 [&_th]:px-1 sm:[&_td]:px-2 sm:[&_th]:px-2">
         <caption className="sr-only">Played meetings, newest first. Missing values show as a dash.</caption>
         <thead>
           <tr>

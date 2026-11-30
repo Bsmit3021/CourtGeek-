@@ -1,8 +1,8 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 
 import { GameCard } from '@/components/forecast/GameCard'
 import { LiveBadge } from '@/components/live/LiveBadge'
-import { LiveGameStrip } from '@/components/live/LiveGameStrip'
+import { LiveGame } from '@/components/game/LiveGame'
 import { LiveSlate } from '@/components/live/LiveSlate'
 import type { GameForecast } from '@/lib/artifacts'
 import type { LiveScore } from '@/lib/espnLive'
@@ -248,7 +248,7 @@ describe('LiveSlate', () => {
   })
 })
 
-describe('LiveGameStrip', () => {
+describe('LiveGame on a game page', () => {
   beforeEach(() => {
     jest.useFakeTimers()
     global.fetch = jest.fn()
@@ -259,8 +259,11 @@ describe('LiveGameStrip', () => {
   })
 
   const strip = (dateUtc: string) => (
-    <LiveGameStrip gameId="401800001" dateUtc={dateUtc} homeAbbr="BOS" awayAbbr="DET" />
+    <LiveGame gameId="401800001" dateUtc={dateUtc} home={{ abbreviation: 'BOS', name: 'Boston Celtics', href: '/teams/BOS' }}
+      away={{ abbreviation: 'DET', name: 'Detroit Pistons', href: '/teams/DET' }} />
   )
+  const board = () => document.querySelector('[data-scoreboard]')!
+  const scores = () => Array.from(document.querySelectorAll('[data-score]')).map((c) => c.getAttribute('data-score'))
 
   it('makes no request at all months before tip', async () => {
     jest.setSystemTime(new Date('2026-08-25T12:00:00Z'))
@@ -270,7 +273,11 @@ describe('LiveGameStrip', () => {
       await jest.advanceTimersByTimeAsync(3_600_000)
     })
     expect(global.fetch).not.toHaveBeenCalled()
-    expect(container).toBeEmptyDOMElement()
+    expect(board()).toHaveAttribute('data-status', 'upcoming')
+    // No score yet: dashes, never zeros.
+    expect(scores()).toEqual(['pending', 'pending'])
+    expect(container.querySelector('#live-boxscore')).toBeNull()
+    expect(screen.getByRole('link', { name: /Detroit Pistons/ })).toHaveAttribute('href', '/teams/DET')
     unmount()
   })
 
@@ -303,7 +310,9 @@ describe('LiveGameStrip', () => {
 
     expect(screen.getByText('Live')).toBeInTheDocument()
     expect(screen.getByText('Q3 · 4:12')).toBeInTheDocument()
-    expect(screen.getByText('DET 90 – 87 BOS')).toBeInTheDocument()
+    expect(board()).toHaveAttribute('data-status', 'live')
+    expect(scores()).toEqual(['90', '87'])
+    expect(document.querySelector('[data-state-note]')).toHaveTextContent('Points by period are not available')
     // ESPN's number, verbatim, and labelled as ESPN's — the frontend never
     // computes a probability of its own.
     expect(screen.getByText('ESPN win probability')).toBeInTheDocument()
@@ -370,7 +379,78 @@ describe('LiveGameStrip', () => {
       competitions: [{ status: { period: 1, type: { state: 'in', completed: false } }, competitors: [] }] } }))
     const { unmount } = render(strip('2026-10-20T23:00:00+00:00'))
     await act(async () => {})
-    expect(screen.getByRole('status')).toHaveTextContent('Player stats are unavailable from ESPN right now')
+    expect(within(document.getElementById('live-boxscore')!).getByRole('status')).toHaveTextContent('Player stats are unavailable from ESPN right now')
+    unmount()
+  })
+
+  it('shows published periods only when they add up to the score', async () => {
+    jest.setSystemTime(new Date('2026-10-20T23:45:00Z'))
+    const payload = (home: number[]) => jsonResponse({ header: { id: '401800001', competitions: [{
+      status: { period: 2, displayClock: '1:00', type: { state: 'in', completed: false } },
+      competitors: [{ homeAway: 'home', score: '50', linescores: home.map((v) => ({ displayValue: String(v) })) },
+        { homeAway: 'away', score: '0', linescores: [{ value: 0 }, { value: 0 }] }] }] } })
+    ;(global.fetch as jest.Mock).mockResolvedValue(payload([30, 20]))
+    const first = render(strip('2026-10-20T23:00:00+00:00'))
+    await act(async () => {})
+    expect(screen.getByRole('columnheader', { name: 'Q2' })).toBeInTheDocument()
+    expect(board().querySelector('[data-side="home"]')).toHaveTextContent('302050')
+    // A real zero stays a zero.
+    expect(scores()).toEqual(['0', '50'])
+    first.unmount()
+    ;(global.fetch as jest.Mock).mockResolvedValue(payload([30, 10]))
+    const second = render(strip('2026-10-20T23:00:00+00:00'))
+    await act(async () => {})
+    expect(screen.queryByRole('columnheader', { name: 'Q2' })).toBeNull()
+    second.unmount()
+  })
+
+  it('says a postponed game was postponed, with no score', async () => {
+    jest.setSystemTime(new Date('2026-10-20T23:45:00Z'))
+    ;(global.fetch as jest.Mock).mockResolvedValue(jsonResponse({ header: { id: '401800001',
+      competitions: [{ status: { type: { state: 'post', completed: false } }, competitors: [{ homeAway: 'home', score: '0' }, { homeAway: 'away', score: '0' }] }] } }))
+    const { unmount } = render(strip('2026-10-20T23:00:00+00:00'))
+    await act(async () => {})
+    expect(board()).toHaveAttribute('data-status', 'postponed')
+    expect(document.querySelector('[data-game-status]')).toHaveTextContent('Postponed')
+    expect(scores()).toEqual(['pending', 'pending'])
+    expect(screen.queryByText(/Final —/)).toBeNull()
+    unmount()
+  })
+
+  it('never calls a passed tip-off upcoming when nothing confirms it', async () => {
+    jest.setSystemTime(new Date('2026-10-22T12:00:00Z'))
+    ;(global.fetch as jest.Mock).mockRejectedValue(new Error('offline'))
+    const { unmount } = render(strip('2026-10-20T23:00:00+00:00'))
+    await act(async () => {})
+    expect(board()).toHaveAttribute('data-status', 'unconfirmed')
+    expect(document.querySelector('[data-state-note]')).toHaveTextContent('could not be confirmed')
+    expect(scores()).toEqual(['pending', 'pending'])
+    unmount()
+  })
+
+  it('treats a game still listed as not started hours later as unconfirmed', async () => {
+    jest.setSystemTime(new Date('2026-10-21T12:00:00Z'))
+    ;(global.fetch as jest.Mock).mockResolvedValue(jsonResponse({ header: { id: '401800001',
+      competitions: [{ status: { type: { state: 'pre', completed: false } }, competitors: [] }] } }))
+    const { unmount } = render(strip('2026-10-20T23:00:00+00:00'))
+    await act(async () => {})
+    expect(board()).toHaveAttribute('data-status', 'unconfirmed')
+    unmount()
+  })
+
+  it('drops an unconfirmed live score and keeps the box marked delayed', async () => {
+    jest.setSystemTime(new Date('2026-10-20T23:45:00Z'))
+    ;(global.fetch as jest.Mock).mockResolvedValueOnce(jsonResponse({ header: { id: '401800001', competitions: [{
+      status: { period: 1, type: { state: 'in', completed: false } }, competitors: [{ homeAway: 'home', score: '10' }, { homeAway: 'away', score: '8' }] }] } }))
+      .mockRejectedValue(new Error('offline'))
+    const { unmount } = render(strip('2026-10-20T23:00:00+00:00'))
+    await act(async () => {})
+    expect(scores()).toEqual(['8', '10'])
+    await act(async () => { await jest.advanceTimersByTimeAsync(45_000) })
+    expect(board()).toHaveAttribute('data-status', 'unconfirmed')
+    expect(scores()).toEqual(['pending', 'pending'])
+    expect(document.querySelector('[data-state-note]')).toHaveTextContent('score feed is not responding')
+    expect(document.querySelector('[data-live-box-updated]')).toHaveTextContent('Feed delayed')
     unmount()
   })
 
@@ -399,7 +479,8 @@ describe('LiveGameStrip', () => {
     expect(
       screen.getByText(/the archive page updates with the next data refresh/i),
     ).toBeInTheDocument()
-    expect(screen.getByText('DET 104 – 112 BOS')).toBeInTheDocument()
+    expect(board()).toHaveAttribute('data-status', 'final')
+    expect(scores()).toEqual(['104', '112'])
     expect(global.fetch).toHaveBeenCalledTimes(1)
 
     await act(async () => {

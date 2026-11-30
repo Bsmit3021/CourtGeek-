@@ -1,26 +1,32 @@
 'use client'
 
-import { useId, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 import {
-  average,
   defaultLine,
-  HIT_WINDOWS,
   hitRate,
-  lastGames,
   PROPS,
   propResult,
   propValue,
   RESULT_FILL,
-  type HitWindow,
+  summarize,
   type PropGame,
   type PropKey,
+  type PropResult,
 } from '@/lib/propObservation'
 import type { PlayerOdds, SportsbookLine } from '@/lib/courtgeekPlayerProps'
 
+/** The most appearances the view shows. */
+export const HISTORY_GAMES = 20
+
 export interface PropObservationProps {
-  /** Published current-season games played, oldest first. DNPs excluded. */
+  /** Published current-season appearances, oldest first. DNPs excluded. */
   games: PropGame[]
+  /** Appearances this season, which may exceed the published rows. */
+  completed?: number
+  /** The most rows per player the publication carries. */
+  windowMax?: number
   dnpGames: number
   opponent: { abbreviation: string; name: string }
   /** Recorded meetings with `opponent`, oldest first; null when unpublished. */
@@ -29,170 +35,297 @@ export interface PropObservationProps {
   h2hMeetings?: number
   /** Published sportsbook lines for the player's next game. */
   odds?: PlayerOdds | null
+  /** The record's freshness note, rendered by the server. */
+  note?: ReactNode
 }
 
-const chip = 'inline-flex min-h-[44px] items-center justify-center rounded-full border px-4 text-xs transition-colors'
+const chip = 'inline-flex min-h-[44px] items-center justify-center rounded-md border px-4 text-xs transition-colors'
 const on = 'is-selected'
 const off = 'border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]'
 
 const fmt = (value: number | null, digits = 1) => (value === null ? '—' : value.toFixed(digits))
+const whole = (value: number | null) => (value === null ? '—' : String(Number.isInteger(value) ? value : Number(value.toFixed(1))))
+// Eastern, the league's own day: an evening tip is not tomorrow's game.
 const shortDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', timeZone: 'UTC' })
+  new Date(iso).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', timeZone: 'America/New_York' })
+const longDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' })
+const versus = (game: PropGame) =>
+  game.opponent === null ? 'opponent unavailable' : game.home === undefined || game.home === null ? game.opponent : `${game.home ? 'vs' : '@'} ${game.opponent}`
+
+/** A shape as well as a colour, and the word for assistive tech. */
+const MARK: Record<PropResult, { shape: string; word: string }> = {
+  over: { shape: '▲', word: 'over' }, under: { shape: '▼', word: 'under' },
+  push: { shape: '■', word: 'push' }, missing: { shape: '–', word: 'no value' },
+}
+
+/** What the rows cover, never presenting a cut window as the whole season. */
+export function periodLabel(shown: number, completed: number): string {
+  if (!shown) return 'No completed appearances this season'
+  if (completed > shown) return `Latest ${shown} of ${completed} appearances this season`
+  return shown === 1 ? 'The only appearance this season' : `All ${shown} appearances this season`
+}
 
 /**
- * Observed prop results for one player against a reader-chosen threshold.
- *
- * Every number is counted from completed games this site has published; the
- * line is the reader's own until verified sportsbook lines exist. No odds,
- * grades or confidence figures appear here because none are sourced.
+ * The player's game history: up to twenty completed appearances, one statistic
+ * charted at a time, with every game listed below it. All of it is what
+ * happened — the bars are neutral and nothing here is a projection. Comparing
+ * against a line is an optional panel, closed until asked for.
  */
-export function PropObservation({ games, dnpGames, opponent, h2h, h2hMeetings, odds }: PropObservationProps) {
+export function PropObservation({ games, completed, windowMax = HISTORY_GAMES, dnpGames, opponent, h2h, h2hMeetings, odds, note }: PropObservationProps) {
+  const rows = games.slice(-HISTORY_GAMES)
+  const played = Math.max(completed ?? games.length, rows.length)
   const [prop, setProp] = useState<PropKey>('pts')
-  const [windowKey, setWindowKey] = useState<HitWindow>('l10')
+  const [picked, setPicked] = useState<string | null>(null)
+  const [comparing, setComparing] = useState(false)
   const [lines, setLines] = useState<Partial<Record<PropKey, number>>>({})
   // Which sportsbook line, if any, the threshold came from, per prop.
   const [books, setBooks] = useState<Partial<Record<PropKey, SportsbookLine>>>({})
   const lineId = useId()
+  const panelId = useId()
 
-  const values = useMemo(() => games.map((g) => propValue(g, prop)), [games, prop])
+  const values = rows.map((g) => propValue(g, prop))
+  const summary = summarize(values)
   const line = lines[prop] ?? defaultLine(values)
+  const rate = hitRate(values, line)
   const meta = PROPS.find((p) => p.key === prop)!
-
-  // One timeframe drives the chart, average, hit rate and counts together.
-  const timeframe = HIT_WINDOWS.find((w) => w.key === windowKey)!
-  const windowGames = lastGames(games, timeframe.size)
-  const windowValues = windowGames.map((g) => propValue(g, prop))
-  const rate = hitRate(windowValues, line)
-  const mean = average(windowValues)
-  const h2hAverage = h2h ? average(h2h.map((g) => propValue(g, prop))) : null
+  const selected = Math.max(0, picked === null ? rows.length - 1 : rows.findIndex((g) => g.gameId === picked))
+  const h2hAverage = h2h ? summarize(h2h.map((g) => propValue(g, prop))).average : null
 
   return (
-    <section id="prop-observation" aria-labelledby="prop-observation-title" className="mb-8 scroll-mt-20">
-      <div className="mb-3">
-        <h2 id="prop-observation-title" className="text-sm">Prop observations</h2>
-        <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-          Completed games only. Set your own line, or pick a sportsbook line below to measure it against the same games.
-        </p>
+    <section id="prop-observation" aria-labelledby="game-history-title" className="mb-6 scroll-mt-20">
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <h2 id="game-history-title" className="text-base">Game history</h2>
+        <span className="rounded border border-[var(--border-color)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.08em] text-[var(--text-secondary)]">Actual results</span>
       </div>
+      <p data-history-period className="mt-1 text-xs text-[var(--text-secondary)]">
+        {periodLabel(rows.length, played)}.
+        {played > rows.length && windowMax < HISTORY_GAMES ? ` The current publication carries up to ${windowMax} games per player.` : ''}
+        {dnpGames ? ` ${dnpGames} did-not-play ${dnpGames === 1 ? 'game is' : 'games are'} excluded.` : ''}
+      </p>
+      {note ? <div className="mt-2">{note}</div> : null}
 
-      <div role="tablist" aria-label="Prop" className="mb-4 flex flex-wrap gap-2">
-        {PROPS.map((p) => (
-          <button key={p.key} type="button" role="tab" aria-selected={prop === p.key} onClick={() => setProp(p.key)}
-            className={`${chip} font-numeric ${prop === p.key ? on : off}`}>{p.label}</button>
-        ))}
-      </div>
-
-      {!games.length ? (
-        <p role="status" className="card p-4 text-sm text-[var(--text-secondary)]">
-          No completed games published for this player this season, so there is no history to measure.
+      {!rows.length ? (
+        <p role="status" className="card mt-3 p-4 text-sm text-[var(--text-secondary)]">
+          No completed games published for this player this season, so there is no history to chart.
         </p>
       ) : (
-        <div className="card p-4">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Fact label={`${timeframe.label} average`} value={fmt(mean)} note={`${rate.sample} game${rate.sample === 1 ? '' : 's'}`} />
-            <div>
-              <label htmlFor={lineId} className="eyebrow block">{books[prop] ? `${books[prop]!.bookmaker} line` : 'Your line'}</label>
-              <input id={lineId} type="number" inputMode="decimal" step={0.5} min={0} value={line}
-                onChange={(e) => {
-                  const next = Number(e.target.value)
-                  if (e.target.value !== '' && Number.isFinite(next) && next >= 0) {
-                    setLines((l) => ({ ...l, [prop]: next }))
-                    setBooks((b) => ({ ...b, [prop]: undefined }))
-                  }
-                }}
-                className="mt-1 min-h-[44px] w-24 rounded-md border border-[var(--border-color)] bg-transparent px-3 font-numeric text-base text-[var(--text-primary)]" />
-            </div>
-            <Fact label={`Hit rate · ${timeframe.label}`}
-              value={rate.rate === null ? '—' : `${Math.round(rate.rate * 100)}%`}
-              note={rate.sample ? `${rate.over} of ${rate.sample} over` : 'no sample'} />
-            <Fact label={`vs ${opponent.abbreviation}`} value={fmt(h2hAverage)}
-              note={h2h ? h2hMeetings && h2hMeetings > h2h.length ? `latest ${h2h.length} of ${h2hMeetings} meetings` : `${h2h.length} recorded meeting${h2h.length === 1 ? '' : 's'}` : 'meetings unavailable'} />
-          </div>
-
-          <div role="group" aria-label="Timeframe" className="mt-4 flex flex-wrap gap-2">
-            {HIT_WINDOWS.map((w) => (
-              <button key={w.key} type="button" aria-pressed={windowKey === w.key} onClick={() => setWindowKey(w.key)}
-                className={`${chip} font-numeric ${windowKey === w.key ? on : off}`}>{w.label}</button>
+        <>
+          <div role="group" aria-label="Statistic" className="mt-3 grid grid-cols-3 gap-1 sm:flex">
+            {PROPS.map((p) => (
+              <button key={p.key} type="button" aria-pressed={prop === p.key} onClick={() => setProp(p.key)}
+                className={`${chip} ${prop === p.key ? on : off}`}>{p.name}</button>
             ))}
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]" data-hit-sample>
-            {rate.over} over · {rate.under} under · {rate.push} push · n = {rate.sample}
-            {rate.missing ? ` · ${rate.missing} without a published value` : ''}
-            {windowGames.length < timeframe.size ? ` · only ${windowGames.length} published game${windowGames.length === 1 ? '' : 's'} available` : ''}
-            {dnpGames ? ` · ${dnpGames} DNP excluded` : ''}
-          </p>
 
-          <PropChart games={windowGames} prop={prop} line={line} label={meta.label} source={books[prop]?.bookmaker} />
+          <div className="card mt-3 p-3 sm:p-4">
+            <dl data-history-summary className="grid grid-cols-4 gap-2">
+              <Fact label="Average" value={fmt(summary.average)} />
+              <Fact label="Highest" value={whole(summary.highest)} />
+              <Fact label="Lowest" value={whole(summary.lowest)} />
+              <Fact label="Sample" value={String(summary.sample)} />
+            </dl>
+            <p data-history-sample className="mt-1 text-[11px] text-[var(--text-tertiary)]">
+              {meta.name} over {summary.sample} {summary.sample === 1 ? 'game' : 'games'} with a published value
+              {summary.missing ? `; ${summary.missing} without one ${summary.missing === 1 ? 'is' : 'are'} left out` : ''}.
+            </p>
 
-          <SportsbookTable odds={odds ?? null} prop={prop} label={meta.label} selected={books[prop] ?? null}
-            onSelect={(row) => {
-              setLines((l) => ({ ...l, [prop]: row.line }))
-              setBooks((b) => ({ ...b, [prop]: row }))
-            }} />
-        </div>
+            <Chart key={prop} rows={rows} prop={prop} label={meta.name} selected={selected}
+              onSelect={(index) => setPicked(rows[index].gameId)} line={comparing ? line : null} />
+          </div>
+
+          <div className="card mt-3 overflow-x-auto" role="region" aria-label="Games, newest first" tabIndex={0}>
+            <table data-history-table>
+              <caption className="sr-only">Actual results by game, newest first. A dash means the value was not published.</caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="px-1.5 sm:px-3">Date</th>
+                  <th scope="col" className="px-1.5 sm:px-3">Opp</th>
+                  {(['minutes', ...PROPS.map((p) => p.key)] as const).map((key) => (
+                    <th key={key} scope="col" className={`numeric px-1.5 text-right sm:px-3 ${key === prop ? 'text-[var(--text-primary)]' : ''}`}>
+                      {key === 'minutes' ? 'MIN' : key.toUpperCase()}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((game, index) => ({ game, index })).reverse().map(({ game, index }) => (
+                  <tr key={game.gameId} data-game-row={game.gameId} className={index === selected ? 'bg-[var(--card-hover)]' : undefined}>
+                    <td className="whitespace-nowrap px-1.5 sm:px-3">
+                      <Link href={`/games/${game.gameId}#player-box-scores`} prefetch={false} aria-label={`${longDate(game.dateUtc)} box score`}
+                        className="inline-flex min-h-[32px] items-center font-numeric text-xs text-[var(--accent-info)] underline underline-offset-4">
+                        {shortDate(game.dateUtc)}
+                      </Link>
+                    </td>
+                    <td className="whitespace-nowrap px-1.5 font-numeric text-xs sm:px-3">{game.opponent === null ? '—' : versus(game)}</td>
+                    <td className="numeric px-1.5 text-right sm:px-3">{whole(game.minutes)}</td>
+                    {PROPS.map(({ key }) => {
+                      const result = comparing && key === prop ? propResult(game[key], line) : null
+                      return (
+                        <td key={key} className={`numeric whitespace-nowrap px-1.5 text-right sm:px-3 ${key === prop ? 'font-semibold text-[var(--text-primary)]' : ''}`}>
+                          {result ? <><span aria-hidden="true" className="mr-0.5 text-[9px]" style={{ color: RESULT_FILL[result] }}>{MARK[result].shape}</span><span className="sr-only">{MARK[result].word} </span></> : null}
+                          {whole(game[key])}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-3">
+            <button type="button" aria-expanded={comparing} aria-controls={panelId} onClick={() => setComparing((open) => !open)}
+              className={`${chip} ${comparing ? on : off}`}>
+              {comparing ? 'Hide line comparison' : 'Compare with a line'}
+            </button>
+          </div>
+          {comparing ? (
+            <div id={panelId} className="card mt-2 p-3 sm:p-4" data-line-comparison>
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                Set your own {meta.name.toLowerCase()} line, or use a sportsbook line. These are counts of past games, not a prediction.
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div>
+                  <label htmlFor={lineId} className="eyebrow block">{books[prop] ? `${books[prop]!.bookmaker} line` : 'Your line'}</label>
+                  <input id={lineId} type="number" inputMode="decimal" step={0.5} min={0} value={line}
+                    onChange={(e) => {
+                      const next = Number(e.target.value)
+                      if (e.target.value !== '' && Number.isFinite(next) && next >= 0) {
+                        setLines((l) => ({ ...l, [prop]: next }))
+                        setBooks((b) => ({ ...b, [prop]: undefined }))
+                      }
+                    }}
+                    className="mt-1 min-h-[44px] w-24 rounded-md border border-[var(--border-color)] bg-transparent px-3 font-numeric text-base text-[var(--text-primary)]" />
+                </div>
+                <Fact label="Games over" value={rate.rate === null ? '—' : `${Math.round(rate.rate * 100)}%`}
+                  note={rate.sample ? `${rate.over} of ${rate.sample} past games` : 'no sample'} />
+                <Fact label={`Average vs ${opponent.abbreviation}`} value={fmt(h2hAverage)}
+                  note={h2h ? h2hMeetings && h2hMeetings > h2h.length ? `latest ${h2h.length} of ${h2hMeetings} meetings` : `${h2h.length} recorded meeting${h2h.length === 1 ? '' : 's'}` : 'meetings unavailable'} />
+              </div>
+              <p data-hit-sample className="mt-2 text-[11px] text-[var(--text-tertiary)]">
+                {rate.over} over · {rate.under} under · {rate.push} push · n = {rate.sample}
+                {rate.missing ? ` · ${rate.missing} without a published value` : ''}
+              </p>
+              <SportsbookTable odds={odds ?? null} prop={prop} label={meta.label} selected={books[prop] ?? null}
+                onSelect={(row) => {
+                  setLines((l) => ({ ...l, [prop]: row.line }))
+                  setBooks((b) => ({ ...b, [prop]: row }))
+                }} />
+              <p data-line-source className="mt-2 text-[11px] text-[var(--text-tertiary)]">
+                Chart line: {books[prop] ? `${books[prop]!.bookmaker} sportsbook line` : lines[prop] === undefined ? 'starts at the average of the games shown' : 'your custom line'}
+              </p>
+            </div>
+          ) : null}
+        </>
       )}
     </section>
   )
 }
 
-function Fact({ label, value, note }: { label: string; value: string; note: string }) {
+function Fact({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div>
-      <p className="eyebrow">{label}</p>
-      <p className="numeric mt-1 text-xl text-[var(--text-primary)]">{value}</p>
-      <p className="mt-0.5 font-numeric text-[10px] text-[var(--text-tertiary)]">{note}</p>
+    <div className="min-w-0">
+      <dt className="eyebrow">{label}</dt>
+      <dd className="numeric mt-0.5 text-xl text-[var(--text-primary)]">{value}</dd>
+      {note ? <dd className="font-numeric text-[10px] text-[var(--text-tertiary)]">{note}</dd> : null}
     </div>
   )
 }
 
-const W = 600, H = 230, TOP = 22, BASE = 180, LEFT = 8, RIGHT = 64
+const PLOT = 132
 
-function PropChart({ games, prop, line, label, source }: { games: PropGame[]; prop: PropKey; line: number; label: string; source?: string }) {
-  const values = games.map((g) => propValue(g, prop))
-  const max = Math.max(line, ...values.map((v) => v ?? 0), 1) * 1.1
-  const y = (v: number) => BASE - (v / max) * (BASE - TOP)
-  const slot = (W - LEFT - RIGHT) / Math.max(games.length, 1)
-  const bar = Math.min(36, slot * 0.6)
+/**
+ * One neutral bar per game, oldest first. The bars are one tab stop: arrows,
+ * Home and End move between games, and the chosen game is read out below. The
+ * table carries the same values for anyone the bars do not serve.
+ */
+function Chart({ rows, prop, label, selected, onSelect, line }: {
+  rows: PropGame[]
+  prop: PropKey
+  label: string
+  selected: number
+  onSelect: (index: number) => void
+  /** Drawn only while comparing. */
+  line: number | null
+}) {
+  const refs = useRef<Array<HTMLButtonElement | null>>([])
+  const values = rows.map((g) => propValue(g, prop))
+  const max = Math.max(line ?? 0, ...values.map((v) => v ?? 0), 1)
+  const height = (v: number) => Math.round((v / max) * (PLOT - 18))
+  const game = rows[selected]
+  const value = values[selected]
+
+  const move = (event: KeyboardEvent) => {
+    const next = event.key === 'ArrowLeft' ? selected - 1 : event.key === 'ArrowRight' ? selected + 1
+      : event.key === 'Home' ? 0 : event.key === 'End' ? rows.length - 1 : null
+    if (next === null) return
+    event.preventDefault()
+    const index = Math.min(rows.length - 1, Math.max(0, next))
+    onSelect(index)
+    refs.current[index]?.focus()
+  }
 
   return (
-    <figure className="mt-5">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img"
-        aria-label={`${label} over the last ${games.length} games against a line of ${line}`}>
-        {games.map((game, i) => {
-          const v = values[i]
-          const cx = LEFT + slot * i + slot / 2
-          const result = propResult(v, line)
-          const fill = RESULT_FILL[result]
-          return (
-            <g key={game.gameId} data-result={result}>
-              <title>{`${shortDate(game.dateUtc)} vs ${game.opponent ?? '—'}: ${v === null ? 'not published' : v} (${result})`}</title>
-              {v !== null && v > 0 ? (
-                <rect x={cx - bar / 2} y={y(v)} width={bar} height={BASE - y(v)} rx={4} fill={fill} fillOpacity={0.55} />
-              ) : null}
-              <text x={cx} y={v === null ? BASE - 6 : y(v) - 6} textAnchor="middle" className="numeric" fontSize={12}
-                fill="var(--text-primary)">{v === null ? '—' : v}</text>
-              <text x={cx} y={BASE + 18} textAnchor="middle" fontSize={11} fill="var(--text-secondary)">{shortDate(game.dateUtc)}</text>
-              <text x={cx} y={BASE + 34} textAnchor="middle" fontSize={11} fill="var(--text-tertiary)">{game.opponent ?? '—'}</text>
-            </g>
-          )
-        })}
-        <line x1={LEFT} x2={W - RIGHT} y1={BASE} y2={BASE} stroke="var(--border-color)" />
-        <line x1={LEFT} x2={W - RIGHT} y1={y(line)} y2={y(line)} stroke="var(--text-secondary)" strokeDasharray="4 4" data-line />
-        <text x={W - RIGHT + 6} y={y(line) + 4} textAnchor="start" fontSize={11} fill="var(--text-secondary)">Line {line}</text>
-      </svg>
-      <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[var(--text-tertiary)]">
-        <span><Swatch color="var(--accent-primary)" /> Over</span>
-        <span><Swatch color="var(--accent-loss)" /> Under</span>
-        <span><Swatch color="var(--text-tertiary)" /> Push (exactly the line)</span>
-        <span>— not published</span>
-        <span data-line-source>Line: {source ? `${source} sportsbook line` : 'your custom line'}</span>
+    <figure className="mt-3">
+      <div className="relative">
+        <div role="group" aria-label={`${label} by game, oldest first. Use the arrow keys to move between games.`}
+          onKeyDown={move} className="flex items-stretch gap-[2px] sm:gap-1" style={{ height: PLOT }}>
+          {rows.map((row, index) => {
+            const v = values[index]
+            const active = index === selected
+            const result = line === null ? null : propResult(v, line)
+            return (
+              <button key={row.gameId} type="button" ref={(node) => { refs.current[index] = node }}
+                data-bar={row.gameId} data-result={result ?? undefined} tabIndex={active ? 0 : -1} aria-pressed={active}
+                aria-label={`${longDate(row.dateUtc)} ${versus(row)}: ${v === null ? 'not published' : `${whole(v)} ${label.toLowerCase()}`}${result && result !== 'missing' ? `, ${MARK[result].word} ${line}` : ''}`}
+                onClick={() => onSelect(index)} onMouseEnter={() => onSelect(index)}
+                className="group flex min-w-0 max-w-[44px] flex-1 flex-col items-center justify-end rounded-sm focus-visible:outline-offset-0">
+                <span aria-hidden="true" className={`numeric mb-0.5 whitespace-nowrap text-[9px] leading-none ${active ? 'text-[var(--text-primary)]' : 'invisible text-[var(--text-secondary)] sm:visible'}`}>
+                  {v === null ? '—' : whole(v)}
+                </span>
+                {v === null
+                  ? <span aria-hidden="true" className="block h-3 w-full rounded-t-sm border border-dashed border-[var(--text-tertiary)]" />
+                  : <span aria-hidden="true" className="block w-full rounded-t-sm"
+                      style={{ height: Math.max(2, height(v)), background: active ? 'var(--text-primary)' : 'var(--viz-recent)', opacity: active ? 1 : 0.7 }} />}
+              </button>
+            )
+          })}
+        </div>
+        {line !== null ? (
+          <span aria-hidden="true" data-line className="pointer-events-none absolute inset-x-0 border-t border-dashed border-[var(--text-primary)]"
+            style={{ bottom: height(line) }} />
+        ) : null}
+      </div>
+      {line !== null ? (
+        <div aria-hidden="true" className="mt-1 flex gap-[2px] sm:gap-1">
+          {values.map((v, index) => {
+            const result = propResult(v, line)
+            return <span key={rows[index].gameId} className="min-w-0 max-w-[44px] flex-1 text-center text-[9px] leading-none" style={{ color: RESULT_FILL[result] }}>{MARK[result].shape}</span>
+          })}
+        </div>
+      ) : null}
+      <div aria-hidden="true" className="mt-1 flex justify-between font-numeric text-[10px] text-[var(--text-tertiary)]">
+        <span>{shortDate(rows[0].dateUtc)}</span>
+        {rows.length > 1 ? <span>{shortDate(rows[rows.length - 1].dateUtc)}</span> : null}
+      </div>
+      <figcaption className="mt-2">
+        <p data-selected-readout aria-live="polite" className="text-xs text-[var(--text-secondary)]">
+          <span className="text-[var(--text-primary)]">{longDate(game.dateUtc)} {versus(game)}</span>
+          {' · '}{value === null ? `${label} not published` : `${whole(value)} ${label.toLowerCase()}`}
+          {' · '}{game.minutes === null ? 'minutes not published' : `${whole(game.minutes)} min`}
+        </p>
+        {line !== null ? (
+          <p className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-[var(--text-tertiary)]">
+            <span>Dashed line: {line}</span>
+            {(['over', 'under', 'push'] as const).map((result) => (
+              <span key={result}><span aria-hidden="true" className="mr-1" style={{ color: RESULT_FILL[result] }}>{MARK[result].shape}</span>{MARK[result].word}</span>
+            ))}
+          </p>
+        ) : null}
       </figcaption>
     </figure>
   )
-}
-
-function Swatch({ color }: { color: string }) {
-  return <span aria-hidden="true" className="mr-1 inline-block h-2 w-2 rounded-sm align-middle" style={{ background: color, opacity: 0.55 }} />
 }
 
 const price = (value: number) => (value > 0 ? `+${value}` : String(value))
@@ -256,7 +389,7 @@ function SportsbookTable({ odds, prop, label, selected, onSelect }: {
                       <td>
                         <button type="button" aria-pressed={active} onClick={() => onSelect(row)}
                           aria-label={`Use ${row.bookmaker} ${label} line ${row.line}`}
-                          className={`${chip} min-h-[36px] px-3 ${active ? on : off}`}>{active ? 'In use' : 'Use'}</button>
+                          className={`${chip} min-h-[36px] whitespace-nowrap px-3 ${active ? on : off}`}>{active ? 'In use' : 'Use'}</button>
                       </td>
                       <td className="whitespace-nowrap">{row.bookmaker}</td>
                       <td className="numeric text-right">{row.line}</td>

@@ -1,18 +1,22 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
 
-import { ScoreCard, scorePhase, type ScorePhase } from './ScoreCard'
-import { useLiveScores } from '@/components/live/LiveScores'
+import { DateStrip } from './DateStrip'
+import { ScoreCard } from './ScoreCard'
+import { useLiveScoreboard } from '@/components/live/LiveScores'
 import type { GameForecast } from '@/lib/artifacts'
 import { easternDay } from '@/lib/courtside'
+import { gameStatus, statusBucket, type ScorePhase } from '@/lib/gameStatus'
 import { nbaDay } from '@/lib/slate'
 import { useNbaDay } from '@/components/today/SlateRollover'
 import { dayLabel } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-const control = 'min-h-[44px] rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-4 text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)] disabled:cursor-not-allowed disabled:opacity-40'
+const control = 'min-h-[44px] min-w-0 rounded-md border border-[var(--border-color)] bg-[var(--input-bg)] px-3 text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)]'
+const textLink = 'inline-flex min-h-[44px] items-center text-xs text-[var(--accent-info)] underline underline-offset-4'
 
 export function validSlateDay(value: string | null): value is string {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
@@ -32,14 +36,27 @@ export function defaultSlateDay(games: ReadonlyArray<{ date_utc: string }>, now:
   return days.find(day => day >= today) ?? fallback
 }
 
-const PHASES: Array<{ phase: ScorePhase; label: string }> = [
-  { phase: 'live', label: 'Live' }, { phase: 'upcoming', label: 'Upcoming' }, { phase: 'final', label: 'Final' },
-]
+type StatusFilter = 'all' | ScorePhase
 
-function offsetDay(day: string, offset: number) {
-  const date = new Date(`${day}T12:00:00Z`)
-  date.setUTCDate(date.getUTCDate() + offset)
-  return date.toISOString().slice(0, 10)
+const FILTERS: Array<{ value: StatusFilter; label: string }> = [
+  { value: 'all', label: 'All Games' }, { value: 'live', label: 'Live' },
+  { value: 'upcoming', label: 'Upcoming' }, { value: 'final', label: 'Final' },
+]
+/** Order under All Games; a game whose state is unknown (null) comes last. */
+const ORDER: Array<ScorePhase | null> = ['live', 'upcoming', 'final', null]
+
+const statusFilter = (value: string | null): StatusFilter =>
+  FILTERS.find(filter => filter.value === value)?.value ?? 'all'
+
+/** The current time, read after mount and each minute. */
+function useNow(): number | null {
+  const [now, setNow] = useState<number | null>(null)
+  useEffect(() => {
+    setNow(Date.now())
+    const timer = setInterval(() => setNow(Date.now()), 60_000)
+    return () => clearInterval(timer)
+  }, [])
+  return now
 }
 
 /** Observe Next Link query changes without suspending the server-rendered slate. */
@@ -49,9 +66,23 @@ function SlateUrlSync({ restore }: { restore: () => void }) {
   return null
 }
 
-/** One published day's games, with a shareable date/team and real history entries. */
-export function DailySlate({ games, initialDay }: { games: GameForecast[]; initialDay: string }) {
-  const [selection, setSelection] = useState({ day: initialDay, team: '' })
+/**
+ * One published day's games, with a shareable date, status and team, and real
+ * history entries. `/games` shows every filter; Today (`compact`) shows the
+ * date strip and the cards.
+ */
+export function DailySlate({ games, initialDay, compact = false, through, aside, dayViews }: {
+  games: GameForecast[]
+  initialDay: string
+  compact?: boolean
+  /** The last day bundled into this page, when it carries part of the schedule. */
+  through?: string
+  /** Beside the games from `lg`, and directly below them on narrower screens. */
+  aside?: ReactNode
+  /** Extra content shown under the games of the day it belongs to. */
+  dayViews?: Record<string, ReactNode>
+}) {
+  const [selection, setSelection] = useState({ day: initialDay, team: '', status: 'all' as StatusFilter })
   const [ready, setReady] = useState(false)
   const teams = useMemo(() => [...new Map(games.flatMap(game => [game.home, game.away])
     .map(side => [side.abbreviation, side])).values()].sort((a, b) => a.name.localeCompare(b.name)), [games])
@@ -61,9 +92,10 @@ export function DailySlate({ games, initialDay }: { games: GameForecast[]; initi
     const day = params.get('date')
     const team = params.get('team') ?? ''
     setSelection({ day: validSlateDay(day) ? day : defaultSlateDay(games, new Date(), initialDay),
-      team: teams.some(side => side.abbreviation === team) ? team : '' })
+      team: !compact && teams.some(side => side.abbreviation === team) ? team : '',
+      status: compact ? 'all' : statusFilter(params.get('status')) })
     setReady(true)
-  }, [games, initialDay, teams])
+  }, [games, initialDay, teams, compact])
 
   // A page with no chosen date follows the reader's NBA day, so an open tab
   // moves to the new day's games at 1:00 AM ET exactly. A chosen ?date stays.
@@ -78,13 +110,16 @@ export function DailySlate({ games, initialDay }: { games: GameForecast[]; initi
     return () => window.removeEventListener('popstate', restore)
   }, [restore])
 
-  const select = (day: string, team = selection.team) => {
+  const select = (change: Partial<typeof selection>) => {
+    const chosen = { ...selection, ...change }
     const url = new URL(window.location.href)
-    url.searchParams.set('date', day)
-    if (team) url.searchParams.set('team', team)
+    url.searchParams.set('date', chosen.day)
+    if (chosen.team) url.searchParams.set('team', chosen.team)
     else url.searchParams.delete('team')
+    if (chosen.status !== 'all') url.searchParams.set('status', chosen.status)
+    else url.searchParams.delete('status')
     window.history.pushState(null, '', url)
-    setSelection({ day, team })
+    setSelection(chosen)
   }
   const byDay = useMemo(() => {
     const groups = new Map<string, GameForecast[]>()
@@ -99,78 +134,116 @@ export function DailySlate({ games, initialDay }: { games: GameForecast[]; initi
   const previous = dates.filter(day => day < selection.day).at(-1)
   const next = dates.find(day => day > selection.day)
   const slate = [...(byDay.get(selection.day) ?? [])].sort((a, b) => a.date_utc.localeCompare(b.date_utc))
-  const rail = Array.from({ length: 7 }, (_, index) => offsetDay(selection.day, index - 3))
 
-  // The same ESPN scoreboard overlay Today uses; it polls only near tip-off.
-  const live = useLiveScores(slate.map((game) => ({ id: game.game_id, dateUtc: game.date_utc })))
+  // The ESPN scoreboard overlay; it polls only near tip-off.
+  const { scores: live, status: read } = useLiveScoreboard(slate.map((game) => ({ id: game.game_id, dateUtc: game.date_utc })))
+  const now = useNow()
+  const cards = slate.map(game => {
+    const status = gameStatus(live[game.game_id], game.date_utc, now, read)
+    return { game, status, bucket: statusBucket(status) }
+  })
+  const countOf = (filter: StatusFilter) =>
+    filter === 'all' ? cards.length : cards.filter(card => card.bucket === filter).length
+  const shown = selection.status === 'all' ? cards : cards.filter(card => card.bucket === selection.status)
+
+  const unbundled = !!through && selection.day > through
+  const behind = !!readerDay && !games.some(game => easternDay(game.date_utc) >= readerDay)
+  // Another day's extras are never shown, and a passed day's are withdrawn.
+  const dayView = readerDay && selection.day < readerDay ? undefined : dayViews?.[selection.day]
+  const viewPending = !!dayViews && !dayView && !!readerDay && selection.day === readerDay && slate.length > 0
 
   return (
-    <section aria-label="Daily slate" data-ready={ready}>
-      <Suspense fallback={null}><SlateUrlSync restore={restore} /></Suspense>
-      <div className="card mb-5 p-3 sm:p-4">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex min-w-0 flex-col gap-2">
-            <span className="eyebrow">Game date · Eastern time</span>
-            <input type="date" aria-label="Game date" value={selection.day} className={control}
-              onChange={event => { if (validSlateDay(event.target.value)) select(event.target.value) }} />
-          </label>
-          <label className="flex min-w-0 flex-col gap-2">
-            <span className="eyebrow">Franchise</span>
-            <select aria-label="Filter by franchise" value={selection.team} className={`${control} max-w-full`}
-              onChange={event => select(selection.day, event.target.value)}>
-              <option value="">All teams</option>
-              {teams.map(team => <option key={team.abbreviation} value={team.abbreviation}>{team.name}</option>)}
-            </select>
-          </label>
-        </div>
-        <div className="mt-3 grid grid-cols-[1fr_auto_1fr] gap-2 sm:flex">
-          <button type="button" aria-label="Previous published slate" className={control} disabled={!previous}
-            onClick={() => previous && select(previous)}>← Previous</button>
-          <button type="button" className={control} onClick={() => select(nbaDay(new Date()))}>Today</button>
-          <button type="button" aria-label="Next published slate" className={control} disabled={!next}
-            onClick={() => next && select(next)}>Next →</button>
-        </div>
-        <p className="eyebrow mt-4 border-t border-[var(--border-color)] pt-3">Published games by date</p>
-        <nav aria-label="Dates near selected day" className="mt-2 grid grid-cols-7 gap-1">
-          {rail.map(day => {
-            const count = byDay.get(day)?.length ?? 0
-            const date = new Date(`${day}T12:00:00Z`)
-            return <button key={day} type="button" aria-pressed={day === selection.day}
-              aria-label={`${dayLabel(day)}, ${count} published ${count === 1 ? 'game' : 'games'}`}
-              onClick={() => select(day)} className={cn('min-h-[76px] rounded-md border px-1 py-2 font-numeric transition-colors',
-                day === selection.day ? 'is-selected'
-                  : 'border-transparent text-[var(--text-secondary)] hover:border-[var(--border-hover)]')}>
-              <span className="block text-[10px]">{date.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })}</span>
-              <span className="numeric my-1 block text-lg">{date.getUTCDate()}</span>
-              <span aria-hidden="true" className="block text-[10px] text-[var(--text-tertiary)]">{count}</span>
-            </button>
-          })}
-        </nav>
-      </div>
+    <div className={cn('grid min-w-0 grid-cols-1 gap-4',
+      aside ? 'lg:grid-cols-[minmax(0,1fr)_280px] lg:grid-rows-[auto_1fr] lg:items-start xl:grid-cols-[minmax(0,1fr)_310px]' : '')}>
+      <section aria-label="Daily slate" data-ready={ready} className="min-w-0">
+        <Suspense fallback={null}><SlateUrlSync restore={restore} /></Suspense>
+        <DateStrip day={selection.day} today={readerDay} previous={previous} next={next}
+          count={day => byDay.get(day)?.length ?? 0} onSelect={day => select({ day })} />
 
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2" aria-live="polite" aria-atomic="true">
-        <h2 className="text-lg">{dayLabel(selection.day)}</h2>
-        <p className="font-numeric text-xs text-[var(--text-secondary)]">{slate.length} published {slate.length === 1 ? 'game' : 'games'}{selection.team ? ` · ${selection.team}` : ''}</p>
-      </div>
-      {slate.length ? <div className="flex flex-col gap-6">
-        {PHASES.map(({ phase, label }) => {
-          const games = slate.filter(game => scorePhase(live[game.game_id]) === phase)
-          return games.length ? <div key={phase} data-phase-group={phase}>
-            <h3 className="eyebrow mb-3">{label}</h3>
-            <div className="grid gap-4 lg:grid-cols-2">
-              {games.map(game => <ScoreCard key={game.game_id} game={game} live={live[game.game_id]} />)}
+        {compact ? null : (
+          <div className="mt-3 flex flex-col gap-2">
+            <div role="group" aria-label="Game status" className="grid grid-cols-4 gap-1 sm:flex">
+              {FILTERS.map(filter => (
+                <button key={filter.value} type="button" aria-pressed={selection.status === filter.value}
+                  onClick={() => select({ status: filter.value })}
+                  className={cn('flex min-h-[44px] min-w-0 flex-col items-center justify-center rounded-md border px-1 text-[11px] leading-tight sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs',
+                    selection.status === filter.value ? 'is-selected' : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]')}>
+                  <span className="whitespace-nowrap">{filter.label}</span>
+                  <span className="numeric text-[10px]">{countOf(filter.value)}</span>
+                </button>
+              ))}
             </div>
-          </div> : null
-        })}
-      </div> : <div className="card p-6">
-        <h3 className="text-sm">No published games in this view</h3>
-        <p className="mt-2 text-sm text-[var(--text-secondary)]">This snapshot has no {selection.team ? `${selection.team} ` : ''}fixtures for this date.</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {next && <button type="button" className={control} onClick={() => select(next)}>Go to next published slate →</button>}
-          {selection.team && <button type="button" className={control} onClick={() => select(selection.day, '')}>Show all teams</button>}
+            <div className="flex flex-wrap gap-2">
+              <input type="date" aria-label="Game date" value={selection.day} className={`${control} flex-1 basis-[9.5rem] sm:max-w-[12rem]`}
+                onChange={event => { if (validSlateDay(event.target.value)) select({ day: event.target.value }) }} />
+              <select aria-label="Filter by franchise" value={selection.team} className={`${control} flex-1 basis-[9.5rem] sm:max-w-[16rem]`}
+                onChange={event => select({ team: event.target.value })}>
+                <option value="">All teams</option>
+                {teams.map(team => <option key={team.abbreviation} value={team.abbreviation}>{team.name}</option>)}
+              </select>
+              <button type="button" className={control} onClick={() => select({ day: nbaDay(new Date()) })}>Today</button>
+            </div>
+          </div>
+        )}
+
+        <div className="mb-2 mt-3 flex min-h-[44px] flex-wrap items-center justify-between gap-x-3">
+          <div className="flex flex-wrap items-baseline gap-x-3" aria-live="polite" aria-atomic="true">
+            <h2 className="text-base">{dayLabel(selection.day)}</h2>
+            <p className="font-numeric text-xs text-[var(--text-secondary)]">{slate.length} published {slate.length === 1 ? 'game' : 'games'}{selection.team ? ` · ${selection.team}` : ''}</p>
+          </div>
+          {compact ? (
+            <Link href={`/games?date=${selection.day}`} prefetch={false} className={textLink}>Filters and full schedule →</Link>
+          ) : null}
         </div>
-      </div>}
-      <p className="mt-3 text-xs text-[var(--text-tertiary)]">Published pre-game probabilities. This slate does not imply live scores or confirmed player availability.</p>
-    </section>
+        {behind ? (
+          <p role="status" className="card mb-3 p-3 text-xs text-[var(--text-secondary)]">
+            Today&apos;s schedule isn&apos;t published yet. The dates here are from an earlier publication.
+          </p>
+        ) : null}
+        {slate.length > 0 && selection.day === readerDay && read !== 'ok' ? (
+          <p role="status" data-scoreboard={read} className="mb-2 text-xs text-[var(--text-secondary)]">
+            {read === 'loading' ? 'Checking live scores…' : 'Live scores are unavailable right now. Times shown are the published schedule.'}
+          </p>
+        ) : null}
+
+        {shown.length ? <div data-game-grid className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,225px),1fr))] gap-2.5">
+          {/* One grid, ordered by state; every card names its own. */}
+          {ORDER.flatMap(bucket => shown.filter(card => card.bucket === bucket)).map(({ game, status }) =>
+            <ScoreCard key={game.game_id} game={game} live={live[game.game_id]} status={status} />)}
+        </div> : slate.length ? <div className="card p-4">
+          <h3 className="text-sm">No {selection.status} games in this view</h3>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            {selection.status === 'upcoming'
+              ? 'Every game on this date has started or its state is unknown.'
+              : 'Live and final states come from ESPN’s current scoreboard, so other dates show their schedule only.'}
+          </p>
+          <button type="button" className={`${control} mt-3`} onClick={() => select({ status: 'all' })}>Show all games</button>
+        </div> : <div className="card p-4">
+          <h3 className="text-sm">{unbundled ? 'This date is on the Games page' : 'No published games in this view'}</h3>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            {unbundled
+              ? 'Today carries the next two weeks of the schedule.'
+              : `This snapshot has no ${selection.team ? `${selection.team} ` : ''}fixtures for this date.`}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {unbundled ? <Link href={`/games?date=${selection.day}`} prefetch={false} className={textLink}>Open this date in Games →</Link> : null}
+            {next && <button type="button" className={control} onClick={() => select({ day: next })}>Go to next published slate →</button>}
+            {selection.team && <button type="button" className={control} onClick={() => select({ team: '' })}>Show all teams</button>}
+          </div>
+        </div>}
+        <p className="mt-3 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+          Win chances are published pre-game probabilities. Live and final scores come from ESPN&apos;s current scoreboard and do not imply confirmed player availability.
+        </p>
+      </section>
+
+      {aside ? <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{aside}</aside> : null}
+
+      {dayView ? <div className="min-w-0 lg:col-start-1">{dayView}</div> : viewPending ? (
+        <div role="status" className="card min-w-0 self-start p-4 lg:col-start-1">
+          <h2 className="text-sm">Players for this date aren&apos;t published yet</h2>
+          <button type="button" onClick={() => window.location.reload()} className={textLink}>Check again</button>
+        </div>
+      ) : null}
+    </div>
   )
 }

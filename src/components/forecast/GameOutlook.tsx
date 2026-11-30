@@ -31,6 +31,9 @@ export function GameOutlook({ game, children }: { game: GameForecast; children?:
         <StatTile dl label="Proj. total">{num(game.exp_total, 1)}</StatTile>
         <StatTile dl label="Proj. score">{`${Math.round(game.exp_away_score)}–${Math.round(game.exp_home_score)}`}</StatTile>
       </dl>
+      <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]" data-spread>
+        One standard deviation of the model&apos;s spread of outcomes: ±{num(game.margin_sd, 1)} on the margin and ±{num(game.total_sd, 1)} on the total.
+      </p>
       {children}
     </details>
   </section>

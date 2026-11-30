@@ -5,16 +5,25 @@ import { useStandings } from '@/hooks/useStandings'
 import { pct } from '@/lib/format'
 import { retrievedLabel, standingFor } from '@/lib/standings'
 
+const tile = { dl: true, className: 'card p-3', valueClassName: 'mt-1 text-base sm:text-lg' } as const
+
+/** ESPN's own signed run, in words: never a zero when none is published. */
+const streak = (value: number | null | undefined) =>
+  value ? `${value > 0 ? 'Won' : 'Lost'} ${Math.abs(value)}` : '—'
+
 /** Observed record only. Unavailable stays unavailable: never a projection, last season or zero. */
 export function TeamRecord({ abbreviation }: { abbreviation: string }) {
   const standings = useStandings({ refreshWhileVisible: true })
   const team = standingFor(standings.snapshot, abbreviation)
   const empty = standings.loading ? 'Loading' : 'Unavailable'
   return <section id="team-record" aria-label="Current-season record" className="mb-4 scroll-mt-20">
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      <StatTile dl label="Record" className="card p-3" valueClassName="mt-1 text-lg">{team ? `${team.wins}–${team.losses}` : empty}</StatTile>
-      <StatTile dl label="Conference rank" className="card p-3" valueClassName="mt-1 text-lg">{team ? team.conferenceRank ? `#${team.conferenceRank} ${team.conference}` : 'Unverified' : empty}</StatTile>
-      <StatTile dl label="Win percentage" className="card hidden p-3 sm:block" valueClassName="mt-1 text-lg">{team?.winPct != null ? pct(team.winPct) : team ? '—' : empty}</StatTile>
+    <h2 className="mb-3 text-sm">Current record</h2>
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <StatTile {...tile} label="Record">{team ? `${team.wins}–${team.losses}` : empty}</StatTile>
+      <StatTile {...tile} label="Conference rank">{team ? team.conferenceRank ? `#${team.conferenceRank} ${team.conference}` : 'Unverified' : empty}</StatTile>
+      <StatTile {...tile} label="Last 10">{team ? team.lastTen ? `${team.lastTen.wins}–${team.lastTen.losses}` : '—' : empty}</StatTile>
+      <StatTile {...tile} label="Streak">{team ? streak(team.streak) : empty}</StatTile>
+      <StatTile {...tile} label="Win percentage" className="card hidden p-3 sm:block">{team?.winPct != null ? pct(team.winPct) : team ? '—' : empty}</StatTile>
     </dl>
     <p role="status" className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
       {standings.snapshot

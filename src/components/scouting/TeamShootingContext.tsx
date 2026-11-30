@@ -81,7 +81,7 @@ function TeamSample({ team, sample }: { team: ShootingTeam; sample: ShootingSamp
     {results.length ? <>
       <p className="mt-2 text-[11px] text-[var(--text-tertiary)]">{date(results[results.length - 1].date)} – {date(results[0].date)} ET</p>
       <table className="mt-3 w-full table-fixed" aria-label={`${team.abbreviation} recent shooting rates`}>
-        <thead><tr><th scope="col" className="w-[38%] !px-0 text-left">Metric</th><th scope="col" className="!px-1 text-right">Team</th><th scope="col" className="!px-0 text-right">Opponents</th></tr></thead>
+        <thead><tr><th scope="col" className="w-[34%] !px-0 text-left">Metric</th><th scope="col" className="!px-1 text-right">Team</th><th scope="col" className="!px-0 text-right max-sm:!tracking-normal">Opponents</th></tr></thead>
         <tbody>{shootingMetrics.map(metric => <tr key={metric.key}>
           <th scope="row" className="!px-0 text-left text-[11px] font-normal text-[var(--text-secondary)]">{metric.label}</th>
           <td className="!px-1 text-right"><Rate rate={sample.offense[metric.key]} total={results.length} percent={metric.key !== 'freeThrows'} /></td>

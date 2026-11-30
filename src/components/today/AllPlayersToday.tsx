@@ -4,14 +4,16 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 
 import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
-import type { AllPlayersToday as Data, GameLines, SlatePlayer, SlatePropMarket } from '@/lib/allPlayersToday'
+import type { AllPlayersToday as Data, GameLines, SlatePlayer } from '@/lib/allPlayersToday'
 import { getEspnInjuries, type InjuryEntry } from '@/lib/espn'
 import { moneyline } from '@/lib/format'
-import { PROPS, propResult, RESULT_FILL, type HitRate, type PropKey } from '@/lib/propObservation'
+import { isOnSlate, sortPlayers, type DirectoryPlayer, type OffSlatePlayer, type PlayerForm, type Sort, type SortKey } from '@/lib/playerDirectory'
+import { PROPS, type PropKey } from '@/lib/propObservation'
+import { cn } from '@/lib/utils'
 
 const STALE_AFTER_MS = 3 * 3_600_000
-const PAGE = 24
-const control = 'min-h-[44px] rounded-full border border-[var(--border-color)] bg-[var(--input-bg)] px-4 text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)]'
+const PAGE = 40
+const control = 'min-h-[44px] w-full min-w-0 rounded-md border border-[var(--border-color)] bg-[var(--input-bg)] px-3 text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)]'
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'
 const NO_LINES: Record<Exclude<GameLines, 'published'>, string> = {
   not_posted: 'Sportsbooks have not posted lines for this game yet',
@@ -19,20 +21,52 @@ const NO_LINES: Record<Exclude<GameLines, 'published'>, string> = {
   no_file: 'No sportsbook lines are published for this slate',
 }
 const time = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'
+const POSITION: Record<string, string> = { G: 'Guards', F: 'Forwards', C: 'Centers' }
+
+const SORTS: Array<{ key: SortKey; label: string }> = [
+  { key: 'role', label: 'Recent role' }, { key: 'pts', label: 'Points' }, { key: 'reb', label: 'Rebounds' },
+  { key: 'ast', label: 'Assists' }, { key: 'min', label: 'Minutes' }, { key: 'games', label: 'Games' }, { key: 'name', label: 'Name' },
+]
+/** Numbers open highest first; a name opens A to Z. */
+const natural = (key: SortKey): Sort => ({ key, descending: key !== 'name' && key !== 'role' })
 
 type Availability = { status: 'loading' } | { status: 'unavailable' } | { status: 'available'; byTeam: Map<string, Map<string, InjuryEntry>>; fetchedAt: string }
 
+type Scope = 'all' | 'slate'
+
 /**
- * Every rostered player on the displayed slate, with the sportsbook line
- * actually published for this game and past-game hit counts against it.
- * Hit counts are history, not probabilities; a missing line stays missing.
+ * The player directory: the published player catalog, or just the displayed
+ * slate, as one compact table of per-game averages over up to twenty
+ * appearances. Slate players also carry the sportsbook line actually published
+ * for one statistic. Line counts are past games, not probabilities; a missing
+ * line or average stays missing.
  */
-export function AllPlayersToday({ data, teamNames }: { data: Data; teamNames: Record<string, string> }) {
+export function AllPlayersToday({ data, teamNames, forms, windowMax = 20, offSlate = [], roleRank, allTeamNames = teamNames }: {
+  data: Data
+  /** The slate's teams; the injury report is read for these only. */
+  teamNames: Record<string, string>
+  forms: Record<string, PlayerForm>
+  /** The most games per player the history publication carries. */
+  windowMax?: number
+  /** Catalog players not on the slate. Without them there is only the slate. */
+  offSlate?: OffSlatePlayer[]
+  /** Recent-role position of every player, for ordering the merged list. */
+  roleRank?: Record<string, number>
+  /** Names for every team the filter may offer. */
+  allTeamNames?: Record<string, string>
+}) {
+  const beyond = offSlate.length > 0
+  // With no games there is no matchup to filter by and no line to show.
+  const hasSlate = data.games.length > 0
+  const [scopeChoice, setScope] = useState<Scope>(beyond ? 'all' : 'slate')
+  const scope: Scope = beyond ? (data.players.length ? scopeChoice : 'all') : 'slate'
   const [query, setQuery] = useState('')
   const [game, setGame] = useState('')
   const [team, setTeam] = useState('')
+  const [position, setPosition] = useState('')
   const [stat, setStat] = useState<PropKey>('pts')
   const [withLine, setWithLine] = useState(false)
+  const [sort, setSort] = useState<Sort>(natural('role'))
   const [shown, setShown] = useState(PAGE)
   const [now, setNow] = useState<number | null>(null)
   const [availability, setAvailability] = useState<Availability>({ status: 'loading' })
@@ -54,72 +88,151 @@ export function AllPlayersToday({ data, teamNames }: { data: Data; teamNames: Re
     return () => { live = false }
   }, [data.players.length, teamNames])
 
-  const teams = useMemo(() => Array.from(new Set(data.games.flatMap((g) => [g.away, g.home]))).sort(), [data.games])
+  const pool = useMemo<DirectoryPlayer[]>(() => (scope === 'all' ? [...data.players, ...offSlate] : data.players), [scope, data.players, offSlate])
+  const teams = useMemo(() => Array.from(new Set(pool.flatMap((p) => p.team ? [p.team] : []))).sort(), [pool])
+  const positions = useMemo(() => Array.from(new Set(pool.flatMap((p) => p.position ? [p.position] : []))).sort(), [pool])
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return data.players.filter((p) => (!q || p.name.toLowerCase().includes(q))
-      && (!game || p.gameId === game) && (!team || p.team === team)
-      && (!withLine || p.markets[stat].line !== null))
-  }, [data.players, query, game, team, stat, withLine])
-  useEffect(() => setShown(PAGE), [query, game, team, stat, withLine])
+    // A game or a posted line belongs to the slate, so either narrows to it.
+    return sortPlayers(pool.filter((p) => (!q || p.name.toLowerCase().includes(q))
+      && (!game || (isOnSlate(p) && p.gameId === game)) && (!team || p.team === team) && (!position || p.position === position)
+      && (!withLine || (isOnSlate(p) && p.markets[stat].line !== null))), forms, sort, scope === 'all' ? roleRank : undefined)
+  }, [pool, scope, roleRank, forms, query, game, team, position, stat, withLine, sort])
+  useEffect(() => setShown(PAGE), [scope, query, game, team, position, stat, withLine, sort])
 
   const stale = now !== null && !!data.oddsGeneratedAt && now - Date.parse(data.oddsGeneratedAt) > STALE_AFTER_MS
   const label = PROPS.find((p) => p.key === stat)!.label
   const gameLines = useMemo(() => new Map(data.games.map((g) => [g.gameId, g.lines])), [data.games])
+  const period = Math.min(windowMax, 20)
+  const filtering = !!(query || game || team || position || withLine)
+
+  // Named apart from the line-statistic buttons that share the same short text.
+  const header = (key: SortKey, text: string, spoken: string, className: string) => {
+    const active = sort.key === key
+    return (
+      <th scope="col" className={cn('px-0.5 text-right sm:px-1.5', className)}
+        aria-sort={active ? (sort.descending ? 'descending' : 'ascending') : 'none'}>
+        <button type="button" aria-label={`Sort by ${spoken}`} onClick={() => setSort(active ? { key, descending: !sort.descending } : natural(key))}
+          className={cn('inline-flex min-h-[36px] w-full items-center justify-end gap-0.5 font-numeric uppercase',
+            active ? 'text-[var(--selected-text)]' : 'hover:text-[var(--text-primary)]')}>
+          {text}<span aria-hidden="true" className="w-2 text-[9px]">{active ? (sort.descending ? '↓' : '↑') : ''}</span>
+        </button>
+      </th>
+    )
+  }
 
   return (
     <section id="all-players" aria-labelledby="all-players-title" className="min-w-0 scroll-mt-20">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="all-players-title" className="text-sm">All Players Today</h2>
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 id="all-players-title" className="text-sm">Directory</h2>
         <p className="font-numeric text-[10px] text-[var(--text-tertiary)]" data-all-players-stamp>
-          {data.oddsGeneratedAt
+          {hasSlate ? data.oddsGeneratedAt
             ? <span className={stale ? 'text-[var(--accent-warn)]' : undefined}>{stale ? 'Stale · ' : ''}Lines {time(data.oddsGeneratedAt)}</span>
-            : 'No lines published for this slate'}
-          {data.historyGeneratedAt ? <> · Player stats updated {time(data.historyGeneratedAt)}</> : null}
+            : 'No lines published for this slate' : null}
+          {data.historyGeneratedAt ? <>{hasSlate ? ' · ' : ''}Player stats updated {time(data.historyGeneratedAt)}</> : null}
         </p>
       </div>
 
-      {data.players.length ? <>
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <label className="min-w-[180px] flex-1">
+      {beyond && data.players.length ? (
+        <div role="group" aria-label="Players shown" className="mb-2 flex gap-1">
+          {([['all', `All players (${data.players.length + offSlate.length})`], ['slate', `On this slate (${data.players.length})`]] as const).map(([value, text]) => (
+            <button key={value} type="button" aria-pressed={scope === value}
+              onClick={() => { setScope(value); setTeam(''); setPosition(''); if (value === 'all') { setGame(''); setWithLine(false) } }}
+              className={cn('min-h-[44px] rounded-md border px-3 text-xs',
+                scope === value ? 'is-selected' : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]')}>{text}</button>
+          ))}
+        </div>
+      ) : null}
+
+      {pool.length ? <>
+        <div className={cn('grid grid-cols-2 gap-2', hasSlate
+          ? 'md:grid-cols-[minmax(160px,1.4fr)_repeat(4,minmax(0,1fr))]' : 'md:grid-cols-[minmax(160px,1.4fr)_repeat(3,minmax(0,1fr))]')}>
+          <label className="col-span-2 min-w-0 md:col-span-1">
             <span className="sr-only">Search players</span>
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search players"
-              className={`${control} w-full text-[var(--text-primary)]`} />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search players" className={control} />
           </label>
-          <label><span className="sr-only">Game</span>
+          {hasSlate ? <label className="min-w-0"><span className="sr-only">Game</span>
             <select value={game} onChange={(e) => { setGame(e.target.value); setTeam('') }} className={control}>
               <option value="">All games</option>
               {data.games.map((g) => <option key={g.gameId} value={g.gameId}>{g.away} @ {g.home}</option>)}
             </select>
-          </label>
-          <label><span className="sr-only">Team</span>
+          </label> : null}
+          <label className="min-w-0"><span className="sr-only">Team</span>
             <select value={team} onChange={(e) => setTeam(e.target.value)} className={control}>
               <option value="">All teams</option>
               {teams.filter((t) => !game || data.games.some((g) => g.gameId === game && (g.home === t || g.away === t)))
-                .map((t) => <option key={t} value={t}>{t}</option>)}
+                .map((t) => <option key={t} value={t}>{allTeamNames[t] ?? t}</option>)}
+            </select>
+          </label>
+          <label className="min-w-0"><span className="sr-only">Position</span>
+            <select value={position} onChange={(e) => setPosition(e.target.value)} className={control}>
+              <option value="">All positions</option>
+              {positions.map((p) => <option key={p} value={p}>{POSITION[p] ?? p}</option>)}
+            </select>
+          </label>
+          <label className="min-w-0"><span className="sr-only">Sort by</span>
+            <select value={sort.key} onChange={(e) => setSort(natural(e.target.value as SortKey))} className={control}>
+              {SORTS.map((option) => <option key={option.key} value={option.key}>Sort: {option.label}</option>)}
             </select>
           </label>
         </div>
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="Stat category" className="flex gap-1">
-            {PROPS.map((p) => <button key={p.key} type="button" aria-pressed={stat === p.key} onClick={() => setStat(p.key)}
-              className={`min-h-[44px] min-w-[52px] rounded-full border px-3 font-numeric text-xs ${stat === p.key ? 'is-selected' : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]'}`}>{p.label}</button>)}
-          </div>
-          <label className="inline-flex min-h-[44px] items-center gap-2 text-xs text-[var(--text-secondary)]">
-            <input type="checkbox" checked={withLine} onChange={(e) => setWithLine(e.target.checked)} /> With a {label} line
-          </label>
-          <span className="ml-auto font-numeric text-[11px] text-[var(--text-tertiary)]" role="status">{filtered.length} players</span>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+          {hasSlate ? <>
+            <div role="group" aria-label="Line statistic" className="flex gap-1">
+              {PROPS.map((p) => <button key={p.key} type="button" aria-pressed={stat === p.key} onClick={() => setStat(p.key)}
+                className={cn('min-h-[44px] min-w-[52px] rounded-md border px-3 font-numeric text-xs',
+                  stat === p.key ? 'is-selected' : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]')}>{p.label}</button>)}
+            </div>
+            <label className="inline-flex min-h-[44px] items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <input type="checkbox" checked={withLine} onChange={(e) => setWithLine(e.target.checked)} /> With a {label} line
+            </label>
+          </> : null}
+          <span className="ml-auto font-numeric text-[11px] text-[var(--text-tertiary)]" role="status">{filtered.length} {filtered.length === 1 ? 'player' : 'players'}</span>
         </div>
 
+        <p data-averaging-period className="mb-2 mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+          Averages per game over each player&apos;s last {period} completed appearances this season, or all of them where there are fewer. GP is the number averaged.
+        </p>
+
         {filtered.length ? (
-          <ul className="grid gap-2 xl:grid-cols-2">
-            {filtered.slice(0, shown).map((p) => <li key={p.athleteId}>
-              <PlayerCard player={p} stat={stat} availability={availability} lines={gameLines.get(p.gameId) ?? 'not_posted'} />
-            </li>)}
-          </ul>
-        ) : <p role="status" className="card p-4 text-sm text-[var(--text-secondary)]">No players match these filters.</p>}
+          <div className="card overflow-hidden">
+            <table data-player-table className="table-fixed">
+              <caption className="sr-only">{scope === 'all' ? 'All published players' : 'Players on this slate'} with per-game averages over up to {period} appearances</caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="px-2" aria-sort={sort.key === 'name' ? (sort.descending ? 'descending' : 'ascending') : 'none'}>
+                    <button type="button" aria-label="Sort by player name" onClick={() => setSort(sort.key === 'name' ? { key: 'name', descending: !sort.descending } : natural('name'))}
+                      className="inline-flex min-h-[36px] items-center uppercase hover:text-[var(--text-primary)]">
+                      Player{sort.key === 'name' ? <span aria-hidden="true" className="ml-0.5">{sort.descending ? '↓' : '↑'}</span> : null}
+                    </button>
+                  </th>
+                  {header('games', 'GP', 'games played', 'hidden w-14 sm:table-cell')}
+                  {header('min', 'MIN', 'minutes', 'hidden w-16 sm:table-cell')}
+                  {header('pts', 'PTS', 'points', 'w-12 sm:w-16')}
+                  {header('reb', 'REB', 'rebounds', 'w-12 sm:w-16')}
+                  {header('ast', 'AST', 'assists', 'w-12 sm:w-16')}
+                  {hasSlate ? <th scope="col" className="hidden w-44 px-2 text-right lg:table-cell xl:w-72">{label} line</th> : null}
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.slice(0, shown).map((p) => (
+                  <Row key={p.athleteId} player={p} form={forms[p.athleteId]} stat={stat} availability={availability} hasSlate={hasSlate}
+                    lines={isOnSlate(p) ? gameLines.get(p.gameId) ?? 'not_posted' : 'not_posted'} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="card p-4">
+            <p role="status" className="text-sm text-[var(--text-secondary)]">No players match these filters.</p>
+            {filtering ? (
+              <button type="button" className="mt-2 min-h-[44px] text-xs text-[var(--accent-info)] underline underline-offset-4"
+                onClick={() => { setQuery(''); setGame(''); setTeam(''); setPosition(''); setWithLine(false) }}>Clear filters</button>
+            ) : null}
+          </div>
+        )}
         {filtered.length > shown ? (
-          <button type="button" onClick={() => setShown((n) => n + PAGE)} className={`${control} mt-3 w-full`}>
+          <button type="button" onClick={() => setShown((n) => n + PAGE)} className={`${control} mt-3`}>
             Show more ({filtered.length - shown} left)
           </button>
         ) : null}
@@ -127,16 +240,16 @@ export function AllPlayersToday({ data, teamNames }: { data: Data; teamNames: Re
         <details className="mt-2 text-xs text-[var(--text-secondary)]">
           <summary className="min-h-[44px] cursor-pointer py-3">About these numbers</summary>
           <p className="max-w-2xl pb-2 leading-relaxed">
-            Players are ordered by recent role from published box scores (average minutes over the last 10 completed games,
-            then points + rebounds + assists), never by odds or a model. Line: the one listed by the most sportsbooks for this
-            game (ties: the lower line); the price shown is the most recently updated book at that line, and every book is on the
-            player&apos;s page. Hit rates count the player&apos;s
-            last 5 and 10 completed games against that line; a push is in the sample but is neither over nor under. They are
-            past results, not probabilities, and CourtGeek publishes no model probability for player props. Status is
-            ESPN&apos;s injury report{availability.status === 'available' ? `, fetched ${time(availability.fetchedAt)}` : ''}; a
-            player not on it is shown as &ldquo;No injury listed&rdquo;, which does not confirm the player will play. A rostered
-            player may not appear in the game. Players come from the ESPN
-            roster{data.rosterRetrievedAt ? ` retrieved ${time(data.rosterRetrievedAt)}` : ''}.
+            Averages leave out any game that published no value for that statistic. &ldquo;Recent role&rdquo; orders players by
+            average minutes over their last 10 completed games, then points + rebounds + assists, never by odds or a model.
+            Player names, teams and positions come from the ESPN roster
+            {data.rosterRetrievedAt ? ` retrieved ${time(data.rosterRetrievedAt)}` : ''}; &ldquo;All players&rdquo; also includes
+            athletes known only from the game history, shown with their last recorded team.
+            {hasSlate ? <> Lines and injury status apply to this slate only. Line: the one listed by the most sportsbooks for this game (ties: the lower line); the price shown is the most
+            recently updated book at that line, and every book is on the player&apos;s page. &ldquo;Over&rdquo; counts the
+            games averaged that finished above the line; a push is in the count but is neither over nor under. These are past
+            results, not probabilities. Status is ESPN&apos;s injury report{availability.status === 'available' ? `, fetched ${time(availability.fetchedAt)}` : ''};
+            a player not on it is shown as &ldquo;No injury listed&rdquo;, which does not confirm the player will play.</> : null}
           </p>
         </details>
       </> : <p role="status" className="card p-4 text-sm text-[var(--text-secondary)]">
@@ -146,28 +259,72 @@ export function AllPlayersToday({ data, teamNames }: { data: Data; teamNames: Re
   )
 }
 
-function PlayerCard({ player, stat, availability, lines }: { player: SlatePlayer; stat: PropKey; availability: Availability; lines: GameLines }) {
-  const m = player.markets[stat]
+const average = (value: number | null | undefined) => (value === null || value === undefined ? '—' : value.toFixed(1))
+
+function Row({ player, form, stat, availability, lines, hasSlate }: {
+  player: DirectoryPlayer
+  form: PlayerForm | undefined
+  stat: PropKey
+  availability: Availability
+  lines: GameLines
+  hasSlate: boolean
+}) {
+  const slate = isOnSlate(player) ? player : null
+  const market = slate?.markets[stat] ?? { line: null, books: 0, price: null }
   const label = PROPS.find((p) => p.key === stat)!.label
-  const anyLine = PROPS.some(({ key }) => player.markets[key].line !== null)
+  const over = form?.over[stat]
+  const games = form?.games ?? 0
+  const anyLine = !!slate && PROPS.some(({ key }) => slate.markets[key].line !== null)
+  const noLine = !slate ? 'Not on this slate' : anyLine ? `No ${label} line` : lines === 'published' ? 'No PTS, REB or AST line for this player' : NO_LINES[lines]
+  const team = player.team ?? ('lastTeam' in player && player.lastTeam ? `Last game: ${player.lastTeam}` : 'Team unavailable')
+  const hits = over && over.sample ? `over in ${over.over} of ${over.sample}` : null
+  const cell = 'numeric px-0.5 text-right align-middle text-xs sm:px-1.5 sm:text-[13px]'
+  const ink = (key: SortKey) => (key === stat ? 'font-semibold text-[var(--text-primary)]' : undefined)
+
   return (
-    <Link href={`/players/espn/${player.athleteId}?from=${player.gameId}#prop-observation`} prefetch={false}
-      data-slate-player={player.athleteId}
-      className="card flex min-w-0 items-center gap-3 p-3 transition-colors hover:border-[var(--border-hover)]">
-      <PlayerHeadshot identity={{ provider: 'espn', id: player.athleteId }} name={player.name} context="today-props" />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-[var(--text-primary)]">{player.name}</span>
-        <span className="block truncate font-numeric text-[10px] text-[var(--text-tertiary)]">
-          {player.team} {player.home ? 'vs' : '@'} {player.opponent}{player.position ? ` · ${player.position}` : ''} · <Status player={player} availability={availability} />
-        </span>
-        {anyLine
-          ? PROPS.map(({ key, label: l }) => <Market key={key} m={player.markets[key]} label={l} selected={key === stat} />)
-          : <span className="mt-1 block text-[11px] text-[var(--text-secondary)]" data-line="none" data-no-lines={lines}>
-              {lines === 'published' ? 'No PTS, REB or AST line for this player' : NO_LINES[lines]}{player.gamesObserved ? '' : ' · no completed games'}
-            </span>}
-      </span>
-      <Bars m={m} name={player.name} dates={player.dates} label={label} />
-    </Link>
+    <tr data-slate-player={player.athleteId}>
+      <td className="px-2 py-1.5 align-middle">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="hidden shrink-0 min-[360px]:block">
+            <PlayerHeadshot identity={{ provider: 'espn', id: player.athleteId }} name={player.name} context="today-props" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <Link href={slate ? `/players/espn/${player.athleteId}?from=${slate.gameId}#prop-observation` : `/players/espn/${player.athleteId}`} prefetch={false}
+              className="flex min-h-[24px] items-center text-[13px] font-medium text-[var(--text-primary)] hover:text-[var(--accent-brand)]">
+              <span className="truncate">{player.name}</span>
+            </Link>
+            {/* These wrap rather than truncate: the sample size and the count over
+                a line must never be cut off on a narrow phone. */}
+            <p className="font-numeric text-[10px] leading-snug text-[var(--text-tertiary)]">
+              <span data-games-compact className="whitespace-nowrap text-[var(--text-secondary)] sm:hidden">{games} GP · </span>
+              {team}{player.position ? ` · ${player.position}` : ''}{slate ? <> · {slate.home ? 'vs' : '@'} {slate.opponent}</> : null}
+            </p>
+            {slate ? <p className="truncate font-numeric text-[10px] text-[var(--text-tertiary)]"><Status player={slate} availability={availability} /></p> : null}
+            {hasSlate ? <p className="font-numeric text-[10px] leading-snug text-[var(--text-secondary)] lg:hidden" data-line-compact>
+              {market.line === null ? noLine : <>{label} line {market.line}{hits ? <> · <span className="whitespace-nowrap">{hits}</span></> : null}</>}
+            </p> : null}
+          </div>
+        </div>
+      </td>
+      <td className={cn(cell, 'hidden sm:table-cell')} data-cell="games">{games}</td>
+      <td className={cn(cell, 'hidden sm:table-cell')} data-cell="min">{average(form?.min.average)}</td>
+      {PROPS.map(({ key }) => <td key={key} className={cn(cell, ink(key))} data-cell={key}>{average(form?.[key].average)}</td>)}
+      {hasSlate ? <td className="hidden px-2 text-right align-middle lg:table-cell" data-line={market.line ?? 'none'} data-no-lines={anyLine || !slate ? undefined : lines}>
+        {market.line === null ? <span className="text-[11px] text-[var(--text-tertiary)]">{noLine}</span> : (
+          <>
+            <span className="numeric block text-[13px] text-[var(--text-primary)]">{market.line}
+              <span className="ml-1 text-[10px] text-[var(--text-tertiary)]">{market.books} {market.books === 1 ? 'book' : 'books'}</span>
+            </span>
+            {hits ? <span className="block font-numeric text-[10px] text-[var(--text-secondary)]" data-hit>{hits}</span> : null}
+            {market.price ? (
+              <span className="hidden truncate font-numeric text-[10px] text-[var(--text-tertiary)] xl:block" data-price-source>
+                O {moneyline(market.price.over)} · U {moneyline(market.price.under)} · {market.price.bookmaker}{market.price.lastUpdate ? ` ${clock(market.price.lastUpdate)}` : ''}
+              </span>
+            ) : null}
+          </>
+        )}
+      </td> : null}
+    </tr>
   )
 }
 
@@ -178,52 +335,4 @@ function Status({ player, availability }: { player: SlatePlayer; availability: A
   return entry
     ? <span data-availability="listed" className="text-[var(--accent-warn)]" title={entry.detail ?? undefined}>{entry.status}</span>
     : <span data-availability="not-listed" title="Not on ESPN's injury report; this does not confirm the player will play">No injury listed</span>
-}
-
-function rate(h: HitRate | null, side: 'over' | 'under') {
-  return h && h.sample ? `${h[side]}/${h.sample}` : '—'
-}
-
-function Market({ m, label, selected }: { m: SlatePropMarket; label: string; selected: boolean }) {
-  if (m.line === null) {
-    return <span className="mt-1 block font-numeric text-[11px] text-[var(--text-tertiary)]" data-market={label} data-line="none">
-      {label} · no line
-    </span>
-  }
-  return <span className={`mt-1 block font-numeric text-[11px] ${selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
-    data-market={label} data-line={m.line}>
-    <span className="block truncate">
-      {label} {m.line}
-      {m.price ? <> · O {moneyline(m.price.over)} · U {moneyline(m.price.under)}
-        <span className="text-[var(--text-tertiary)]" data-price-source> · {m.price.bookmaker}{m.price.lastUpdate ? ` ${clock(m.price.lastUpdate)}` : ''}</span></> : null}
-      <span className="text-[var(--text-tertiary)]"> · {m.books} {m.books === 1 ? 'book' : 'books'}</span>
-    </span>
-    {selected ? <span className="block text-[10px] text-[var(--text-secondary)]" data-hit>
-      L5 O {rate(m.l5, 'over')} U {rate(m.l5, 'under')} · L10 O {rate(m.l10, 'over')} U {rate(m.l10, 'under')}
-    </span> : null}
-  </span>
-}
-
-/** Recent games as thin bars; coloured against the line only when one is published. */
-function Bars({ m, name, dates, label }: { m: SlatePropMarket; name: string; dates: string[]; label: string }) {
-  const W = 72, H = 30
-  const known = m.values.filter((v): v is number => v !== null)
-  if (!known.length) return <span className="w-[72px] shrink-0 text-center font-numeric text-[10px] text-[var(--text-tertiary)]">No games</span>
-  const max = Math.max(m.line ?? 0, ...known, 1) * 1.1
-  const y = (v: number) => H - (v / max) * H
-  const slot = W / Math.max(m.values.length, 1)
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="shrink-0" role="img"
-      aria-label={`${name} last ${m.values.length} games, ${label}: ${m.values.map((v) => v ?? 'n/a').join(', ')}`}>
-      {m.values.map((v, i) => {
-        const fill = m.line === null ? 'var(--text-tertiary)' : RESULT_FILL[propResult(v, m.line)]
-        return v !== null && v > 0
-          ? <rect key={i} x={i * slot + slot * 0.2} y={y(v)} width={slot * 0.6} height={H - y(v)} rx={1.5} fill={fill} fillOpacity={0.6}>
-              <title>{`${dates[i]?.slice(5, 10)}: ${v}`}</title>
-            </rect>
-          : <rect key={i} x={i * slot + slot * 0.2} y={H - 1} width={slot * 0.6} height={1} fill="var(--border-color)" />
-      })}
-      {m.line !== null ? <line x1={0} x2={W} y1={y(m.line)} y2={y(m.line)} stroke="var(--text-secondary)" strokeDasharray="2 2" /> : null}
-    </svg>
-  )
 }

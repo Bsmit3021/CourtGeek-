@@ -39,7 +39,7 @@ export function ActionPill({ signal, stat, expanded, onToggle, controls }: {
   // handed "OVER 27.5" with the stat and the state left to the eye.
   const spoken =
     signal.direction === 'over' || signal.direction === 'under'
-      ? `${signal.direction === 'over' ? 'Over' : 'Under'} ${signal.threshold?.toFixed(1)} ${label}, ${pct} calibrated probability`
+      ? `${signal.direction === 'over' ? 'Over' : 'Under'} ${signal.threshold?.toFixed(1)} ${label}, ${pct} model probability`
       : signal.direction === 'pass'
       ? `Pass. Evaluated, confidence below the band${pct ? `, ${pct}` : ''}`
       : `No call: ${UNAVAILABLE_TEXT[signal.reason ?? 'no_line']}`

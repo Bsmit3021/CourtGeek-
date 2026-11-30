@@ -13,5 +13,20 @@ test('MVP leads, then five award sections with honest empty states and no odds',
     expect(card.textContent).not.toMatch(/\\d+(\\.\\d)?%/)
   }
   expect(AWARDS.map(a => a.name)).toEqual(['Rookie of the Year', 'Defensive Player of the Year', 'Most Improved Player', 'Sixth Man of the Year', 'Clutch Player of the Year'])
-  expect(screen.getByText('Where the season finishes')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Projected wins' })).toBeInTheDocument()
+})
+
+test('chances come before the award watchlists, with links to every section and the full table', () => {
+  const view = render(<TeamProjections />)
+  const championship = view.container.querySelector('#championship')!
+  const awards = view.container.querySelector('#awards')!
+  expect(championship.compareDocumentPosition(awards) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(championship).toHaveTextContent(/Playoffs \d+%/)
+  for (const link of screen.getByRole('navigation', { name: 'Projection sections' }).querySelectorAll('a')) {
+    expect(view.container.querySelector(link.getAttribute('href')!)).not.toBeNull()
+  }
+  expect(screen.getByRole('link', { name: /projected standings and playoff chances/ })).toHaveAttribute('href', '/season#projected-standings')
+  expect(view.container.querySelector('#evidence')).toHaveTextContent('betting market was more accurate')
+  expect(view.container.querySelector('#evidence')).toHaveTextContent('They do not test the season simulation.')
+  expect(view.container.textContent).not.toMatch(/\bbeta\b/i)
 })

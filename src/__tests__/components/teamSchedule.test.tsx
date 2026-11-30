@@ -16,7 +16,7 @@ test('names the season and snapshot times, and labels published estimates separa
   expect(screen.getByText(/Oct 2, 2026/)).toBeInTheDocument()
   expect(screen.getByText(/Jun 14, 2026/)).toBeInTheDocument()
   expect(screen.getByText('Away · scheduled')).toBeInTheDocument()
-  expect(screen.getByText('BOS win probability')).toBeInTheDocument()
+  expect(screen.getByText('BOS win chance')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Open BOS at Detroit Pistons matchup' })).toHaveAttribute('href', '/games/401909088')
   expect(screen.getByRole('link', { name: 'View this day’s slate →' })).toHaveAttribute('href', '/games?date=2026-10-20&team=BOS')
   clock.mockRestore()
@@ -50,7 +50,7 @@ test('popstate and same-path Next navigation restore the visible filter state', 
 test('missing publication stays unavailable with no probability or fabricated record', () => {
   render(<TeamSchedule games={[]} team="BOS" season={null} generatedAt={null} />)
   expect(screen.getByRole('heading', { name: 'Schedule unavailable' })).toBeInTheDocument()
-  expect(screen.queryByText(/win probability/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/win chance/)).not.toBeInTheDocument()
   expect(screen.queryByLabelText('Schedule month')).not.toBeInTheDocument()
   expect(screen.getAllByText('Unavailable')).toHaveLength(2)
 })

@@ -68,7 +68,7 @@ export function BarLadder({
               name={row.name}
               size={22}
             />
-            <span className="min-w-0 w-[7.25rem] sm:w-40 sm:shrink-0">
+            <span className="min-w-0 w-24 shrink-0 sm:w-40">
               <span className="block truncate font-numeric text-xs text-[var(--text-primary)]">
                 {row.label}
               </span>
@@ -80,7 +80,7 @@ export function BarLadder({
             </span>
             <span
               aria-hidden="true"
-              className="h-1.5 min-w-[2.5rem] flex-1 bg-[var(--muted-bg)]"
+              className="h-1.5 min-w-0 flex-1 bg-[var(--muted-bg)]"
             >
               <span
                 data-bar-fill

@@ -1,7 +1,7 @@
 """Publish the CourtGeek player-history artifact the frontend reads.
 
     python3 -m backend.scripts.build_player_history
-    python3 -m backend.scripts.build_player_history --window 10 --dry-run
+    python3 -m backend.scripts.build_player_history --dry-run
 
 Writes `backend/data/courtgeek/player_history.json`.
 
@@ -14,19 +14,20 @@ every other surface already uses: Python writes JSON, the frontend reads it.
 This script is the player equivalent of `build_history`, and nothing new.
 
 **The artifact is bounded by the contract it serves.** Only the last
-`--window` (default 10) played observations per athlete are published,
-because the read contract serves L3/L5/L10 and nothing wider. That matters:
-an unbounded per-season dump is ~13 MB growing daily, and D-1 §4 Option B
-records why committing that churn is disqualifying. Capped at ten, the file
-is roughly `athletes x 10` rows and stops growing once every player has
-played ten games. Each entry still reports `completed_observations` and
-`dnp_games` over the whole *season*, so a truncated window says so instead
-of looking like a complete record.
+`--window` (default 20) played observations per athlete are published,
+because the read contract serves nothing wider. That matters: an unbounded
+per-season dump is ~13 MB growing daily, and D-1 §4 Option B records why
+committing that churn is disqualifying. Capped at twenty, the file is at most
+`athletes x 20` rows and stops growing once every player has played twenty
+games. A player with fewer publishes fewer; nothing is padded. Each entry
+still reports `completed_observations` and `dnp_games` over the whole
+*season*, so a truncated window says so instead of looking like a complete
+record.
 
 **One season, the current one.** Every window, count and athlete is scoped to
 `current_season()` — ESPN's end-year number with the July rollover the daily
 ingest uses — so backfilling earlier seasons for other surfaces cannot leak
-last season's games into an L10. Before the new season's first completed game
+last season's games into a window. Before the new season's first completed game
 the athletes of the previous season are published with EMPTY current-season
 histories: an honest "no completed games yet", rather than a failed run or
 last season's games presented as recent.

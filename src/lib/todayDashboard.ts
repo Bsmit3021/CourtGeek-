@@ -4,8 +4,8 @@
  *
  * Everything here is **descriptive arithmetic over published box scores** —
  * a mean and a count of games that already happened. There is no model, no
- * probability and no projection: `SlatePropMarket.values` is the published
- * L10 series for a market, and a null in it is a game the history does not
+ * probability and no projection: `SlatePropMarket.values` is a published
+ * series for a market, and a null in it is a game the history does not
  * publish, which is skipped rather than treated as a zero.
  *
  * This lives in `lib` for the same reason `prominence` does: a component
@@ -14,6 +14,7 @@
 
 import { easternDay } from './courtside'
 import type { SlatePlayer, SlatePropMarket } from './allPlayersToday'
+import type { PlayerHistoryArtifact } from './courtgeekPlayerHistory'
 import type { PropKey } from './propObservation'
 
 export interface RecentAverage {
@@ -31,6 +32,26 @@ export function recentAverage(values: ReadonlyArray<number | null>): RecentAvera
     mean: published.length ? published.reduce((a, b) => a + b, 0) / published.length : null,
     sample: published.length,
     missing: values.length - published.length,
+  }
+}
+
+/** Matches the published contract's widest window; a test holds them equal. */
+export const TODAY_HISTORY_GAMES = 20
+
+/**
+ * The same player with every displayed figure taken from up to twenty
+ * appearances: each market's series, the dates, and the minutes average and
+ * game count the tiles show. The slate order is settled before this and is not
+ * recomputed.
+ */
+export function withRecentHistory(player: SlatePlayer, history: PlayerHistoryArtifact | null): SlatePlayer {
+  const rows = history?.players[`espn:${player.athleteId}`]?.observations.slice(-TODAY_HISTORY_GAMES) ?? []
+  const market = (key: PropKey) => ({ ...player.markets[key], values: rows.map((row) => row[key]) })
+  return {
+    ...player,
+    dates: rows.map((row) => row.date_utc),
+    markets: { pts: market('pts'), reb: market('reb'), ast: market('ast') },
+    prominence: { ...player.prominence, minutes: recentAverage(rows.map((row) => row.minutes)).mean, games: rows.length },
   }
 }
 

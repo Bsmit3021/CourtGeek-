@@ -323,3 +323,27 @@ export function nearestIndex(xs: number[], vx: number): number {
   }
   return best
 }
+
+/**
+ * Tell a chart whether it is being drawn narrow, so it can use a smaller viewBox and keep
+ * its labels legible. An unmeasured chart (server render, no layout) keeps the wide form.
+ */
+export function useNarrowWidth(ref: { current: HTMLElement | null }, narrow: () => void, wide: () => void, threshold = 480) {
+  const handlers = useRef({ narrow, wide })
+  handlers.current = { narrow, wide }
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const measure = () => {
+      const width = element.clientWidth
+      if (!width) return
+      if (width < threshold) handlers.current.narrow()
+      else handlers.current.wide()
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [ref, threshold])
+}

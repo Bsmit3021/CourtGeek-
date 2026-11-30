@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+
 import { pct } from '@/lib/format'
 import type { TitleRace, TitleRaceTeam } from '@/lib/history'
 
@@ -9,6 +11,7 @@ import {
   HighlightDot,
   nearestIndex,
   useChartHover,
+  useNarrowWidth,
 } from './hover'
 
 /**
@@ -40,7 +43,9 @@ import {
    640-unit viewBox scales to ~343px on a phone, a 0.54 factor, so a 9px axis
    label lands under 5px effective. Axis text is 12 and the end labels — the
    only channel carrying identity for a colour-blind reader — are 13. */
-const W = 640
+const WIDE = 640
+/** Under this rendered width the viewBox narrows, so labels stay readable on a phone. */
+const NARROW = 360
 const H = 260
 const PAD = { top: 14, right: 88, bottom: 32, left: 46 }
 const AXIS_FONT = 12
@@ -128,6 +133,7 @@ function RaceFigure({
   )
   const yMax = Math.min(1, Math.ceil((peak + 0.05) * 10) / 10)
 
+  const [W, setWidth] = useState(WIDE)
   const plotW = W - PAD.left - PAD.right
   const plotH = H - PAD.top - PAD.bottom
   const x = (i: number) => PAD.left + ((times[i] - tMin) / span) * plotW
@@ -176,6 +182,7 @@ function RaceFigure({
     }
   })
   const hoverIndex = active ? nearestIndex(checkpointXs, active.target.x) : -1
+  useNarrowWidth(containerRef, () => setWidth(NARROW), () => setWidth(WIDE))
 
   return (
     <figure className="m-0">
@@ -381,7 +388,8 @@ function RaceFigure({
         <summary className="cursor-pointer text-[11px] text-[var(--accent-info)]">
           Table view
         </summary>
-        <div className="card mt-2 overflow-x-auto">
+        <div className="card mt-2 overflow-x-auto" role="region" tabIndex={0}
+          aria-label={`${members[0]?.conference ?? ''} title chances table`}>
           <table>
             <thead>
               <tr>

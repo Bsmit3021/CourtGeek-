@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { hydrateRoot } from 'react-dom/client'
 
 import { MatchupPicker, initialPair } from '@/app/(app)/predict/MatchupPicker'
 import type { Matchups } from '@/lib/history'
@@ -68,6 +69,24 @@ describe('MatchupPicker deep links', () => {
     render(<MatchupPicker data={DATA} />)
     expect(homeSelect().value).toBe('ATL')
     expect(awaySelect().value).toBe('BOS')
+  })
+
+  it('hydrates a deep link over the query-less static render without a mismatch', async () => {
+    // React's server renderer needs an encoder that jsdom does not provide.
+    Object.assign(global, { TextEncoder: require('node:util').TextEncoder })
+    const { renderToString } = require('react-dom/server') as typeof import('react-dom/server')
+    mockSearch = ''
+    const container = document.createElement('div')
+    container.innerHTML = renderToString(<MatchupPicker data={DATA} />)
+    document.body.appendChild(container)
+    mockSearch = 'home=NY&away=BOS'
+    const onRecoverableError = jest.fn()
+    let root!: ReturnType<typeof hydrateRoot>
+    await act(async () => { root = hydrateRoot(container, <MatchupPicker data={DATA} />, { onRecoverableError }) })
+    expect(onRecoverableError).not.toHaveBeenCalled()
+    expect((container.querySelector('#picker-home-team') as HTMLSelectElement).value).toBe('NY')
+    act(() => root.unmount())
+    container.remove()
   })
 
   it('writes the pairing to the address bar on every change', () => {

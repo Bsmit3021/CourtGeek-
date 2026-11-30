@@ -140,24 +140,22 @@ describe('loadBetaForecast', () => {
   })
 })
 
-describe('published Forecast Lab', () => {
+describe('published player estimates', () => {
   it('the published artifact parses', () => {
     expect(loadBetaForecast({} as any, ROOT).status).toBe('ok')
   })
-  // Owner instruction 2026-11-18: primary navigation is the six consumer
-  // destinations, and Forecast Lab is not one of them. The route, its artifact
-  // and its access control are untouched — only the chrome stopped offering it,
-  // so what is worth guarding is the opposite of what this once asserted.
+  // The page is called Predictions. Its route, its artifact and the redirect from
+  // the old gated address stay.
   it('is published on /forecast, with no gate left anywhere', () => {
     expect(fs.existsSync(path.join(ROOT, 'src/app/(app)/beta-forecast/page.tsx'))).toBe(false)
     const forecast = fs.readFileSync(path.join(ROOT, 'src/app/(app)/forecast/page.tsx'), 'utf8')
-    expect(forecast).toMatch(/BetaForecastSection/)
+    expect(forecast).toMatch(/PredictionsView/)
     // the page reads the narrowed view, never the research artifact itself
     expect(forecast).toMatch(/loadPublicForecast\(\)/)
     expect(forecast).not.toMatch(/loadBetaForecast/)
     // /projections went back to team and season work alone
     const projections = fs.readFileSync(path.join(ROOT, 'src/app/(app)/projections/page.tsx'), 'utf8')
-    expect(projections).not.toMatch(/BetaForecastSection|loadBetaForecast|loadPublicForecast|ProjectionsTabs/)
+    expect(projections).not.toMatch(/PredictionsView|loadBetaForecast|loadPublicForecast|ProjectionsTabs/)
     // the old route resolves, and nothing asks for a password any more
     const middleware = fs.readFileSync(path.join(ROOT, 'src/middleware.ts'), 'utf8')
     expect(middleware).toMatch(/\/beta-forecast/)

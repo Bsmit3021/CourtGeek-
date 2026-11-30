@@ -8,7 +8,7 @@ CourtGeek pairs calibrated NBA game and season forecasts, scored against the clo
 
 - **Today** — the daily slate in Eastern time, live scores, standings and the MVP watchlist.
 - **Games** — forecasts before tip-off; box scores, period scoring and recent meetings afterwards.
-- **Teams and players** — rosters, schedules, L3/L5/L10 game logs and the last three meetings against each opponent.
+- **Teams and players** — rosters, schedules, last-20-game histories and the last three meetings against each opponent.
 - **Projections** — season records, seeds, play-in, playoff and title odds, and the projected bracket.
 - **Live record** — forecasts published before each tip-off, scored separately from the backtest.
 
