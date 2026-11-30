@@ -63,7 +63,7 @@ describe('destinations', () => {
       ['Predictions', '/forecast'],
     ])
     expect(group('League Analytics')).toEqual([
-      ['Teams', '/season'], ['Season Projections', '/projections'], ['Standings', '/standings'],
+      ['Teams', '/season'], ['Season Projections', '/projections'],
     ])
     expect(within(nav).getAllByRole('list')).toHaveLength(3)
   })
@@ -78,7 +78,7 @@ describe('destinations', () => {
   test('More holds exactly the destinations the bar does not', () => {
     render(chrome())
     fireEvent.click(moreButton())
-    expect(hrefs(menu())).toEqual(['/season', '/projections', '/standings', '/how-it-works'])
+    expect(hrefs(menu())).toEqual(['/season', '/projections', '/how-it-works'])
   })
 
   test('no retired or unbuilt label appears anywhere in the chrome', () => {
@@ -107,7 +107,6 @@ describe.each([false, true])('active route with reduced motion %s', reduced => {
 
   test.each([
     ['/season', '/season'], ['/teams/NY', '/season'], ['/projections', '/projections'],
-    ['/standings', '/standings'],
   ])('%s marks %s, and More on the bar', (pathname, href) => {
     mockPathname = pathname
     render(chrome())
@@ -197,7 +196,7 @@ describe('sidebar', () => {
 
 describe.each([false, true])('More menu with reduced motion %s', reduced => {
   beforeEach(() => { mockReducedMotion = reduced; width = 375 })
-  const menuLink = () => within(menu()).getByRole('link', { name: 'Standings' })
+  const menuLink = () => within(menu()).getByRole('link', { name: 'Season Projections' })
 
   test.each(['Escape', 'backdrop', 'Close', 'More'])('%s dismisses it, restores focus and allows reopening', async how => {
     render(chrome())
@@ -235,9 +234,9 @@ describe.each([false, true])('More menu with reduced motion %s', reduced => {
     const more = moreButton()
     fireEvent.click(more)
     if (how === 'choosing a link') fireEvent.click(menuLink())
-    mockPathname = '/standings'
-    view.rerender(chrome('Standings destination'))
-    const destination = screen.getByRole('heading', { name: 'Standings destination' })
+    mockPathname = '/projections'
+    view.rerender(chrome('Projections destination'))
+    const destination = screen.getByRole('heading', { name: 'Projections destination' })
     destination.focus()
     await noMenu()
     fireEvent.keyDown(document, { key: 'Escape' })

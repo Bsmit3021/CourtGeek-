@@ -6,7 +6,7 @@ export const dynamic = 'force-static'
 /**
  * Where the season is heading: championship chances, projected wins, how the conference
  * races have moved, team ratings, the game model's evidence and the award watchlists.
- * The full table of projected standings is on /season; observed records are on /standings.
+ * The full table of projected standings is on /season; observed records are on Today and Games.
  */
 export default function ProjectionsPage() {
   return (

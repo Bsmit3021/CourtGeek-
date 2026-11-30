@@ -41,7 +41,6 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { href: '/season', label: 'Teams', icon: 'M12 3.5 19 6v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z', owns: ['/teams'] },
       { href: '/projections', label: 'Season Projections', icon: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 12h.01' },
-      { href: '/standings', label: 'Standings', icon: 'M4 20V10.5M10 20V4.5M16 20v-7M21 20H3' },
     ],
   },
   {

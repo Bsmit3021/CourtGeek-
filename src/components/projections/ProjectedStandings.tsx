@@ -18,7 +18,7 @@ const range = (team: TeamProjection) => `${num(team.wins_p10, 0)}–${num(team.w
 
 /**
  * Where the published simulation has each team finishing. Every figure is read from the
- * season projection; the order is average projected wins. Observed records are on /standings.
+ * season projection; the order is average projected wins. Observed records are on Today and Games.
  */
 export function ProjectedStandings({ projections, ratings }: { projections: SeasonProjections; ratings: PowerRating[] }) {
   const marks = new Map(ratings.map((team) => [team.team_id, team]))
@@ -27,7 +27,7 @@ export function ProjectedStandings({ projections, ratings }: { projections: Seas
       <h2 id="projected-standings-title" className="text-lg">Projected standings</h2>
       <p className="mb-2 mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
         Projections, not results. Current records are on{' '}
-        <Link href="/standings" prefetch={false} className="text-[var(--accent-info)] underline underline-offset-4">Standings</Link>.
+        <Link href="/" prefetch={false} className="text-[var(--accent-info)] underline underline-offset-4">Today</Link>.
       </p>
       <ProjectionStamp season={projections.season} simulations={projections.simulations} gamesPlayed={projections.games_played}
         gamesRemaining={projections.games_remaining} generatedAt={projections.generated_at} />

@@ -61,7 +61,7 @@ export default function HowItWorksPage() {
           of those simulations in which each result happened.
         </p>
         <p>
-          Projected standings are estimates, not results. Current records are on <Link prefetch={false} href="/standings" className={link}>Standings</Link>.
+          Projected standings are estimates, not results. Current records are in the standings panel on <Link prefetch={false} href="/" className={link}>Today</Link>.
         </p>
       </Section>
 

@@ -23,7 +23,7 @@ test('shows loading, then unavailable, never a partial table', () => {
   view.rerender(<StandingsPanel />)
   expect(screen.getByRole('status')).toHaveTextContent('Standings are unavailable')
   expect(screen.queryByRole('table')).toBeNull()
-  expect(screen.getByRole('link', { name: 'Full standings →' })).toHaveAttribute('href', '/standings')
+  expect(screen.queryByRole('link')).toBeNull()
 })
 
 test('switches conference, links teams and discloses stale or unverified data', () => {
@@ -39,4 +39,13 @@ test('switches conference, links teams and discloses stale or unverified data', 
   view.rerender(<StandingsPanel />)
   expect(screen.getByRole('status')).toHaveTextContent('Seeds unverified')
   expect(screen.getByRole('status')).toHaveTextContent('Stale')
+})
+
+test('prints three-decimal win percentage, and a dash for the leader and for missing values', () => {
+  const teams = [team('BOS', 'East', 1), { ...team('NY', 'East', 2), winPct: null, gamesBehind: 3.5 }, team('LAL', 'West', 1)]
+  mock.mockReturnValue({ ...read, snapshot: { ...snapshot, teams }, freshness: 'current', loading: false })
+  render(<StandingsPanel />)
+  const cells = (row: number) => within(within(screen.getByRole('table')).getAllByRole('row')[row]).getAllByRole('cell').map(c => c.textContent)
+  expect(cells(1).slice(-2)).toEqual(['.667', '—'])
+  expect(cells(2).slice(-2)).toEqual(['—', '3.5'])
 })

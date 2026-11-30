@@ -40,7 +40,6 @@ export default function SeasonPage() {
       <TodayTeams teams={todayTeams}>
         <nav aria-label="Teams page" className="mb-2 flex flex-wrap gap-x-5">
           {projections ? <a href="#projected-standings" className={link}>Projected standings</a> : null}
-          <Link href="/standings" prefetch={false} className={link}>Current standings</Link>
           <Link href="/projections" prefetch={false} className={link}>Season projections</Link>
         </nav>
       </TodayTeams>
