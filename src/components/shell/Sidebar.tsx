@@ -1,8 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { IntentLink } from '@/components/shell/IntentLink'
 import { isActive, NAV_SECTIONS, NavIcon } from '@/components/shell/navigation'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/utils'
@@ -92,14 +92,14 @@ export function Sidebar({ pathname, sidebar }: { pathname: string; sidebar: Retu
           if (overlay && next && !event.currentTarget.contains(next)) close()
         }}
       >
-        <Link href="/" aria-label="CourtGeek home" onClick={close}
+        <IntentLink href="/" aria-label="CourtGeek home" onClick={close}
           className="mx-2 mt-2 flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-md px-[13px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/favicon.svg" alt="" width={22} height={22} aria-hidden="true" className="shrink-0" />
           <span className="shell-text whitespace-nowrap text-[15px] font-semibold tracking-[-0.01em] text-[var(--accent-brand)]">
             CourtGeek
           </span>
-        </Link>
+        </IntentLink>
 
         <nav id="primary-sidebar" aria-label="Primary" className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
           {NAV_SECTIONS.map((section) => (
@@ -113,7 +113,7 @@ export function Sidebar({ pathname, sidebar }: { pathname: string; sidebar: Retu
                   const active = isActive(pathname, item)
                   return (
                     <li key={item.href}>
-                      <Link
+                      <IntentLink
                         href={item.href}
                         title={item.label}
                         onClick={close}
@@ -129,7 +129,7 @@ export function Sidebar({ pathname, sidebar }: { pathname: string; sidebar: Retu
                         {active ? <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-[var(--accent-brand)]" /> : null}
                         <NavIcon path={item.icon} />
                         <span className="shell-text whitespace-nowrap">{item.label}</span>
-                      </Link>
+                      </IntentLink>
                     </li>
                   )
                 })}

@@ -18,7 +18,7 @@ export function TeamProjection({ projections, teamId }: { projections: SeasonPro
           <p className="mb-1 mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">Estimates, not results.</p>
           <ProjectionStamp season={projections.season} simulations={projections.simulations} gamesPlayed={projections.games_played}
             gamesRemaining={projections.games_remaining} generatedAt={projections.generated_at} />
-          <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <dl className="tiles mt-3 [--cols:6]">
             <StatTile {...tile} label="Projected W–L">{team.wins.toFixed(1)}–{team.losses.toFixed(1)}</StatTile>
             <StatTile {...tile} label="Likely wins">{num(team.wins_p10, 0)}–{num(team.wins_p90, 0)}</StatTile>
             <StatTile {...tile} label="Playoff chance">{pct(team.p_playoffs, 0)}</StatTile>

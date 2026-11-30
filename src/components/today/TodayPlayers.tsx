@@ -157,7 +157,7 @@ function PlayerColumn({ players, total, teamNames, stat, onStat, selectedId, onS
       )}
       {total > players.length && (
         <p className="mt-2 text-[10px] text-[var(--text-tertiary)]">
-          Showing the {players.length} most-played. <Link href="/players" className="text-[var(--accent-info)] underline underline-offset-2">All players →</Link>
+          Showing the {players.length} most-played. <Link prefetch={false} href="/players" className="text-[var(--accent-info)] underline underline-offset-2">All players →</Link>
         </p>
       )}
     </section>
@@ -206,7 +206,7 @@ function FeaturedColumn({ player, stat, teamNames }: {
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="tiles [--cols:2] [--gap:0.5rem]">
         <StatTile label="PTS" value={totals.pts.mean} sample={totals.pts.sample} />
         <StatTile label="REB" value={totals.reb.mean} sample={totals.reb.sample} />
         <StatTile label="AST" value={totals.ast.mean} sample={totals.ast.sample} />

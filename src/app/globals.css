@@ -456,3 +456,19 @@ tbody tr:has(a):hover { background: var(--card-hover); }
   /* The padding above already clears the bar for section links. */
   [class*='scroll-mt-'] { scroll-margin-top: 8px; }
 }
+
+/* Screen-reader text is absolutely positioned. A sideways-scrolling table must
+   be its containing block, or that text sits off the page and widens it. */
+.overflow-x-auto { position: relative; }
+
+/* Words longer than their box break instead of spilling when text is enlarged.
+   `break-word` leaves table and grid sizing alone. */
+body { overflow-wrap: break-word; }
+
+/* Figure tiles drop columns as text grows. `--cols` is the most they show and
+   `--tile` the narrowest a tile may be, in rem so that it follows the text. */
+.tiles {
+  display: grid;
+  gap: var(--gap, 0.75rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--tile, 7rem), (100% - (var(--cols, 4) - 1) * var(--gap, 0.75rem)) / var(--cols, 4))), 1fr));
+}

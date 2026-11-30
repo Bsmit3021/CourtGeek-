@@ -37,7 +37,7 @@ export default function AppError({
         >
           {pending ? 'Retrying…' : 'Try again'}
         </button>
-        <Link
+        <Link prefetch={false}
           href="/games"
           className="inline-flex min-h-[44px] items-center rounded-full px-5 py-2 text-xs text-[var(--accent-info)] hover:underline"
         >

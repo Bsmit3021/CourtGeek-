@@ -416,18 +416,23 @@ viewBox under 480px so labels stay legible.
 - Player and team names wrap; do not truncate them.
 - A control narrower than 24px needs an equivalent of at least 44px (game
   history bars have Previous game and Next game under 640px).
-- A wide table with nothing focusable inside sits in a named, focusable scroll
-  region. A table whose rows hold links or buttons only scrolls: tabbing reaches
-  its columns, and an extra tab stop on a tall table lands under the phone bars.
-  Player tables use pixel widths for number columns so enlarged text still leaves
-  room for names.
+- A wide table sits in a box that scrolls sideways. Where focus can already
+  reach every column (sortable headers) the box needs nothing more; otherwise use
+  `SidewaysScroll`, which is a named tab stop only while columns are out of view.
+- Table column widths and the table's minimum width are in `rem`, so enlarged
+  text widens the table rather than cutting figures off. The minimum must fit a
+  320px screen at normal text size.
+- Grids of figures use the `.tiles` class (`--cols`, `--tile`, `--gap`) so they
+  drop columns as text grows. Rows that pair a name with figures wrap.
+- A scroll box is positioned (set in `globals.css`), or screen-reader text inside
+  it widens the page.
 - One `h1` and one `main` on every page, including not found.
 
 ## 5. Components
 
 | Component | Rule |
 |---|---|
-| `TeamLogo` | Official mark on a **light plate**. NBA logos are authored for light backgrounds and several vanish on black. Missing logo falls back to the abbreviation, never a broken image. |
+| `TeamLogo` | Official mark on a **light plate**. NBA logos are authored for light backgrounds and several vanish on black. ESPN marks are requested at 96px from ESPN's resizer, then at the published address, and a missing logo falls back to the abbreviation, never a broken image. |
 | `ProbabilityBar` | The number is **always** text beside the bar. A reader cannot read 63% off a bar. |
 | `GameCard` | A missing market renders as "no line published", never as a zero edge. A pre-game score reads `vs`, never `– - –`. |
 | `ScoreCard` | The compact card on Today and Games. State in words, a dash until a score exists, the loser set back by ink and weight rather than opacity. |

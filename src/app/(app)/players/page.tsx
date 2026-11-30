@@ -84,7 +84,7 @@ export default function PlayersPage() {
             <p className="mt-2 text-sm text-[var(--text-secondary)]">
               No games are scheduled in this publication, so there are no slate games, lines or injury statuses.
             </p>
-            <Link href="/games" className="mt-2 inline-flex min-h-[44px] items-center text-xs text-[var(--accent-info)] underline underline-offset-4">
+            <Link prefetch={false} href="/games" className="mt-2 inline-flex min-h-[44px] items-center text-xs text-[var(--accent-info)] underline underline-offset-4">
               Browse daily slates →
             </Link>
           </section>

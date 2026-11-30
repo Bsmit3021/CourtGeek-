@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { useStandings } from '@/hooks/useStandings'
+import { STANDINGS_TIMEOUT_MS } from '@/lib/standings'
 
 const T0 = Date.parse('2026-11-06T02:00:00Z')
 const body = (at: number) => ({ status: 'ok', season: 2027, fetchedAt: new Date(at).toISOString(), providerTimestamp: new Date(at).toISOString(), teams: [] })
@@ -53,6 +54,56 @@ describe('useStandings', () => {
     const { result } = renderHook(() => useStandings())
     await settle()
     expect(result.current).toMatchObject({ freshness: 'unavailable', snapshot: null, loading: false })
+  })
+
+  describe('a request that hangs', () => {
+    /** Answers only when the caller gives up, as a real fetch does. */
+    const hang = () => jest.fn((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+      init.signal!.addEventListener('abort', () => reject(new Error('aborted')))
+    }))
+
+    test('is given up after the timeout and reported as failed, not left loading', async () => {
+      global.fetch = hang() as any
+      const { result } = renderHook(() => useStandings())
+      await settle(STANDINGS_TIMEOUT_MS - 1)
+      expect(result.current).toMatchObject({ loading: true, failed: false })
+      await settle(1)
+      expect(result.current).toMatchObject({ loading: false, failed: true, snapshot: null, freshness: 'unavailable' })
+      expect(global.fetch).toHaveBeenCalledTimes(1)
+    })
+
+    test('retry reads again at once, never twice at a time, and recovers', async () => {
+      global.fetch = hang() as any
+      const { result } = renderHook(() => useStandings({ refreshWhileVisible: true }))
+      await settle(STANDINGS_TIMEOUT_MS)
+      await act(async () => { result.current.retry(); result.current.retry() })
+      expect(global.fetch).toHaveBeenCalledTimes(2)
+      expect(result.current).toMatchObject({ loading: true, failed: true })
+      await settle(STANDINGS_TIMEOUT_MS)
+      expect(result.current).toMatchObject({ loading: false, failed: true })
+      global.fetch = jest.fn(async () => answer(Date.now())) as any
+      await act(async () => { result.current.retry() })
+      await settle()
+      expect(result.current).toMatchObject({ loading: false, failed: false, freshness: 'current' })
+    })
+
+    test('during a refresh keeps the record already shown and says the refresh failed', async () => {
+      global.fetch = jest.fn().mockResolvedValueOnce(answer(T0)).mockImplementation(hang()) as any
+      const { result } = renderHook(() => useStandings({ refreshWhileVisible: true }))
+      await settle()
+      await settle(5 * 60_000 + STANDINGS_TIMEOUT_MS)
+      expect(result.current).toMatchObject({ failed: true, snapshot: { fetchedAt: new Date(T0).toISOString() } })
+    })
+
+    test('is abandoned when the page is left', async () => {
+      const fetcher = hang()
+      global.fetch = fetcher as any
+      const { unmount } = renderHook(() => useStandings())
+      unmount()
+      expect(fetcher.mock.calls[0][1].signal!.aborted).toBe(true)
+      await settle(STANDINGS_TIMEOUT_MS)
+      expect(fetcher).toHaveBeenCalledTimes(1)
+    })
   })
 
   describe('refreshWhileVisible', () => {

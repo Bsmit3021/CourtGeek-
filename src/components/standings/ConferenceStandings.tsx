@@ -2,7 +2,9 @@
 
 import Link from 'next/link'
 
+import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
+import { StandingsRetry } from '@/components/standings/StandingsRetry'
 import { useStandings } from '@/hooks/useStandings'
 import {
   retrievedLabel,
@@ -96,7 +98,7 @@ function ConferenceTable({ conference, teams }: { conference: Conference; teams:
       </h2>
       {/* Tighter on a phone, so all eight columns fit 320px with no record broken in two. */}
       {/* Scrolls on its own only if enlarged text outgrows the card. */}
-      <div className="overflow-x-auto">
+      <SidewaysScroll label={`${CONFERENCE_NAME[conference]} standings table`}>
       <table className="max-sm:[&_td]:text-xs max-sm:[&_th]:tracking-normal">
         <caption className="sr-only">
           {CONFERENCE_NAME[conference]} standings in the provider&rsquo;s seed order, with wins,
@@ -121,13 +123,13 @@ function ConferenceTable({ conference, teams }: { conference: Conference; teams:
           ))}
         </tbody>
       </table>
-      </div>
+      </SidewaysScroll>
     </section>
   )
 }
 
 /** What the reader may believe about these numbers, in words rather than a colour. */
-function ProvenanceNote({ standings }: { standings: StandingsView & { loading: boolean } }) {
+function ProvenanceNote({ standings }: { standings: StandingsView & { failed: boolean } }) {
   const { snapshot, freshness } = standings
   if (!snapshot) return null
   const unverified = snapshot.teams.some(team => team.conferenceRank === null)
@@ -147,6 +149,7 @@ function ProvenanceNote({ standings }: { standings: StandingsView & { loading: b
           {' '}Stale: these records may be out of date.
         </strong>
       ) : null}
+      {standings.failed ? ' The latest refresh failed; these are the last records retrieved.' : ''}
     </p>
   )
 }
@@ -158,18 +161,24 @@ export function ConferenceStandings() {
   const west = teams.filter(team => team.conference === 'West')
 
   if (!east.length || !west.length) {
+    const waiting = standings.loading && !standings.failed
     return (
-      <div className="card p-6" role="status">
-        <p className="text-sm">
-          {standings.loading ? 'Loading current-season standings from ESPN.' : 'Standings are unavailable'}
-        </p>
-        {standings.loading ? null : (
-          <p className="mt-2 text-xs leading-relaxed text-[var(--text-tertiary)]">
-            The provider did not return a complete set of thirty teams. No earlier season and no
-            partial conference is shown in its place; the table returns when the next refresh
-            succeeds.
+      <div className="card p-6">
+        <div role="status">
+          <p className="text-sm">
+            {waiting ? 'Loading current-season standings from ESPN.' : 'Standings are unavailable'}
           </p>
-        )}
+          {waiting ? null : (
+            <p className="mt-2 text-xs leading-relaxed text-[var(--text-tertiary)]">
+              {standings.failed
+                ? 'The standings request failed or took too long.'
+                : 'The provider did not return a complete set of thirty teams.'}{' '}
+              No earlier season and no partial conference is shown in its place; the table returns
+              when a later refresh succeeds.
+            </p>
+          )}
+        </div>
+        <StandingsRetry standings={standings} show={!waiting} />
       </div>
     )
   }
@@ -188,6 +197,7 @@ export function ConferenceStandings() {
         places (7–10) in the current order. They describe today, not a forecast of how the season ends.
       </p>
       <ProvenanceNote standings={standings} />
+      <StandingsRetry standings={standings} show={standings.failed} />
     </div>
   )
 }

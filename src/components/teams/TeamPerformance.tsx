@@ -16,7 +16,7 @@ export function TeamPerformance({ performance, season }: { performance: Performa
             Actual results, {season - 1}–{String(season).slice(2)} regular season: {performance.games} {performance.games === 1 ? 'game' : 'games'}
             {performance.through ? ` through ${gameDate(performance.through)}` : ''}, published daily. The current record above can be newer.
           </p>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <dl className="tiles [--cols:5]">
             <StatTile {...tile} label="Points per game">{num(performance.pointsFor)}</StatTile>
             <StatTile {...tile} label="Points allowed">{num(performance.pointsAgainst)}</StatTile>
             <StatTile {...tile} label="Average margin">{signed(performance.margin)}</StatTile>

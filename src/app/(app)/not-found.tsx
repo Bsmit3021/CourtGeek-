@@ -14,7 +14,7 @@ export default function NotFound() {
         has published.
       </p>
       <div className="mt-5 flex items-center justify-center gap-4">
-        <Link
+        <Link prefetch={false}
           href="/games"
           className="inline-flex min-h-[44px] items-center text-xs text-[var(--accent-info)] underline underline-offset-4"
         >

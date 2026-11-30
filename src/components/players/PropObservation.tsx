@@ -111,7 +111,7 @@ export function PropObservation({ games, completed, windowMax = HISTORY_GAMES, d
         </p>
       ) : (
         <>
-          <div role="group" aria-label="Statistic" className="mt-3 grid grid-cols-3 gap-1 sm:flex">
+          <div role="group" aria-label="Statistic" className="mt-3 flex flex-wrap gap-1 [&>*]:flex-auto sm:[&>*]:flex-none">
             {PROPS.map((p) => (
               <button key={p.key} type="button" aria-pressed={prop === p.key} onClick={() => setProp(p.key)}
                 className={`${chip} ${prop === p.key ? on : off}`}>{p.name}</button>
@@ -119,7 +119,7 @@ export function PropObservation({ games, completed, windowMax = HISTORY_GAMES, d
           </div>
 
           <div className="card mt-3 p-3 sm:p-4">
-            <dl data-history-summary className="grid grid-cols-4 gap-2">
+            <dl data-history-summary className="tiles [--gap:0.5rem] [--tile:3.75rem]">
               <Fact label="Average" value={fmt(summary.average)} />
               <Fact label="Highest" value={whole(summary.highest)} />
               <Fact label="Lowest" value={whole(summary.lowest)} />

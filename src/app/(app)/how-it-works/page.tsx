@@ -61,7 +61,7 @@ export default function HowItWorksPage() {
           of those simulations in which each result happened.
         </p>
         <p>
-          Projected standings are estimates, not results. Current records are on <Link href="/standings" className={link}>Standings</Link>.
+          Projected standings are estimates, not results. Current records are on <Link prefetch={false} href="/standings" className={link}>Standings</Link>.
         </p>
       </Section>
 
@@ -86,7 +86,7 @@ export default function HowItWorksPage() {
         <p>
           The model is tested by replaying past seasons, using only the information that existed before each game. In those tests the
           betting market’s prices were more accurate than this model. The current figures are on the{' '}
-          <Link href="/projections#evidence" className={link}>Season Projections page</Link>.
+          <Link prefetch={false} href="/projections#evidence" className={link}>Season Projections page</Link>.
         </p>
         <p>
           Testing of the player estimates was inconclusive, so read them as experimental.

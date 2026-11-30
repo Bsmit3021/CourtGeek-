@@ -85,7 +85,7 @@ export function EvidencePanel({ measured, note }: {
 
       <details className="mt-1 text-xs">
         <summary className="min-h-[44px] cursor-pointer py-3 text-[var(--accent-info)]">Technical detail</summary>
-        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <dl className="tiles [--gap:1rem] [--tile:8rem]">
           <StatTile dl label="Games compared">
             {measured.paired_n?.toLocaleString() ?? '—'}
           </StatTile>

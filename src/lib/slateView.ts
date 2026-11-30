@@ -10,7 +10,7 @@
  * Server only — `getGameForecasts` and friends read files.
  */
 
-import { getGameForecasts, groupByDay } from './artifacts'
+import { getGameForecasts, groupByDay, type GameForecast } from './artifacts'
 import { getPlayerHistoryArtifact, type PlayerHistoryArtifact } from './courtgeekPlayerHistory'
 import { readPlayerPropsArtifact } from './courtgeekPlayerProps'
 import { getRosterIndex, mergeSearchPlayers, type RosterIndex } from './courtgeekRosterIndex'
@@ -18,7 +18,7 @@ import { historySearchPlayers } from './playerCatalog'
 import { selectSlateIndex } from './slate'
 import type { SearchPlayer } from './todaySearch'
 
-type Days = ReturnType<typeof groupByDay>
+type Days = Array<[string, GameForecast[]]>
 
 export type SlateDay = Days[number]
 export type SlateGames = SlateDay[1]

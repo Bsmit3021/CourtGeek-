@@ -57,7 +57,7 @@ export function PredictionsView({ players, games }: { players: PublicResult; gam
           accuracy figure or verified probability is claimed for them.
         </p>
       </header>
-      <div role="group" aria-label="Prediction type" className="mb-3 flex gap-1">
+      <div role="group" aria-label="Prediction type" className="mb-3 flex flex-wrap gap-1">
         {([['players', 'Player projections'], ['games', 'Game predictions']] as const).map(([key, text]) => (
           <button key={key} type="button" data-testid={`view-${key}`} aria-pressed={view === key} className={choice(view === key)}
             onClick={() => select(key)}>{text}</button>

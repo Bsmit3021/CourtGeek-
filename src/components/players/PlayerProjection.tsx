@@ -61,7 +61,7 @@ export function PlayerProjection({ view }: { view: PlayerProjectionView }) {
               Last published {stamp(view.publishedAt)}. These may be out of date.
             </p>
           ) : null}
-          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <dl className="tiles [--cols:5] [--gap:0.5rem]">
             <Tile id="play" label="Chance of playing"
               value={view.player.participation === null ? null : `${Math.round(view.player.participation * 100)}%`}
               note={view.player.participation === null

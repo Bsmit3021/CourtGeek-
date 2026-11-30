@@ -7,7 +7,7 @@ import { useSearchParams } from 'next/navigation'
 import { DateStrip } from './DateStrip'
 import { ScoreCard } from './ScoreCard'
 import { useLiveScoreboard } from '@/components/live/LiveScores'
-import type { GameForecast } from '@/lib/artifacts'
+import type { SlateGame } from '@/lib/slateGame'
 import { easternDay } from '@/lib/courtside'
 import { gameStatus, statusBucket, type ScorePhase } from '@/lib/gameStatus'
 import { nbaDay } from '@/lib/slate'
@@ -72,7 +72,7 @@ function SlateUrlSync({ restore }: { restore: () => void }) {
  * date strip and the cards.
  */
 export function DailySlate({ games, initialDay, compact = false, through, aside, dayViews }: {
-  games: GameForecast[]
+  games: SlateGame[]
   initialDay: string
   compact?: boolean
   /** The last day bundled into this page, when it carries part of the schedule. */
@@ -122,7 +122,7 @@ export function DailySlate({ games, initialDay, compact = false, through, aside,
     setSelection(chosen)
   }
   const byDay = useMemo(() => {
-    const groups = new Map<string, GameForecast[]>()
+    const groups = new Map<string, SlateGame[]>()
     for (const game of games) {
       if (selection.team && ![game.home.abbreviation, game.away.abbreviation].includes(selection.team)) continue
       const day = easternDay(game.date_utc)

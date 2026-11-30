@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
 import { HistoryFreshness } from '@/components/players/HistoryFreshness'
 import { PhotoCredits } from '@/components/players/PhotoCredits'
 import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
@@ -62,16 +63,16 @@ export function TeamRoster({ team, players, snapshot, games, forms = {}, freshne
         Per-game averages over each player’s last {DIRECTORY_WINDOW} completed appearances this season, or all of them where there are fewer. Games for an earlier team count. GP is the number averaged.
       </p> : <p role="status" className="mb-2 text-xs text-[var(--text-secondary)]">Player statistics are unavailable in this publication.</p>}
       {hasStats && freshness ? <HistoryFreshness freshness={freshness} /> : null}
-      <div className="card overflow-hidden">
-        <table className="table-fixed" aria-label={`${team} current roster`}>
+      <SidewaysScroll label={`${team} roster table`} className="card">
+        <table className="min-w-[17rem] table-fixed sm:min-w-[28rem]" aria-label={`${team} current roster`}>
           <thead>
             <tr>
               <th scope="col" className="px-2">Player</th>
-              <th scope="col" className="numeric hidden w-[56px] px-2 text-right sm:table-cell">GP</th>
-              <th scope="col" className="numeric hidden w-[64px] px-2 text-right sm:table-cell">MIN</th>
-              <th scope="col" className="numeric w-[48px] px-1 text-right sm:w-[64px] sm:px-2">PTS</th>
-              <th scope="col" className="numeric w-[48px] px-1 text-right sm:w-[64px] sm:px-2">REB</th>
-              <th scope="col" className="numeric w-[48px] px-1 pr-2 text-right sm:w-[64px] sm:px-2">AST</th>
+              <th scope="col" className="numeric hidden w-14 px-2 text-right sm:table-cell">GP</th>
+              <th scope="col" className="numeric hidden w-16 px-2 text-right sm:table-cell">MIN</th>
+              <th scope="col" className="numeric w-12 px-1 text-right sm:w-16 sm:px-2">PTS</th>
+              <th scope="col" className="numeric w-12 px-1 text-right sm:w-16 sm:px-2">REB</th>
+              <th scope="col" className="numeric w-12 px-1 pr-2 text-right sm:w-16 sm:px-2">AST</th>
             </tr>
           </thead>
           <tbody>
@@ -80,10 +81,10 @@ export function TeamRoster({ team, players, snapshot, games, forms = {}, freshne
               const played = form?.games ?? 0
               return <tr key={player.id} className="h-[52px]">
                 <th scope="row" className="px-2 font-normal normal-case tracking-normal">
-                  <Link data-roster-player={player.id} prefetch={false} className="flex min-w-0 items-center gap-2"
+                  <Link data-roster-player={player.id} prefetch={false} className="flex min-w-0 flex-wrap items-center gap-2"
                     href={next ? rosterPlayerHref(player.id, next.opponent.abbreviation, next.id) : `/players/espn/${player.id}`}>
                     <span className="hidden min-[360px]:flex"><PlayerHeadshot identity={{ provider: 'espn', id: player.id }} name={player.name} context="team-roster" /></span>
-                    <span className="min-w-0">
+                    <span className="min-w-0 flex-1 basis-[5rem]">
                       <span className="block break-words text-sm leading-snug text-[var(--text-primary)]">{player.name}</span>
                       <span className="block font-numeric text-[11px] text-[var(--text-tertiary)]">
                         {player.position ?? 'Position —'}
@@ -101,7 +102,7 @@ export function TeamRoster({ team, players, snapshot, games, forms = {}, freshne
             })}
           </tbody>
         </table>
-      </div>
+      </SidewaysScroll>
       <PhotoCredits players={sorted} context="team-roster" />
       <p className="mt-3 max-w-2xl text-xs leading-relaxed text-[var(--text-tertiary)]">
         Source: ESPN team roster, snapshot last changed {new Date(snapshot.retrievedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' })}.{stale ? ' It may be out of date.' : ''} A roster listing does not show who is available, starts or plays.{next ? ` Player links open against ${next.opponent.name}, ${team}’s next published opponent.` : ''}

@@ -78,7 +78,7 @@ export function TrendingPlayers({ data, teamNames, teamLogos, published, through
         <summary className="min-h-[44px] cursor-pointer py-3 text-xs text-[var(--accent-info)]">How these are chosen</summary>
         <p className="pb-2">{TREND_RULE_TEXT}</p>
       </details>
-      <div role="group" aria-label="Trending statistic" className="mt-2 grid grid-cols-3 gap-1 sm:flex">
+      <div role="group" aria-label="Trending statistic" className="mt-2 flex flex-wrap gap-1 [&>*]:flex-auto sm:[&>*]:flex-none">
         {TREND_STATS.map((key) => (
           <button key={key} type="button" aria-pressed={stat === key} onClick={() => setStat(key)}
             className={cn('min-h-[44px] rounded-md border px-4 text-xs',
@@ -124,9 +124,9 @@ function Row({ player, stat, direction, teamNames, teamLogos }: {
   return (
     <li data-trending-player={player.athleteId}>
       <Link href={`/players/espn/${player.athleteId}#performance-trends`} prefetch={false}
-        className="flex min-w-0 items-center gap-2 p-2 hover:bg-[var(--card-hover)] focus-visible:-outline-offset-2">
+        className="flex min-w-0 flex-wrap items-center gap-2 p-2 hover:bg-[var(--card-hover)] focus-visible:-outline-offset-2">
         <PlayerHeadshot identity={{ provider: 'espn', id: player.athleteId }} name={player.name} context="today-props" />
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 basis-[7rem]">
           <span className="block break-words text-[13px] font-medium leading-snug text-[var(--text-primary)]">{player.name}</span>
           <span className="flex items-center gap-1 font-numeric text-[10px] text-[var(--text-tertiary)]">
             <span aria-hidden="true" className="shrink-0"><TeamLogo logo={teamLogos[player.team] ?? null} abbreviation={player.team} name={teamNames[player.team] ?? player.team} size={14} /></span>
@@ -136,7 +136,7 @@ function Row({ player, stat, direction, teamNames, teamLogos }: {
             Latest {recent} · before {previous} · {player.window} games each
           </span>
         </span>
-        <span className="flex w-[84px] shrink-0 flex-col items-end gap-1">
+        <span className="ml-auto flex w-[84px] shrink-0 flex-col items-end gap-1">
           <span data-trend-change className="numeric whitespace-nowrap text-sm text-[var(--text-primary)]">
             <span aria-hidden="true" className="mr-1 text-[10px]" style={{ color: TREND_COLOR[direction] }}>{TREND_SYMBOL[direction]}</span>
             {signedChange(player.change)}

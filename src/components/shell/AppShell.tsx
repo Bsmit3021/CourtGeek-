@@ -1,9 +1,9 @@
 'use client'
 
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 
+import { IntentLink } from '@/components/shell/IntentLink'
 import { PageTransition } from '@/components/motion/PageTransition'
 import { MobileNav } from '@/components/shell/MobileNav'
 import { Sidebar, useSidebar } from '@/components/shell/Sidebar'
@@ -37,13 +37,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile top bar */}
       <header className="sticky top-0 z-30 flex h-[var(--shell-topbar-h)] items-center border-b border-[var(--nav-border)] bg-[var(--nav-bg)] px-4 md:hidden">
         {/* Full topbar height so the tap target clears 44px on a phone. */}
-        <Link href="/" className="flex h-full items-center gap-2.5">
+        <IntentLink href="/" className="flex h-full items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/favicon.svg" alt="" width={20} height={20} aria-hidden="true" />
           <span className="text-base font-semibold tracking-[-0.01em] text-[var(--accent-brand)]">
             CourtGeek
           </span>
-        </Link>
+        </IntentLink>
       </header>
 
       <div className="shell-content min-w-0">

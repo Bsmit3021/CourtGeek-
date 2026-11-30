@@ -11,7 +11,7 @@ export function GameOutlook({ game, children }: { game: GameForecast; children?:
   const chance = Math.max(game.p_home, game.p_away)
   return <section id="forecast" aria-labelledby="game-outlook-title" className="card mb-4 scroll-mt-20 p-4 sm:p-5">
     <p className="eyebrow">Pre-game prediction</p>
-    <div className="mt-3 grid gap-4 sm:grid-cols-2">
+    <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
       <div>
         <h2 id="game-outlook-title" className="text-base sm:text-lg">{even ? 'Evenly matched' : `${favourite.name} favored`}</h2>
         <p className="mt-2 text-sm text-[var(--text-secondary)]"><strong className="numeric mr-2 text-3xl text-[var(--text-primary)]">{pct(chance)}</strong>{even ? 'chance each' : 'chance to win'}</p>
@@ -25,7 +25,7 @@ export function GameOutlook({ game, children }: { game: GameForecast; children?:
     <details id="prediction-details" className="mt-4 scroll-mt-20 border-t border-[var(--border-color)]">
       <summary className="min-h-[44px] cursor-pointer py-3 text-xs text-[var(--accent-info)]">Prediction details</summary>
       <p className="mb-4 text-xs leading-relaxed text-[var(--text-secondary)]">The win chances and score below come from the published model. The projected score is an average outcome, not an exact-score prediction; the estimate stays fixed during play.</p>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="tiles">
         <StatTile dl label="Home win">{pct(game.p_home)}</StatTile>
         <StatTile dl label="Proj. margin">{signed(game.exp_margin)}</StatTile>
         <StatTile dl label="Proj. total">{num(game.exp_total, 1)}</StatTile>

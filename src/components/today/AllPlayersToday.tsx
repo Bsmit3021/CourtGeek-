@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 
 import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
+import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
 import type { AllPlayersToday as Data, GameLines, SlatePlayer } from '@/lib/allPlayersToday'
 import { getEspnInjuries, type InjuryEntry } from '@/lib/espn'
 import { moneyline } from '@/lib/format'
@@ -178,7 +179,7 @@ export function AllPlayersToday({ data, teamNames, forms, windowMax = 20, offSla
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
           {hasSlate ? <>
-            <div role="group" aria-label="Line statistic" className="flex gap-1">
+            <div role="group" aria-label="Line statistic" className="flex flex-wrap gap-1">
               {PROPS.map((p) => <button key={p.key} type="button" aria-pressed={stat === p.key} onClick={() => setStat(p.key)}
                 className={cn('min-h-[44px] min-w-[52px] rounded-md border px-3 font-numeric text-xs',
                   stat === p.key ? 'is-selected' : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]')}>{p.label}</button>)}
@@ -195,8 +196,8 @@ export function AllPlayersToday({ data, teamNames, forms, windowMax = 20, offSla
         </p>
 
         {filtered.length ? (
-          <div className="card overflow-hidden">
-            <table data-player-table className="table-fixed">
+          <SidewaysScroll label="Player averages table" className="card">
+            <table data-player-table className="min-w-[17rem] table-fixed sm:min-w-[28rem] lg:min-w-[38rem] xl:min-w-[44rem]">
               <caption className="sr-only">{scope === 'all' ? 'All published players' : 'Players on this slate'} with per-game averages over up to {period} appearances</caption>
               <thead>
                 <tr>
@@ -206,11 +207,11 @@ export function AllPlayersToday({ data, teamNames, forms, windowMax = 20, offSla
                       Player{sort.key === 'name' ? <span aria-hidden="true" className="ml-0.5">{sort.descending ? '↓' : '↑'}</span> : null}
                     </button>
                   </th>
-                  {header('games', 'GP', 'games played', 'hidden w-[56px] sm:table-cell')}
-                  {header('min', 'MIN', 'minutes', 'hidden w-[64px] sm:table-cell')}
-                  {header('pts', 'PTS', 'points', 'w-[48px] sm:w-[64px]')}
-                  {header('reb', 'REB', 'rebounds', 'w-[48px] sm:w-[64px]')}
-                  {header('ast', 'AST', 'assists', 'w-[48px] sm:w-[64px]')}
+                  {header('games', 'GP', 'games played', 'hidden w-14 sm:table-cell')}
+                  {header('min', 'MIN', 'minutes', 'hidden w-16 sm:table-cell')}
+                  {header('pts', 'PTS', 'points', 'w-12 sm:w-16')}
+                  {header('reb', 'REB', 'rebounds', 'w-12 sm:w-16')}
+                  {header('ast', 'AST', 'assists', 'w-12 sm:w-16')}
                   {hasSlate ? <th scope="col" className="hidden w-44 px-2 text-right lg:table-cell xl:w-72">{label} line</th> : null}
                 </tr>
               </thead>
@@ -221,7 +222,7 @@ export function AllPlayersToday({ data, teamNames, forms, windowMax = 20, offSla
                 ))}
               </tbody>
             </table>
-          </div>
+          </SidewaysScroll>
         ) : (
           <div className="card p-4">
             <p role="status" className="text-sm text-[var(--text-secondary)]">No players match these filters.</p>
@@ -284,11 +285,11 @@ function Row({ player, form, stat, availability, lines, hasSlate }: {
   return (
     <tr data-slate-player={player.athleteId}>
       <td className="px-2 py-1.5 align-middle">
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="hidden shrink-0 min-[360px]:block">
             <PlayerHeadshot identity={{ provider: 'espn', id: player.athleteId }} name={player.name} context="today-props" />
           </span>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-[5rem]">
             <Link href={slate ? `/players/espn/${player.athleteId}?from=${slate.gameId}#prop-observation` : `/players/espn/${player.athleteId}`} prefetch={false}
               className="flex min-h-[24px] items-center text-[13px] font-medium text-[var(--text-primary)] hover:text-[var(--accent-brand)]">
               <span className="min-w-0 break-words">{player.name}</span>

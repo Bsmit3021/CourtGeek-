@@ -3,8 +3,10 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
+import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
 import { behind, winPercentage } from '@/components/standings/ConferenceStandings'
+import { StandingsRetry } from '@/components/standings/StandingsRetry'
 import { useStandings } from '@/hooks/useStandings'
 import { retrievedLabel, type Conference } from '@/lib/standings'
 import { cn } from '@/lib/utils'
@@ -41,12 +43,15 @@ export function StandingsPanel() {
       </div>
 
       {!complete ? (
-        <p role="status" className="py-3 text-xs text-[var(--text-secondary)]">
-          {standings.loading ? 'Loading current-season standings from ESPN.' : 'Standings are unavailable. They return when the next refresh succeeds.'}
-        </p>
+        <div className="py-3">
+          <p role="status" className="text-xs text-[var(--text-secondary)]">
+            {standings.loading && !standings.failed ? 'Loading current-season standings from ESPN.' : 'Standings are unavailable. They return when the next refresh succeeds.'}
+          </p>
+          <StandingsRetry standings={standings} show={standings.failed || !standings.loading} />
+        </div>
       ) : (
         <>
-          <div className="overflow-x-auto">
+          <SidewaysScroll label="Standings table">
           <table>
             <caption className="sr-only">{conference}ern Conference standings in the provider’s seed order</caption>
             <thead>
@@ -80,12 +85,14 @@ export function StandingsPanel() {
               ))}
             </tbody>
           </table>
-          </div>
+          </SidewaysScroll>
           <p role="status" className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
             ESPN records, retrieved {retrievedLabel(standings.snapshot!.fetchedAt)}.
             {teams.some(team => team.conferenceRank === null) ? ' Seeds unverified; rows are in ESPN’s listed order.' : ''}
             {standings.freshness === 'stale' ? <strong className="font-medium text-[var(--text-primary)]"> Stale: may be out of date.</strong> : null}
+            {standings.failed ? ' The latest refresh failed.' : ''}
           </p>
+          <StandingsRetry standings={standings} show={standings.failed} />
         </>
       )}
       <Link href="/standings" prefetch={false}

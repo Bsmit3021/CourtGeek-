@@ -9,6 +9,7 @@ import {
   groupByWeek,
 } from '@/lib/artifacts'
 import { selectSlateIndex } from '@/lib/slate'
+import { toSlateGames } from '@/lib/slateGame'
 import { stamp } from '@/lib/format'
 import { easternDay } from '@/lib/courtside'
 import Link from 'next/link'
@@ -36,7 +37,9 @@ export default function GamesPage() {
   const days = groupByDay(forecasts.games)
   const slateIndex = selectSlateIndex(days, new Date())
   const initialDay = slateIndex === -1 ? easternDay(forecasts.games[0].date_utc) : days[slateIndex][0]
-  const weeks = groupByWeek(forecasts.games, forecasts.season_start)
+  // One list for both views, so the calendar refers to the games already sent.
+  const games = toSlateGames(forecasts.games)
+  const weeks = groupByWeek(games, forecasts.season_start)
   const anchored = weeks[0]?.anchored ?? false
 
   return (
@@ -48,7 +51,7 @@ export default function GamesPage() {
       </header>
 
       <div className="mb-6">
-        <DailySlate games={forecasts.games} initialDay={initialDay} aside={<StandingsPanel />} />
+        <DailySlate games={games} initialDay={initialDay} aside={<StandingsPanel />} />
       </div>
 
       <SeasonCalendar weeks={weeks} />

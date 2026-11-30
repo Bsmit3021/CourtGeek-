@@ -411,7 +411,7 @@ function RecordedForecast({
         </span>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="tiles [--cols:3] [--gap:1rem] [--tile:9rem]">
         <div>
           <p className="eyebrow">It gave the winner</p>
           <p
@@ -439,7 +439,7 @@ function RecordedForecast({
         </div>
       </div>
 
-      <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--border-color)] pt-3 sm:grid-cols-4">
+      <dl className="tiles mt-4 border-t border-[var(--border-color)] pt-3">
         <StatTile dl label="Proj. margin">{signed(game.exp_margin)}</StatTile>
         <StatTile dl label="Actual margin">
           {`${homeWon ? '+' : '-'}${margin}`}
@@ -574,7 +574,7 @@ function UpcomingGame({
         <section className="mt-3">
           <h2 className="mb-1 text-sm">Betting market comparison</h2>
           <p className="mb-3 text-[11px] leading-relaxed text-[var(--text-tertiary)]">For research only. This is not betting advice, and it does not recommend any wager.</p>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <dl className="tiles">
             <StatTile dl label="Moneyline">
               {`${moneyline(game.value.ml_away)} / ${moneyline(game.value.ml_home)}`}
             </StatTile>
@@ -682,7 +682,7 @@ function SeriesHistory({
 function MeetingRow({ meeting }: { meeting: Meeting }) {
   const homeWon = meeting.home_score > meeting.away_score
   return (
-    <Link
+    <Link prefetch={false}
       href={`/games/${meeting.id}`}
       className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 transition-colors hover:bg-[var(--card-hover)]"
     >
@@ -692,7 +692,7 @@ function MeetingRow({ meeting }: { meeting: Meeting }) {
           timeZone: 'America/New_York',
         })}
       </span>
-      <span className="min-w-0 flex-1 font-numeric text-xs">
+      <span className="min-w-[min(100%,9rem)] flex-1 font-numeric text-xs">
         <span
           className={
             homeWon ? 'text-[var(--text-tertiary)]' : 'text-[var(--text-primary)]'
@@ -753,7 +753,7 @@ function FormPanel({
     <section className="card p-4">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-sm">
-          <Link href={`/teams/${abbreviation}`} className="hover:underline">
+          <Link prefetch={false} href={`/teams/${abbreviation}`} className="hover:underline">
             {name}
           </Link>
         </h2>
@@ -766,7 +766,7 @@ function FormPanel({
 
       <div className="mb-3 flex flex-wrap gap-1">
         {games.map((game) => (
-          <Link
+          <Link prefetch={false}
             key={game.id}
             href={`/games/${game.id}`}
             title={`${game.home ? 'vs' : 'at'} ${game.opponent} · ${game.scored}-${game.allowed}`}

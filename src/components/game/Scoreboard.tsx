@@ -82,7 +82,7 @@ export function Scoreboard({ away, home, status, clock, score = null, periods = 
                 <tr key={key} data-side={key}>
                   <th scope="row" className="px-1 py-1 text-left font-normal normal-case tracking-normal">
                     {side.href ? (
-                      <Link href={side.href} className="inline-flex min-h-[44px] max-w-full items-center gap-2 hover:underline">{name}</Link>
+                      <Link prefetch={false} href={side.href} className="inline-flex min-h-[44px] max-w-full items-center gap-2 hover:underline">{name}</Link>
                     ) : <span className="inline-flex min-h-[44px] max-w-full items-center gap-2">{name}</span>}
                     <span className="block text-[10px] text-[var(--text-tertiary)]">{key === 'home' ? 'Home' : 'Away'}{side.record ? ` · ${side.record}` : ''}</span>
                   </th>

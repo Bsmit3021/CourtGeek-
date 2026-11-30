@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Fragment } from 'react'
 
+import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
 import { etStamp } from '@/components/predictions/format'
 import { INTERVAL_LABEL, LATE, STATS, type Cell, type IntervalLevel, type PublicGame, type PublicPlayer, type Stat } from '@/lib/betaForecastSchema'
 import { cellRange, withheldReason } from '@/lib/playerProjection'
@@ -88,15 +89,15 @@ export function ProjectionTable({ rows, caption, showGame = true, now = null, so
   }
 
   return (
-    <div className="card overflow-x-auto">
-      <table data-projection-table className="table-fixed">
+    <SidewaysScroll label="Player projections table" className="card">
+      <table data-projection-table className="min-w-[17.5rem] table-fixed sm:min-w-[32rem] lg:min-w-[40rem]">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
             {head('name', 'Player', '', true)}
             {head('part', 'Plays', 'hidden w-16 sm:table-cell lg:w-20')}
-            {head('min', 'MIN', 'hidden w-[72px] sm:table-cell lg:w-24')}
-            {STATS.map((s) => <Fragment key={s}>{head(s, LABEL[s], 'w-[58px] sm:w-[72px] lg:w-24')}</Fragment>)}
+            {head('min', 'MIN', 'hidden w-[4.5rem] sm:table-cell lg:w-24')}
+            {STATS.map((s) => <Fragment key={s}>{head(s, LABEL[s], 'w-[3.625rem] sm:w-[4.5rem] lg:w-24')}</Fragment>)}
           </tr>
         </thead>
         <tbody>
@@ -143,7 +144,7 @@ export function ProjectionTable({ rows, caption, showGame = true, now = null, so
           })}
         </tbody>
       </table>
-    </div>
+    </SidewaysScroll>
   )
 }
 

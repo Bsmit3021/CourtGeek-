@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
 import { etStamp } from '@/components/predictions/format'
 import { hasNoEstimate, hasRanges } from '@/components/predictions/ProjectionTable'
 import { note } from '@/components/players/Estimate'
@@ -39,8 +40,8 @@ export function SavedPrediction({ outcome, players, game }: {
             Saved {etStamp(outcome.savedAt)}, {daysBefore(outcome.savedAt, game.date)} before tip-off
             {outcome.modelVersion ? ` · model ${outcome.modelVersion}` : ''}
           </p>
-          <div className="card mt-1 overflow-hidden">
-            <table data-outcome-table className="table-fixed">
+          <SidewaysScroll label="Saved prediction and result table" className="card mt-1">
+            <table data-outcome-table className="min-w-[14rem] table-fixed">
               <caption className="sr-only">Saved game prediction and actual result</caption>
               <thead>
                 <tr>
@@ -63,7 +64,7 @@ export function SavedPrediction({ outcome, players, game }: {
                 ))}
               </tbody>
             </table>
-          </div>
+          </SidewaysScroll>
         </div>
       )}
 
@@ -91,21 +92,21 @@ function PlayerResults({ view, game }: { view: PlayerComparisonView; game: { id:
           .sort((a, b) => (b.player.minutes.value ?? -1) - (a.player.minutes.value ?? -1) || a.player.name.localeCompare(b.player.name))
         if (!rows.length) return null
         return (
-          <div key={team} className="card mt-2 overflow-hidden">
-            <table data-comparison-team={team} className="table-fixed">
+          <SidewaysScroll key={team} label={`${team} player results table`} className="card mt-2">
+            <table data-comparison-team={team} className="min-w-[19rem] table-fixed sm:min-w-[30rem]">
               <caption className="sr-only">{team}: actual results above the saved estimates</caption>
               <thead>
                 <tr>
                   <th scope="col" className="px-2">{team} player</th>
                   <th scope="col" className="hidden w-24 px-1 text-right sm:table-cell">MIN</th>
-                  {STATS.map((s) => <th key={s} scope="col" className="w-[62px] px-0.5 text-right sm:w-24 sm:px-1">{LABEL[s]}</th>)}
+                  {STATS.map((s) => <th key={s} scope="col" className="w-[3.875rem] px-0.5 text-right sm:w-24 sm:px-1">{LABEL[s]}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => <ResultRow key={row.player.athlete_id} row={row} gameId={game.id} />)}
               </tbody>
             </table>
-          </div>
+          </SidewaysScroll>
         )
       })}
       <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">

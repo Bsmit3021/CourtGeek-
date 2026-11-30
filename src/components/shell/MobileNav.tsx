@@ -1,9 +1,9 @@
 'use client'
 
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'framer-motion'
-import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { IntentLink } from '@/components/shell/IntentLink'
 import { isActive, MOBILE_TABS, MORE_SECTIONS, NavIcon } from '@/components/shell/navigation'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { EASE_OUT } from '@/lib/motion'
@@ -56,13 +56,13 @@ export function MobileNav({ pathname }: { pathname: string }) {
         {MOBILE_TABS.map((item) => {
           const active = isActive(pathname, item)
           return (
-            <Link key={item.href} href={item.href} onClick={close}
+            <IntentLink key={item.href} href={item.href} onClick={close}
               aria-current={active ? 'page' : undefined}
               className={cn(TAB, active ? 'font-semibold text-[var(--selected-text)]' : 'text-[var(--text-secondary)]')}>
               {active ? <TabIndicator reduced={reduced} /> : null}
               <NavIcon path={item.icon} />
               {item.label}
-            </Link>
+            </IntentLink>
           )
         })}
         <button ref={triggerRef} type="button" onClick={() => (more.open ? dismiss() : open())}
@@ -183,7 +183,7 @@ function MoreMenu({ pathname, reduced, onDismiss, onNavigate }: {
                   const active = isActive(pathname, item)
                   return (
                     <li key={item.href}>
-                      <Link href={item.href} onClick={onNavigate}
+                      <IntentLink href={item.href} onClick={onNavigate}
                         tabIndex={isPresent ? undefined : -1}
                         aria-current={active ? 'page' : undefined}
                         className={cn(
@@ -194,7 +194,7 @@ function MoreMenu({ pathname, reduced, onDismiss, onNavigate }: {
                         )}>
                         <NavIcon path={item.icon} />
                         {item.label}
-                      </Link>
+                      </IntentLink>
                     </li>
                   )
                 })}

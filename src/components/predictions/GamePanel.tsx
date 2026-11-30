@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 
+import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
 import { check, control, more } from '@/components/predictions/controls'
 import { etDay, etStamp } from '@/components/predictions/format'
 import { note } from '@/components/players/Estimate'
@@ -121,14 +122,14 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
       </div>
 
       {rows.length ? (
-        <div className="card overflow-x-auto">
-          <table data-game-table className="table-fixed">
+        <SidewaysScroll label="Game predictions table" className="card">
+          <table data-game-table className="min-w-[17.75rem] table-fixed sm:min-w-[34rem]">
             <caption className="sr-only">Published pre-game predictions</caption>
             <thead>
               <tr>
                 <th scope="col" className="px-2">Game</th>
-                <th scope="col" className="w-[76px] px-1 text-right sm:w-24 sm:px-2">Win chance</th>
-                <th scope="col" className="w-[68px] px-1 text-right sm:w-24 sm:px-2"><abbr title="Projected score" className="no-underline">Score</abbr></th>
+                <th scope="col" className="w-[5.25rem] px-1 text-right sm:w-24 sm:px-2">Win chance</th>
+                <th scope="col" className="w-[5.25rem] px-1 text-right sm:w-24 sm:px-2"><abbr title="Projected score" className="no-underline">Score</abbr></th>
                 <th scope="col" className="hidden w-28 px-2 text-right sm:table-cell">Home margin</th>
                 <th scope="col" className="hidden w-28 px-2 text-right sm:table-cell">Total</th>
               </tr>
@@ -173,7 +174,7 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
               })}
             </tbody>
           </table>
-        </div>
+        </SidewaysScroll>
       ) : (
         <div className="card p-4">
           <p data-games-empty className="text-sm text-[var(--text-secondary)]">
@@ -193,7 +194,7 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
         Pre-game predictions from published team results; injuries and confirmed lineups are not inputs. The projected score
         is an average outcome, not an exact-score call. Margin is home minus away, and ±SD is one standard deviation of the
         model&apos;s spread of outcomes.
-        {publication.through ? <> Games through {etDay(`${publication.through}T17:00:00Z`)} are listed here; see <Link href="/games" className="text-[var(--accent-info)] underline underline-offset-4">Games</Link> for later dates.</> : null}
+        {publication.through ? <> Games through {etDay(`${publication.through}T17:00:00Z`)} are listed here; see <Link prefetch={false} href="/games" className="text-[var(--accent-info)] underline underline-offset-4">Games</Link> for later dates.</> : null}
       </p>
 
       <details className="card mt-3 px-4 py-1 text-xs text-[var(--text-secondary)]" data-testid="game-evidence">
@@ -201,7 +202,7 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
         {record && record.n > 0 ? (
           <div className="space-y-2 pb-3 leading-relaxed">
             <p>{record.n} finished games have a prediction saved before tip-off. The earliest saved one for each game is scored.</p>
-            <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <dl className="tiles [--gap:0.5rem]">
               {([['Picked the winner', pct(record.model.accuracy)], ['Brier score', num(record.model.brier, 4)],
                 ['Typical margin miss', `${num(record.margin.mae, 1)} pts`], ['Typical total miss', `${num(record.total.mae, 1)} pts`]] as const).map(([label, value]) => (
                 <div key={label}><dt className="text-[var(--text-tertiary)]">{label}</dt><dd className="numeric text-sm text-[var(--text-primary)]">{value}</dd></div>

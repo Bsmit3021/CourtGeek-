@@ -8,6 +8,7 @@ import { TodaySearch } from '@/components/today/TodaySearch'
 import { selectAllPlayersToday } from '@/lib/allPlayersToday'
 import { getGameForecasts } from '@/lib/artifacts'
 import { loadSlateView, teamLogosOf, teamNamesOf, type SlateGames } from '@/lib/slateView'
+import { toSlateGames } from '@/lib/slateGame'
 import { publishedLabel, withRecentHistory } from '@/lib/todayDashboard'
 import { selectTrendingPlayers } from '@/lib/trendingPlayers'
 
@@ -70,7 +71,7 @@ export default function HomePage() {
       {slate ? (
         <DailySlate
           compact
-          games={bundled.flatMap(([, games]) => games)}
+          games={toSlateGames(bundled.flatMap(([, games]) => games))}
           initialDay={slate[0]}
           through={bundled.at(-1)![0]}
           aside={<StandingsPanel />}
@@ -84,7 +85,7 @@ export default function HomePage() {
           <section className="card p-4" aria-labelledby="home-unavailable">
             <h2 id="home-unavailable" className="text-sm">No slate published</h2>
             <p className="mt-2 text-sm text-[var(--text-secondary)]">No games are scheduled in this publication.</p>
-            <Link href="/games" className="mt-2 inline-flex min-h-[44px] items-center text-xs text-[var(--accent-info)] underline underline-offset-4">Browse daily slates →</Link>
+            <Link prefetch={false} href="/games" className="mt-2 inline-flex min-h-[44px] items-center text-xs text-[var(--accent-info)] underline underline-offset-4">Browse daily slates →</Link>
           </section>
           <StandingsPanel />
         </div>

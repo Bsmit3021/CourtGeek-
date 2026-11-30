@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 import { LiveBadge } from '@/components/live/LiveBadge'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
-import type { GameForecast } from '@/lib/artifacts'
+import type { SlateGame } from '@/lib/slateGame'
 import { boxscoreHref, periodLabel, type LiveScore } from '@/lib/espnLive'
 import { gameTime, pct } from '@/lib/format'
 import { scorePhase, STATUS_LABEL, type GameStatus } from '@/lib/gameStatus'
@@ -18,7 +18,7 @@ export { scorePhase, type ScorePhase } from '@/lib/gameStatus'
  * The whole card opens the match detail.
  */
 export function ScoreCard({ game, live, status }: {
-  game: GameForecast
+  game: SlateGame
   live?: LiveScore
   /** Defaults to what the scoreboard row alone supports. */
   status?: GameStatus
@@ -64,7 +64,7 @@ export function ScoreCard({ game, live, status }: {
   )
 }
 
-function Row({ team, score, prob, lost, won }: { team: GameForecast['home']; score: number | null; prob: number; lost: boolean; won: boolean }) {
+function Row({ team, score, prob, lost, won }: { team: SlateGame['home']; score: number | null; prob: number; lost: boolean; won: boolean }) {
   // The loser steps back by ink and weight; fading the row would cost contrast.
   const ink = lost ? 'text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'
   return (

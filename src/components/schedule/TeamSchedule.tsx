@@ -86,7 +86,7 @@ export function TeamSchedule({ games, team, season, generatedAt, trainedThrough 
       </dl>
     </div>
     {games.length ? <>
-      <div className="grid gap-3 border-b border-[var(--border-color)] p-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:p-5">
+      <div className="grid gap-3 border-b border-[var(--border-color)] p-4 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] sm:items-end sm:p-5">
         <label className="min-w-0"><span className="eyebrow mb-2 block">Games</span>
           <select aria-label="Schedule status" disabled={!ready} value={selection.status ?? ''} onChange={event => choose({ ...selection, status: event.target.value as ScheduleSelection['status'], count: SCHEDULE_PAGE_SIZE })} className={`${control} w-full`}>
             <option value="">All games</option><option value="upcoming">Upcoming</option><option value="results">Results</option>
@@ -124,7 +124,7 @@ export function TeamSchedule({ games, team, season, generatedAt, trainedThrough 
             </summary>
             <div className="border-t border-[var(--border-color)] bg-[var(--card-hover)] p-4 sm:px-5">
               <p className="text-xs text-[var(--text-secondary)]">{game.venue ?? 'Venue unavailable'}</p>
-              <dl className="mt-3 grid grid-cols-2 gap-3 text-xs">
+              <dl className="tiles mt-3 text-xs [--cols:2]">
                 <div><dt className="text-[var(--text-tertiary)]">Projected score · {team}–{game.opponent.abbreviation}</dt><dd className="mt-1 font-numeric text-sm">{Math.round(game.teamScore)}–{Math.round(game.opponentScore)}</dd></div>
                 <div><dt className="text-[var(--text-tertiary)]">Projected total</dt><dd className="mt-1 font-numeric text-sm">{num(game.total)}</dd></div>
               </dl>

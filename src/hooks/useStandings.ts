@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadStandings, STANDINGS_REVALIDATE_SECONDS, viewStandings, type StandingsSnapshot, type StandingsView } from '@/lib/standings'
 
 const REFRESH_MS = STANDINGS_REVALIDATE_SECONDS * 1000
@@ -16,11 +16,17 @@ const AGE_TICK_MS = 60_000
  * A stale answer gets one follow-up per snapshot, because ISR serves the old
  * copy to the request that triggers its refresh. A failed read keeps the current
  * snapshot. The label is re-derived every minute without a request.
+ *
+ * `failed` says the latest read did not land, including one that timed out;
+ * `retry` reads again at once and leaves the schedule to follow from it.
  */
-export function useStandings({ enabled = true, refreshWhileVisible = false }: { enabled?: boolean; refreshWhileVisible?: boolean } = {}): StandingsView & { loading: boolean } {
+export function useStandings({ enabled = true, refreshWhileVisible = false }: { enabled?: boolean; refreshWhileVisible?: boolean } = {}): StandingsView & { loading: boolean; failed: boolean; retry: () => void } {
   const [snapshot, setSnapshot] = useState<StandingsSnapshot | null>(null)
   const [loading, setLoading] = useState(enabled)
   const [now, setNow] = useState(() => Date.now())
+  const [failed, setFailed] = useState(false)
+  const readNow = useRef<() => void>(() => {})
+  const retry = useCallback(() => readNow.current(), [])
 
   useEffect(() => {
     if (!enabled) return
@@ -48,6 +54,7 @@ export function useStandings({ enabled = true, refreshWhileVisible = false }: { 
       inFlight = false
       lastRead = Date.now()
       if (next) setSnapshot(next)
+      setFailed(!next)
       setLoading(false)
       setNow(lastRead)
       if (next && next.fetchedAt !== followedUp && viewStandings(next, new Date()).freshness === 'stale') {
@@ -65,10 +72,15 @@ export function useStandings({ enabled = true, refreshWhileVisible = false }: { 
       }
     }
 
+    readNow.current = () => {
+      setLoading(true)
+      void read()
+    }
     if (!refreshWhileVisible || visible()) void read()
     if (refreshWhileVisible) document.addEventListener('visibilitychange', onVisibility)
     const age = setInterval(() => setNow(Date.now()), AGE_TICK_MS)
     return () => {
+      readNow.current = () => {}
       controller.abort()
       clearTimeout(refreshTimer)
       clearTimeout(followTimer)
@@ -77,5 +89,5 @@ export function useStandings({ enabled = true, refreshWhileVisible = false }: { 
     }
   }, [enabled, refreshWhileVisible])
 
-  return { ...viewStandings(snapshot, new Date(now)), loading }
+  return { ...viewStandings(snapshot, new Date(now)), loading, failed, retry }
 }

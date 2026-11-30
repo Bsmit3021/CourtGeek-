@@ -68,16 +68,16 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
       <header className="mb-6">
         <BackLink href={parent} label={game ? 'Game box score' : fromGame ? 'Selected game' : 'Browse games'} />
         <p className="eyebrow mt-3">Player · {player ? 'final game line' : rosterBacked ? 'roster listing' : name ? 'observed record' : 'coverage unavailable'}</p>
-        <div data-player-header className="card mt-2 flex items-start gap-3 p-3 sm:gap-4 sm:p-4">
+        <div data-player-header className="card mt-2 flex flex-wrap items-start gap-3 p-3 sm:gap-4 sm:p-4">
           <PlayerHeadshot identity={profile.identity} name={name} jersey={player?.jersey ?? null} asset={portrait} context="player-profile" size="lg" />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-[9rem]">
             <h1 className="break-words text-2xl leading-tight">{name ?? 'Player profile unavailable'}</h1>
             {game ? (
               <div className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
                 <p>Game-reported team · {game.team.gameReportedName ?? 'Unavailable'}</p>
                 <p className="text-xs">
                   Franchise reference ·{' '}
-                  {game.team.franchise.href ? <Link href={game.team.franchise.href} className="text-[var(--accent-info)] underline underline-offset-4">{game.team.franchise.name}</Link> : game.team.franchise.name}
+                  {game.team.franchise.href ? <Link prefetch={false} href={game.team.franchise.href} className="text-[var(--accent-info)] underline underline-offset-4">{game.team.franchise.name}</Link> : game.team.franchise.name}
                 </p>
               </div>
             ) : null}
@@ -91,7 +91,7 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
             {rosterBacked || listing ? (
               <div className="mt-2 space-y-1 text-sm text-[var(--text-secondary)]">
                 {listing ? <>
-                  <p className="text-[var(--text-primary)]">Roster-listed team · <Link href={`/teams/${listing.abbreviation}`} className="text-[var(--accent-info)] underline underline-offset-4">{listing.teamName}</Link></p>
+                  <p className="text-[var(--text-primary)]">Roster-listed team · <Link prefetch={false} href={`/teams/${listing.abbreviation}`} className="text-[var(--accent-info)] underline underline-offset-4">{listing.teamName}</Link></p>
                   {listing.position && !player ? <p className="font-numeric text-xs">Position {listing.position}</p> : null}
                 </> : <p>Current team unavailable: the roster snapshot is from another season.</p>}
               </div>
@@ -126,7 +126,7 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
             <h2 id="profile-game" className="text-sm">The selected game</h2>
             <p className="font-numeric text-[11px] text-[var(--text-tertiary)]">{date(game.date)} · final</p>
           </div>
-          <Link href={parent} className="card flex flex-wrap items-center justify-between gap-3 p-4">
+          <Link prefetch={false} href={parent} className="card flex flex-wrap items-center justify-between gap-3 p-4">
             <span className="font-numeric text-sm">
               {game.away}{' '}
               <span className="numeric mx-2 text-[var(--text-primary)]">{game.awayScore} – {game.homeScore}</span>
@@ -148,7 +148,7 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
             </div>
           ) : (
             <>
-              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <dl className="tiles">
                 {['PTS', 'REB', 'AST', 'MIN'].map(label => (
                   <StatTile dl key={label} label={{ PTS: 'Points', REB: 'Rebounds', AST: 'Assists', MIN: 'Minutes' }[label]} className="card p-4" valueClassName="mt-2 text-2xl">
                     {player.stats[label] ?? '—'}
@@ -157,7 +157,7 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
               </dl>
               {extraLabels.length ? (
                 <div className="card mt-3 p-4">
-                  <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+                  <dl className="tiles [--gap:1rem]">
                     {extraLabels.map(label => <StatTile dl key={label} label={label}>{player.stats[label] ?? '—'}</StatTile>)}
                   </dl>
                 </div>
@@ -188,7 +188,7 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
         <section role="status" className="card mb-8 p-5">
           <h2 className="text-sm">{profile.status === 'unavailable' && profile.reason === 'context_required' ? 'Choose a completed game' : 'No verified player line'}</h2>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">{profile.status === 'unavailable' ? unavailableCopy[profile.reason] : null}</p>
-          <Link href={parent} className="mt-4 inline-flex min-h-[44px] items-center text-sm text-[var(--accent-info)] hover:underline">{game ? 'Return to the game →' : 'Browse published games →'}</Link>
+          <Link prefetch={false} href={parent} className="mt-4 inline-flex min-h-[44px] items-center text-sm text-[var(--accent-info)] hover:underline">{game ? 'Return to the game →' : 'Browse published games →'}</Link>
         </section>
       ) : null}
 

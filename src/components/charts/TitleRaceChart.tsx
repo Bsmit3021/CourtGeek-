@@ -209,7 +209,8 @@ function RaceFigure({
       <div ref={containerRef} className="relative max-w-[720px]">
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="h-auto w-full"
+        // End labels may run into the card's padding when readers widen letter spacing.
+        className="h-auto w-full overflow-visible"
         role="img"
         {...svgProps}
         aria-label={`${conference} title probability over the ${race.season - 1}-${String(
