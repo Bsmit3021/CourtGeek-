@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 import type { Cell } from '@/lib/betaForecastSchema'
-import { withheldReason, type PlayerProjectionView } from '@/lib/playerProjection'
+import { PROJECTION_TIMING, withheldReason, type PlayerProjectionView } from '@/lib/playerProjection'
 
 const stamp = (iso: string) =>
   `${new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })} ET`
@@ -43,7 +43,8 @@ export function PlayerProjection({ view }: { view: PlayerProjectionView }) {
         <p role="status" className="text-sm text-[var(--text-secondary)]">
           {view.reason === 'not_published'
             ? 'No estimates are published right now.'
-            : 'No estimate is published for this player. Estimates cover only players in the listed games.'}
+            : 'No estimate is published for this player. Estimates cover only players in the listed games.'}{' '}
+          {PROJECTION_TIMING}
         </p>
       ) : (
         <>

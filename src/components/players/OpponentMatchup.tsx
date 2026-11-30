@@ -124,10 +124,10 @@ export function OpponentMatchup({ view, selection, action, params, selectedGame 
           Last 3 Games vs. {opponent.name}{' '}
           <span className="ml-1 font-numeric text-[10px] uppercase tracking-[0.1em] text-[var(--text-tertiary)]">observed</span>
         </h2>
-        <form method="get" action={`${action}#opponent-matchup`} className="flex items-center gap-2">
+        <form method="get" action={`${action}#opponent-matchup`} className="flex flex-wrap items-center gap-2">
           {params.map(([key, value], i) => <input key={`${key}-${i}`} type="hidden" name={key} value={value} />)}
           <label htmlFor="matchup-opponent" className="text-xs text-[var(--text-secondary)]">Opponent</label>
-          <select id="matchup-opponent" name="vs" defaultValue={opponent.abbreviation} className="card min-h-[44px] max-w-[11rem] px-2 text-xs">
+          <select id="matchup-opponent" name="vs" defaultValue={opponent.abbreviation} className="card min-h-[44px] min-w-0 max-w-[11rem] px-2 text-xs">
             {MATCHUP_OPPONENTS.map(team => <option key={team.abbreviation} value={team.abbreviation}>{team.name}</option>)}
           </select>
           <button type="submit" className="min-h-[44px] px-2 text-xs text-[var(--accent-info)] hover:underline">View</button>

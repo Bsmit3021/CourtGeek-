@@ -67,11 +67,11 @@ export function TeamRoster({ team, players, snapshot, games, forms = {}, freshne
           <thead>
             <tr>
               <th scope="col" className="px-2">Player</th>
-              <th scope="col" className="numeric hidden w-14 px-2 text-right sm:table-cell">GP</th>
-              <th scope="col" className="numeric hidden w-16 px-2 text-right sm:table-cell">MIN</th>
-              <th scope="col" className="numeric w-12 px-1 text-right sm:w-16 sm:px-2">PTS</th>
-              <th scope="col" className="numeric w-12 px-1 text-right sm:w-16 sm:px-2">REB</th>
-              <th scope="col" className="numeric w-12 px-1 pr-2 text-right sm:w-16 sm:px-2">AST</th>
+              <th scope="col" className="numeric hidden w-[56px] px-2 text-right sm:table-cell">GP</th>
+              <th scope="col" className="numeric hidden w-[64px] px-2 text-right sm:table-cell">MIN</th>
+              <th scope="col" className="numeric w-[48px] px-1 text-right sm:w-[64px] sm:px-2">PTS</th>
+              <th scope="col" className="numeric w-[48px] px-1 text-right sm:w-[64px] sm:px-2">REB</th>
+              <th scope="col" className="numeric w-[48px] px-1 pr-2 text-right sm:w-[64px] sm:px-2">AST</th>
             </tr>
           </thead>
           <tbody>

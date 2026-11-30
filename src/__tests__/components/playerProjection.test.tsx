@@ -73,6 +73,7 @@ test.each([
 ] as const)('unavailable: %o', (view, message) => {
   show(view)
   expect(screen.getByRole('status')).toHaveTextContent(message)
+  expect(screen.getByRole('status')).toHaveTextContent('generally appear within 14 hours of tip-off, subject to successful publication')
   expect(document.querySelector('[data-projection]')).toBeNull()
 })
 

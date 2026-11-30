@@ -152,7 +152,7 @@ export function PropObservation({ games, completed, windowMax = HISTORY_GAMES, d
                 {rows.map((game, index) => ({ game, index })).reverse().map(({ game, index }) => (
                   <tr key={game.gameId} data-game-row={game.gameId} className={index === selected ? 'bg-[var(--card-hover)]' : undefined}>
                     <td className="whitespace-nowrap px-1.5 sm:px-3">
-                      <Link href={`/games/${game.gameId}#player-box-scores`} prefetch={false} aria-label={`${longDate(game.dateUtc)} box score`}
+                      <Link href={`/games/${game.gameId}#player-box-scores`} prefetch={false} aria-label={`${shortDate(game.dateUtc)} box score, ${longDate(game.dateUtc)}`}
                         className="inline-flex min-h-[32px] items-center font-numeric text-xs text-[var(--accent-info)] underline underline-offset-4">
                         {shortDate(game.dateUtc)}
                       </Link>
@@ -308,6 +308,15 @@ function Chart({ rows, prop, label, selected, onSelect, line }: {
       <div aria-hidden="true" className="mt-1 flex justify-between font-numeric text-[10px] text-[var(--text-tertiary)]">
         <span>{shortDate(rows[0].dateUtc)}</span>
         {rows.length > 1 ? <span>{shortDate(rows[rows.length - 1].dateUtc)}</span> : null}
+      </div>
+      {/* Under 640px a bar can be narrower than a finger: these do the same job. */}
+      <div className="mt-2 flex gap-2 sm:hidden">
+        {([['Previous game', selected - 1, selected === 0], ['Next game', selected + 1, selected === rows.length - 1]] as const).map(([text, index, disabled]) => (
+          <button key={text} type="button" disabled={disabled} onClick={() => onSelect(index)} data-step
+            className="min-h-[44px] flex-1 rounded-md border border-[var(--border-color)] px-3 text-xs text-[var(--text-primary)] disabled:text-[var(--text-tertiary)]">
+            {text}
+          </button>
+        ))}
       </div>
       <figcaption className="mt-2">
         <p data-selected-readout aria-live="polite" className="text-xs text-[var(--text-secondary)]">

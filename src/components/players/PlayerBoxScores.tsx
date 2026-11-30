@@ -48,6 +48,7 @@ function TeamPlayers({ team, gameId, enableProfiles }: { team: TeamBoxScore; gam
             abbreviation={team.abbreviation}
             name={team.displayName}
             size={24}
+            decorative
           />
           {team.displayName ?? team.abbreviation}
         </h2>

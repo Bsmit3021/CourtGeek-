@@ -1,5 +1,8 @@
 import Link from 'next/link'
 
+import { PROJECTION_TIMING } from '@/lib/playerProjection'
+import { TREND_THRESHOLD } from '@/lib/playerTrends'
+
 export const metadata = { title: 'How it works' }
 export const dynamic = 'force-static'
 
@@ -28,7 +31,7 @@ export default function HowItWorksPage() {
       </header>
 
       <Section id="data" title="Where the data comes from">
-        <p>Scores, schedules, standings, rosters and player box scores come from ESPN’s public pages. Betting prices come from sportsbook odds feeds.</p>
+        <p>Scores, schedules, standings, rosters, player box scores and game betting lines come from ESPN. Player betting lines come from a separate sportsbook odds feed.</p>
         <p>Pages show the time each figure was last published. Scores during a game are refreshed in your browser while the page is open.</p>
       </Section>
 
@@ -44,6 +47,7 @@ export default function HowItWorksPage() {
           Game predictions give each team’s chance of winning, an expected score and an expected total. Player estimates give expected
           minutes, points, rebounds and assists if the player plays, plus a chance of playing where one is published.
         </p>
+        <p>{PROJECTION_TIMING} Until then a game has none.</p>
         <p>
           Estimates are made before tip-off and are not updated during the game. An estimate issued after tip-off uses only earlier data.
           A dash means the figure is withheld, and the page gives the reason.
@@ -52,8 +56,9 @@ export default function HowItWorksPage() {
 
       <Section id="season" title="Season projections">
         <p>
-          Season projections play out the rest of the season many thousands of times using the same model. The chances on the Teams and
-          Season Projections pages are the share of those simulations in which each result happened.
+          Season projections play out the rest of the season many thousands of times using team strength ratings and home-court
+          advantage, a simpler method than the game predictions. The chances on the Teams and Season Projections pages are the share
+          of those simulations in which each result happened.
         </p>
         <p>
           Projected standings are estimates, not results. Current records are on <Link href="/standings" className={link}>Standings</Link>.
@@ -62,12 +67,18 @@ export default function HowItWorksPage() {
 
       <Section id="trends" title="Trends and consistency">
         <p>
-          A player is labelled Trending Up or Trending Down when the average over their most recent games moved by a set amount compared
-          with the games just before them. Otherwise the label is Relatively Stable. A player needs at least 10 recent games for a label.
+          A player’s latest games are split into two equal halves, the newer and the one before it, using up to 20 games. At least
+          10 are needed for a label.
         </p>
         <p>
-          Trend labels describe games already played. A change of that size often comes from ordinary game-to-game variation, so it does not
-          predict what happens next. Consistency shows the middle half of games, the lowest and highest results, and the typical swing.
+          Trending Up or Trending Down needs two things: the average moved by at least {TREND_THRESHOLD.pts} points,{' '}
+          {TREND_THRESHOLD.reb} rebound or {TREND_THRESHOLD.ast} assist per game, and that move is large compared with how much the
+          player’s games varied. Everything else is No Clear Trend, which does not prove a player has been steady.
+        </p>
+        <p>
+          Trend labels describe games already played. Some still happen by chance, and none predicts what happens next. Today’s list
+          shows only players who qualify, so it can be short or empty. Consistency shows the middle half of games, the lowest and
+          highest results, and game-to-game variation.
         </p>
       </Section>
 

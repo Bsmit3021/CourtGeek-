@@ -58,7 +58,7 @@ test('one history view shows the latest twenty appearances, with no L3, L5 or L1
   // Newest first in the table; oldest first in the chart; Eastern dates.
   expect(rows()[0]).toHaveAttribute('data-game-row', 'g22')
   expect(bars()[0]).toHaveAttribute('data-bar', 'g3')
-  expect(within(rows()[0] as HTMLElement).getByRole('link', { name: 'Nov 1, 2026 box score' })).toHaveAttribute('href', '/games/g22#player-box-scores')
+  expect(within(rows()[0] as HTMLElement).getByRole('link', { name: /box score, Nov 1, 2026/ })).toHaveAttribute('href', '/games/g22#player-box-scores')
   expect(rows()[0]).toHaveTextContent('11/1vs BOS302052')
 })
 
@@ -201,4 +201,20 @@ test('unavailable odds say why and unavailable meetings are stated', () => {
   open()
   expect(screen.getByText(/request limit was reached/)).toBeInTheDocument()
   expect(screen.getByText('Average vs BOS').parentElement).toHaveTextContent('meetings unavailable')
+})
+
+test('step buttons give small bars an equivalent control, and stop at each end', () => {
+  render(<PropObservation {...base()} />)
+  const previous = screen.getByRole('button', { name: 'Previous game' })
+  const next = screen.getByRole('button', { name: 'Next game' })
+  const selected = () => bars().findIndex((bar) => bar.getAttribute('aria-pressed') === 'true')
+  expect(selected()).toBe(19)
+  expect(next).toBeDisabled()
+  fireEvent.click(previous)
+  expect(selected()).toBe(18)
+  fireEvent.click(next)
+  expect(selected()).toBe(19)
+  for (let i = 0; i < 19; i += 1) fireEvent.click(previous)
+  expect(selected()).toBe(0)
+  expect(previous).toBeDisabled()
 })

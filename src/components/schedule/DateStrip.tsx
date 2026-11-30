@@ -33,10 +33,13 @@ export function DateStrip({ day, today, count, previous, next, onSelect }: {
           const games = count(value)
           const date = new Date(`${value}T12:00:00Z`)
           const selected = value === day
+          const top = value === today ? 'Today' : date.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })
+          const short = games ? `${games} ${games === 1 ? 'gm' : 'gms'}` : ''
           return (
             <button key={value} type="button" aria-pressed={selected}
               aria-current={value === today ? 'date' : undefined}
-              aria-label={`${dayLabel(value)}, ${games} published ${games === 1 ? 'game' : 'games'}`}
+              // The visible words come first, so saying them selects the date.
+              aria-label={`${top} ${date.getUTCDate()}, ${short || '–'}: ${dayLabel(value)}, ${games} published ${games === 1 ? 'game' : 'games'}`}
               onClick={() => onSelect(value)}
               className={cn(
                 'min-h-[52px] min-w-0 flex-col items-center justify-center rounded-md border font-numeric leading-tight transition-colors',
@@ -44,11 +47,11 @@ export function DateStrip({ day, today, count, previous, next, onSelect }: {
                 selected ? 'is-selected'
                   : 'border-transparent text-[var(--text-secondary)] hover:border-[var(--border-hover)]')}>
               <span className="text-[10px] uppercase">
-                {value === today ? 'Today' : date.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })}
-              </span>
-              <span className="numeric text-base">{date.getUTCDate()}</span>
+                {top}
+              </span>{' '}
+              <span className="numeric text-base">{date.getUTCDate()}</span>{' '}
               <span aria-hidden="true" className="text-[9px] text-[var(--text-tertiary)]">
-                {games ? `${games} ${games === 1 ? 'gm' : 'gms'}` : '–'}
+                {short || '–'}
               </span>
             </button>
           )

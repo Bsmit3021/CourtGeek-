@@ -214,4 +214,17 @@ describe('TitleRaceChart', () => {
     expect(tooltip).toHaveAttribute('data-active', 'false')
     jest.restoreAllMocks()
   })
+
+  it('shows a missing probability as a dash, never as zero', () => {
+    const { BOS: _gone, ...rest } = RACE.checkpoints[0].probabilities
+    render(
+      <TitleRaceChart
+        race={{ ...RACE, basis: 'live', checkpoints: [{ ...RACE.checkpoints[0], probabilities: rest }] }}
+        conference="Eastern Conference"
+      />,
+    )
+    const row = screen.getByText('Boston Celtics').closest('li')!
+    expect(row).toHaveTextContent('—')
+    expect(row).not.toHaveTextContent('%')
+  })
 })

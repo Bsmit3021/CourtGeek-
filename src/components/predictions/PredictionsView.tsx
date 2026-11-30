@@ -6,6 +6,7 @@ import { choice } from '@/components/predictions/controls'
 import { GamePanel, type GamePublication } from '@/components/predictions/GamePanel'
 import { PlayerPanel } from '@/components/predictions/PlayerPanel'
 import type { PublicResult } from '@/lib/betaForecastSchema'
+import { PROJECTION_TIMING } from '@/lib/playerProjection'
 
 type View = 'players' | 'games'
 
@@ -66,7 +67,7 @@ export function PredictionsView({ players, games }: { players: PublicResult; gam
       <div hidden={view !== 'players'} data-panel="players">
         {players.status === 'ok' ? <PlayerPanel forecast={players.forecast} now={now} initialGame={game} /> : (
           <p data-testid="forecast-unavailable" className="card p-4 text-sm text-[var(--text-secondary)]">
-            No player projections are published right now.
+            No player projections are published right now. {PROJECTION_TIMING}
           </p>
         )}
       </div>

@@ -1,5 +1,7 @@
 # Phase 10 trend evaluation (report only)
 
+> Superseded by `phase-11a-trend-evaluation.md` (multi-season evaluation and a correction).
+
 Question: does the current Trending Up / Trending Down rule separate real changes from
 ordinary game-to-game variation? Method, not a replacement.
 

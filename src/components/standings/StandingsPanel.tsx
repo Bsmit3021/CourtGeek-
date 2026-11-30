@@ -46,6 +46,7 @@ export function StandingsPanel() {
         </p>
       ) : (
         <>
+          <div className="overflow-x-auto">
           <table>
             <caption className="sr-only">{conference}ern Conference standings in the provider’s seed order</caption>
             <thead>
@@ -79,6 +80,7 @@ export function StandingsPanel() {
               ))}
             </tbody>
           </table>
+          </div>
           <p role="status" className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
             ESPN records, retrieved {retrievedLabel(standings.snapshot!.fetchedAt)}.
             {teams.some(team => team.conferenceRank === null) ? ' Seeds unverified; rows are in ESPN’s listed order.' : ''}

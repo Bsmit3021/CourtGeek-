@@ -51,7 +51,7 @@ export function EvidencePanel({ measured, note }: {
       {verdict ? <p className="mt-2 text-xs leading-relaxed text-[var(--text-primary)]">{verdict}</p> : null}
       {note ? <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">{note}</p> : null}
 
-      <div className="mt-3 overflow-x-auto">
+      <div className="mt-3 overflow-x-auto" role="region" aria-label="Model and market accuracy table" tabIndex={0}>
         <table>
           <thead>
             <tr>

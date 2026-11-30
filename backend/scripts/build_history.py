@@ -354,6 +354,16 @@ def build_season_file(
     }
 
 
+#: What the published pairings assume. They are not neutral-court and not
+#: rest-neutral, and the note must keep saying so while that is true.
+MATCHUP_NOTE = (
+    "The home team is given home-court advantage. Ratings, recent form, rest and "
+    "recent schedule are each team's own as of the build time, so rest can differ "
+    "between the two sides. This is a hypothetical matchup, not a forecast for a "
+    "particular game date, and injuries are not inputs."
+)
+
+
 def build_matchups(
     warehouse, franchises: Dict[int, Dict]
 ) -> Dict:
@@ -406,11 +416,9 @@ def build_matchups(
         "teams": [franchises[t] for t in ids],
         "elo": {franchises[t]["abbreviation"]: round(builder.elo.get(t), 1) for t in ids},
         "matchups": pairs,
-        "note": (
-            "Neutral-court and rest-neutral: both sides are assumed rested, "
-            "so this is the matchup in the abstract rather than a forecast "
-            "for a specific date."
-        ),
+        # Must describe `vector_for(home, away, when)` above as it is called:
+        # not neutral, and with each team's schedule as of `when`.
+        "note": MATCHUP_NOTE,
     }
 
 

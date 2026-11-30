@@ -121,7 +121,7 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
       </div>
 
       {rows.length ? (
-        <div className="card overflow-hidden">
+        <div className="card overflow-x-auto">
           <table data-game-table className="table-fixed">
             <caption className="sr-only">Published pre-game predictions</caption>
             <thead>
@@ -140,7 +140,7 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
                 return (
                   <tr key={g.game_id} data-predicted-game={g.game_id}>
                     <th scope="row" className="px-2 py-1.5 text-left align-top font-normal normal-case tracking-normal">
-                      <Link href={`/games/${g.game_id}`} prefetch={false} aria-label={`${g.away.name} at ${g.home.name}, game details`}
+                      <Link href={`/games/${g.game_id}`} prefetch={false} aria-label={`${g.away.abbreviation} @ ${g.home.abbreviation}: ${g.away.name} at ${g.home.name}, game details`}
                         className="inline-flex min-h-[32px] items-center text-[13px] font-medium text-[var(--text-primary)] underline decoration-[var(--border-hover)] underline-offset-4 hover:text-[var(--accent-brand)]">
                         {g.away.abbreviation} @ {g.home.abbreviation}
                       </Link>

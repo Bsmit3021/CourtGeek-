@@ -72,9 +72,10 @@ function Row({ team, rank }: { team: TeamStanding; rank: number }) {
           prefetch={false}
           className="flex min-h-[32px] items-center gap-1.5 hover:text-[var(--accent-brand)] sm:gap-2"
         >
-          <TeamLogo logo={team.logo} abbreviation={team.abbreviation} name={team.name} size={22} />
-          <span className="font-numeric text-xs uppercase tracking-wide sm:hidden">{team.abbreviation}</span>
-          <span className="hidden whitespace-nowrap sm:inline">{team.name}</span>
+          <TeamLogo logo={team.logo} abbreviation={team.abbreviation} name={team.name} size={22} decorative />
+          {/* A phone shows the code; the full name is always what is read out. */}
+          <span aria-hidden="true" className="font-numeric text-xs uppercase tracking-wide sm:hidden">{team.abbreviation}</span>
+          <span className="sr-only whitespace-nowrap sm:not-sr-only sm:whitespace-nowrap">{team.name}</span>
         </Link>
       </td>
       <td className="numeric px-1 text-right sm:px-2">{team.wins}</td>
@@ -94,6 +95,8 @@ function ConferenceTable({ conference, teams }: { conference: Conference; teams:
         {CONFERENCE_NAME[conference]}
       </h2>
       {/* Tighter on a phone, so all eight columns fit 320px with no record broken in two. */}
+      {/* Scrolls on its own only if enlarged text outgrows the card. */}
+      <div className="overflow-x-auto">
       <table className="max-sm:[&_td]:text-xs max-sm:[&_th]:tracking-normal">
         <caption className="sr-only">
           {CONFERENCE_NAME[conference]} standings in the provider&rsquo;s seed order, with wins,
@@ -118,6 +121,7 @@ function ConferenceTable({ conference, teams }: { conference: Conference; teams:
           ))}
         </tbody>
       </table>
+      </div>
     </section>
   )
 }

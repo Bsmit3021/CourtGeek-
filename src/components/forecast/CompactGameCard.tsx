@@ -27,7 +27,7 @@ export function CompactGameCard({ game, live, keyPlayers }: { game: GameForecast
     <div data-score={haveScore ? finished ? 'final' : 'live' : undefined}>
       {([game.away, game.home] as const).map((team, index) => <div key={team.team_id} className="flex items-center justify-between gap-2">
         <Link href={`/teams/${team.abbreviation}`} prefetch={false} aria-label={`${team.name} team page`} className="inline-flex min-h-[44px] min-w-0 items-center gap-3 text-sm font-medium hover:underline">
-          <TeamLogo logo={team.logo} name={team.name} abbreviation={team.abbreviation} size={30} />
+          <TeamLogo logo={team.logo} name={team.name} abbreviation={team.abbreviation} size={30} decorative />
           <span>{team.name}</span>
         </Link>
         {haveScore ? <span className="font-numeric text-base">{index ? live!.homeScore : live!.awayScore}</span> : null}

@@ -9,7 +9,6 @@ import {
   playerHistoryFreshness,
   PLAYER_HISTORY_MAX_WINDOW,
 } from '@/lib/courtgeekPlayerHistory'
-import { compareHref } from '@/lib/compareParams'
 import { selectPlayerProjection } from '@/lib/playerProjection'
 import { loadPublicForecast } from '@/lib/publicForecast'
 import { HistoryFreshness } from '@/components/players/HistoryFreshness'
@@ -20,7 +19,7 @@ import { getRosterIndex, rosterIdentity } from '@/lib/courtgeekRosterIndex'
 import { getArchivedGame } from '@/lib/history'
 import { selectedGameContext } from '@/lib/selectedGame'
 
-export const metadata = { title: 'Player game profile', description: 'A verified ESPN single-game player line, with explicit coverage and source labels.' }
+export const metadata = { title: 'Player game profile', description: 'A player’s recent ESPN game results and published estimates, with coverage and source labels.' }
 
 // Game/team search parameters select one known archived result. The existing
 // ESPN summary stays force-cached; no career or roster requests are added.
@@ -94,8 +93,5 @@ export default async function PlayerPage({ params, searchParams }: {
   const projection = selectPlayerProjection(loadPublicForecast(), id, new Date())
 
   const rosterIndex = getRosterIndex()
-  // The comparison page accepts exactly the published catalog.
-  const compare = published || rosterIndex?.players.some((p) => p.id === id) ? compareHref({ a: id, b: null }) : null
-
-  return <PlayerProfileView compare={compare} props={props} profile={profile} roster={rosterIdentity(rosterIndex, id, new Date())} history={history} projection={projection} matchup={matchup} />
+  return <PlayerProfileView props={props} profile={profile} roster={rosterIdentity(rosterIndex, id, new Date())} history={history} projection={projection} matchup={matchup} />
 }

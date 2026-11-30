@@ -66,7 +66,7 @@ describe('TeamSchedule statuses', () => {
     expect(row(view, 'f')).toHaveTextContent('Away · Final')
     expect(row(view, 'f')).toHaveTextContent('L 113–121')
     expect(within(row(view, 'f')).getByRole('link')).toHaveAttribute('href', '/games/f')
-    expect(within(row(view, 'sched')).getByRole('link', { name: /Open BOS vs/ })).toHaveAttribute('href', '/games/sched')
+    expect(within(row(view, 'sched')).getByRole('link', { name: /Open matchup: BOS vs/ })).toHaveAttribute('href', '/games/sched')
   })
   test('a confirmed feed final shows the feed score; a postponed game is not final', () => {
     jest.mocked(useLiveScores).mockReturnValue({
@@ -201,7 +201,8 @@ describe('the team page', () => {
     for (const label of ['Points per game', 'Home record', 'Playoff chance', 'Play-in chance', 'Conference title', 'NBA title']) expect(screen.getByText(label)).toBeInTheDocument()
     expect(view.container.querySelector('#team-projection')).toHaveTextContent('Estimates, not results.')
     expect(view.container.querySelector('#team-performance')).toHaveTextContent('Actual results')
-    expect(screen.getByRole('link', { name: 'Head-to-head' })).toHaveAttribute('href', '/predict?home=BOS')
+    expect(screen.queryByRole('link', { name: /head.to.head/i })).toBeNull()
+    expect(view.container.querySelector('a[href^="/predict"], a[href^="/players/compare"]')).toBeNull()
     expect(screen.getByRole('link', { name: 'Teams' })).toHaveAttribute('href', '/season')
     for (const link of screen.getByRole('navigation', { name: 'Team sections' }).querySelectorAll('a[href^="#"]')) {
       expect(view.container.querySelector(link.getAttribute('href')!)).not.toBeNull()

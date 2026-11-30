@@ -14,26 +14,53 @@ test('labels the matchup as hypothetical, links both teams, and states what the 
   expect(screen.getByRole('link', { name: /New York Knicks/ })).toHaveAttribute('href', '/teams/NY')
   expect(screen.getByRole('link', { name: /Boston Celtics/ })).toHaveAttribute('href', '/teams/BOS')
   expect(view.container).toHaveTextContent('home-court advantage')
-  // The published note is kept, with its mismatch said beside it.
+  // The corrected note is shown as published, with nothing left to dispute.
   expect(view.container).toHaveTextContent(getMatchups()!.note)
-  expect(view.container).toHaveTextContent('does not match these figures')
+  expect(view.container).not.toHaveTextContent(/neutral-court|rest-neutral|does not match these figures/i)
+  expect(view.container).toHaveTextContent(/Win chance · built/)
   expect(view.container.textContent).not.toMatch(/ordered pairings|\bbeta\b/i)
 })
 
-// The correction above is only right while the published pairs carry home advantage.
-test('the published pairings favour the home side, so they are not neutral-court', () => {
-  const pairs = getMatchups()!.matchups
+test('the committed build states home advantage, and its figures carry it', () => {
+  const { note, matchups: pairs } = getMatchups()!
+  expect(note).toContain('home-court advantage')
+  expect(note).not.toMatch(/neutral/i)
   const probability = new Map(pairs.map(m => [`${m.home}|${m.away}`, m.p_home]))
+  expect(pairs).toHaveLength(870)
   expect(pairs.every(m => m.p_home + probability.get(`${m.away}|${m.home}`)! > 1)).toBe(true)
 })
 
-test.each([
-  ['weeks behind the current ratings', 30, true],
-  ['within a week of them', 6, false],
-])('a build %s is flagged only when old', (_, days, warned) => {
+// Fixed ratings, so these do not depend on which artifacts are committed.
+const matching = () => {
+  const matchups = getMatchups()!
   const ratings = jest.requireActual('@/lib/artifacts').getPowerRatings()
-  const generated_at = new Date(Date.parse(getMatchups()!.generated_at) + (days as number) * 86_400_000).toISOString()
-  jest.mocked(getPowerRatings).mockReturnValueOnce({ ...ratings, generated_at })
-  const view = render(<PredictPage />)
-  expect(!!view.container.querySelector('[data-stale="matchups"]')).toBe(warned)
+  return { ...ratings, season: matchups.season, teams: ratings.teams.map((t: { abbreviation: string }) => ({ ...t, elo: matchups.elo[t.abbreviation] })) }
+}
+const built = () => Date.parse(getMatchups()!.generated_at)
+const page = (ratings: unknown, now: number) => {
+  jest.mocked(getPowerRatings).mockReturnValueOnce(ratings as ReturnType<typeof getPowerRatings>)
+  jest.spyOn(Date, 'now').mockReturnValue(now)
+  return render(<PredictPage />)
+}
+afterEach(() => jest.restoreAllMocks())
+
+test('a build on the current ratings is not flagged while it is recent', () => {
+  const view = page(matching(), built() + 3_600_000)
+  expect(view.container.querySelector('[data-stale]')).toBeNull()
+})
+
+test('a build older than 36 hours warns beside the figures even if ratings have not moved', () => {
+  const view = page(matching(), built() + 37 * 3_600_000)
+  expect(view.container.querySelector('[data-stale="matchups"]')).toBeNull()
+  expect(view.container.querySelector('[data-stale="figures"]')).toHaveTextContent('Built more than 36 hours ago')
+})
+
+test.each([
+  ['one rating has moved', (r: any) => ({ ...r, teams: r.teams.map((t: any, i: number) => (i ? t : { ...t, elo: t.elo + 0.1 })) })],
+  ['the season differs', (r: any) => ({ ...r, season: r.season + 1 })],
+  ['ratings are unavailable', () => null],
+])('when %s the figures are marked as not current, at the top and beside them', (_, change) => {
+  const view = page(change(matching()), built() + 3_600_000)
+  expect(view.container.querySelector('[data-stale="matchups"]')).toHaveTextContent('Do not read them as current predictions.')
+  expect(view.container.querySelector('[data-stale="figures"]')).toHaveTextContent('Out of date. Not a current prediction.')
 })

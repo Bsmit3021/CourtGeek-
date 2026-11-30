@@ -6,10 +6,12 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { ProbabilityBar } from '@/components/forecast/ProbabilityBar'
 import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
+import { etDay } from '@/components/predictions/format'
 import { StatTile } from '@/components/primitives/StatTile'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
 import { gameDate, gameTime, num, signed } from '@/lib/format'
 import type { Matchups } from '@/lib/history'
+import { PROJECTION_STALE_AFTER_MS } from '@/lib/playerProjection'
 
 export interface ScheduledMeeting {
   id: string
@@ -82,10 +84,16 @@ function syncUrl(pair: Pair) {
 export function MatchupPicker({
   data,
   scheduled = {},
+  outOfDate = false,
 }: {
   data: Matchups
   scheduled?: Record<string, ScheduledMeeting>
+  /** The build no longer matches the ratings the site serves. */
+  outOfDate?: boolean
 }) {
+  // Age is judged in the reader's browser: the page itself is static.
+  const [aged, setAged] = useState(false)
+  useEffect(() => setAged(Date.now() - Date.parse(data.generated_at) > PROJECTION_STALE_AFTER_MS), [data.generated_at])
   const teams = useMemo(
     () => [...data.teams].sort((a, b) => a.name.localeCompare(b.name)),
     [data.teams],
@@ -161,7 +169,14 @@ export function MatchupPicker({
             <Side team={home} elo={data.elo[home.abbreviation]} venue="Home" align="right" />
           </div>
 
-          <p className="eyebrow mb-1.5">Win chance</p>
+          <p className="eyebrow mb-1.5">Win chance · built {etDay(data.generated_at)}</p>
+          {outOfDate || aged ? (
+            <p role="status" data-stale="figures" className="mb-2 text-xs text-[var(--accent-warn)]">
+              {outOfDate
+                ? 'Out of date. Not a current prediction.'
+                : 'Built more than 36 hours ago; rest and recent form may have changed.'}
+            </p>
+          ) : null}
 
           <ProbabilityBar
             awayLabel={away.abbreviation}
@@ -199,17 +214,17 @@ export function MatchupPicker({
             </StatTile>
           </dl>
 
-          {/* What the published figures assume. The artifact's own note calls them
-              neutral-court, but they are built with home-court advantage, so it is
-              shown as published and corrected rather than repeated as fact. */}
-          <p className="mt-4 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-            The home team gets the model’s home-court advantage; swap the teams to move it. Recent form and rest are taken
-            as of the update date, not for any real game date. Injuries are not inputs.
-          </p>
-          <details className="text-[11px] text-[var(--text-tertiary)]">
-            <summary className="min-h-[44px] cursor-pointer py-3 text-xs text-[var(--accent-info)]">Published note</summary>
-            <p className="leading-relaxed">“{data.note}” The “neutral-court” wording does not match these figures, which include home-court advantage.</p>
-          </details>
+          {/* The published basis. An older build described itself as neutral-court
+              and rest-neutral, which its figures never were, so such a note is
+              corrected rather than repeated as fact. */}
+          {/neutral-court|rest-neutral/i.test(data.note) ? (
+            <p className="mt-4 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+              The home team gets home-court advantage, and form and rest are as of the build date. This build’s own note, which
+              calls the matchups neutral-court and rest-neutral, does not match these figures.
+            </p>
+          ) : (
+            <p className="mt-4 text-[11px] leading-relaxed text-[var(--text-tertiary)]">{data.note} Swap the teams to move home court.</p>
+          )}
 
           {/* When the hypothetical is also a real fixture, hand the reader
               the real one. This surface is a lookup at current ratings; the

@@ -109,6 +109,8 @@ describe('game projections before a result', () => {
   })
   test.each([[true, 'No player projections are published for this game'], [false, 'not published right now']])('say why none are shown', (published, text) => {
     render(<GameProjections projected={null} published={published} tipoff={game.date} teams={teams} />)
+    expect(document.querySelector('[data-projections="none"]')).toHaveTextContent(
+      'Player projections generally appear within 14 hours of tip-off, subject to successful publication.')
     expect(screen.getByRole('status')).toHaveTextContent(text)
     expect(document.querySelector('table')).toBeNull()
   })

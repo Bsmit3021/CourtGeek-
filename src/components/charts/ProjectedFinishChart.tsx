@@ -194,7 +194,7 @@ function FinishFigure({ rows, label }: ProjectedFinishProps) {
               stroke="var(--viz-reference)"
               strokeWidth="6"
               strokeLinecap="round"
-              opacity="0.55"
+              opacity="0.9"
             />
             <circle
               cx={x(row.wins)}

@@ -65,3 +65,13 @@ test('short history, no history and no publication give empty lists, never fille
   expect(selectTrendingPlayers(teams, roster, null).pts).toMatchObject({ listed: 2, eligible: 0 })
   expect(selectTrendingPlayers(teams, null, history).pts).toMatchObject({ listed: 0, eligible: 0 })
 })
+
+test('a large but erratic change is counted as no clear trend and never listed', () => {
+  const { roster, history } = fixture([
+    ['1', 'Erratic', 'BOS', [0, 20, 0, 20, 0, 30, 2, 28, 4, 26]],
+    ['2', 'Clear', 'BOS', series(8, 14)],
+  ])
+  const { pts } = selectTrendingPlayers(teams, roster, history)
+  expect(ids(pts.improving)).toEqual(['2'])
+  expect(pts).toMatchObject({ eligible: 2, counts: { improving: 1, stable: 1, declining: 0 }, declining: [] })
+})

@@ -44,8 +44,11 @@ describe('ScoreCard', () => {
 
   it('names the state in the link a screen reader hears', () => {
     render(<ScoreCard game={GAME} live={row({ state: 'post', completed: true, homeScore: 110, awayScore: 99 })} />)
-    expect(screen.getByRole('link', { name: 'Detroit Pistons at Boston Celtics, 7:00 PM ET, Final, DET 99, BOS 110 — match detail' }))
-      .toHaveAttribute('href', '/games/1')
+    // The name is the card's own content: time, state, both sides, scores and the winner.
+    const card = screen.getByRole('link', { name: /Match detail$/ })
+    expect(card).toHaveAttribute('href', '/games/1')
+    expect(card).toHaveAccessibleName(/7:00 PM ET.*Final.*Detroit Pistons.*99.* at .*Boston Celtics.*110.*winner.*Match detail/)
+    expect(card).not.toHaveAccessibleName(/Pistons.*winner.* at /)
     expect(screen.getByRole('link', { name: 'Boxscore' })).toHaveAttribute('href', '/games/1#player-box-scores')
   })
 

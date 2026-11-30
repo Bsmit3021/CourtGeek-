@@ -145,7 +145,8 @@ describe('comparison', () => {
     render(<ComparisonView players={{ a: none, b: compared('5', 'Fi None', []) }} />)
     expect(value('recent', 'pts', 'a')).toHaveTextContent('—0 GP')
     expect(screen.getByText('Neither player has a recorded appearance to chart.')).toBeInTheDocument()
-    expect(screen.getByText('No estimate is published for either player. Estimates cover only players in the listed games.')).toBeInTheDocument()
+    expect(document.querySelector('[data-projections="none"]')).toHaveTextContent(
+      'No estimate is published for either player. Estimates cover only players in the listed games. Player projections generally appear within 14 hours of tip-off, subject to successful publication.')
     expect(document.querySelector('[data-compare-table="projections"]')).toBeNull()
   })
 

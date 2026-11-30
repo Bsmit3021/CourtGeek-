@@ -6,9 +6,9 @@ import {
   TREND_COLOR,
   TREND_LABEL,
   TREND_MIN_GAMES,
+  TREND_RULE_TEXT,
   TREND_STATS,
   TREND_SYMBOL,
-  TREND_THRESHOLD,
   type StatTrend,
   type TrendClass,
   type TrendGame,
@@ -81,7 +81,8 @@ export function PlayerTrends({ games }: { games: ReadonlyArray<TrendGame> }) {
             ? `Latest ${first.window} appearances against the ${first.window} before them, from the latest ${first.games}.${first.omittedOldest ? ' The oldest of those is left out so both windows are equal.' : ''}`
             : `Compares two equal runs of recent appearances. At least ${TREND_MIN_GAMES} complete appearances are needed.`}
         </p>
-        <div className="card mt-2 overflow-hidden">
+        {/* Scrolls, never clips, when a reader widens the text. */}
+        <div className="card mt-2 overflow-x-auto" role="region" aria-label="Performance trends table" tabIndex={0}>
           <table data-trend-table>
             <caption className="sr-only">Change in per-game average between two equal windows</caption>
             <thead>
@@ -129,16 +130,14 @@ export function PlayerTrends({ games }: { games: ReadonlyArray<TrendGame> }) {
           </div>
         ) : null}
         <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-          Trending up or down means the average moved by at least {TREND_THRESHOLD.pts} points, {TREND_THRESHOLD.reb} rebound
-          or {TREND_THRESHOLD.ast} assist per game. Changes that size are often just ordinary game-to-game variation, and say
-          nothing certain about the next game.
+          {TREND_RULE_TEXT}
         </p>
       </section>
 
       <section id="consistency" aria-labelledby="consistency-title" className="mb-6 scroll-mt-20">
         <h2 id="consistency-title" className="text-base">Consistency</h2>
         <p className="mt-1 text-xs text-[var(--text-secondary)]">How much recent results varied from game to game.</p>
-        <div className="card mt-2 overflow-hidden">
+        <div className="card mt-2 overflow-x-auto" role="region" aria-label="Consistency table" tabIndex={0}>
           <table data-consistency-table>
             <caption className="sr-only">Median, middle half, lowest to highest, and standard deviation of recent games</caption>
             <thead>
@@ -147,7 +146,7 @@ export function PlayerTrends({ games }: { games: ReadonlyArray<TrendGame> }) {
                 <th scope="col" className={`numeric text-right ${cell}`}>Median</th>
                 <th scope="col" className={`numeric text-right ${cell}`}>Middle half</th>
                 <th scope="col" className={`numeric text-right ${cell}`}>Lowest–highest</th>
-                <th scope="col" className={`numeric text-right ${cell}`}><abbr title="Standard deviation: typical swing from game to game" className="no-underline">SD</abbr></th>
+                <th scope="col" className={`numeric text-right ${cell}`}><abbr title="Game-to-game variation (standard deviation)" className="no-underline">SD</abbr></th>
                 <th scope="col" className={`numeric text-right ${cell}`}><abbr title="Games" className="no-underline">GP</abbr></th>
               </tr>
             </thead>
@@ -185,7 +184,7 @@ export function PlayerTrends({ games }: { games: ReadonlyArray<TrendGame> }) {
           </ul>
         ) : null}
         <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-          This describes games already played, not the uncertainty of a prediction. No single consistency score is given.
+          SD is game-to-game variation (standard deviation). This describes games already played, not the uncertainty of a prediction. No single consistency score is given.
         </p>
       </section>
     </>

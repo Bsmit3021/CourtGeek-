@@ -230,8 +230,8 @@ Two families, and the split is functional:
 
 `src/components/shell/navigation.tsx` is the one list of destinations. It names
 only routes that exist; a new destination joins in the change that builds its
-page. Detail routes mark their parent (`owns`), so a team page marks Teams; a child route with its own entry is excluded from its parent
-(`excludes`), so Compare Players does not also mark Players.
+page. Detail routes mark their parent (`owns`), so a team page marks Teams; a
+child route with its own entry is excluded from its parent (`excludes`).
 
 | Width | Navigation |
 |---|---|
@@ -287,27 +287,31 @@ under and push carry a shape and a word as well as a colour.
 
 `src/lib/playerTrends.ts` is the one calculation. Latest 20 appearances, at
 least 10, every value present. Two equal windows of 5–10 games at the newest
-end (the oldest of an odd sample is left out of the trend only). Change is
-classified unrounded: at or beyond ±2.0 points, ±1.0 rebounds or ±1.0 assists
-is improving or declining; otherwise stable. Median and quartiles interpolate
+end (the oldest of an odd sample is left out of the trend only). A change is
+**Trending Up** or **Trending Down** only if it is at or beyond ±2.0 points,
+±1.0 rebounds or ±1.0 assists **and** at least twice its estimated standard
+error, `sqrt((var(recent) + var(previous)) / k)`; everything else is **No Clear
+Trend** (adopted 2026-11-30; `docs/phase-11a-trend-evaluation.md`). With no
+variation the threshold alone decides. Median and quartiles interpolate
 linearly; standard deviation is n−1.
 
 Every classification is a word and a symbol beside its colour (positive green,
-stable amber, declining red, insufficient grey). Say that these describe past
-games, that moves of this size are common from ordinary variation, and that
-historical spread is not a prediction's uncertainty. No consistency score.
+stable amber, declining red, insufficient grey). `TREND_RULE_TEXT` is the one
+explanation, shown on profiles, comparisons and Today: these describe past
+games, some happen by chance and none predicts a game. Never call a label
+significant or reliable. Historical spread is not a prediction's uncertainty. No
+consistency score. The codes stay `improving`, `declining` and `stable`.
 
-Labels are plain: **Trending Up**, **Trending Down** and **Relatively Stable**
-(`TREND_LABEL`; the codes stay `improving`, `declining` and `stable`). Every
-trend says that moves of this size are often ordinary game-to-game variation.
 Consistency columns read **Middle half of games**, **Lowest–highest** and
-**Typical swing (SD)**. Profiles and comparisons show no 80% range: the
+**Game-to-game variation** (abbreviated SD on the profile table). Profiles and comparisons show no 80% range: the
 projection ranges on `/forecast` and the simulation ranges on Teams and Season
-Projections are the only ones, each labelled where it appears. The trend
-method is unchanged; a report on its false-alarm rate is in
-`docs/phase-10-trend-evaluation.md` and no replacement has been adopted.
+Projections are the only ones, each labelled where it appears.
 
-### Comparison
+### Comparison (deferred)
+
+Not served: `/players/compare` redirects to `/players` until after public
+testing (`docs/deferred-features.md`). Nothing links to it. The design below is
+kept for restoration.
 
 `/players/compare` holds both choices in the URL (`a=espn:<id>&b=espn:<id>`).
 The same player cannot fill both sides. Player 1 is blue with a circle, Player 2
@@ -321,7 +325,8 @@ gap for a missing value, has a keyboard slider and a full table.
 ### Trending Players
 
 Trending Players is on Today only, per slate date, ranked by change
-(`src/lib/trendingPlayers.ts`). It uses no sportsbook line. Posted lines stay
+(`src/lib/trendingPlayers.ts`). It lists only players who qualify, up to five
+each way, and a list may be short or empty; never fill it. It uses no sportsbook line. Posted lines stay
 secondary in the player panel below it.
 
 ### Predictions
@@ -337,6 +342,20 @@ describing ranges. Started games are set aside by default and labelled
 when shown; a publication older than 36 hours says so. Estimates issued after
 tip-off are never mixed with pre-game ones. A withheld figure is a dash with a
 plain reason.
+
+### Head to head (deferred)
+
+Not served: `/predict` redirects to Predictions and nothing links to it
+(`docs/deferred-features.md`). Kept for restoration: `/predict` figures are current only while `matchups.json` is for the same season
+and every team's rating equals the published power rating
+(`lib/matchupFreshness.ts`). Otherwise the page says "Out of date" at the top
+and beside the figures. A build older than 36 hours also says that rest and form
+may have changed. The result is always labelled with its build date.
+
+### Projection timing
+
+Player projection empty states use `PROJECTION_TIMING`: they generally appear
+within 14 hours of tip-off, subject to successful publication.
 
 ### How It Works
 
@@ -370,7 +389,6 @@ as a pre-game prediction.
 | `/projections` | Season Projections | championship chances, projected wins, conference-title history, power ratings, evidence, awards |
 | `/standings` | Standings | observed ESPN records only |
 | `/teams/[abbr]` | marks Teams | current record, season performance, projection, schedule, roster averages |
-| `/predict` | not listed | hypothetical head-to-head, linked from Teams, team and game pages |
 
 Observed and projected never share a table without saying which is which:
 "Actual results" and "Estimates, not results" head their sections, projections
@@ -383,6 +401,27 @@ and the roster, tables fit 320px without sideways scrolling. Charts narrow their
 viewBox under 480px so labels stay legible.
 
 ---
+
+### Accessibility rules (audited 2026-11-30)
+
+- Text meets 4.5:1. Never fade a panel with opacity to show it is empty; use a
+  dashed edge. Text fields and menus take `--field-border` (#747474, 3:1), applied
+  in `globals.css` over hairline utilities. Chart marks that carry information
+  stay at 3:1 against the panel.
+- Phones set `scroll-padding-bottom` and a focus `scroll-margin-top` so keyboard
+  focus never lands under the sticky top bar or the tab bar.
+- An accessible name starts with the visible words ("PTS: sort by points").
+- A team mark beside a written name is `decorative`. Where a phone shows only
+  the code, the full name stays in the text for assistive technology.
+- Player and team names wrap; do not truncate them.
+- A control narrower than 24px needs an equivalent of at least 44px (game
+  history bars have Previous game and Next game under 640px).
+- A wide table with nothing focusable inside sits in a named, focusable scroll
+  region. A table whose rows hold links or buttons only scrolls: tabbing reaches
+  its columns, and an extra tab stop on a tall table lands under the phone bars.
+  Player tables use pixel widths for number columns so enlarged text still leaves
+  room for names.
+- One `h1` and one `main` on every page, including not found.
 
 ## 5. Components
 

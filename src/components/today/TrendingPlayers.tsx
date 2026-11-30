@@ -6,13 +6,13 @@ import { useState } from 'react'
 import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
 import { Sparkline } from '@/components/primitives/Sparkline'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
-import {
+import { TREND_LABEL,
   signedChange,
   TREND_COLOR,
   TREND_MIN_GAMES,
   TREND_STATS,
   TREND_SYMBOL,
-  TREND_THRESHOLD,
+  TREND_RULE_TEXT,
   type TrendStat,
 } from '@/lib/playerTrends'
 import type { TrendingByStat, TrendingPlayer } from '@/lib/trendingPlayers'
@@ -42,7 +42,7 @@ export function TrendingPlayers({ data, teamNames, teamLogos, published, through
   const list = (direction: 'improving' | 'declining') => {
     const rows = view[direction]
     const total = view.counts[direction]
-    const title = direction === 'improving' ? 'Improving' : 'Declining'
+    const title = TREND_LABEL[direction]
     return (
       <div className="min-w-0">
         <h3 className="mb-1.5 flex items-baseline gap-1.5 text-sm">
@@ -60,7 +60,7 @@ export function TrendingPlayers({ data, teamNames, teamLogos, published, through
           </ol>
         ) : (
           <p data-trending-empty={direction} className="card p-3 text-xs text-[var(--text-secondary)]">
-            No eligible player {direction === 'improving' ? 'rose' : 'fell'} by at least {TREND_THRESHOLD[stat]} {TREND_THRESHOLD[stat] === 1 ? UNIT[stat].slice(0, -1) : UNIT[stat]} per game.
+            No eligible player on these teams is {title.toLowerCase()} in {UNIT[stat]}.
           </p>
         )}
       </div>
@@ -71,9 +71,13 @@ export function TrendingPlayers({ data, teamNames, teamLogos, published, through
     <section aria-labelledby="trending-players-title" data-trending-players className="mb-5 min-w-0">
       <h2 id="trending-players-title" className="text-base">Trending players</h2>
       <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-        On this date&apos;s teams: change in per-game average between the latest half and the half before it, from up to 20
-        recent appearances. Past games, not predictions.
+        On this date&apos;s teams: each player&apos;s latest games against the equal run before them, from up to 20. Past games,
+        not predictions. Only players who qualify are listed.
       </p>
+      <details data-trending-rule className="text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+        <summary className="min-h-[44px] cursor-pointer py-3 text-xs text-[var(--accent-info)]">How these are chosen</summary>
+        <p className="pb-2">{TREND_RULE_TEXT}</p>
+      </details>
       <div role="group" aria-label="Trending statistic" className="mt-2 grid grid-cols-3 gap-1 sm:flex">
         {TREND_STATS.map((key) => (
           <button key={key} type="button" aria-pressed={stat === key} onClick={() => setStat(key)}
@@ -86,7 +90,7 @@ export function TrendingPlayers({ data, teamNames, teamLogos, published, through
 
       <p data-trending-population role="status" className="my-2 text-[11px] text-[var(--text-tertiary)]">
         {view.eligible} of {view.listed} roster-listed players qualify (at least {TREND_MIN_GAMES} appearances with every value):
-        {' '}{view.counts.improving} improving, {view.counts.stable} stable, {view.counts.declining} declining.
+        {' '}{view.counts.improving} trending up, {view.counts.stable} with no clear trend, {view.counts.declining} trending down.
       </p>
 
       {view.eligible ? (
@@ -102,8 +106,7 @@ export function TrendingPlayers({ data, teamNames, teamLogos, published, through
 
       <p data-trending-freshness className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
         {published ? `Player history published ${published}${through ? `, with games through ${through}` : ''}.` : 'Player history is not published.'}
-        {' '}Solid bars are the latest window. Moves of this size are common from game-to-game variation, and a listing does not
-        mean a player will play.
+        {' '}Solid bars are the latest window. A listing does not mean a player will play.
       </p>
     </section>
   )
@@ -124,7 +127,7 @@ function Row({ player, stat, direction, teamNames, teamLogos }: {
         className="flex min-w-0 items-center gap-2 p-2 hover:bg-[var(--card-hover)] focus-visible:-outline-offset-2">
         <PlayerHeadshot identity={{ provider: 'espn', id: player.athleteId }} name={player.name} context="today-props" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-medium text-[var(--text-primary)]">{player.name}</span>
+          <span className="block break-words text-[13px] font-medium leading-snug text-[var(--text-primary)]">{player.name}</span>
           <span className="flex items-center gap-1 font-numeric text-[10px] text-[var(--text-tertiary)]">
             <span aria-hidden="true" className="shrink-0"><TeamLogo logo={teamLogos[player.team] ?? null} abbreviation={player.team} name={teamNames[player.team] ?? player.team} size={14} /></span>
             <span><abbr title={teamNames[player.team] ?? player.team} className="no-underline">{player.team}</abbr> · last {shortDate(player.lastPlayed)}</span>

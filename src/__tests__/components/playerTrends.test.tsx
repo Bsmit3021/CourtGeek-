@@ -14,7 +14,7 @@ test('a profile states each trend in words, signs and both averages', () => {
   expect(document.querySelector('[data-trend-period]')).toHaveTextContent('Latest 10 appearances against the 10 before them, from the latest 20.')
   expect(row('trend', 'pts')).toHaveTextContent('PTS▲Trending Up+5.015.010.0')
   expect(row('trend', 'reb')).toHaveTextContent('REB▼Trending Down−3.05.08.0')
-  expect(row('trend', 'ast')).toHaveTextContent('AST■Relatively Stable0.04.04.0')
+  expect(row('trend', 'ast')).toHaveTextContent('AST■No Clear Trend0.04.04.0')
   expect(screen.getByRole('img', { name: 'Points, 5-game average: from 10.0 to 15.0, between 10.0 and 15.0' })).toBeInTheDocument()
   expect(document.body.textContent).not.toMatch(/probab|confidence|score of|rating|predicted/i)
 })
@@ -73,7 +73,7 @@ test('Trending players filters by statistic and labels population, sample and fr
   fireEvent.click(screen.getByRole('button', { name: 'Rebounds' }))
   expect(screen.getByRole('button', { name: 'Rebounds' })).toHaveAttribute('aria-pressed', 'true')
   expect(improving()).toBeNull()
-  expect(document.querySelector('[data-trending-empty="improving"]')).toHaveTextContent('No eligible player rose by at least 1 rebound per game.')
+  expect(document.querySelector('[data-trending-empty="improving"]')).toHaveTextContent('No eligible player on these teams is trending up in rebounds.')
   expect(screen.getByText('Board Faller')).toBeInTheDocument()
 
   fireEvent.click(screen.getByRole('button', { name: 'Assists' }))

@@ -1,7 +1,7 @@
 /** Synthetic games test the rules; they are never published coverage. */
 import { PLAYER_HISTORY_MAX_WINDOW } from '@/lib/courtgeekPlayerHistory'
 import {
-  analyzeHistory, analyzeStat, classifyChange, quantile, rollingAverages, signedChange, spreadOf,
+  analyzeHistory, analyzeStat, classifyChange, clearsVariation, quantile, rollingAverages, signedChange, spreadOf,
   TREND_MAX_GAMES, TREND_MIN_GAMES, TREND_STATS, TREND_THRESHOLD, type StatTrend, type TrendGame,
 } from '@/lib/playerTrends'
 import { TODAY_HISTORY_GAMES } from '@/lib/todayDashboard'
@@ -27,7 +27,7 @@ test('improving, declining and stable, with both window averages', () => {
   expect(done(analyzeStat(games(step(12, 13)), 'pts'))).toMatchObject({ status: 'stable', change: 1 })
 })
 
-test.each(TREND_STATS)('%s: exactly the threshold moves, anything under it is stable', (stat) => {
+test.each(TREND_STATS)('%s: with no variation, exactly the threshold moves and anything under it is stable', (stat) => {
   const t = TREND_THRESHOLD[stat]
   expect(classifyChange(t, stat)).toBe('improving')
   expect(classifyChange(-t, stat)).toBe('declining')
@@ -35,15 +35,71 @@ test.each(TREND_STATS)('%s: exactly the threshold moves, anything under it is st
   expect(classifyChange(-t + 1e-9, stat)).toBe('stable')
   expect(classifyChange(0, stat)).toBe('stable')
   for (let k = 5; k <= 10; k += 1) {
-    // The whole recent window up by the threshold: exact, whatever the averages.
-    const prior = Array.from({ length: k }, (_, i) => 3 + (i % 3))
-    const up = [...prior, ...prior.map((v) => v + t)]
+    // Two flat windows: the standard error is zero, so the threshold alone decides.
+    const up = step(3, 3 + t, k)
     expect(done(analyzeStat(games(up), stat))).toMatchObject({ status: 'improving', change: t })
-    expect(done(analyzeStat(games([...up.slice(k), ...up.slice(0, k)]), stat))).toMatchObject({ status: 'declining', change: -t })
+    expect(done(analyzeStat(games(step(3 + t, 3, k)), stat))).toMatchObject({ status: 'declining', change: -t })
     // One total point short of it.
     const short = [...up.slice(0, -1), up[up.length - 1] - 1]
     expect(done(analyzeStat(games(short), stat)).status).toBe('stable')
   }
+})
+
+describe('a change must also be twice its standard error', () => {
+  const flat = Array(5).fill(4)
+  // Mean 12 against 4: change 8, standard error exactly 4.
+  const boundary = [0, 6, 14, 18, 22]
+
+  test.each(TREND_STATS)('%s: exactly twice moves, in either direction', (stat) => {
+    expect(done(analyzeStat(games([...flat, ...boundary]), stat))).toMatchObject({ status: 'improving', change: 8 })
+    expect(done(analyzeStat(games([...boundary, ...flat]), stat))).toMatchObject({ status: 'declining', change: -8 })
+  })
+
+  test.each(TREND_STATS)('%s: a larger but noisier change is no clear trend', (stat) => {
+    const noisier = [0, 6, 14, 18, 23]
+    expect(done(analyzeStat(games([...flat, ...noisier]), stat))).toMatchObject({ status: 'stable', change: 8.2 })
+    expect(done(analyzeStat(games([...noisier, ...flat]), stat))).toMatchObject({ status: 'stable', change: -8.2 })
+  })
+
+  test('noise in the earlier window counts as much as noise in the later one', () => {
+    expect(clearsVariation([20, 20, 20, 20, 20], [0, 30, 0, 30, 0])).toBe(false)
+    expect(clearsVariation([20, 20, 20, 20, 20], [11, 13, 11, 13, 12])).toBe(true)
+  })
+
+  test('a low-variation change still has to reach the threshold', () => {
+    expect(done(analyzeStat(games(step(10, 11)), 'pts'))).toMatchObject({ status: 'stable', change: 1 })
+    expect(clearsVariation(Array(5).fill(11), Array(5).fill(10))).toBe(true)
+  })
+
+  test('no variation and no change is stable; unusable windows never qualify', () => {
+    expect(done(analyzeStat(games(Array(20).fill(6)), 'pts'))).toMatchObject({ status: 'stable', change: 0 })
+    expect(clearsVariation([1], [0])).toBe(false)
+    expect(clearsVariation([], [])).toBe(false)
+    expect(clearsVariation([5, 5, 5], [1, 1])).toBe(false)
+  })
+
+  test('fractional values never produce a negative spread or a missed flat window', () => {
+    expect(clearsVariation(Array(7).fill(0.1 + 10), Array(7).fill(0.1))).toBe(true)
+  })
+
+  // The same rule written with variances and a square root, as the evaluation states it.
+  test('matches the evaluated formula on many whole-number windows', () => {
+    let seed = 7
+    const next = () => (seed = (seed * 48271) % 2147483647)
+    const variance = (v: number[]) => {
+      const mean = v.reduce((a, b) => a + b, 0) / v.length
+      return v.reduce((a, b) => a + (b - mean) ** 2, 0) / (v.length - 1)
+    }
+    for (let i = 0; i < 5000; i += 1) {
+      const k = 5 + (next() % 6)
+      const window = (base: number) => Array.from({ length: k }, () => base + (next() % 9))
+      const recent = window(next() % 8), previous = window(next() % 8)
+      const difference = (recent.reduce((a, b) => a + b, 0) - previous.reduce((a, b) => a + b, 0)) / k
+      const error = Math.sqrt((variance(recent) + variance(previous)) / k)
+      if (Math.abs(Math.abs(difference) - 2 * error) < 1e-9) continue
+      expect(clearsVariation(recent, previous)).toBe(error === 0 || Math.abs(difference) >= 2 * error)
+    }
+  })
 })
 
 test('classification uses the unrounded change', () => {

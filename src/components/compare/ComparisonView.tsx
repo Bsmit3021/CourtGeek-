@@ -10,8 +10,8 @@ import type { Cell } from '@/lib/betaForecastSchema'
 import type { Side } from '@/lib/compareParams'
 import { MATCHUP_OPPONENTS } from '@/lib/matchupOpponents'
 import { samplesDiffer, type ComparedPlayer } from '@/lib/playerComparison'
-import { cellRange, withheldReason } from '@/lib/playerProjection'
-import { signedChange, TREND_MIN_GAMES, TREND_STATS, TREND_THRESHOLD, type TrendStat } from '@/lib/playerTrends'
+import { PROJECTION_TIMING, withheldReason } from '@/lib/playerProjection'
+import { signedChange, TREND_MIN_GAMES, TREND_RULE_TEXT, TREND_STATS, type TrendStat } from '@/lib/playerTrends'
 
 export type TeamLogos = Record<string, string | null>
 
@@ -196,9 +196,7 @@ function Trends({ players }: { players: Pair }) {
         </tbody>
       </Table>
       <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-        Trending up or down means the average moved by at least {TREND_THRESHOLD.pts} points, {TREND_THRESHOLD.reb} rebound
-        or {TREND_THRESHOLD.ast} assist per game. Changes that size are often just ordinary game-to-game variation, and say
-        nothing certain about the next game.
+        {TREND_RULE_TEXT}
       </p>
     </Section>
   )
@@ -208,14 +206,14 @@ const MEASURES = [
   { key: 'median', label: 'Median' },
   { key: 'typical', label: 'Middle half of games' },
   { key: 'observed', label: 'Lowest to highest' },
-  { key: 'variation', label: 'Typical swing (SD)' },
+  { key: 'variation', label: 'Game-to-game variation' },
 ] as const
 
 function Consistency({ players }: { players: Pair }) {
   return (
     <Section id="consistency" title="Consistency"
       intro={`How much recent results varied. Needs at least ${TREND_MIN_GAMES} appearances with a value in each.`}>
-      <Table name="consistency" caption="Median, middle half of recent games, lowest to highest, and typical swing (standard deviation)" players={players}>
+      <Table name="consistency" caption="Median, middle half of recent games, lowest to highest, and game-to-game variation (standard deviation)" players={players}>
         {TREND_STATS.map((stat) => (
           <tbody key={stat} data-consistency-stat={stat}>
             <tr>
@@ -246,8 +244,8 @@ function Consistency({ players }: { players: Pair }) {
         ))}
       </Table>
       <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-        Middle half is where the central half of games fell. Typical swing is the standard deviation: a smaller number means
-        games sat closer to the average, which partly reflects how high that average is. It describes past games, not the
+        Middle half is where the central half of games fell. Game-to-game variation is the standard deviation: a smaller number
+        means games sat closer to the average, which partly reflects how high that average is. It describes past games, not the
         uncertainty of an estimate.
       </p>
     </Section>
@@ -270,7 +268,8 @@ function Projections({ players }: { players: Pair }) {
     <Section id="upcoming-projections" title="Upcoming projections">
       {!listed.length ? (
         <p role="status" data-projections="none" className="card border-dashed p-3 text-sm text-[var(--text-secondary)]">
-          {published ? 'No estimate is published for either player. Estimates cover only players in the listed games.' : 'No estimates are published right now.'}
+          {published ? 'No estimate is published for either player. Estimates cover only players in the listed games.' : 'No estimates are published right now.'}{' '}
+          {PROJECTION_TIMING}
         </p>
       ) : (
         <>
@@ -278,7 +277,7 @@ function Projections({ players }: { players: Pair }) {
             <p><span className="rounded border border-dashed border-[var(--border-color)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.08em]">Estimates, not results</span>{' '}
               Published {stamp(listed[0].view.publishedAt)}.</p>
             {views.filter(({ view }) => view.status === 'unavailable').map(({ player }) => (
-              <p key={player.id} role="status" data-projection-missing={player.id}>No estimate is published for {player.name}.</p>
+              <p key={player.id} role="status" data-projection-missing={player.id}>No estimate is published for {player.name}. {PROJECTION_TIMING}</p>
             ))}
             {listed.filter(({ view }) => view.status === 'started').map(({ player }) => (
               <p key={player.id} role="status" data-stale="started" className="text-[var(--accent-warn)]">

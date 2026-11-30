@@ -30,18 +30,12 @@ export function ScoreCard({ game, live, status }: {
   const box = boxscoreHref(game.game_id, live)
   const awayWon = phase === 'final' && scored && live!.awayScore! > live!.homeScore!
   const homeWon = phase === 'final' && scored && live!.homeScore! > live!.awayScore!
-  const spoken = [
-    `${game.away.name} at ${game.home.name}`,
-    gameTime(game.date_utc),
-    [STATUS_LABEL[state], clock].filter(Boolean).join(' '),
-    scored ? `${game.away.abbreviation} ${live!.awayScore}, ${game.home.abbreviation} ${live!.homeScore}` : null,
-  ].filter(Boolean).join(', ')
-
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
+      {/* Named by what it shows, so a screen reader hears the win chances too and a
+          spoken command can use any of the visible words. */}
       <Link href={`/games/${game.game_id}`} prefetch={false} data-phase={phase} data-status={state} data-game-id={game.game_id}
-        className="card block flex-1 p-3 transition-colors hover:bg-[var(--card-hover)]"
-        aria-label={`${spoken} — match detail`}>
+        className="card block flex-1 p-3 transition-colors hover:bg-[var(--card-hover)]">
         <div className="mb-1.5 flex min-h-[20px] flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <span className="font-numeric text-[11px] text-[var(--text-secondary)]">{gameTime(game.date_utc)}</span>
           {state === 'live' ? (
@@ -55,8 +49,10 @@ export function ScoreCard({ game, live, status }: {
             </span>
           )}
         </div>
-        <Row team={game.away} score={scored ? live!.awayScore : null} prob={1 - game.p_home} lost={homeWon} />
-        <Row team={game.home} score={scored ? live!.homeScore : null} prob={game.p_home} lost={awayWon} />
+        <Row team={game.away} score={scored ? live!.awayScore : null} prob={1 - game.p_home} lost={homeWon} won={awayWon} />
+        <span className="sr-only"> at </span>
+        <Row team={game.home} score={scored ? live!.homeScore : null} prob={game.p_home} lost={awayWon} won={homeWon} />
+        <span className="sr-only"> Match detail</span>
       </Link>
       {box ? (
         <Link href={box} prefetch={false} data-boxscore-link
@@ -68,12 +64,12 @@ export function ScoreCard({ game, live, status }: {
   )
 }
 
-function Row({ team, score, prob, lost }: { team: GameForecast['home']; score: number | null; prob: number; lost: boolean }) {
+function Row({ team, score, prob, lost, won }: { team: GameForecast['home']; score: number | null; prob: number; lost: boolean; won: boolean }) {
   // The loser steps back by ink and weight; fading the row would cost contrast.
   const ink = lost ? 'text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'
   return (
     <div className="flex items-center gap-2 py-1">
-      <TeamLogo logo={team.logo} abbreviation={team.abbreviation} name={team.name} size={26} />
+      <TeamLogo logo={team.logo} abbreviation={team.abbreviation} name={team.name} size={26} decorative />
       <div className="min-w-0 flex-1">
         <p className={cn('break-words text-[13px] leading-snug', ink, lost ? '' : 'font-medium')}>{team.name}</p>
         <p className="font-numeric text-[10px] text-[var(--text-tertiary)]">{team.abbreviation} · Win {pct(prob, 0)}</p>
@@ -81,6 +77,7 @@ function Row({ team, score, prob, lost }: { team: GameForecast['home']; score: n
       {score !== null
         ? <span className={cn('numeric shrink-0 text-lg', ink)} data-score>{score}</span>
         : <span className="shrink-0 font-numeric text-xs text-[var(--text-tertiary)]" data-score="pending">—</span>}
+      {won ? <span className="sr-only"> winner</span> : null}
     </div>
   )
 }

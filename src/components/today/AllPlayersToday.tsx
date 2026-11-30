@@ -112,7 +112,7 @@ export function AllPlayersToday({ data, teamNames, forms, windowMax = 20, offSla
     return (
       <th scope="col" className={cn('px-0.5 text-right sm:px-1.5', className)}
         aria-sort={active ? (sort.descending ? 'descending' : 'ascending') : 'none'}>
-        <button type="button" aria-label={`Sort by ${spoken}`} onClick={() => setSort(active ? { key, descending: !sort.descending } : natural(key))}
+        <button type="button" aria-label={`${text}: sort by ${spoken}`} onClick={() => setSort(active ? { key, descending: !sort.descending } : natural(key))}
           className={cn('inline-flex min-h-[36px] w-full items-center justify-end gap-0.5 font-numeric uppercase',
             active ? 'text-[var(--selected-text)]' : 'hover:text-[var(--text-primary)]')}>
           {text}<span aria-hidden="true" className="w-2 text-[9px]">{active ? (sort.descending ? '↓' : '↑') : ''}</span>
@@ -201,16 +201,16 @@ export function AllPlayersToday({ data, teamNames, forms, windowMax = 20, offSla
               <thead>
                 <tr>
                   <th scope="col" className="px-2" aria-sort={sort.key === 'name' ? (sort.descending ? 'descending' : 'ascending') : 'none'}>
-                    <button type="button" aria-label="Sort by player name" onClick={() => setSort(sort.key === 'name' ? { key: 'name', descending: !sort.descending } : natural('name'))}
+                    <button type="button" aria-label="Player: sort by name" onClick={() => setSort(sort.key === 'name' ? { key: 'name', descending: !sort.descending } : natural('name'))}
                       className="inline-flex min-h-[36px] items-center uppercase hover:text-[var(--text-primary)]">
                       Player{sort.key === 'name' ? <span aria-hidden="true" className="ml-0.5">{sort.descending ? '↓' : '↑'}</span> : null}
                     </button>
                   </th>
-                  {header('games', 'GP', 'games played', 'hidden w-14 sm:table-cell')}
-                  {header('min', 'MIN', 'minutes', 'hidden w-16 sm:table-cell')}
-                  {header('pts', 'PTS', 'points', 'w-12 sm:w-16')}
-                  {header('reb', 'REB', 'rebounds', 'w-12 sm:w-16')}
-                  {header('ast', 'AST', 'assists', 'w-12 sm:w-16')}
+                  {header('games', 'GP', 'games played', 'hidden w-[56px] sm:table-cell')}
+                  {header('min', 'MIN', 'minutes', 'hidden w-[64px] sm:table-cell')}
+                  {header('pts', 'PTS', 'points', 'w-[48px] sm:w-[64px]')}
+                  {header('reb', 'REB', 'rebounds', 'w-[48px] sm:w-[64px]')}
+                  {header('ast', 'AST', 'assists', 'w-[48px] sm:w-[64px]')}
                   {hasSlate ? <th scope="col" className="hidden w-44 px-2 text-right lg:table-cell xl:w-72">{label} line</th> : null}
                 </tr>
               </thead>
@@ -291,7 +291,7 @@ function Row({ player, form, stat, availability, lines, hasSlate }: {
           <div className="min-w-0 flex-1">
             <Link href={slate ? `/players/espn/${player.athleteId}?from=${slate.gameId}#prop-observation` : `/players/espn/${player.athleteId}`} prefetch={false}
               className="flex min-h-[24px] items-center text-[13px] font-medium text-[var(--text-primary)] hover:text-[var(--accent-brand)]">
-              <span className="truncate">{player.name}</span>
+              <span className="min-w-0 break-words">{player.name}</span>
             </Link>
             {/* These wrap rather than truncate: the sample size and the count over
                 a line must never be cut off on a narrow phone. */}
@@ -299,7 +299,7 @@ function Row({ player, form, stat, availability, lines, hasSlate }: {
               <span data-games-compact className="whitespace-nowrap text-[var(--text-secondary)] sm:hidden">{games} GP · </span>
               {team}{player.position ? ` · ${player.position}` : ''}{slate ? <> · {slate.home ? 'vs' : '@'} {slate.opponent}</> : null}
             </p>
-            {slate ? <p className="truncate font-numeric text-[10px] text-[var(--text-tertiary)]"><Status player={slate} availability={availability} /></p> : null}
+            {slate ? <p className="font-numeric text-[10px] leading-snug text-[var(--text-tertiary)]"><Status player={slate} availability={availability} /></p> : null}
             {hasSlate ? <p className="font-numeric text-[10px] leading-snug text-[var(--text-secondary)] lg:hidden" data-line-compact>
               {market.line === null ? noLine : <>{label} line {market.line}{hits ? <> · <span className="whitespace-nowrap">{hits}</span></> : null}</>}
             </p> : null}
@@ -317,7 +317,7 @@ function Row({ player, form, stat, availability, lines, hasSlate }: {
             </span>
             {hits ? <span className="block font-numeric text-[10px] text-[var(--text-secondary)]" data-hit>{hits}</span> : null}
             {market.price ? (
-              <span className="hidden truncate font-numeric text-[10px] text-[var(--text-tertiary)] xl:block" data-price-source>
+              <span className="hidden font-numeric text-[10px] text-[var(--text-tertiary)] xl:block" data-price-source>
                 O {moneyline(market.price.over)} · U {moneyline(market.price.under)} · {market.price.bookmaker}{market.price.lastUpdate ? ` ${clock(market.price.lastUpdate)}` : ''}
               </span>
             ) : null}

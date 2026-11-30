@@ -27,6 +27,9 @@
   --card-surface: var(--card-bg);
   --card-hover: #262626;
   --input-bg: #181818;
+  /* The edge of a text field or menu. It is how the control is found, so it
+     clears 3:1 against the canvas, panels and selected surface (WCAG 1.4.11). */
+  --field-border: #747474;
   /* Bar tracks and inert fills. It has to read on a panel. */
   --muted-bg: #2a2a2a;
   /* Sidebar, mobile bars and sheets. Opaque. */
@@ -435,3 +438,21 @@ tbody tr:has(a):hover { background: var(--card-hover); }
 @keyframes page-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .page-enter { animation: page-enter 150ms ease-out; }
 @media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
+
+/* Form fields: one visible edge everywhere, over the hairline utilities. Focus
+   and hover keep their own mint edge, which carries higher specificity or the
+   focus ring. */
+:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden']), select, textarea):not(:hover, :focus-visible) {
+  border-color: var(--field-border);
+}
+
+/* Phones have a sticky top bar and a fixed tab bar. Keyboard focus must scroll
+   clear of both rather than land underneath (WCAG 2.4.11). */
+@media (max-width: 767px) {
+  html {
+    scroll-padding-top: calc(var(--shell-topbar-h) + 8px);
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  /* The padding above already clears the bar for section links. */
+  [class*='scroll-mt-'] { scroll-margin-top: 8px; }
+}

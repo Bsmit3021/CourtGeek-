@@ -131,8 +131,8 @@ function PlayerColumn({ players, total, teamNames, stat, onStat, selectedId, onS
                     <PlayerHeadshot identity={{ provider: 'espn', id: player.athleteId }} name={player.name} context="today-props" />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[13px] font-semibold text-[var(--text-primary)]">{player.name}</span>
-                    <span className="truncate text-[10px] text-[var(--text-tertiary)]">
+                    <span className="break-words text-[13px] font-semibold leading-snug text-[var(--text-primary)]">{player.name}</span>
+                    <span className="break-words text-[10px] leading-snug text-[var(--text-tertiary)]">
                       {teamNames[player.team] ?? player.team} {player.home ? 'vs' : '@'} {player.opponent}
                     </span>
                   </span>
@@ -196,10 +196,10 @@ function FeaturedColumn({ player, stat, teamNames }: {
         </span>
         <span className="min-w-0">
           <Link href={`/players/espn/${player.athleteId}`} prefetch={false}
-            className="block truncate text-sm font-semibold text-[var(--text-primary)] underline-offset-4 hover:underline">
+            className="block min-h-[24px] break-words py-0.5 text-sm font-semibold text-[var(--text-primary)] underline-offset-4 hover:underline">
             {player.name}
           </Link>
-          <span className="block truncate text-[11px] text-[var(--text-tertiary)]">
+          <span className="block break-words text-[11px] text-[var(--text-tertiary)]">
             {player.position ? `${player.position} · ` : ''}
             {teamNames[player.team] ?? player.team} {player.home ? 'vs' : '@'} {player.opponent}
           </span>
@@ -315,8 +315,8 @@ function RecentChart({ series, label, name }: { series: RecentSeries; label: str
               )
             })}
           </div>
-          <details className="mt-3">
-            <summary className="cursor-pointer text-[10px] text-[var(--accent-info)] underline underline-offset-2">
+          <details className="mt-1">
+            <summary className="min-h-[44px] cursor-pointer py-3 text-[11px] text-[var(--accent-info)] underline underline-offset-2">
               Table view
             </summary>
             <table className="mt-2 w-full">

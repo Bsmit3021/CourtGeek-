@@ -57,7 +57,7 @@ test('Today moves between dates, and its players follow only the days they belon
   global.fetch = jest.fn().mockRejectedValue(new Error('offline')) as any
   const view = render(<HomePage />)
   expect(screen.getByRole('heading', { name: 'Tuesday, October 20' })).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: /^Monday, October 19, 0 published games$/ }))
+  fireEvent.click(screen.getByRole('button', { name: /: Monday, October 19, 0 published games$/ }))
   expect(window.location.search).toBe('?date=2026-10-19')
   expect(screen.getByRole('heading', { name: 'No published games in this view' })).toBeInTheDocument()
   expect(view.container.querySelector('[data-today-players]')).toBeNull()
@@ -134,7 +134,8 @@ test('Teams keeps the projected standings; projection charts stay on Season Proj
   expect(screen.queryByText(/title chances over time/i)).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Season projections' })).toHaveAttribute('href', '/projections')
   expect(screen.getByRole('link', { name: 'Current standings' })).toHaveAttribute('href', '/standings')
-  expect(screen.getByRole('link', { name: 'Head-to-head' })).toHaveAttribute('href', '/predict')
+  expect(screen.queryByRole('link', { name: /head.to.head/i })).toBeNull()
+  expect(view.container.querySelector('a[href^="/predict"], a[href^="/players/compare"]')).toBeNull()
   expect(view.container.querySelector('#projected-standings')).toHaveTextContent('Projections, not results.')
 })
 

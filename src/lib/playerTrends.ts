@@ -13,9 +13,16 @@
  *   statistic is reported as having insufficient history.
  * - **Trend:** two equal, non-overlapping windows at the newest end, so 5 to 10
  *   games each. With an odd sample the oldest game is left out of the trend
- *   only. `change` is the recent average minus the previous average, and is
- *   classified before any rounding: improving at or above the threshold,
- *   declining at or below its negative, otherwise stable.
+ *   only. `change` is the recent average minus the previous average.
+ * - **Classification**, on unrounded figures, needs both: `|change|` at or
+ *   above the statistic's threshold, and at least
+ *   {@link TREND_ERROR_MULTIPLE} times its estimated standard error,
+ *   `sqrt((var(recent) + var(previous)) / k)` with sample variances (n − 1).
+ *   Then improving or declining by sign; otherwise stable ("No Clear Trend").
+ *   With no variation in either window the error is zero and the threshold
+ *   alone decides. This filter is descriptive: it is not a significance test,
+ *   chance still produces some labels, and no label predicts a game.
+ *   See `docs/phase-11a-trend-evaluation.md`.
  * - **Consistency:** over the whole sample, including a game the trend leaves
  *   out. Median and quartiles interpolate linearly between ordered values
  *   (type 7, the spreadsheet and NumPy default). The standard deviation is the
@@ -30,6 +37,14 @@ export const TREND_MIN_GAMES = 10
 export const ROLLING_GAMES = 5
 /** Change in the per-game average, window over window, that counts as movement. */
 export const TREND_THRESHOLD: Record<TrendStat, number> = { pts: 2, reb: 1, ast: 1 }
+/** A change must also be this many times its estimated standard error. */
+export const TREND_ERROR_MULTIPLE = 2
+
+/** What a label means, in one place for every surface that shows one. */
+export const TREND_RULE_TEXT =
+  `Trending up or down means the average moved by at least ${TREND_THRESHOLD.pts} points, ${TREND_THRESHOLD.reb} rebound or `
+  + `${TREND_THRESHOLD.ast} assist per game, and by a large amount compared with how much those games varied. Anything else `
+  + 'is No Clear Trend. These labels describe games already played. Some still happen by chance, and none predicts the next game.'
 
 export type TrendClass = 'improving' | 'stable' | 'declining' | 'insufficient'
 
@@ -103,9 +118,27 @@ export function spreadOf(values: ReadonlyArray<number>): Spread | null {
   }
 }
 
+/** The threshold half of the rule: which way, if the change is large enough to count. */
 export function classifyChange(change: number, stat: TrendStat): Exclude<TrendClass, 'insufficient'> {
   const threshold = TREND_THRESHOLD[stat]
   return change >= threshold ? 'improving' : change <= -threshold ? 'declining' : 'stable'
+}
+
+/**
+ * Whether the difference between two equal windows of k games is at least
+ * {@link TREND_ERROR_MULTIPLE} standard errors. Squared and cross-multiplied,
+ * `D²(k − 1) ≥ m²(qR + qP)`, where D is the difference of sums and
+ * q = kΣx² − (Σx)². With whole-number statistics every term is exact, so a
+ * change on the boundary is not lost to a square root, and no variation at all
+ * needs no division by zero.
+ */
+export function clearsVariation(recent: ReadonlyArray<number>, previous: ReadonlyArray<number>): boolean {
+  const k = recent.length
+  if (k < 2 || previous.length !== k) return false
+  // Never negative, even if rounding of fractional input would make it so.
+  const q = (values: ReadonlyArray<number>) => Math.max(0, k * sum(values.map((v) => v * v)) - sum(values) ** 2)
+  const difference = sum(recent) - sum(previous)
+  return difference ** 2 * (k - 1) >= TREND_ERROR_MULTIPLE ** 2 * (q(recent) + q(previous))
 }
 
 export function rollingAverages(values: ReadonlyArray<number>, size = ROLLING_GAMES): number[] {
@@ -123,13 +156,15 @@ export function analyzeStat(games: ReadonlyArray<TrendGame>, stat: TrendStat): S
   if (missing) return { status: 'insufficient', reason: 'missing_values', games: sample.length, missing }
 
   const window = Math.floor(values.length / 2)
-  const recent = sum(values.slice(-window))
-  const previous = sum(values.slice(-2 * window, -window))
+  const latest = values.slice(-window)
+  const before = values.slice(-2 * window, -window)
+  const recent = sum(latest)
+  const previous = sum(before)
   // One division of the difference of sums, so a change of exactly the
   // threshold is not lost to two rounded averages being subtracted.
   const change = (recent - previous) / window
   return {
-    status: classifyChange(change, stat),
+    status: clearsVariation(latest, before) ? classifyChange(change, stat) : 'stable',
     games: values.length,
     window,
     omittedOldest: values.length % 2 === 1,
@@ -152,7 +187,7 @@ export function signedChange(change: number): string {
 }
 
 export const TREND_LABEL: Record<TrendClass, string> = {
-  improving: 'Trending Up', stable: 'Relatively Stable', declining: 'Trending Down', insufficient: 'Insufficient history',
+  improving: 'Trending Up', stable: 'No Clear Trend', declining: 'Trending Down', insufficient: 'Insufficient history',
 }
 /** A shape beside every colour. */
 export const TREND_SYMBOL: Record<TrendClass, string> = { improving: '▲', stable: '■', declining: '▼', insufficient: '–' }

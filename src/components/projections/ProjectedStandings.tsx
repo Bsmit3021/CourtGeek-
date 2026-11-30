@@ -66,9 +66,9 @@ export function ProjectedStandings({ projections, ratings }: { projections: Seas
                             <td className="px-1 sm:px-2">
                               {mark ? (
                                 <Link href={`/teams/${mark.abbreviation}`} prefetch={false} className="flex min-h-[32px] items-center gap-1.5 text-[var(--text-primary)] hover:text-[var(--accent-brand)] sm:gap-2">
-                                  <TeamLogo logo={mark.logo} abbreviation={mark.abbreviation} name={team.name} size={20} />
+                                  <TeamLogo logo={mark.logo} abbreviation={mark.abbreviation} name={team.name} size={20} decorative />
                                   <span aria-hidden="true" className="font-numeric text-xs sm:hidden">{mark.abbreviation}</span>
-                                  <span className="hidden whitespace-nowrap sm:inline">{team.name}</span>
+                                  <span className="sr-only whitespace-nowrap sm:not-sr-only sm:whitespace-nowrap">{team.name}</span>
                                 </Link>
                               ) : <span className="text-[var(--text-primary)]">{team.name}</span>}
                             </td>

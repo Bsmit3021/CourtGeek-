@@ -6,7 +6,7 @@ import { check, choice, control, more } from '@/components/predictions/controls'
 import { etStamp } from '@/components/predictions/format'
 import { hasNoEstimate, hasRanges, ProjectionConditions, ProjectionTable, type ProjectionRow, type ProjectionSortKey } from '@/components/predictions/ProjectionTable'
 import { LATE, PREGAME, type PublicForecast } from '@/lib/betaForecastSchema'
-import { PROJECTION_STALE_AFTER_MS } from '@/lib/playerProjection'
+import { PROJECTION_TIMING, PROJECTION_STALE_AFTER_MS } from '@/lib/playerProjection'
 
 const PAGE = 40
 const SORTS: Array<{ key: ProjectionSortKey; label: string }> = [
@@ -82,6 +82,7 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
       <p className="mb-2 font-numeric text-[11px] text-[var(--text-tertiary)]" data-testid="updated">
         Last published {etStamp(forecast.generated_at_utc)}
       </p>
+      <p data-projection-timing className="mb-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">{PROJECTION_TIMING}</p>
       {outdated ? (
         <p role="status" data-stale="publication" className="mb-2 text-xs text-[var(--accent-warn)]">
           This publication is more than 36 hours old and may be out of date.

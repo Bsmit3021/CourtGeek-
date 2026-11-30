@@ -236,7 +236,7 @@ export function DailySlate({ games, initialDay, compact = false, through, aside,
         </p>
       </section>
 
-      {aside ? <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{aside}</aside> : null}
+      {aside ? <aside aria-label="League standings" className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{aside}</aside> : null}
 
       {dayView ? <div className="min-w-0 lg:col-start-1">{dayView}</div> : viewPending ? (
         <div role="status" className="card min-w-0 self-start p-4 lg:col-start-1">

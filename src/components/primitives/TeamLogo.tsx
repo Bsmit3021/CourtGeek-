@@ -23,12 +23,15 @@ export function TeamLogo({
   name,
   size = 24,
   className,
+  decorative = false,
 }: {
   logo?: string | null
   abbreviation?: string | null
   name?: string | null
   size?: number
   className?: string
+  /** The team is already named beside the mark, so it adds nothing to hear. */
+  decorative?: boolean
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
@@ -42,8 +45,9 @@ export function TeamLogo({
           className,
         )}
         style={{ width: size, height: size, fontSize: Math.max(8, size * 0.36) }}
-        aria-label={label}
-        role="img"
+        aria-label={decorative ? undefined : label}
+        aria-hidden={decorative || undefined}
+        role={decorative ? undefined : 'img'}
       >
         {(abbreviation || '?').slice(0, 3)}
       </span>
@@ -52,6 +56,7 @@ export function TeamLogo({
 
   return (
     <span
+      aria-hidden={decorative || undefined}
       className={cn(
         'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-sm',
         className,
@@ -70,7 +75,7 @@ export function TeamLogo({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={logo}
-        alt={label}
+        alt={decorative ? '' : label}
         width={size}
         height={size}
         loading="lazy"
@@ -101,8 +106,8 @@ export function TeamLabel({
 }) {
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-2', className)}>
-      <TeamLogo logo={logo} abbreviation={abbreviation} name={name} size={size} />
-      <span className="truncate">{showAbbreviation ? abbreviation : name}</span>
+      <TeamLogo logo={logo} abbreviation={abbreviation} name={name} size={size} decorative={!showAbbreviation} />
+      <span className="min-w-0 break-words">{showAbbreviation ? abbreviation : name}</span>
     </span>
   )
 }

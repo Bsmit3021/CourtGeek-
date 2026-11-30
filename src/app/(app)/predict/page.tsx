@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 import { MatchupPicker, type ScheduledMeeting } from './MatchupPicker'
 import { getGameForecasts, getPowerRatings } from '@/lib/artifacts'
 import { getMatchups } from '@/lib/history'
+import { matchupsAreCurrent } from '@/lib/matchupFreshness'
 import { etStamp } from '@/components/predictions/format'
 
 export const metadata = { title: 'Head to head' }
@@ -31,13 +32,11 @@ function nextMeetings(): Record<string, ScheduledMeeting> {
   return out
 }
 
-/** The pairings are rebuilt weekly; further behind the current ratings than this is out of date. */
-const BEHIND_AFTER_MS = 8 * 24 * 3_600_000
-
 export default function PredictPage() {
   const matchups = getMatchups()
   const ratings = getPowerRatings()
-  const behind = !!matchups && !!ratings && Date.parse(ratings.generated_at) - Date.parse(matchups.generated_at) > BEHIND_AFTER_MS
+  // Judged on content, not age: current only while built on the ratings the site serves now.
+  const current = !!matchups && matchupsAreCurrent(matchups, ratings)
   const scheduled = nextMeetings()
 
   if (!matchups) {
@@ -60,13 +59,13 @@ export default function PredictPage() {
           Pick any two teams to see the game model’s prediction. This is not a scheduled game.
         </p>
         <p className="mt-1 font-numeric text-[11px] text-[var(--text-tertiary)]">
-          Updated {etStamp(matchups.generated_at)}
+          Built {etStamp(matchups.generated_at)}
         </p>
-        {behind ? (
+        {!current ? (
           <p role="status" data-stale="matchups" className="mt-2 max-w-2xl text-xs leading-relaxed text-[var(--accent-warn)]">
-            Out of date: later results are not included, so these figures and ratings differ from the current{' '}
-            <Link href="/projections#power-ratings" prefetch={false} className="underline underline-offset-4">power ratings</Link>{' '}
-            and game predictions.
+            Out of date: these figures do not match the current{' '}
+            <Link href="/projections#power-ratings" prefetch={false} className="underline underline-offset-4">power ratings</Link>.
+            Do not read them as current predictions.
           </p>
         ) : null}
       </header>
@@ -76,7 +75,7 @@ export default function PredictPage() {
           boundary. The fallback mirrors the picker card's shape so nothing
           jumps when it arrives. */}
       <Suspense fallback={<PickerFallback />}>
-        <MatchupPicker data={matchups} scheduled={scheduled} />
+        <MatchupPicker data={matchups} scheduled={scheduled} outOfDate={!current} />
       </Suspense>
     </div>
   )

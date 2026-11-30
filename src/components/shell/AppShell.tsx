@@ -17,8 +17,8 @@ import { recordVisit } from '@/lib/navstack'
  * pages that already load its index (Today and Players); putting it here would
  * ship that index with every page.
  *
- * `/predict` keeps its route and stays out of the menus; game pages link to
- * it. `/beta-forecast` redirects to `/forecast` in `src/middleware.ts`.
+ * Redirects, including the deferred comparison and head-to-head routes, live
+ * in `src/middleware.ts`.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || '/'

@@ -42,7 +42,6 @@ export default function SeasonPage() {
           {projections ? <a href="#projected-standings" className={link}>Projected standings</a> : null}
           <Link href="/standings" prefetch={false} className={link}>Current standings</Link>
           <Link href="/projections" prefetch={false} className={link}>Season projections</Link>
-          <Link href="/predict" prefetch={false} className={link}>Head-to-head</Link>
         </nav>
       </TodayTeams>
 

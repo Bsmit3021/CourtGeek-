@@ -109,15 +109,15 @@ export function TeamSchedule({ games, team, season, generatedAt, trainedThrough 
       </p>
       {visible.length ? <ul className="divide-y divide-[var(--border-color)] border-t border-[var(--border-color)]">
         {visible.map(game => <li key={game.id} data-game-id={game.id}>
-          {game.result ? <Link href={`/games/${game.id}`} prefetch={false} aria-label={`${game.result.teamScore > game.result.opponentScore ? 'Win' : 'Loss'}, ${team} ${game.result.teamScore}, ${game.opponent.name} ${game.result.opponentScore}, open game`} className="flex min-h-[64px] flex-wrap items-center gap-3 px-4 py-3 hover:bg-[var(--card-hover)] sm:px-5">
+          {game.result ? <Link href={`/games/${game.id}`} prefetch={false} className="flex min-h-[64px] flex-wrap items-center gap-3 px-4 py-3 hover:bg-[var(--card-hover)] sm:px-5">
             <div className="w-28 shrink-0"><p className="font-numeric text-xs">{gameDate(game.date)}</p></div>
-            <TeamLogo logo={game.opponent.logo} name={game.opponent.name} abbreviation={game.opponent.abbreviation} size={36} />
+            <TeamLogo logo={game.opponent.logo} name={game.opponent.name} abbreviation={game.opponent.abbreviation} size={36} decorative />
             <div className="min-w-0 flex-1 basis-24"><p className="text-sm font-semibold">{game.opponent.name}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{game.neutral ? 'Neutral court' : game.home ? 'Home' : 'Away'} · Final{game.result.overtime ? ' OT' : ''}</p></div>
-            <div className="ml-auto text-right"><p className="font-numeric text-base">{game.result.teamScore > game.result.opponentScore ? 'W' : 'L'} {game.result.teamScore}–{game.result.opponentScore}</p><p className="mt-1 text-[11px] text-[var(--accent-info)]">Open game →</p></div>
+            <div className="ml-auto text-right"><p className="font-numeric text-base"><span className="sr-only">{game.result.teamScore > game.result.opponentScore ? 'Win' : 'Loss'}, {team} score first: </span>{game.result.teamScore > game.result.opponentScore ? 'W' : 'L'} {game.result.teamScore}–{game.result.opponentScore}</p><p className="mt-1 text-[11px] text-[var(--accent-info)]">Open game →</p></div>
           </Link> : (() => { const feed = live[game.id]; const started = feed?.state === 'in' || feed?.completed; const teamLive = feed ? (game.home ? feed.homeScore : feed.awayScore) : null; const opponentLive = feed ? (game.home ? feed.awayScore : feed.homeScore) : null; return <details className="group">
             <summary className="flex min-h-[80px] cursor-pointer list-none flex-wrap items-center gap-3 px-4 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-brand)] sm:px-5 [&::-webkit-details-marker]:hidden">
               <div className="w-28 shrink-0"><p className="font-numeric text-xs">{gameDate(game.date)}</p><p className="mt-1 font-numeric text-[11px] text-[var(--text-tertiary)]">{gameTime(game.date)}</p></div>
-              <TeamLogo logo={game.opponent.logo} name={game.opponent.name} abbreviation={game.opponent.abbreviation} size={36} />
+              <TeamLogo logo={game.opponent.logo} name={game.opponent.name} abbreviation={game.opponent.abbreviation} size={36} decorative />
               <div className="min-w-0 flex-1 basis-24"><p className="text-sm font-semibold">{game.opponent.name}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{game.neutral ? 'Neutral court' : game.home ? 'Home' : 'Away'} · {scheduledStatus(game.date, feed, now)}</p></div>
               {started ? <div className="ml-auto text-right"><p className="font-numeric text-base">{scoreLine(teamLive, opponentLive)}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{team}–{game.opponent.abbreviation} · ESPN score feed</p></div> : <div className="ml-auto text-right"><p className="font-numeric text-base">{pct(game.probability)}</p><p className="mt-1 text-[11px] text-[var(--text-tertiary)]">{team} win chance</p></div>}
               <span className="w-full text-[11px] text-[var(--text-tertiary)] sm:w-auto"><span className="group-open:hidden">Prediction details +</span><span className="hidden group-open:inline">Close details −</span></span>
@@ -129,7 +129,7 @@ export function TeamSchedule({ games, team, season, generatedAt, trainedThrough 
                 <div><dt className="text-[var(--text-tertiary)]">Projected total</dt><dd className="mt-1 font-numeric text-sm">{num(game.total)}</dd></div>
               </dl>
               <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-                <Link href={`/games/${game.id}`} prefetch={false} className="inline-flex min-h-[44px] items-center text-xs font-semibold underline underline-offset-4" aria-label={`Open ${team} ${game.home ? 'vs' : 'at'} ${game.opponent.name} matchup`}>Open matchup →</Link>
+                <Link href={`/games/${game.id}`} prefetch={false} className="inline-flex min-h-[44px] items-center text-xs font-semibold underline underline-offset-4" aria-label={`Open matchup: ${team} ${game.home ? 'vs' : 'at'} ${game.opponent.name}`}>Open matchup →</Link>
                 <Link href={`/games?date=${game.day}&team=${team}`} prefetch={false} className="inline-flex min-h-[44px] items-center text-xs underline underline-offset-4">View this day’s slate →</Link>
               </div>
             </div>

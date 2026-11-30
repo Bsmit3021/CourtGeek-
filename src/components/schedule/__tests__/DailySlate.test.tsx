@@ -14,7 +14,7 @@ test('puts the late UTC game on its Eastern slate and opens real game detail lin
   render(<DailySlate games={games} initialDay="2026-10-20" />)
   const slate = screen.getByRole('region', { name: 'Daily slate' })
   expect(within(slate).getByText('3 published games')).toBeInTheDocument()
-  for (const game of games) expect(within(slate).getByRole('link', { name: new RegExp(`${game.away.name} at ${game.home.name}`) }))
+  for (const game of games) expect(within(slate).getByRole('link', { name: new RegExp(`${game.away.name}.* at .*${game.home.name}`) }))
     .toHaveAttribute('href', `/games/${game.game_id}`)
 })
 

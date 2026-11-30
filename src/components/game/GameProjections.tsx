@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { PredictionTiming } from '@/components/game/PredictionTiming'
 import { hasNoEstimate, hasRanges, ProjectionConditions, ProjectionTable } from '@/components/predictions/ProjectionTable'
 import { LATE, type PublicGame } from '@/lib/betaForecastSchema'
+import { PROJECTION_TIMING } from '@/lib/playerProjection'
 
 /** Published player estimates for one game that has no archived result yet. */
 export function GameProjections({ projected, published, tipoff, teams }: {
@@ -26,7 +27,8 @@ export function GameProjections({ projected, published, tipoff, teams }: {
       </div>
       {!projected ? (
         <p role="status" data-projections="none" className="card mt-2 border-dashed p-4 text-sm text-[var(--text-secondary)]">
-          {published ? 'No player projections are published for this game. They are issued ahead of tip-off, one game at a time.' : 'Player projections are not published right now.'}
+          {published ? 'No player projections are published for this game.' : 'Player projections are not published right now.'}{' '}
+          {PROJECTION_TIMING}
         </p>
       ) : (
         <>

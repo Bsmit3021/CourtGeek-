@@ -77,7 +77,7 @@ export function ProjectionTable({ rows, caption, showGame = true, now = null, so
       <th scope="col" className={cn(left ? 'px-2 text-left' : 'px-0.5 text-right sm:px-1.5', className)}
         aria-sort={!onSort ? undefined : active ? (sort!.descending ? 'descending' : 'ascending') : 'none'}>
         {onSort ? (
-          <button type="button" aria-label={`Sort by ${SPOKEN[key]}`} data-testid={`sort-${key}`} onClick={() => onSort(key)}
+          <button type="button" aria-label={`${text}: sort by ${SPOKEN[key]}`} data-testid={`sort-${key}`} onClick={() => onSort(key)}
             className={cn('inline-flex min-h-[36px] w-full items-center gap-0.5 uppercase', !left && 'justify-end',
               active ? 'text-[var(--selected-text)]' : 'hover:text-[var(--text-primary)]')}>
             {text}<span aria-hidden="true" className="w-2 text-[9px]">{active ? (sort!.descending ? '↓' : '↑') : ''}</span>
@@ -88,7 +88,7 @@ export function ProjectionTable({ rows, caption, showGame = true, now = null, so
   }
 
   return (
-    <div className="card overflow-hidden">
+    <div className="card overflow-x-auto">
       <table data-projection-table className="table-fixed">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -111,7 +111,7 @@ export function ProjectionTable({ rows, caption, showGame = true, now = null, so
                 <th scope="row" className="px-2 py-1.5 text-left align-top font-normal normal-case tracking-normal">
                   <Link href={`/players/espn/${p.athlete_id}?from=${g.game_id}`} prefetch={false}
                     className="inline-flex min-h-[24px] max-w-full items-center text-[13px] font-medium text-[var(--text-primary)] hover:text-[var(--accent-brand)]">
-                    <span className="break-words">{p.name}</span>
+                    <span className="min-w-0 break-words">{p.name}</span>
                   </Link>
                   <span className="block text-[10px] leading-snug text-[var(--text-tertiary)]">
                     {p.team} vs {p.opponent}{showGame ? ` · ${etStamp(g.tipoff_utc)}` : ''}

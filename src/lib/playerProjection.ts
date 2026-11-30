@@ -10,6 +10,13 @@ import type { Cell, PublicGame, PublicPlayer, PublicResult } from './betaForecas
 /** Older than this, the publication itself is disclosed as possibly out of date. */
 export const PROJECTION_STALE_AFTER_MS = 36 * 3_600_000
 
+/**
+ * When estimates appear. The publisher issues a game only once it is within 14
+ * hours of tip-off, and only when a run succeeds, so neither is promised.
+ */
+export const PROJECTION_TIMING =
+  'Player projections generally appear within 14 hours of tip-off, subject to successful publication.'
+
 export type PlayerProjectionView =
   | { status: 'unavailable'; reason: 'not_published' | 'not_listed' }
   | {

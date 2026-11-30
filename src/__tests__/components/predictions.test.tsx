@@ -236,7 +236,7 @@ describe('game predictions', () => {
     expect(row).toHaveTextContent('BOS 108NY 112')
     expect(row).toHaveTextContent('+1.0±12.5 SD')
     expect(row).toHaveTextContent('220.0±18.0 SD')
-    expect(within(row).getByRole('link', { name: 'Boston Celtics at New York Knicks, game details' })).toHaveAttribute('href', '/games/g1')
+    expect(within(row).getByRole('link', { name: /Boston Celtics at New York Knicks, game details/ })).toHaveAttribute('href', '/games/g1')
     expect(document.querySelector('[data-games-updated]')).toHaveTextContent('results used through')
   })
 

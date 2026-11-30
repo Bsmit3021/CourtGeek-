@@ -251,10 +251,10 @@ function PlayedGame({
   const teams = teamMetaFromStandings(standings)
   const homeWon = game.home_score > game.away_score
   const margin = Math.abs(game.home_score - game.away_score)
-  // The head-to-head surface knows current franchises only, so an archived
-  // game between, say, the SuperSonics and the Nets gets no link into it.
+  // Only current franchises have a team page, so an archived game between, say,
+  // the SuperSonics and the Nets gets no link for them. The published team list
+  // in the matchup artifact names them.
   const current = new Set((getMatchups()?.teams ?? []).map((t) => t.abbreviation))
-  const priceable = current.has(game.home) && current.has(game.away)
   const side = (code: string) => ({
     abbreviation: code, name: teams[code]?.name ?? code, logo: teams[code]?.logo,
     href: current.has(code) ? `/teams/${code}` : null,
@@ -321,7 +321,6 @@ function PlayedGame({
           game={game}
           homeWon={homeWon}
           margin={margin}
-          priceable={priceable}
         />
       ) : (
         <section className="card mb-6 p-4">
@@ -388,13 +387,10 @@ function RecordedForecast({
   game,
   homeWon,
   margin,
-  priceable,
 }: {
   game: ArchiveGame
   homeWon: boolean
   margin: number
-  /** Both sides exist in the current matchup grid, so /predict can take them. */
-  priceable: boolean
 }) {
   const pModel = game.p_model!
   const gaveOutcome = homeWon ? pModel : 1 - pModel
@@ -444,7 +440,7 @@ function RecordedForecast({
       </div>
 
       <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--border-color)] pt-3 sm:grid-cols-4">
-        <StatTile dl label="Proj. margin">{signed(game.exp_margin ?? 0)}</StatTile>
+        <StatTile dl label="Proj. margin">{signed(game.exp_margin)}</StatTile>
         <StatTile dl label="Actual margin">
           {`${homeWon ? '+' : '-'}${margin}`}
         </StatTile>
@@ -469,7 +465,6 @@ function RecordedForecast({
         — the model never saw the result, but nobody read this number before
         tip-off either, and one game is no evidence either way.
       </p>
-      {priceable ? <PredictLinks home={game.home} away={game.away} /> : null}
     </section>
   )
 }
@@ -552,9 +547,7 @@ function UpcomingGame({
       {Date.parse(generatedAt) < Date.parse(game.date_utc) ? (
         <>
           <div className="mb-1"><PredictionTiming label="Game prediction issued" issuedAt={generatedAt} tipoff={game.date_utc} /></div>
-          <GameOutlook game={game}>
-            <PredictLinks home={game.home.abbreviation} away={game.away.abbreviation} />
-          </GameOutlook>
+          <GameOutlook game={game} />
         </>
       ) : (
         <section id="forecast" className="card mb-4 scroll-mt-20 p-4">
@@ -798,39 +791,6 @@ function FormPanel({
 }
 
 /* --------------------------------------------------------------- shared */
-
-/**
- * Into the head-to-head surface with this pairing prefilled — and with the
- * venue flipped, which is the one question a fixture page cannot answer
- * about itself. Both are links, not buttons: /predict is a page.
- */
-function PredictLinks({ home, away }: { home: string; away: string }) {
-  const link =
-    'inline-flex min-h-[32px] items-center gap-1 text-xs text-[var(--accent-info)] hover:underline'
-  const arrow = (
-    <svg
-      width="10" height="10" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="2.5" aria-hidden="true"
-    >
-      <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-  return (
-    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-t border-[var(--border-color)] pt-3">
-      <Link href={{ pathname: '/predict', query: { home, away } }} className={link}>
-        Price this matchup
-        {arrow}
-      </Link>
-      <Link
-        href={{ pathname: '/predict', query: { home: away, away: home } }}
-        className={link}
-      >
-        Flip venue
-        {arrow}
-      </Link>
-    </div>
-  )
-}
 
 /**
  * Points by period for the scoreboard, overtime as one column. Null unless both

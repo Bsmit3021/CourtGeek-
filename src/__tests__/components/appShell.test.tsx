@@ -59,7 +59,7 @@ describe('destinations', () => {
     const group = (name: string) => within(within(nav).getByRole('list', { name })).getAllByRole('link')
       .map(a => [a.textContent, a.getAttribute('href')])
     expect(group('Discover')).toEqual([
-      ['Today', '/'], ['Games', '/games'], ['Players', '/players'], ['Compare Players', '/players/compare'],
+      ['Today', '/'], ['Games', '/games'], ['Players', '/players'],
       ['Predictions', '/forecast'],
     ])
     expect(group('League Analytics')).toEqual([
@@ -78,7 +78,7 @@ describe('destinations', () => {
   test('More holds exactly the destinations the bar does not', () => {
     render(chrome())
     fireEvent.click(moreButton())
-    expect(hrefs(menu())).toEqual(['/players/compare', '/season', '/projections', '/standings', '/how-it-works'])
+    expect(hrefs(menu())).toEqual(['/season', '/projections', '/standings', '/how-it-works'])
   })
 
   test('no retired or unbuilt label appears anywhere in the chrome', () => {
@@ -108,8 +108,6 @@ describe.each([false, true])('active route with reduced motion %s', reduced => {
   test.each([
     ['/season', '/season'], ['/teams/NY', '/season'], ['/projections', '/projections'],
     ['/standings', '/standings'],
-    // Its own destination, so Players is not also marked.
-    ['/players/compare', '/players/compare'],
   ])('%s marks %s, and More on the bar', (pathname, href) => {
     mockPathname = pathname
     render(chrome())

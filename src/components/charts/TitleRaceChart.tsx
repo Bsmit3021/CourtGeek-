@@ -218,9 +218,9 @@ function RaceFigure({
           .map(
             (t) =>
               `${t.isField ? 'The field' : t.label}: ${pct(
-                t.values[0] ?? 0,
+                t.values[0],
                 0,
-              )} at the start, ${pct(t.values[t.values.length - 1] ?? 0, 0)} at the end.`,
+              )} at the start, ${pct(t.values[t.values.length - 1], 0)} at the end.`,
           )
           .join(' ')}`}
       >
@@ -261,7 +261,6 @@ function RaceFigure({
                 stroke={track.color}
                 strokeWidth={track.isField ? 1.5 : 2}
                 strokeDasharray={track.isField ? '4 3' : undefined}
-                opacity={track.isField ? 0.75 : 1}
               />
               {/* Hit targets larger than the mark, per the interaction spec —
                   an invisible 7px circle on a 2px line. */}
@@ -384,8 +383,8 @@ function RaceFigure({
         nothing is dropped.
       </figcaption>
 
-      <details className="mt-3">
-        <summary className="cursor-pointer text-[11px] text-[var(--accent-info)]">
+      <details className="mt-1">
+        <summary className="min-h-[44px] cursor-pointer py-3 text-[11px] text-[var(--accent-info)]">
           Table view
         </summary>
         <div className="card mt-2 overflow-x-auto" role="region" tabIndex={0}
@@ -444,8 +443,8 @@ function NotYetALine({
   )
   const latest = race.checkpoints?.[race.checkpoints.length - 1]
   const leaders = members
-    .map((t) => ({ team: t, p: latest?.probabilities?.[t.abbreviation] ?? 0 }))
-    .sort((a, b) => b.p - a.p)
+    .map((t) => ({ team: t, p: latest?.probabilities?.[t.abbreviation] ?? null }))
+    .sort((a, b) => (b.p ?? -1) - (a.p ?? -1))
     .slice(0, 5)
 
   return (

@@ -71,7 +71,7 @@ export function Scoreboard({ away, home, status, clock, score = null, periods = 
               const lost = final && points! < score![key === 'away' ? 'home' : 'away']!
               const name = (
                 <>
-                  <TeamLogo logo={side.logo} abbreviation={side.abbreviation} name={side.name} size={28} />
+                  <TeamLogo logo={side.logo} abbreviation={side.abbreviation} name={side.name} size={28} decorative />
                   <span className={cn('min-w-0 break-words text-sm', lost ? 'text-[var(--text-secondary)]' : 'text-[var(--text-primary)]')}>
                     <span className="sm:hidden" aria-hidden="true">{side.abbreviation}</span>
                     <span className="sr-only sm:not-sr-only">{side.name}</span>

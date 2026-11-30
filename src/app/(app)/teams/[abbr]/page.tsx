@@ -81,7 +81,7 @@ export default async function TeamPage({
       <header className="mb-6">
         <BackLink href="/season" label="Teams" />
         <div className="mt-3 flex items-center gap-4">
-          <TeamLogo logo={team.logo} abbreviation={team.abbreviation} name={team.name} size={56} />
+          <TeamLogo logo={team.logo} abbreviation={team.abbreviation} name={team.name} size={56} decorative />
           <div className="min-w-0">
             <h1 className="text-2xl">{team.name}</h1>
             <p className="mt-1 font-numeric text-xs text-[var(--text-tertiary)]">{team.abbreviation} · {team.conference}</p>
@@ -93,7 +93,6 @@ export default async function TeamPage({
           <a href="#team-projection" className={link}>Projection</a>
           <a href="#team-schedule" className={link}>Schedule</a>
           <a href="#team-players" className={link}>Roster</a>
-          <Link href={{ pathname: '/predict', query: { home: team.abbreviation } }} prefetch={false} className={link}>Head-to-head</Link>
         </nav>
       </header>
 
