@@ -30,6 +30,15 @@ describe('PlayerHeadshot', () => {
     expect(initialsOf(null)).toBe('—')
     expect(initialsOf("  de'Aaron  fox ")).toBe('DF')
   })
+  test('uses larger responsive square headshots with face-focused cropping', () => {
+    const view = render(<PlayerHeadshot identity={identity} name="CJ McCollum" context="team-roster" />)
+    expect(view.container.firstElementChild).toHaveClass('h-11', 'w-11', 'sm:h-14', 'sm:w-14', 'rounded-md')
+    expect(view.container.querySelector('img')).toHaveClass('object-cover', 'object-top')
+    view.rerender(<PlayerHeadshot identity={identity} name="CJ McCollum" context="player-profile" size="lg" />)
+    expect(view.container.firstElementChild).toHaveClass('h-16', 'w-16', 'sm:h-20', 'sm:w-20')
+    view.rerender(<PlayerHeadshot identity={identity} name="CJ McCollum" context="mvp-watchlist" size="portrait" />)
+    expect(view.container.querySelector('img')).toHaveClass('object-contain')
+  })
   test('rejects other ID namespaces and malformed IDs', () => {
     expect(espnHeadshotUrl({ provider: 'nba', id: '2490149' })).toBeNull()
     expect(espnHeadshotUrl({ provider: 'espn', id: '../1' })).toBeNull()

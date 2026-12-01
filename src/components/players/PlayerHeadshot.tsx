@@ -10,8 +10,8 @@ export function espnHeadshotUrl(identity: AthleteIdentity): string | null {
 }
 
 const SIZES = {
-  sm: { box: 'h-9 w-9 rounded-full text-xs', px: 36 },
-  lg: { box: 'h-12 w-12 rounded-md text-lg sm:h-14 sm:w-14 sm:text-xl', px: 128 },
+  sm: { box: 'h-11 w-11 rounded-md text-sm sm:h-14 sm:w-14', px: 56 },
+  lg: { box: 'h-16 w-16 rounded-md text-lg sm:h-20 sm:w-20 sm:text-xl', px: 80 },
   portrait: { box: 'aspect-[4/3] w-full rounded-sm text-2xl', px: 240 },
 } as const
 
@@ -43,7 +43,7 @@ export function PlayerHeadshot({ identity, name, context, size = 'sm', jersey = 
         // The provider CDN serves the image directly; avoid an extra image proxy.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt="" width={px} height={size === 'portrait' ? 180 : px} loading={size === 'lg' ? 'eager' : 'lazy'} decoding="async"
-          className={`h-full w-full object-top ${permitted ? 'object-cover' : 'object-contain'}`} onError={() => setFailedSrc(src)} />
+          className={`h-full w-full object-top ${permitted || size !== 'portrait' ? 'object-cover' : 'object-contain'}`} onError={() => setFailedSrc(src)} />
       ) : <span className="font-numeric font-semibold text-[var(--text-secondary)]">{initialsOf(name)}</span>}
       {jersey && size === 'lg' ? <span className="absolute bottom-0 right-0 border-l border-t border-[var(--border-hover)] bg-[var(--card-bg)] px-2 py-1 font-numeric text-xs">#{jersey}</span> : null}
     </div>
