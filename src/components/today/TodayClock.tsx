@@ -46,7 +46,7 @@ export function TodayClock() {
       <time dateTime={now.toISOString()} className="text-sm text-[var(--text-secondary)]">
         {formatNewYorkTime(now)}
       </time>
-      <span>New York · ET</span>
+      <span>ET</span>
     </p>
   )
 }
