@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { Disclosure } from '@/components/primitives/Disclosure'
 import { MatchupAnchor } from '@/components/players/MatchupAnchor'
 import {
   MATCHUP_OPPONENTS,
@@ -43,16 +44,19 @@ function CoverageNote({ coverage, opponent }: { coverage: MatchupCoverage; oppon
   ].filter(Boolean)
   return (
     <div className="mt-3 max-w-2xl space-y-2 text-xs leading-relaxed text-[var(--text-tertiary)]">
-      <p>
-        Source: ESPN game summaries. Coverage runs from {seasonLabel(seasons[0])} to {seasonLabel(seasons[seasons.length - 1])}
-        {currentSeasonInProgress ? ` (${seasonLabel(currentSeason)} in progress)` : ''}, regular season, play-in and playoffs. Earlier meetings are not included, so these counts are not career totals. Games the player did not play are excluded.
-      </p>
+      <p>Source: ESPN game summaries. Recorded coverage only, not career totals.</p>
       {gaps.length ? (
         <p data-coverage-gaps>
           <strong className="font-normal text-[var(--accent-warn)]">Historical record incomplete:</strong>{' '}
           {gaps.join('; ')}.
         </p>
       ) : null}
+      <Disclosure title="Source information">
+        <p>
+          Coverage runs from {seasonLabel(seasons[0])} to {seasonLabel(seasons[seasons.length - 1])}
+          {currentSeasonInProgress ? ` (${seasonLabel(currentSeason)} in progress)` : ''}, regular season, play-in and playoffs. Earlier meetings are not included, so these counts are not career totals. Games the player did not play are excluded.
+        </p>
+      </Disclosure>
     </div>
   )
 }

@@ -6,9 +6,9 @@ import { num, signed, stamp } from '@/lib/format'
  * The evidence panel.
  *
  * **Deliberately not a tab.** Every percentage on this site is
- * unfalsifiable without it, and a tab is a place things go to be unread. It
- * renders below the numbers it justifies, on every page that shows a
- * forecast, and a test asserts it is present.
+ * unfalsifiable without it. It renders below the numbers it justifies. The
+ * conclusion is always visible; the scores behind it open on request (owner,
+ * 2026-11-30).
  *
  * It states the gap to the market rather than an accuracy, because an
  * accuracy with no benchmark is a number about the schedule, not about the
@@ -40,17 +40,14 @@ export function EvidencePanel({ measured, note }: {
       : 'In past testing, this model was not behind the betting market.'
 
   return (
-    <section className="card mt-8 p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-sm">Evidence</h2>
-        <span className="font-numeric text-[10px] text-[var(--text-tertiary)]">
-          {stamp(measured.generated_at)}
-        </span>
-      </div>
-
+    <section className="card mt-8 px-5 pb-1 pt-4">
+      <h2 className="text-sm">Evidence</h2>
       {verdict ? <p className="mt-2 text-xs leading-relaxed text-[var(--text-primary)]">{verdict}</p> : null}
       {note ? <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">{note}</p> : null}
 
+      <details data-evidence-detail>
+      <summary className="min-h-[44px] cursor-pointer py-3 text-xs text-[var(--accent-info)]">Show scores and method</summary>
+      <p className="font-numeric text-[10px] text-[var(--text-tertiary)]">Scored {stamp(measured.generated_at)}</p>
       <div className="mt-3 overflow-x-auto" role="region" aria-label="Model and market accuracy table" tabIndex={0}>
         <table>
           <thead>
@@ -83,9 +80,7 @@ export function EvidencePanel({ measured, note }: {
         have no independently verified closing timestamp.
       </p>
 
-      <details className="mt-1 text-xs">
-        <summary className="min-h-[44px] cursor-pointer py-3 text-[var(--accent-info)]">Technical detail</summary>
-        <dl className="tiles [--gap:1rem] [--tile:8rem]">
+        <dl className="tiles mt-3 [--gap:1rem] [--tile:8rem]">
           <StatTile dl label="Games compared">
             {measured.paired_n?.toLocaleString() ?? '—'}
           </StatTile>
@@ -105,6 +100,7 @@ export function EvidencePanel({ measured, note }: {
             {num(boot.ci_high, 5)}. Tests are walk-forward: each game is scored using only earlier games.
           </p>
         ) : null}
+      <div className="h-3" />
       </details>
     </section>
   )

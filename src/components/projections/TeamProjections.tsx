@@ -4,8 +4,10 @@ import { BarLadder, type BarLadderRow } from '@/components/charts/BarLadder'
 import { ProjectedFinishChart } from '@/components/charts/ProjectedFinishChart'
 import { TitleRaceChart } from '@/components/charts/TitleRaceChart'
 import { EvidencePanel } from '@/components/evidence/EvidencePanel'
+import { Disclosure } from '@/components/primitives/Disclosure'
 import { AwardWatchlists } from '@/components/projections/AwardWatchlists'
 import { ProjectionStamp } from '@/components/projections/ProjectionStamp'
+import { StrengthRankings } from '@/components/projections/StrengthRankings'
 import { MvpWatchlist } from '@/components/today/MvpWatchlist'
 import { getPowerRatings, getSeasonProjections } from '@/lib/artifacts'
 import { getMvpWatchlist } from '@/lib/courtgeekMvpWatchlist'
@@ -36,21 +38,12 @@ export function TeamProjections() {
       fill: team.p_championship / topOdds, value: pct(team.p_championship),
     }
   })
-  const rated = ratings?.teams ?? []
-  const best = rated[0]?.elo ?? 1500
-  const worst = rated[rated.length - 1]?.elo ?? 1500
-  const span = Math.max(best - worst, 1)
-  const ratingRows: BarLadderRow[] = rated.slice(0, 8).map((team) => ({
-    key: String(team.team_id), href: `/teams/${team.abbreviation}`, logo: team.logo, abbreviation: team.abbreviation,
-    name: team.name, label: team.abbreviation, caption: team.conference?.replace(' Conference', ''),
-    fill: (team.elo - worst) / span, value: String(Math.round(team.elo)), rank: team.rank,
-  }))
+  const ranked = (ratings?.teams ?? []).slice(0, 8)
 
   const sections = [
     ...(oddsRows.length ? [['#championship', 'Championship']] : []),
     ...(projections ? [['#projected-wins', 'Projected wins']] : []),
-    ...(projections && shownRace ? [['#conference-race', 'Conference title']] : []),
-    ...(projections && ratingRows.length ? [['#power-ratings', 'Ratings']] : []),
+    ...(projections && ranked.length ? [['#power-ratings', 'Team strength']] : []),
     ...(projections ? [['#evidence', 'Evidence']] : []),
     ['#awards', 'Awards'],
   ]
@@ -95,31 +88,12 @@ export function TeamProjections() {
           </div>
         </section>
 
-        {shownRace ? <section id="conference-race" aria-labelledby="conference-race-title" className="mb-8 scroll-mt-20">
-          <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="conference-race-title" className="text-sm">Conference title chances over time · {shownRace.season - 1}–{String(shownRace.season).slice(2)}</h2>
-            {liveRace
-              ? <span className="font-numeric text-[10px] uppercase tracking-[0.12em] text-[var(--text-secondary)]">Recorded as the season went</span>
-              : <span className="font-numeric text-[10px] uppercase tracking-[0.12em] text-[var(--accent-warn)]">Backtest</span>}
-          </div>
-          <p className="mb-3 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-            {liveRace ? 'Each point is the chance of winning the conference as published on that date.'
-              : 'A past season re-simulated afterwards at checkpoints. A live line appears once this season has two points.'}
-          </p>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {CONFERENCES.map((conference) => <div key={conference} className="card min-w-0 p-3 sm:p-4">
-              <h3 className="mb-3 text-xs text-[var(--text-secondary)]">{conference}</h3>
-              <TitleRaceChart race={shownRace} conference={conference} />
-            </div>)}
-          </div>
-        </section> : null}
-
-        {ratingRows.length ? <section id="power-ratings" aria-labelledby="power-ratings-title" className="mb-8 max-w-2xl scroll-mt-20">
-          <h2 id="power-ratings-title" className="text-sm">Power ratings</h2>
+        {ranked.length ? <section id="power-ratings" aria-labelledby="power-ratings-title" className="mb-8 max-w-2xl scroll-mt-20">
+          <h2 id="power-ratings-title" className="text-sm">Team strength rankings</h2>
           <p className="mb-3 mt-1 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-            Top {ratingRows.length} teams by strength rating, built from past results (higher is stronger). A rating is not a record or a probability.
+            Top {ranked.length} teams by strength from past results. A ranking is not a record or a probability.
           </p>
-          <BarLadder rows={ratingRows} ariaLabel={`Power ratings, top ${ratingRows.length}`} />
+          <StrengthRankings teams={ranked} ariaLabel={`Team strength rankings, top ${ranked.length}`} />
         </section> : null}
 
         <div id="evidence" className="mb-8 scroll-mt-20 [&>section]:mt-0">
@@ -132,7 +106,28 @@ export function TeamProjections() {
         <AwardWatchlists />
       </div>
 
-      {projections ? <p className="mt-4 font-numeric text-[10px] text-[var(--text-tertiary)]">Model version {projections.model_version} · generated {stamp(projections.generated_at)}</p> : null}
+      {projections && shownRace ? <details id="conference-race" className="card mt-4 scroll-mt-20 px-4 py-1">
+        <summary className="min-h-[44px] cursor-pointer py-3 text-sm text-[var(--text-secondary)]">
+          Conference title history · {shownRace.season - 1}–{String(shownRace.season).slice(2)}{' '}
+          {liveRace
+            ? <span className="ml-2 text-[10px]">Recorded as the season went</span>
+            : <span className="ml-2 text-[10px] text-[var(--accent-warn)]">Backtest</span>}
+        </summary>
+        <p className="mb-3 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+          {liveRace ? 'Each point is the chance of winning the conference as published on that date.'
+            : 'A past season re-simulated afterwards at checkpoints. A live line appears once this season has two points.'}
+        </p>
+        <div className="mb-3 grid gap-4 lg:grid-cols-2">
+          {CONFERENCES.map((conference) => <div key={conference} className="min-w-0">
+            <h3 className="mb-3 text-xs text-[var(--text-secondary)]">{conference}</h3>
+            <TitleRaceChart race={shownRace} conference={conference} />
+          </div>)}
+        </div>
+      </details> : null}
+
+      {projections ? <Disclosure title="Forecast details" className="mt-2">
+        <p className="font-numeric">Model version {projections.model_version} · generated {stamp(projections.generated_at)}</p>
+      </Disclosure> : null}
     </div>
   )
 }

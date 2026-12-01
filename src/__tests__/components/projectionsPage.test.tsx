@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { TeamProjections } from '@/components/projections/TeamProjections'
 import { AWARDS } from '@/components/projections/AwardWatchlists'
+import { getPowerRatings } from '@/lib/artifacts'
 
 test('MVP leads, then five award sections with honest empty states and no odds', () => {
   const view = render(<TeamProjections />)
@@ -29,4 +30,23 @@ test('chances come before the award watchlists, with links to every section and 
   expect(view.container.querySelector('#evidence')).toHaveTextContent('betting market was more accurate')
   expect(view.container.querySelector('#evidence')).toHaveTextContent('They do not test the season simulation.')
   expect(view.container.textContent).not.toMatch(/\bbeta\b/i)
+})
+
+test('strength shows as an order without ratings, and technical detail starts closed', () => {
+  const view = render(<TeamProjections />)
+  const list = screen.getByRole('list', { name: /^Team strength rankings/ })
+  const teams = getPowerRatings()!.teams.slice(0, 8)
+  expect(Array.from(list.querySelectorAll('li')).map((li) => li.querySelector('a')!.getAttribute('href')))
+    .toEqual(teams.map((team) => `/teams/${team.abbreviation}`))
+  for (const team of teams) expect(list.textContent).not.toContain(String(Math.round(team.elo)))
+  for (const selector of ['[data-simulations]', '#conference-race', '[data-evidence-detail]']) {
+    const node = view.container.querySelector(selector)!
+    expect((node.closest('details') as HTMLDetailsElement).open).toBe(false)
+  }
+  // Last on the page: after the awards, and no longer in the section links.
+  const history = view.container.querySelector('#conference-race')!
+  expect(view.container.querySelector('#awards')!.compareDocumentPosition(history) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(view.container.querySelector('a[href="#conference-race"]')).toBeNull()
+  expect(screen.getByText(/Model version/).closest('details')!.open).toBe(false)
+  expect(view.container.querySelector('#evidence p')!.closest('details')).toBeNull()
 })

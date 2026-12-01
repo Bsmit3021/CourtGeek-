@@ -28,7 +28,11 @@ test('renders a name, one game line, missing cells and explicit broader coverage
   // Estimates come only from a published projection passed in; none here.
   expect(document.querySelector('section[aria-labelledby="profile-next-forecast"]')).toBeNull()
   expect(screen.getAllByText('Unavailable')).toHaveLength(3)
-  expect(screen.getByText(/Source update time unavailable/)).toBeInTheDocument()
+  const source = screen.getByText(/their update time is unavailable/).closest('details')!
+  expect(source.open).toBe(false)
+  expect(source).toHaveTextContent('Season & career coverage')
+  expect(screen.getByText('Source: ESPN final game summary. This game only.')).toBeInTheDocument()
+  expect(document.body.textContent).not.toMatch(/athlete ID|900000001/i)
   expect(screen.getByText(/Results archive published Oct 5, 2026/)).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Game box score' })).toHaveAttribute('href', '/games/401859967#player-box-scores')
   expect(document.querySelector('img')).toBeNull()
@@ -87,7 +91,7 @@ test.each([
   expect(screen.getByText(/^Franchise reference ·/)).toHaveTextContent(normalized)
   expect(screen.getByRole('link', { name: normalized })).toHaveAttribute('href', `/teams/${abbreviation}`)
   expect(screen.getByText(/^Game-reported team/)).not.toHaveTextContent(normalized)
-  expect(screen.getByText('Score matchup uses normalized franchise codes.')).toBeInTheDocument()
+  expect(screen.getByText(/^Score matchup uses normalized franchise codes\./).closest('details')!.open).toBe(false)
 })
 
 test('an unavailable game name stays unavailable beside a labeled modern franchise reference', () => {
@@ -106,14 +110,15 @@ describe('roster-backed identity', () => {
   const unobserved = { status: 'athlete_unobserved', window: 10, artifact: {}, history: null } as any
   const page = (props: object) => render(<PlayerProfileView profile={profile} history={unobserved} {...props} />)
 
-  test('shows name, team, position, ID and source, with no invented stats or participation', () => {
+  test('shows name, team, position and source, never the provider ID, with no invented stats or participation', () => {
     page({ roster })
     expect(screen.getByRole('heading', { level: 1, name: 'Kristaps Porzingis' })).toBeInTheDocument()
     expect(screen.queryByText('Player profile unavailable')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Golden State Warriors' })).toHaveAttribute('href', '/teams/GS')
     expect(screen.getByText('Position C')).toBeInTheDocument()
-    expect(screen.getByText(/ESPN athlete ID 3102531/)).toBeInTheDocument()
-    expect(screen.getByText(/ESPN team roster, snapshot last changed Nov 6, 2026/)).toHaveTextContent('does not show who is active, starts or has played')
+    expect(document.body.textContent).not.toContain('3102531')
+    expect(document.querySelector('[data-roster-source]')).toHaveTextContent('Source: ESPN roster, last changed Nov 6, 2026.')
+    expect(screen.getByText(/does not show who is active, starts or has played/).closest('details')!.open).toBe(false)
     expect(screen.getByText('GS (roster-listed)')).toBeInTheDocument()
     expect(screen.queryByText(/Starter|Bench/)).not.toBeInTheDocument()
     expect(screen.queryByText('0')).not.toBeInTheDocument()

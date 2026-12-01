@@ -208,9 +208,7 @@ function AllStarGame({
       <section className="card mb-6 p-4">
         <h2 className="text-sm">No forecast</h2>
         <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-          Deliberately: these sides exist for one night, and a rating fitted
-          on 82-game franchises has nothing to say about them (source label{' '}
-          <code className="font-numeric">{event.phase}</code>).
+          These sides exist for one night, so no forecast is made for them.
         </p>
       </section>
 
