@@ -165,3 +165,13 @@ describe('roster-backed identity', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Former Player' })).toBeInTheDocument()
   })
 })
+
+test('a profile gathers its source notes into one closed disclosure', () => {
+  const freshness = { status: 'checked' as const, published_at: '2026-10-28T07:40:00Z', latest_game_at: '2026-10-12T23:00:00Z', checked_at: null }
+  const view = render(<PlayerProfileView profile={available} freshness={freshness}
+    props={{ games: [], dnpGames: 0, opponent: { abbreviation: 'BOS', name: 'Boston Celtics' }, h2h: null }} />)
+  const notes = Array.from(view.container.querySelectorAll('details')).filter((d) => d.querySelector('summary')!.textContent === 'Source information')
+  expect(notes).toHaveLength(1)
+  expect(notes[0].open).toBe(false)
+  expect(notes[0]).toHaveTextContent('That does not confirm every game is included.')
+})

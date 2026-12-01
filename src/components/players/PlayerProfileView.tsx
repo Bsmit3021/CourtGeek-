@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
-import { OpponentMatchup } from '@/components/players/OpponentMatchup'
+import { freshnessCheckedNote } from '@/components/players/HistoryFreshness'
+import { coverageDetail, OpponentMatchup } from '@/components/players/OpponentMatchup'
 import { PlayerProjection } from '@/components/players/PlayerProjection'
 import { PlayerTrends } from '@/components/players/PlayerTrends'
 import { PropObservation, type PropObservationProps } from '@/components/players/PropObservation'
@@ -11,7 +12,7 @@ import { athleteImageCredit, permittedAthleteImage } from '@/lib/athleteIdentity
 import type { MatchupView, OpponentSelection } from '@/lib/courtgeekMatchups'
 import type { RosterIdentity } from '@/lib/courtgeekRosterIndex'
 import { selectedGameHref, type SelectedGame } from '@/lib/selectedGame'
-import type { PlayerHistoryView } from '@/lib/courtgeekPlayerHistory'
+import type { PlayerHistoryFreshness, PlayerHistoryView } from '@/lib/courtgeekPlayerHistory'
 import type { PlayerProjectionView } from '@/lib/playerProjection'
 import type { PlayerProfile } from '@/lib/playerProfile'
 
@@ -39,13 +40,15 @@ const NO_HISTORY = {
  * must keep working without it: a caller that passes none renders no history
  * section, rather than an empty one implying the player has no games.
  */
-export function PlayerProfileView({ profile, history, matchup, roster, props, projection, compare }: {
+export function PlayerProfileView({ profile, history, matchup, roster, props, projection, compare, freshness }: {
   profile: PlayerProfile
   /** Link into the comparison page; given only for players it can show. */
   compare?: string | null
   props?: PropObservationProps | null
   roster?: RosterIdentity | null
   history?: PlayerHistoryView | null
+  /** How recent the history is; its longer note joins Source information. */
+  freshness?: PlayerHistoryFreshness | null
   projection?: PlayerProjectionView | null
   matchup?: { view: MatchupView; selection: OpponentSelection; params: ReadonlyArray<readonly [string, string]>; selectedGame?: SelectedGame | null } | null
 }) {
@@ -63,37 +66,38 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
   const credit = athleteImageCredit(portrait)
   const extraLabels = profile.status === 'available' ? profile.labels.filter(label => !['PTS', 'REB', 'AST', 'MIN'].includes(label)) : []
   const fromGame = matchup?.selectedGame ?? null
+  const rosterNote = !!roster && !!(rosterBacked || listing)
+  const meetings = matchup && matchup.view.status !== 'artifact_unavailable' ? matchup.view.coverage : null
   const parent = game ? `/games/${game.id}#player-box-scores` : fromGame ? selectedGameHref(fromGame, matchup?.selection.opponent.abbreviation) : '/games'
   return (
     <article>
-      <header className="mb-6">
+      <header className="mb-4">
         <BackLink href={parent} label={game ? 'Game box score' : fromGame ? 'Selected game' : 'Browse games'} />
-        <p className="eyebrow mt-3">Player · {player ? 'final game line' : rosterBacked ? 'roster listing' : name ? 'observed record' : 'coverage unavailable'}</p>
-        <div data-player-header className="card mt-2 flex flex-wrap items-start gap-3 p-3 sm:gap-4 sm:p-4">
+        <div data-player-header className="card mt-2 flex items-start gap-3 p-3">
           <PlayerHeadshot identity={profile.identity} name={name} jersey={player?.jersey ?? null} asset={portrait} context="player-profile" size="lg" />
-          <div className="min-w-0 flex-1 basis-[9rem]">
-            <h1 className="break-words text-2xl leading-tight">{name ?? 'Player profile unavailable'}</h1>
+          <div className="min-w-0 flex-1">
+            <h1 className="break-words text-xl leading-tight sm:text-2xl">{name ?? 'Player profile unavailable'}</h1>
             {game ? (
-              <div className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-[var(--text-secondary)]">
                 <p>Game-reported team · {game.team.gameReportedName ?? 'Unavailable'}</p>
-                <p className="text-xs">
+                <p>
                   Franchise reference ·{' '}
                   {game.team.franchise.href ? <Link prefetch={false} href={game.team.franchise.href} className="text-[var(--accent-info)] underline underline-offset-4">{game.team.franchise.name}</Link> : game.team.franchise.name}
                 </p>
               </div>
             ) : null}
             {player ? (
-              <p className="mt-2 font-numeric text-xs text-[var(--text-secondary)]">
+              <p className="mt-1 font-numeric text-xs text-[var(--text-secondary)]">
                 {player.position ? `Position ${player.position} · ` : ''}
                 {player.jersey ? `Jersey #${player.jersey} · ` : ''}
                 {player.didNotPlay ? 'Did not play' : player.starter ? 'Starter' : 'Bench'}
               </p>
             ) : null}
             {rosterBacked || listing ? (
-              <div className="mt-2 space-y-1 text-sm text-[var(--text-secondary)]">
+              <div className="mt-1 flex flex-wrap items-baseline gap-x-4 text-xs text-[var(--text-secondary)]">
                 {listing ? <>
-                  <p className="text-[var(--text-primary)]">Roster-listed team · <Link prefetch={false} href={`/teams/${listing.abbreviation}`} className="text-[var(--accent-info)] underline underline-offset-4">{listing.teamName}</Link></p>
-                  {listing.position && !player ? <p className="font-numeric text-xs">Position {listing.position}</p> : null}
+                  <p className="text-[var(--text-primary)]">Roster-listed team · <Link prefetch={false} href={`/teams/${listing.abbreviation}`} className="inline-flex min-h-[24px] items-center text-[var(--accent-info)] underline underline-offset-4">{listing.teamName}</Link></p>
+                  {listing.position && !player ? <p className="font-numeric">Position {listing.position}</p> : null}
                 </> : <p>Current team unavailable: the roster snapshot is from another season.</p>}
               </div>
             ) : null}
@@ -103,7 +107,6 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
                 Compare player
               </Link>
             ) : null}
-            {!portrait ? <p className="mt-1 text-xs text-[var(--text-tertiary)]">Portrait unavailable</p> : null}
             {credit ? (
               <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-tertiary)]" data-photo-credit>
                 Photo: {credit.author ?? 'Unknown author'},{' '}
@@ -111,16 +114,11 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
                 {' '}via <a href={credit.sourceUrl} rel="noopener" target="_blank" className="underline underline-offset-2">Wikimedia Commons</a>. Resized.
               </p>
             ) : null}
-            {roster && (rosterBacked || listing) ? (
-              <>
-                <p className="mt-2 text-xs leading-relaxed text-[var(--text-tertiary)]" data-roster-source>
-                  Source: ESPN roster, last changed {date(roster.retrievedAt)}.
-                  {listing?.stale ? <span className="text-[var(--accent-warn)]"> The team may be out of date.</span> : null}
-                </p>
-                <Disclosure title="Source information">
-                  <p>ESPN team roster snapshot. A roster listing does not show who is active, starts or has played.</p>
-                </Disclosure>
-              </>
+            {rosterNote ? (
+              <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-tertiary)]" data-roster-source>
+                Source: ESPN roster, last changed {date(roster!.retrievedAt)}.
+                {listing?.stale ? <span className="text-[var(--accent-warn)]"> The team may be out of date.</span> : null}
+              </p>
             ) : null}
           </div>
         </div>
@@ -186,7 +184,7 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
       {/* Nothing to describe for a player with no appearances; the history says so. */}
       {props?.games.length ? <PlayerTrends games={props.games} /> : null}
 
-      {matchup ? <OpponentMatchup {...matchup} action={`/players/${profile.identity.provider}/${profile.identity.id}`} /> : null}
+      {matchup ? <OpponentMatchup {...matchup} detail={false} action={`/players/${profile.identity.provider}/${profile.identity.id}`} /> : null}
 
       {/* "Choose a completed game" sits directly below Last 3 Games vs Opponent. */}
       {!player ? (
@@ -199,6 +197,9 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
 
       {game ? <p className="text-xs text-[var(--text-tertiary)]">Results archive published {game.archivePublishedAt ? date(game.archivePublishedAt) : 'at an unavailable time'}.</p> : null}
       <Disclosure title="Source information" className="mb-6">
+        {rosterNote ? <p>ESPN team roster snapshot. A roster listing does not show who is active, starts or has played.</p> : null}
+        {props && freshness?.status === 'checked' ? <p>Game history: {freshnessCheckedNote(freshness)}</p> : null}
+        {meetings ? <p>Opponent meetings: {coverageDetail(meetings)}</p> : null}
         <h2 className="text-xs text-[var(--text-secondary)]">Season &amp; career coverage</h2>
         <dl data-coverage className="card divide-y divide-[var(--border-color)] px-4">
           {['Current roster', 'Season totals & averages', 'Career statistics'].map(label => (

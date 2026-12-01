@@ -122,14 +122,15 @@ test('a date past the bundled window points to Games instead of claiming there a
   expect(screen.getByRole('link', { name: 'Open this date in Games →' })).toHaveAttribute('href', '/games?date=2026-12-01')
 })
 
-test('a day without its extras says so on the reader\'s day only, and passed extras are withdrawn', () => {
-  const view = show({ compact: true, dayViews: { '2026-11-10': <p>Old players</p> } })
-  expect(screen.getByText(/Players for this date aren't published yet/)).toBeInTheDocument()
+test('a day without its aside says so on the reader\'s day only, and a passed one is withdrawn', () => {
+  const view = show({ compact: true, asideLabel: 'Trending players', dayAsides: { '2026-11-10': <p>Old trends</p> } })
+  expect(screen.getByRole('status')).toHaveTextContent("Trending players for this date aren't published yet")
   act(() => {
     window.history.replaceState(null, '', '/?date=2026-11-10')
     window.dispatchEvent(new PopStateEvent('popstate'))
   })
-  expect(screen.queryByText('Old players')).toBeNull()
+  expect(screen.queryByText('Old trends')).toBeNull()
+  expect(screen.queryByRole('complementary')).toBeNull()
   view.unmount()
 })
 

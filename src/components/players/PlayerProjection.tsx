@@ -8,9 +8,9 @@ const stamp = (iso: string) =>
 
 function Tile({ id, label, value, note }: { id: string; label: string; value: string | null; note: string }) {
   return (
-    <div data-projection={id} className="min-w-0 rounded-md border border-dashed border-[var(--border-color)] p-2.5">
+    <div data-projection={id} className="min-w-0 rounded-md border border-dashed border-[var(--border-color)] px-2 py-1.5">
       <dt className="text-[11px] text-[var(--text-secondary)]">{label}</dt>
-      <dd className="numeric mt-0.5 text-xl text-[var(--text-primary)]">{value ?? '—'}</dd>
+      <dd className="numeric text-lg leading-snug text-[var(--text-primary)]">{value ?? '—'}</dd>
       <dd className="text-[10px] leading-snug text-[var(--text-tertiary)]">{note}</dd>
     </div>
   )
@@ -30,7 +30,7 @@ const statTile = (id: string, label: string, cell: Cell, note: string) => (
 export function PlayerProjection({ view }: { view: PlayerProjectionView }) {
   return (
     <section aria-labelledby="profile-next-forecast" data-projection-status={view.status}
-      className="card mb-6 border-dashed p-4">
+      className="card mb-4 border-dashed p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <div className="flex flex-wrap items-baseline gap-x-2">
           <h2 id="profile-next-forecast" className="text-base">{view.status === 'started' ? 'Pre-game estimates' : 'Next game estimates'}</h2>
@@ -48,7 +48,7 @@ export function PlayerProjection({ view }: { view: PlayerProjectionView }) {
         </p>
       ) : (
         <>
-          <p className="mb-2 text-xs text-[var(--text-secondary)]">
+          <p className="mb-1.5 text-xs text-[var(--text-secondary)]">
             {view.game.fixture} · {stamp(view.game.tipoff_utc)}
           </p>
           {view.status === 'started' ? (
@@ -61,7 +61,7 @@ export function PlayerProjection({ view }: { view: PlayerProjectionView }) {
               Last published {stamp(view.publishedAt)}. These may be out of date.
             </p>
           ) : null}
-          <dl className="tiles [--cols:5] [--gap:0.5rem]">
+          <dl className="tiles [--cols:5] [--gap:0.375rem] [--tile:5.5rem]">
             <Tile id="play" label="Chance of playing"
               value={view.player.participation === null ? null : `${Math.round(view.player.participation * 100)}%`}
               note={view.player.participation === null
@@ -74,7 +74,7 @@ export function PlayerProjection({ view }: { view: PlayerProjectionView }) {
           </dl>
           <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
             Experimental estimates: testing was inconclusive, so no verified probability or accuracy figure is claimed.
-            Minutes, points, rebounds and assists assume the player appears and are not reduced for the chance of sitting out.
+            Minutes, points, rebounds and assists assume the player appears and are not reduced for the chance of sitting out.{' '}
             {view.game.timing.mode === 'pregame' ? 'Issued before tip-off' : 'Issued after tip-off from earlier data only'}, {stamp(view.game.timing.issued_at_utc)}.
           </p>
         </>

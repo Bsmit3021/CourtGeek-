@@ -31,7 +31,15 @@ const games = (n: number) => `${n} completed ${n === 1 ? 'game' : 'games'}`
  * evidence on the site proves every game is in the record. When the evidence
  * does not settle even that, only the publication time is shown.
  */
-export function HistoryFreshness({ freshness }: { freshness: PlayerHistoryFreshness }) {
+/** What "recently checked" does and does not mean, for a source note. */
+export const freshnessCheckedNote = (freshness: PlayerHistoryFreshness): string =>
+  `No completed game this site tracks is newer than this record${freshness.latest_game_at ? `'s latest game (${day(freshness.latest_game_at)})` : ''}. That does not confirm every game is included.`
+
+export function HistoryFreshness({ freshness, detail = true }: {
+  freshness: PlayerHistoryFreshness
+  /** False where the page gathers every source note in one place. */
+  detail?: boolean
+}) {
   const published = (
     <>
       Published{' '}
@@ -50,7 +58,7 @@ export function HistoryFreshness({ freshness }: { freshness: PlayerHistoryFreshn
 
   const [label, body, warn] =
     freshness.status === 'checked'
-      ? ['Recently checked', `No completed game this site tracks is newer than this record${freshness.latest_game_at ? `'s latest game (${day(freshness.latest_game_at)})` : ''}. That does not confirm every game is included.`, false]
+      ? ['Recently checked', freshnessCheckedNote(freshness), false]
       : freshness.status === 'delayed'
         ? ['Behind', `${games(freshness.missing_games)} after ${freshness.latest_game_at ? day(freshness.latest_game_at) : 'the last observed game'} ${freshness.missing_games === 1 ? 'is' : 'are'} final on this site but not yet in this record (latest ${day(freshness.latest_missing_at)}).`, true]
         : freshness.status === 'stale'
@@ -74,7 +82,7 @@ export function HistoryFreshness({ freshness }: { freshness: PlayerHistoryFreshn
         {quiet ? null : <>{body} </>}{published}
         {freshness.status === 'checked' || freshness.status === 'stale' ? checked : null}
       </p>
-      {quiet ? <Disclosure title="Source information"><p>{body}</p></Disclosure> : null}
+      {quiet && detail ? <Disclosure title="Source information"><p>{body}</p></Disclosure> : null}
     </div>
   )
 }

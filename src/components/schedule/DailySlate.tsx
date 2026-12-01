@@ -71,7 +71,7 @@ function SlateUrlSync({ restore }: { restore: () => void }) {
  * history entries. `/games` shows every filter; Today (`compact`) shows the
  * date strip and the cards.
  */
-export function DailySlate({ games, initialDay, compact = false, through, aside, asideLabel = 'League standings', dayAsides, dayViews }: {
+export function DailySlate({ games, initialDay, compact = false, through, aside, asideLabel = 'League standings', dayAsides }: {
   games: SlateGame[]
   initialDay: string
   compact?: boolean
@@ -82,8 +82,6 @@ export function DailySlate({ games, initialDay, compact = false, through, aside,
   asideLabel?: string
   /** An aside that belongs to one day, shown only with that day. */
   dayAsides?: Record<string, ReactNode>
-  /** Extra content shown under the games of the day it belongs to. */
-  dayViews?: Record<string, ReactNode>
 }) {
   const [selection, setSelection] = useState({ day: initialDay, team: '', status: 'all' as StatusFilter })
   const [ready, setReady] = useState(false)
@@ -153,14 +151,20 @@ export function DailySlate({ games, initialDay, compact = false, through, aside,
   const behind = !!readerDay && !games.some(game => easternDay(game.date_utc) >= readerDay)
   // Another day's extras are never shown, and a passed day's are withdrawn.
   const passed = !!readerDay && selection.day < readerDay
-  const dayView = passed ? undefined : dayViews?.[selection.day]
-  const side = aside ?? (passed ? undefined : dayAsides?.[selection.day])
-  const viewPending = !!dayViews && !dayView && !!readerDay && selection.day === readerDay && slate.length > 0
+  const dayAside = aside ?? (passed ? undefined : dayAsides?.[selection.day])
+  // The reader's own day has games but this build carries nothing for it yet.
+  const asidePending = !!dayAsides && !dayAside && !!readerDay && selection.day === readerDay && slate.length > 0
+  const side = dayAside ?? (asidePending ? (
+    <div role="status" className="card p-4">
+      <h2 className="text-sm">{asideLabel} for this date aren&apos;t published yet</h2>
+      <button type="button" onClick={() => window.location.reload()} className={textLink}>Check again</button>
+    </div>
+  ) : undefined)
 
   return (
     <div className={cn('grid min-w-0 grid-cols-1 gap-4',
-      side && 'lg:grid-rows-[auto_1fr] lg:items-start',
-      side && (compact ? 'lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_360px]'
+      !!side && 'lg:items-start',
+      !!side && (compact ? 'lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_360px]'
         : 'lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_310px]'))}>
       <section aria-label="Daily slate" data-ready={ready} className="min-w-0">
         <Suspense fallback={null}><SlateUrlSync restore={restore} /></Suspense>
@@ -245,14 +249,7 @@ export function DailySlate({ games, initialDay, compact = false, through, aside,
         </p>
       </section>
 
-      {side ? <aside aria-label={asideLabel} className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{side}</aside> : null}
-
-      {dayView ? <div className="min-w-0 lg:col-start-1">{dayView}</div> : viewPending ? (
-        <div role="status" className="card min-w-0 self-start p-4 lg:col-start-1">
-          <h2 className="text-sm">Players for this date aren&apos;t published yet</h2>
-          <button type="button" onClick={() => window.location.reload()} className={textLink}>Check again</button>
-        </div>
-      ) : null}
+      {side ? <aside aria-label={asideLabel} className="min-w-0 lg:col-start-2 lg:row-start-1">{side}</aside> : null}
     </div>
   )
 }
