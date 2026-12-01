@@ -1,4 +1,4 @@
-{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-11-30T18:59:32Z","team_count":30,"player_count":531,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
+{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-12-01T10:13:41Z","team_count":30,"player_count":531,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
 ["1966","LeBron James","20","PHI","F"],
 ["3195","Mike Conley","2","BOS","G"],
 ["3202","Kevin Durant","10","HOU","F"],
@@ -114,7 +114,6 @@
 ["4065648","Jayson Tatum","2","BOS","F"],
 ["4065654","Jonathan Isaac","19","ORL","F"],
 ["4065663","Josh Okogie","26","UTAH","G"],
-["4065673","Tony Bradley","26","UTAH","C"],
 ["4065731","Jay Huff","11","IND","C"],
 ["4065732","De'Andre Hunter","23","SAC","F"],
 ["4065733","Ty Jerome","29","MEM","G"],
@@ -241,6 +240,7 @@
 ["4432166","Cade Cunningham","8","DET","G"],
 ["4432170","Isaiah Jackson","12","LAC","F"],
 ["4432171","Moses Moody","9","GS","G"],
+["4432174","Cam Thomas","26","UTAH","G"],
 ["4432181","Julian Strawther","7","DEN","G"],
 ["4432185","Micah Peavy","25","OKC","G"],
 ["4432187","Reece Beekman","27","WSH","G"],
