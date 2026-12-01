@@ -45,7 +45,7 @@ export function GameProjections({ projected, published, tipoff, teams }: {
               <div key={team.abbreviation} className="mt-2" data-projection-team={team.abbreviation}>
                 <h3 className="mb-1 text-xs text-[var(--text-primary)]">{team.name}</h3>
                 {estimated.length ? (
-                  <ProjectionTable caption={`${team.name} player estimates`} showGame={false}
+                  <ProjectionTable caption={`${team.name} player estimates`}
                     rows={estimated.map((player) => ({ player, game: projected }))} />
                 ) : <p className="card p-3 text-xs text-[var(--text-secondary)]">No player on this team has an estimate for this game.</p>}
                 {missing.length ? (

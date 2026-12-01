@@ -114,7 +114,7 @@ describe('and nothing else', () => {
   it('is the type the component takes, so it cannot render what it does not hold', () => {
     const read = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8')
     expect(read('src/components/predictions/PlayerPanel.tsx')).toMatch(/forecast: PublicForecast\n/)
-    for (const file of ['predictions/PlayerPanel', 'predictions/ProjectionTable', 'predictions/PredictionsView', 'game/GameProjections', 'game/SavedPrediction']) {
+    for (const file of ['predictions/PlayerPanel', 'predictions/ProjectionTable', 'predictions/ProjectionCards', 'predictions/PredictionsView', 'game/GameProjections', 'game/SavedPrediction']) {
       expect(read(`src/components/${file}.tsx`)).not.toMatch(/baseline_8b|model_provenance|warehouse_sha256|forecast\.gate|BetaForecast\b/)
     }
   })
