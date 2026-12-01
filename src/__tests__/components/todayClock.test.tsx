@@ -23,7 +23,7 @@ describe('New York clock', () => {
     jest.useFakeTimers({ now: new Date('2026-12-01T15:56:30Z') })
     render(<TodayClock />)
     expect(screen.getByText('10:56 AM')).toBeInTheDocument()
-    expect(screen.getByText('New York · ET')).toBeInTheDocument()
+    expect(screen.getByText('ET')).toBeInTheDocument()
     jest.useRealTimers()
   })
 
