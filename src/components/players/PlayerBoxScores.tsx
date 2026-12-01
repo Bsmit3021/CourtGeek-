@@ -6,6 +6,20 @@ import type { GameBoxScore, TeamBoxScore } from '@/lib/espn'
 
 /* ---------------------------------------------------------- player lines */
 
+const FIRST_READ = ['PTS', 'REB', 'AST']
+
+/**
+ * ESPN's columns with points, rebounds and assists moved ahead of the shooting
+ * splits. Everything else keeps ESPN's order, and a response without `FG` is
+ * shown exactly as published.
+ */
+export function boxColumns(labels: string[]): string[] {
+  if (!labels.includes('FG')) return labels
+  const rest = labels.filter((label) => !FIRST_READ.includes(label))
+  const at = rest.indexOf('FG')
+  return [...rest.slice(0, at), ...FIRST_READ.filter((label) => labels.includes(label)), ...rest.slice(at)]
+}
+
 /**
  * Every player, every column ESPN publishes, plus the three lines a reader
  * asks for first.
@@ -15,7 +29,8 @@ import type { GameBoxScore, TeamBoxScore } from '@/lib/espn'
  * era) and a hard-coded header would silently mislabel the whole table the
  * season it changes again. The leaders strip is computed from these same
  * parsed rows rather than from ESPN's separate `leaders` block, so the
- * headline and the table can never disagree.
+ * headline and the table can never disagree. Only the display order differs
+ * (`boxColumns`); values stay keyed by ESPN's column name.
  *
  * **A DNP is a row, not an omission.** Who was unavailable is a fact about
  * the game, and dropping those players makes a nine-man rotation look like a
@@ -38,6 +53,7 @@ export function PlayerBoxScores({ box, gameDate, enableProfiles = true }: { box:
 function TeamPlayers({ team, gameId, enableProfiles }: { team: TeamBoxScore; gameId: string; enableProfiles: boolean }) {
   const played = team.players.filter((p) => !p.didNotPlay)
   const out = team.players.filter((p) => p.didNotPlay)
+  const columns = boxColumns(team.labels)
 
   return (
     <section>
@@ -70,7 +86,7 @@ function TeamPlayers({ team, gameId, enableProfiles }: { team: TeamBoxScore; gam
           <thead>
             <tr>
               <th scope="col">Player</th>
-              {team.labels.map((label) => (
+              {columns.map((label) => (
                 <th key={label} scope="col" className="numeric text-right">
                   {label}
                 </th>
@@ -93,7 +109,7 @@ function TeamPlayers({ team, gameId, enableProfiles }: { team: TeamBoxScore; gam
                     </span>
                   ) : null}
                 </td>
-                {team.labels.map((label) => (
+                {columns.map((label) => (
                   <td key={label} className="numeric text-right">
                     {player.stats[label] ?? '—'}
                   </td>
@@ -103,7 +119,7 @@ function TeamPlayers({ team, gameId, enableProfiles }: { team: TeamBoxScore; gam
             {Object.keys(team.totals).length ? (
               <tr>
                 <td className="text-[var(--text-secondary)]">Team</td>
-                {team.labels.map((label) => (
+                {columns.map((label) => (
                   <td
                     key={label}
                     className="numeric text-right text-[var(--text-primary)]"
