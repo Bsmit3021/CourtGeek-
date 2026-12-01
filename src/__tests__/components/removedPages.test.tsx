@@ -13,13 +13,15 @@ const APP = join(process.cwd(), 'src/app/(app)')
 // went with it, because a sentence a reader cannot follow up beats one that 404s.
 // `standings` was removed on owner instruction (2026-11-30); the standings
 // sections on Today, Games, Teams and team profiles stay.
+// `projections` joined on owner instruction (2026-12): Season Projections folded
+// into Teams, and its old URL redirects there.
 const REMOVED = ['allstar', 'seasons', 'upsets', 'preview', 'playoffs', 'lab', 'bracket',
-  'ratings', 'accuracy', 'saved', 'about', 'standings']
+  'ratings', 'accuracy', 'saved', 'about', 'standings', 'projections']
 // Every destination in the chrome. Each must be linked AND have a route behind
 // it: a sidebar that 404s is worse than one item short.
 const RETAINED_NAV: Array<[string, string]> = [
   ['/', ''], ['/games', 'games'], ['/players', 'players'], ['/forecast', 'forecast'],
-  ['/season', 'season'], ['/projections', 'projections'],
+  ['/season', 'season'],
 ]
 // Deferred until after public testing: the page stays in the repository, is not
 // served (the middleware redirects it) and nothing a reader can reach links to it.
@@ -44,7 +46,9 @@ test.each(REMOVED)('/%s has no route, so it answers with the not-found page', (r
 
 test('no application source still links to a removed page', () => {
   const pattern = new RegExp(`['"\`]/(${REMOVED.join('|')})(?=[/'"\`?#])`)
-  const offenders = sources(join(process.cwd(), 'src')).filter((path) => pattern.test(readFileSync(path, 'utf8')))
+  // Preserved implementations, and the redirect itself, may name the old route.
+  const offenders = sources(join(process.cwd(), 'src'))
+    .filter((path) => !preserved(path) && pattern.test(readFileSync(path, 'utf8')))
   expect(offenders).toEqual([])
 })
 

@@ -3,7 +3,6 @@ import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
 import { freshnessCheckedNote } from '@/components/players/HistoryFreshness'
 import { coverageDetail, OpponentMatchup } from '@/components/players/OpponentMatchup'
 import { PlayerProjection } from '@/components/players/PlayerProjection'
-import { PlayerTrends } from '@/components/players/PlayerTrends'
 import { PropObservation, type PropObservationProps } from '@/components/players/PropObservation'
 import { BackLink } from '@/components/primitives/BackLink'
 import { Disclosure } from '@/components/primitives/Disclosure'
@@ -136,7 +135,7 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
               <span className="numeric mx-2 text-[var(--text-primary)]">{game.awayScore} – {game.homeScore}</span>
               {' '}{game.home}
             </span>
-            <span className="text-xs text-[var(--accent-info)]">Game &amp; full box score →</span>
+            <span className="text-xs text-[var(--accent-info)]">Box score →</span>
           </Link>
         </section>
       ) : null}
@@ -181,9 +180,6 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
         </section>
       ) : null}
 
-      {/* Nothing to describe for a player with no appearances; the history says so. */}
-      {props?.games.length ? <PlayerTrends games={props.games} /> : null}
-
       {matchup ? <OpponentMatchup {...matchup} detail={false} action={`/players/${profile.identity.provider}/${profile.identity.id}`} /> : null}
 
       {/* "Choose a completed game" sits directly below Last 3 Games vs Opponent. */}
@@ -195,7 +191,7 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
         </section>
       ) : null}
 
-      {game ? <p className="text-xs text-[var(--text-tertiary)]">Results archive published {game.archivePublishedAt ? date(game.archivePublishedAt) : 'at an unavailable time'}.</p> : null}
+      {game ? <p className="text-xs text-[var(--text-tertiary)]">Results archive published {game.archivePublishedAt ? date(game.archivePublishedAt) : 'at an unavailable time'}</p> : null}
       <Disclosure title="Source information" className="mb-6">
         {rosterNote ? <p>ESPN team roster snapshot. A roster listing does not show who is active, starts or has played.</p> : null}
         {props && freshness?.status === 'checked' ? <p>Game history: {freshnessCheckedNote(freshness)}</p> : null}
@@ -209,7 +205,7 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
             </div>
           ))}
         </dl>
-        <p>Franchise references use normalized names, which may be modern names for historical games. The published archive has no {listing ? '' : 'verified roster or '}career dataset. A game’s team and position do not establish current membership; partial game coverage does not establish season averages.</p>
+        <p>Team names use current franchise names. A game’s team does not establish current membership, and partial game coverage does not establish season averages.</p>
         {game ? <p>Score matchup uses normalized franchise codes. Player lines are read separately from ESPN; their update time is unavailable.</p> : null}
       </Disclosure>
     </article>

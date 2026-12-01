@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 import { ProjectedStandings } from '@/components/projections/ProjectedStandings'
 import { TodayTeams, type TodayTeam } from '@/components/today/TodayTeams'
 import { getPowerRatings, getSeasonProjections } from '@/lib/artifacts'
@@ -40,7 +38,6 @@ export default function SeasonPage() {
       <TodayTeams teams={todayTeams}>
         <nav aria-label="Teams page" className="mb-2 flex flex-wrap gap-x-5">
           {projections ? <a href="#projected-standings" className={link}>Projected standings</a> : null}
-          <Link href="/projections" prefetch={false} className={link}>Season projections</Link>
         </nav>
       </TodayTeams>
 

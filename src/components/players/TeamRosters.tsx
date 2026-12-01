@@ -65,7 +65,6 @@ export function TeamRosters({ gameId, awayAbbreviation, homeAbbreviation, gameFi
         </p>
       ) : (
         <>
-          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)]">Choose a team, then a player, to research them against the other team in this game.</p>
           <div role="group" aria-label="Choose a team" className="tiles mt-3 [--cols:2] [--gap:0.5rem] [--tile:8rem]">
             {[{ side: 'Away', value: away }, { side: 'Home', value: home }].map(({ side, value }) => (
               <button key={value.espnId} type="button" aria-pressed={selected === value.abbreviation} onClick={() => open(value.abbreviation)}

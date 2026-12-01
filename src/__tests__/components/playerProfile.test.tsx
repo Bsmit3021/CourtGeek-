@@ -35,7 +35,9 @@ test('renders a name, one game line, missing cells and explicit broader coverage
   expect(document.body.textContent).not.toMatch(/athlete ID|900000001/i)
   expect(screen.getByText(/Results archive published Oct 5, 2026/)).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Game box score' })).toHaveAttribute('href', '/games/401859967#player-box-scores')
-  expect(document.querySelector('img')).toBeNull()
+  // The one image is the player's headshot.
+  expect(Array.from(document.querySelectorAll('img'), (img) => img.getAttribute('src')))
+    .toEqual(['https://a.espncdn.com/i/headshots/nba/players/full/900000001.png'])
 })
 
 test('a missing box score never pretends to identify a player', () => {

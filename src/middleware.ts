@@ -18,6 +18,7 @@ export const config = {
     '/beta-forecast', '/beta-forecast/:path*',
     '/players/compare', '/players/compare/:path*',
     '/predict', '/predict/:path*',
+    '/projections', '/projections/:path*',
   ],
 }
 
@@ -29,11 +30,20 @@ export const DEFERRED_REDIRECTS: ReadonlyArray<{ from: string; to: string; searc
   { from: '/predict', to: FORECAST_PATH, search: '?view=games' },
 ]
 
+/**
+ * Season Projections was folded into Teams: its championship chances already
+ * sit on the Teams page. Permanent, because the page is gone for good.
+ */
+export const PERMANENT_REDIRECTS: ReadonlyArray<{ from: string; to: string }> = [
+  { from: '/projections', to: '/season' },
+]
+
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
+  const moved = PERMANENT_REDIRECTS.find((r) => pathname === r.from || pathname.startsWith(`${r.from}/`))
   const deferred = DEFERRED_REDIRECTS.find((r) => pathname === r.from || pathname.startsWith(`${r.from}/`))
   const to = req.nextUrl.clone()
-  to.pathname = deferred?.to ?? FORECAST_PATH
+  to.pathname = moved?.to ?? deferred?.to ?? FORECAST_PATH
   to.search = deferred?.search ?? ''
-  return NextResponse.redirect(to, deferred ? 307 : 308)
+  return NextResponse.redirect(to, moved ? 308 : deferred ? 307 : 308)
 }

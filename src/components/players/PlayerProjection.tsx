@@ -43,8 +43,7 @@ export function PlayerProjection({ view }: { view: PlayerProjectionView }) {
         {statTile('ast', 'Assists', view.player.stats.ast, 'If playing')}
       </dl>
       <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-        Experimental estimates: testing was inconclusive, so no verified probability or accuracy figure is claimed.
-        Minutes, points, rebounds and assists assume the player appears and are not reduced for the chance of sitting out.{' '}
+        Experimental estimates: testing was inconclusive, so no verified probability or accuracy figure is claimed. Minutes, points, rebounds and assists assume the player appears and are not reduced for the chance of sitting out.{' '}
         {view.game.timing.mode === 'pregame' ? 'Issued before tip-off' : 'Issued after tip-off from earlier data only'}, {stamp(view.game.timing.issued_at_utc)}.
       </p>
     </div>

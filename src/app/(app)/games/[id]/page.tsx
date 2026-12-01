@@ -670,8 +670,7 @@ function SeriesHistory({
         ))}
       </div>
       <p className="mt-2 text-[11px] text-[var(--text-tertiary)]">
-        The {depth} most recent meetings in the corpus, regular season and
-        postseason alike, each opening its own page.
+        {depth} most recent meetings, including postseason.
       </p>
     </section>
   )

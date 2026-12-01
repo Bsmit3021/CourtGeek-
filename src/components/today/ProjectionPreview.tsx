@@ -45,8 +45,7 @@ export function ProjectionPreview({ games, generatedAt, day }: {
       ) : rows.length ? (
         <>
           <p className="mb-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-            Highest projected points{when}, in games not yet started. Experimental: testing was inconclusive, so no accuracy figure or
-            verified probability is claimed.{generatedAt ? ` Published ${etStamp(generatedAt)}.` : ''}
+            Highest projected points{when}. Experimental: testing was inconclusive, so no accuracy is claimed.{generatedAt ? ` Published ${etStamp(generatedAt)}.` : ''}
           </p>
           {outdated ? <p role="status" data-stale="publication" className="mb-2 text-xs text-[var(--accent-warn)]">This publication is more than 36 hours old and may be out of date.</p> : null}
           <ProjectionCards rows={rows} label="Player projection preview" now={now} photoContext="today-props" columns="narrow" />

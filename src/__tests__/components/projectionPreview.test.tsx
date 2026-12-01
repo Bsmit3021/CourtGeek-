@@ -46,7 +46,8 @@ test('shows PTS, REB, AST and minutes with the limits and a way to all predictio
   jest.setSystemTime(new Date('2026-11-14T02:00:00Z'))
   render(<ProjectionPreview games={previewGames(forecast)} generatedAt={forecast.generated_at_utc} />)
   const first = within(screen.getByRole('list', { name: 'Player projection preview' })).getAllByRole('listitem')[0]
-  for (const text of ['Player n7', 'Est. minutes30.0', 'PTS17.0', 'REB5.0', 'AST4.0', 'Chance of playing90%', 'Issued']) expect(first).toHaveTextContent(text)
+  for (const text of ['Player n7', 'Est. minutes30.0', 'PTS17.0', 'REB5.0', 'AST4.0', 'Chance of playing90%']) expect(first).toHaveTextContent(text)
+  expect(document.querySelector('[data-shared-issue]')).toHaveTextContent('Issued')
   expect(screen.getByRole('link', { name: 'All predictions →' })).toHaveAttribute('href', '/forecast')
   expect(document.querySelector('[data-projection-preview]')).toHaveTextContent('testing was inconclusive')
   expect(document.querySelector('[data-conditions]')).toHaveTextContent('assume the player appears')

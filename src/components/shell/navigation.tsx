@@ -20,7 +20,7 @@ export interface Destination {
 
 export interface NavSection {
   id: string
-  /** Heading over the group. Primary destinations and How It Works have none. */
+  /** Heading over the group. Every group currently has none. */
   label?: string
   /** Held at the bottom of the sidebar. */
   end?: boolean
@@ -35,14 +35,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { href: '/games', label: 'Games', icon: 'M4 6.5h16v13H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4' },
       { href: '/players', label: 'Players', icon: 'M8.5 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM2.8 20c0-3.2 2.6-5.3 5.7-5.3s5.7 2.1 5.7 5.3M16 11.2a2.6 2.6 0 1 0 0-5.2M17.4 14.9c2.2.4 3.8 2.2 3.8 4.6' },
       { href: '/forecast', label: 'Predictions', icon: 'M3.5 16.5 9 10l4 3.5 7-8M20.5 5.5h-4.2M20.5 5.5v4.2' },
-    ],
-  },
-  {
-    id: 'league',
-    label: 'League',
-    items: [
       { href: '/season', label: 'Teams', icon: 'M12 3.5 19 6v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z', owns: ['/teams'] },
-      { href: '/projections', label: 'Season Projections', icon: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 12h.01' },
     ],
   },
   {

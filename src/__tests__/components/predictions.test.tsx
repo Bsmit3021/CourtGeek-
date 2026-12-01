@@ -84,7 +84,7 @@ describe('player projections', () => {
 
   it('states the inconclusive testing plainly, and keeps the test record in evidence', () => {
     const { container } = show()
-    expect(screen.getByTestId('experimental-note')).toHaveTextContent('testing was inconclusive, so no accuracy figure or verified probability is claimed')
+    expect(screen.getByTestId('experimental-note')).toHaveTextContent('testing was inconclusive, so no accuracy is claimed')
     const evidence = screen.getByTestId('player-evidence') as HTMLDetailsElement
     expect(evidence.open).toBe(false)
     expect(within(evidence).getByTestId('validation-notice')).toHaveTextContent('INCONCLUSIVE')
@@ -106,9 +106,10 @@ describe('player projections', () => {
     expect(screen.getByTestId('updated')).toHaveTextContent('Last published')
   })
 
-  it('states when each estimate was issued', () => {
+  it('states when the estimates were issued once, when they share a time', () => {
     show()
-    expect(screen.getByTestId('status-a1')).toHaveTextContent('Issued Fri, Nov 13, 7:30 PM ET')
+    expect(document.querySelector('[data-shared-issue]')).toHaveTextContent('Issued Fri, Nov 13, 7:30 PM ET')
+    expect(screen.queryByTestId('status-a1')).toBeNull()
   })
 
   it('shows the 80% range, keeps 50% and 90% on hover, and nothing where withheld', () => {

@@ -28,7 +28,8 @@ test('shows actual records and provider ranks, in provider order, with a real 0â
   const status = screen.getByRole('status')
   expect(status).toHaveTextContent('Current-season standings: observed 2026-27 Wâ€“L records')
   expect(status).toHaveTextContent(/last retrieved Nov \d+, \d+:\d\d [AP]M/)
-  expect(status).toHaveTextContent('not instantly')
+  // The 'rechecked about every five minutes' note now lives on How It Works.
+  expect(status).not.toHaveTextContent('not instantly')
   expect(status).not.toHaveTextContent('Stale')
   expect(status.textContent).not.toMatch(/\blive\b/i)
 })

@@ -235,9 +235,9 @@ page. Detail routes mark their parent (`owns`), so a team page marks Teams; a
 child route with its own entry is excluded from its parent (`excludes`).
 
 The sidebar reads, top to bottom: Today, Games, Players and Predictions with no
-heading; **League** (Teams, Season Projections); How It Works alone at the
-bottom, with no heading, above the collapse button. The More sheet lists the
-same: League, then How It Works under a divider with no heading.
+heading, Teams among them; How It Works alone at the bottom, with no heading,
+above the collapse button. The More sheet lists the rest: Teams, then How It
+Works under a divider with no heading.
 
 | Width | Navigation |
 |---|---|
@@ -312,10 +312,11 @@ with arrows, Home and End. Line comparison is closed until asked for; over,
 under and push carry a shape and a word as well as a colour.
 
 The profile header is compact (small avatar, name, team and position lines, a
-short source line). Performance trends keep their own window (every published
-game up to 20, not the chart's range): the table is visible and the rolling
-averages and trend rule open on request. Last 3 Games vs Opponent is never
-collapsed. All longer source notes sit in one Source information disclosure at
+short source line). The game chart shows the latest ten completed games, with
+Average, High and Low. The signed change above it is the trend calculation, which
+keeps its own window of up to 20 games. The separate Performance trends table and
+its rolling averages were removed on 2026-12-01. Last 3 Games vs Opponent is
+never collapsed. All longer source notes sit in one Source information disclosure at
 the foot of the profile.
 
 ### Detail on request (owner, 2026-11-30)
@@ -330,7 +331,6 @@ fresh it is. Technical detail sits in a closed disclosure (`Disclosure`, or a
 | Methodology | simulation count and column definitions for season projections |
 | Forecast details | model version, results-used-through cutoff; on an upcoming game, the win chance and timing |
 | Source information | coverage and provenance notes |
-| Conference title history | the probability history, last on Season Projections |
 | After-the-game reconstruction | the backtest for a finished game |
 
 Never behind a disclosure: the Evidence conclusion (such as the market being
@@ -357,7 +357,7 @@ linearly; standard deviation is n−1.
 
 Every classification is a word and a symbol beside its colour (positive green,
 stable amber, declining red, insufficient grey). `TREND_RULE_TEXT` is the one
-explanation, shown on profiles, comparisons and Today: these describe past
+explanation, held in How It Works and the deferred comparison: these describe past
 games, some happen by chance and none predicts a game. Never call a label
 significant or reliable. Historical spread is not a prediction's uncertainty. No
 consistency score. The codes stay `improving`, `declining` and `stable`.
@@ -389,9 +389,9 @@ gap for a missing value, has a keyboard slider and a full table.
 Trending Players is on Today only, per slate date, ranked by change
 (`src/lib/trendingPlayers.ts`). It lists only players who qualify, up to five
 each way, and a list may be short or empty; never fill it. It uses no sportsbook line. Posted lines stay
-secondary on `/players` and in profiles. The method sits under "How these are chosen";
-"Past games, not predictions", the population counts and the history freshness
-stay visible.
+secondary on `/players` and in profiles. The method is in How It Works; "Past
+games, not predictions" and the history freshness stay visible. The qualification
+counts and the "How these are chosen" disclosure were removed on 2026-12-01.
 
 ### Predictions
 
@@ -460,13 +460,16 @@ primary; saved estimates are smaller and prefixed "Est". The backtest is a
 closed disclosure called "After-the-game reconstruction" and is never presented
 as a pre-game prediction.
 
-### League
+### Teams
 
 | Route | Sidebar | Holds |
 |---|---|---|
 | `/season` | Teams | the 30 teams with observed record and projected chances, then projected standings |
-| `/projections` | Season Projections | championship chances, projected wins, team strength rankings, evidence, awards, then closed conference-title history |
 | `/teams/[abbr]` | marks Teams | current record, season performance, projection, schedule, roster averages |
+
+`/projections` (Season Projections) was removed on 2026-12-01 and redirects
+permanently to `/season`. Its team-strength rankings, projected-wins charts and
+awards views are no longer rendered; the calculations and artifacts remain.
 
 Observed and projected never share a table without saying which is which:
 "Actual results" and "Estimates, not results" head their sections, projections

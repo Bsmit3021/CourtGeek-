@@ -22,7 +22,13 @@ export function ProjectionCards({ rows, label, now, photoContext = null, columns
   /** Narrower cards, for a column beside other content. */
   columns?: 'narrow'
 }) {
+  // Every card in this list was issued at the same instant: say it once, above
+  // the cards. Cards keep their own time when the issue times differ.
+  const issues = new Set(rows.map(({ game }) => game.timing.issued_at_utc))
+  const shared = issues.size === 1 ? [...issues][0] : null
   return (
+    <>
+    {shared ? <p data-shared-issue className="mb-2 font-numeric text-[11px] text-[var(--text-tertiary)]">Issued {etStamp(shared)}</p> : null}
     <ul aria-label={label} data-projection-cards className={cn('grid gap-2', columns === 'narrow'
       ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))]' : 'grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))]')}>
       {rows.map(({ player: p, game: g }) => {
@@ -62,12 +68,16 @@ export function ProjectionCards({ rows, label, now, photoContext = null, columns
               </div>
             </dl>
             {withheldNotes(p).map((text) => <p key={text} data-withheld className="mt-1 text-[11px] leading-snug text-[var(--text-secondary)]">{text}</p>)}
-            <p data-testid={`status-${p.athlete_id}`} className={cn('mt-1.5 border-t border-[var(--border-color)] pt-1.5 text-[10px] leading-snug', late || started ? 'text-[var(--accent-warn)]' : 'text-[var(--text-tertiary)]')}>
-              {hasNoEstimate(p) ? 'No estimate · ' : ''}{late ? 'Issued after tip-off' : 'Issued'} {etStamp(g.timing.issued_at_utc)}{started ? ' · Game started' : ''}
-            </p>
+            {/* A shared issue time is stated above the list; a card repeats it only to warn. */}
+            {hasNoEstimate(p) || late || started || shared === null ? (
+              <p data-testid={`status-${p.athlete_id}`} className={cn('mt-1.5 border-t border-[var(--border-color)] pt-1.5 text-[10px] leading-snug', late || started ? 'text-[var(--accent-warn)]' : 'text-[var(--text-tertiary)]')}>
+                {hasNoEstimate(p) ? 'No estimate · ' : ''}{shared === null || late ? `${late ? 'Issued after tip-off' : 'Issued'} ${etStamp(g.timing.issued_at_utc)}` : ''}{started ? `${shared === null || late ? ' · ' : ''}Game started` : ''}
+              </p>
+            ) : null}
           </li>
         )
       })}
     </ul>
+    </>
   )
 }

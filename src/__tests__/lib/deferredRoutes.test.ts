@@ -25,7 +25,14 @@ test.each([
 test('the matcher covers only the redirected routes', () => {
   expect([...config.matcher].sort()).toEqual([
     '/beta-forecast', '/beta-forecast/:path*', '/players/compare', '/players/compare/:path*', '/predict', '/predict/:path*',
+    '/projections', '/projections/:path*',
   ])
+})
+
+test('the old Season Projections URL is a permanent redirect to Teams', () => {
+  const response = visit('/projections/anything')
+  expect(response.status).toBe(308)
+  expect(response.headers.get('location')).toBe('https://court.test/season')
 })
 
 test('the older permanent redirect is unchanged', () => {

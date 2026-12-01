@@ -154,8 +154,8 @@ describe('published player estimates', () => {
     expect(forecast).toMatch(/loadPublicForecast\(\)/)
     expect(forecast).not.toMatch(/loadBetaForecast/)
     // /projections went back to team and season work alone
-    const projections = fs.readFileSync(path.join(ROOT, 'src/app/(app)/projections/page.tsx'), 'utf8')
-    expect(projections).not.toMatch(/PredictionsView|loadBetaForecast|loadPublicForecast|ProjectionsTabs/)
+    // Season Projections was folded into Teams; its page is gone.
+    expect(fs.existsSync(path.join(ROOT, 'src/app/(app)/projections/page.tsx'))).toBe(false)
     // the old route resolves, and nothing asks for a password any more
     const middleware = fs.readFileSync(path.join(ROOT, 'src/middleware.ts'), 'utf8')
     expect(middleware).toMatch(/\/beta-forecast/)

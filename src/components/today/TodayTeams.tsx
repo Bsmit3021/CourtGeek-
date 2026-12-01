@@ -37,7 +37,7 @@ export function TodayTeams({ teams, children }: { teams: TodayTeam[]; children?:
     {children}
     <p role="status" className="mb-3 text-xs leading-relaxed text-[var(--text-secondary)]">
       {standings.snapshot
-        ? <>Current-season standings: observed {standings.snapshot.seasonLabel ?? standings.snapshot.season} W–L records and conference ranks from ESPN, last retrieved {retrievedLabel(standings.snapshot.fetchedAt)}. Rechecked about every 5 minutes while this page is open, not instantly.{standings.freshness === 'stale' ? <strong className="font-medium text-[var(--text-primary)]"> Stale: these records may be out of date.</strong> : null}{standings.failed ? ' The latest refresh failed.' : ''}</>
+        ? <>Current-season standings: observed {standings.snapshot.seasonLabel ?? standings.snapshot.season} W–L records and conference ranks from ESPN, last retrieved {retrievedLabel(standings.snapshot.fetchedAt)}.{standings.freshness === 'stale' ? <strong className="font-medium text-[var(--text-primary)]"> Stale: these records may be out of date.</strong> : null}{standings.failed ? ' The latest refresh failed.' : ''}</>
         : waiting ? 'Loading current-season records from ESPN.' : 'Current-season records are unavailable right now. No earlier season is shown in their place.'}
       {' '}Playoff and title chances are projections, not standings.
     </p>
