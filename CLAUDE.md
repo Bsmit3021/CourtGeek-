@@ -10,7 +10,7 @@ Supported features:
 
 - **Game forecasts** — win probability, expected margin and total, scored against the closing line.
 - **Season and playoff projections** — record, seed distribution, play-in, playoff and title odds, and the projected bracket.
-- **Observed research** — live standings, team pages and rosters, player game logs (the last 20 completed games, shown as one history view on the profile and averaged in the directory), the last three meetings against each opponent, and the MVP watchlist (ESPN's dated expert picks with observed stats).
+- **Observed research** — live standings, team pages and rosters, player game logs (the last 20 completed games, shown on the profile as the last 10 or 20 and averaged in the directory), the last three meetings against each opponent, and the MVP watchlist (ESPN's dated expert picks with observed stats).
 - **Player model research** — LightGBM participation, minutes and PTS/REB/AST models with frozen artifacts under `backend/data/research/`.
 
 ## Standing rules

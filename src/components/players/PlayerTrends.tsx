@@ -80,6 +80,7 @@ export function PlayerTrends({ games }: { games: ReadonlyArray<TrendGame> }) {
           {first
             ? `Latest ${first.window} appearances against the ${first.window} before them, from the latest ${first.games}.${first.omittedOldest ? ' The oldest of those is left out so both windows are equal.' : ''}`
             : `Compares two equal runs of recent appearances. At least ${TREND_MIN_GAMES} complete appearances are needed.`}
+          {' '}Past games, not predictions.
         </p>
         {/* Scrolls, never clips, when a reader widens the text. */}
         <div className="card mt-2 overflow-x-auto" role="region" aria-label="Performance trends table" tabIndex={0}>
@@ -120,18 +121,21 @@ export function PlayerTrends({ games }: { games: ReadonlyArray<TrendGame> }) {
             </tbody>
           </table>
         </div>
-        {eligible.length ? (
-          <div className="card mt-2 p-3">
-            <h3 className="text-xs text-[var(--text-primary)]">{ROLLING_GAMES}-game rolling average, oldest to latest</h3>
-            <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-3">
-              {eligible.map(({ stat, trend }) => <Rolling key={stat} stat={stat} rolling={trend.rolling} />)}
+        <details data-trend-detail className="text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+          <summary className="min-h-[44px] cursor-pointer py-3 text-xs text-[var(--accent-info)]">
+            {eligible.length ? 'Rolling averages and how trends are decided' : 'How trends are decided'}
+          </summary>
+          {eligible.length ? (
+            <div className="card mb-2 p-3">
+              <h3 className="text-xs text-[var(--text-primary)]">{ROLLING_GAMES}-game rolling average, oldest to latest</h3>
+              <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-3">
+                {eligible.map(({ stat, trend }) => <Rolling key={stat} stat={stat} rolling={trend.rolling} />)}
+              </div>
+              <p className="mt-2 text-[10px]">Each line has its own scale.</p>
             </div>
-            <p className="mt-2 text-[10px] text-[var(--text-tertiary)]">Each line has its own scale.</p>
-          </div>
-        ) : null}
-        <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-          {TREND_RULE_TEXT}
-        </p>
+          ) : null}
+          <p className="pb-2">{TREND_RULE_TEXT}</p>
+        </details>
       </section>
     </>
   )

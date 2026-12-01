@@ -35,8 +35,13 @@ function countLabel(shown: number, meetings: number): string {
   return `${meetings} recorded played ${meetings === 1 ? 'meeting' : 'meetings'}.`
 }
 
-function CoverageNote({ coverage, opponent }: { coverage: MatchupCoverage; opponent: string }) {
-  const { seasons, currentSeason, currentSeasonInProgress, unavailableGames, identityOmissions, pendingGames } = coverage
+/** What the meeting record covers, for a source note. */
+export function coverageDetail({ seasons, currentSeason, currentSeasonInProgress }: MatchupCoverage): string {
+  return `Coverage runs from ${seasonLabel(seasons[0])} to ${seasonLabel(seasons[seasons.length - 1])}${currentSeasonInProgress ? ` (${seasonLabel(currentSeason)} in progress)` : ''}, regular season, play-in and playoffs. Earlier meetings are not included, so these counts are not career totals. Games the player did not play are excluded.`
+}
+
+function CoverageNote({ coverage, opponent, detail }: { coverage: MatchupCoverage; opponent: string; detail: boolean }) {
+  const { unavailableGames, identityOmissions, pendingGames } = coverage
   const gaps = [
     unavailableGames ? `${unavailableGames} ${opponent} ${unavailableGames === 1 ? 'game has' : 'games have'} no ESPN player data` : null,
     identityOmissions ? `${identityOmissions} ${opponent} ${identityOmissions === 1 ? 'game omits' : 'games omit'} an unidentified, non-playing source line` : null,
@@ -51,12 +56,7 @@ function CoverageNote({ coverage, opponent }: { coverage: MatchupCoverage; oppon
           {gaps.join('; ')}.
         </p>
       ) : null}
-      <Disclosure title="Source information">
-        <p>
-          Coverage runs from {seasonLabel(seasons[0])} to {seasonLabel(seasons[seasons.length - 1])}
-          {currentSeasonInProgress ? ` (${seasonLabel(currentSeason)} in progress)` : ''}, regular season, play-in and playoffs. Earlier meetings are not included, so these counts are not career totals. Games the player did not play are excluded.
-        </p>
-      </Disclosure>
+      {detail ? <Disclosure title="Source information"><p>{coverageDetail(coverage)}</p></Disclosure> : null}
     </div>
   )
 }
@@ -102,7 +102,7 @@ function MeetingRows({ observations, opponent, selectedGameId }: { observations:
  * Server-rendered, with a plain GET form, so changing opponents needs no client
  * JavaScript and no artifact data reaches the browser beyond this player's rows.
  */
-export function OpponentMatchup({ view, selection, action, params, selectedGame }: {
+export function OpponentMatchup({ view, selection, action, params, selectedGame, detail = true }: {
   view: MatchupView
   selection: OpponentSelection
   /** This page's path. */
@@ -111,6 +111,8 @@ export function OpponentMatchup({ view, selection, action, params, selectedGame 
   params: ReadonlyArray<readonly [string, string]>
   /** The game this opponent came from, when the reader arrived from one. */
   selectedGame?: SelectedGame | null
+  /** False where the page gathers every source note in one place. */
+  detail?: boolean
 }) {
   const { opponent } = view
   const seasons = view.status === 'observed' ? [...new Set(view.observations.map(o => o.season))] : []
@@ -164,7 +166,7 @@ export function OpponentMatchup({ view, selection, action, params, selectedGame 
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">No played meetings against the {opponent.name} are recorded within available coverage. This does not mean the player has never faced them.</p>
             </div>
           )}
-          <CoverageNote coverage={view.coverage} opponent={opponent.abbreviation} />
+          <CoverageNote coverage={view.coverage} opponent={opponent.abbreviation} detail={detail} />
         </>
       )}
     </section>

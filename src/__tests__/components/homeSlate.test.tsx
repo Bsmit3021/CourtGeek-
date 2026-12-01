@@ -34,10 +34,12 @@ test('Today leads with the games, Trending Players beside them, no standings and
   const cards = view.container.querySelectorAll('[data-game-id]')
   expect(cards.length).toBeGreaterThan(0)
   for (const card of cards) expect(card).toHaveAttribute('href', `/games/${card.getAttribute('data-game-id')}`)
-  const [slate, trending, players, preview] = ['[aria-label="Daily slate"]', '[data-trending-players]', '[data-today-players]', '[data-projection-preview]']
+  const [slate, trending, preview] = ['[aria-label="Daily slate"]', '[data-trending-players]', '[data-projection-preview]']
     .map(selector => view.container.querySelector(selector)!)
   expect(screen.getByRole('complementary', { name: 'Trending players' })).toContainElement(trending as HTMLElement)
-  for (const [before, after] of [[slate, trending], [trending, players], [players, preview]]) {
+  expect(view.container.querySelector('[data-today-players]')).toBeNull()
+  expect(screen.queryByRole('heading', { name: /^(Players|Recent form)$/ })).toBeNull()
+  for (const [before, after] of [[slate, trending], [trending, preview]]) {
     expect(before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   }
   expect(view.container.querySelector('[data-standings-panel]')).toBeNull()
@@ -47,23 +49,20 @@ test('Today leads with the games, Trending Players beside them, no standings and
   expect(view.container.querySelector('#all-players')).toBeNull()
   expect(view.container.querySelector('[data-trending-props]')).toBeNull()
   expect(view.container.textContent).not.toMatch(/coming soon|last ten|Trending Player Props/i)
-  expect(view.container.textContent).toMatch(/last 20 completed appearances/)
   // Today is the compact view; the filters live on Games.
   expect(screen.queryByRole('group', { name: 'Game status' })).toBeNull()
   expect(screen.getByRole('link', { name: 'Filters and full schedule →' })).toHaveAttribute('href', '/games?date=2026-10-20')
 })
 
-test('Today moves between dates, and its players follow only the days they belong to', () => {
+test('Today moves between dates, and Trending Players follow only the days they belong to', () => {
   global.fetch = jest.fn().mockRejectedValue(new Error('offline')) as any
   const view = render(<HomePage />)
   expect(screen.getByRole('heading', { name: 'Tuesday, October 20' })).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: /: Monday, October 19, 0 published games$/ }))
   expect(window.location.search).toBe('?date=2026-10-19')
   expect(screen.getByRole('heading', { name: 'No published games in this view' })).toBeInTheDocument()
-  expect(view.container.querySelector('[data-today-players]')).toBeNull()
   expect(view.container.querySelector('[data-trending-players]')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Next published slate' }))
-  expect(view.container.querySelector('[data-today-players]')).toBeInTheDocument()
   expect(view.container.querySelector('[data-trending-players]')).toBeInTheDocument()
 })
 

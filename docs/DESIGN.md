@@ -258,11 +258,12 @@ them on narrower screens: Trending Players on Today, `StandingsPanel` on
 team filter, all held in the URL.
 
 Today reads: title, publication time and search; games with that day's Trending
-Players beside them; the day's players under the games; then the projection
-preview. Today shows two weeks of the schedule. Trending Players and the player
-panel exist only for the current and next published days and are withdrawn for
-a passed day; without them the games take the full width. There is no banner,
-hero or artwork.
+Players beside them; then the projection preview. It has no player list (owner,
+2026-11-30): the directory is `/players`. Today shows two weeks of the schedule.
+Trending Players exist only for the current and next published days and are
+withdrawn for a passed day, when the games take the full width; on the reader's
+own day without them the column says they are not published yet. There is no
+banner, hero or artwork.
 
 **Projection preview** (`ProjectionPreview`, `lib/projectionPreview.ts`): up to
 six `ProjectionCards`, highest published points first, from pre-game issues whose
@@ -292,11 +293,22 @@ A profile reads identity, then **estimates** (dashed edges, the words
 conditioning in words: minutes and statistics assume the player appears,
 minutes is a median, ranges are nominal 80%, and testing was inconclusive.
 
-Game history is one view of up to 20 appearances: orange bars with the highest in mint and the chosen one outlined, one statistic
-at a time, average, highest, lowest and sample, and a table of every game. A cut
-window is "Latest N of M", never a season average. Bars are one tab stop moved
+Game history shows the latest **10** (default) or **20** appearances (owner,
+2026-11-30). The bars, average, highest, lowest, sample, game log and line
+comparison all read the same chosen games: orange bars with the highest in mint
+and the chosen one outlined, one statistic at a time. A cut window is "Latest N
+of M", never a season average; a shorter history is shown as it is, never
+padded, and when the publication carries fewer rows than the range asks for the
+page says so. The game log is a closed disclosure. Bars are one tab stop moved
 with arrows, Home and End. Line comparison is closed until asked for; over,
 under and push carry a shape and a word as well as a colour.
+
+The profile header is compact (small avatar, name, team and position lines, a
+short source line). Performance trends keep their own window (every published
+game up to 20, not the chart's range): the table is visible and the rolling
+averages and trend rule open on request. Last 3 Games vs Opponent is never
+collapsed. All longer source notes sit in one Source information disclosure at
+the foot of the profile.
 
 ### Detail on request (owner, 2026-11-30)
 
@@ -369,7 +381,7 @@ gap for a missing value, has a keyboard slider and a full table.
 Trending Players is on Today only, per slate date, ranked by change
 (`src/lib/trendingPlayers.ts`). It lists only players who qualify, up to five
 each way, and a list may be short or empty; never fill it. It uses no sportsbook line. Posted lines stay
-secondary in the player panel. The method sits under "How these are chosen";
+secondary on `/players` and in profiles. The method sits under "How these are chosen";
 "Past games, not predictions", the population counts and the history freshness
 stay visible.
 

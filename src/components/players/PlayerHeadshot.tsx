@@ -20,7 +20,7 @@ import { permittedAthleteImage, type AthleteIdentity, type AthleteImageAsset, ty
  */
 const SIZES = {
   sm: { box: 'h-9 w-9 rounded-full text-xs', px: 36 },
-  lg: { box: 'h-16 w-16 rounded-md text-2xl sm:h-20 sm:w-20 sm:text-3xl', px: 128 },
+  lg: { box: 'h-12 w-12 rounded-md text-lg sm:h-14 sm:w-14 sm:text-xl', px: 128 },
 } as const
 
 export function initialsOf(name: string | null): string {

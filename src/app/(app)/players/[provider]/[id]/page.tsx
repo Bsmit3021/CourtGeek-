@@ -88,10 +88,10 @@ export default async function PlayerPage({ params, searchParams }: {
       : view.status === 'no_recorded_meetings' ? [] : null,
     h2hMeetings: view.status === 'observed' ? view.meetings : undefined,
     odds: getPlayerOdds(id),
-    note: freshness ? <HistoryFreshness freshness={freshness} /> : null,
+    note: freshness ? <HistoryFreshness freshness={freshness} detail={false} /> : null,
   } : null
   const projection = selectPlayerProjection(loadPublicForecast(), id, new Date())
 
   const rosterIndex = getRosterIndex()
-  return <PlayerProfileView props={props} profile={profile} roster={rosterIdentity(rosterIndex, id, new Date())} history={history} projection={projection} matchup={matchup} />
+  return <PlayerProfileView freshness={freshness} props={props} profile={profile} roster={rosterIdentity(rosterIndex, id, new Date())} history={history} projection={projection} matchup={matchup} />
 }

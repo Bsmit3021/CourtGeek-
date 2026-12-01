@@ -2,16 +2,14 @@ import Link from 'next/link'
 
 import { DailySlate } from '@/components/schedule/DailySlate'
 import { ProjectionPreview } from '@/components/today/ProjectionPreview'
-import { TodayPlayers } from '@/components/today/TodayPlayers'
 import { TrendingPlayers } from '@/components/today/TrendingPlayers'
 import { TodaySearch } from '@/components/today/TodaySearch'
-import { selectAllPlayersToday } from '@/lib/allPlayersToday'
 import { getGameForecasts } from '@/lib/artifacts'
 import { previewGames } from '@/lib/projectionPreview'
 import { loadPublicForecast } from '@/lib/publicForecast'
 import { loadSlateView, teamLogosOf, teamNamesOf, type SlateGames } from '@/lib/slateView'
 import { toSlateGames } from '@/lib/slateGame'
-import { publishedLabel, withRecentHistory } from '@/lib/todayDashboard'
+import { publishedLabel } from '@/lib/todayDashboard'
 import { selectTrendingPlayers } from '@/lib/trendingPlayers'
 
 export const metadata = { title: 'Today' }
@@ -19,23 +17,20 @@ export const dynamic = 'force-static'
 
 /** Published game days bundled into this page; the rest live on /games. */
 const TODAY_DAYS = 14
-/** Players listed in the day's player panel. */
-const TODAY_PLAYERS = 40
 
 /**
  * Today leads with the games: a date strip and compact game cards with Trending
- * Players beside them, player and team search above, the day's players below the
- * games, then a short preview of the published player projections. Standings are
+ * Players beside them, player and team search above, then a short preview of the
+ * published player projections. Standings are
  * on /games; the full player directory is on /players.
  */
 export default function HomePage() {
-  const { days, slate, following, roster, history, props, searchPlayers } = loadSlateView()
+  const { days, slate, following, roster, history, searchPlayers } = loadSlateView()
   const generatedAt = getGameForecasts()?.generated_at
   const search = <TodaySearch players={searchPlayers} roster={roster && { season: roster.season, retrievedAt: roster.retrievedAt }} />
 
-  // The current and next published days carry their players, so the page can
-  // move to the new day at 1:00 AM ET with no rebuild. Lines are only ever
-  // lines for that day's game ids.
+  // The current and next published days carry their Trending Players, so the
+  // page can move to the new day at 1:00 AM ET with no rebuild.
   const latest = Object.values(history?.players ?? {}).flatMap((p) => p.observations.at(-1)?.date_utc ?? [])
     .sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1)
   const trending = (games: SlateGames) => {
@@ -47,11 +42,6 @@ export default function HomePage() {
       published={history ? publishedLabel(history.generated_at) : null}
       through={latest ? publishedLabel(latest)?.split(',')[0] ?? null : null}
     />
-  }
-  const players = (games: SlateGames) => {
-    const data = selectAllPlayersToday(games, roster, history, props)
-    return <TodayPlayers total={data.players.length} teamNames={teamNamesOf(games)}
-      data={{ ...data, players: data.players.slice(0, TODAY_PLAYERS).map((p) => withRecentHistory(p, history)) }} />
   }
   const projections = loadPublicForecast()
   const start = slate ? days.indexOf(slate) : -1
@@ -81,10 +71,6 @@ export default function HomePage() {
           dayAsides={{
             [slate[0]]: trending(slate[1]),
             ...(following ? { [following[0]]: trending(following[1]) } : {}),
-          }}
-          dayViews={{
-            [slate[0]]: players(slate[1]),
-            ...(following ? { [following[0]]: players(following[1]) } : {}),
           }}
         />
       ) : (

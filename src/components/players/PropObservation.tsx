@@ -20,6 +20,8 @@ import type { PlayerOdds, SportsbookLine } from '@/lib/courtgeekPlayerProps'
 
 /** The most appearances the view shows. */
 export const HISTORY_GAMES = 20
+/** The ranges a reader can pick; the first is where the view opens. */
+export const HISTORY_RANGES = [10, HISTORY_GAMES] as const
 
 export interface PropObservationProps {
   /** Published current-season appearances, oldest first. DNPs excluded. */
@@ -68,14 +70,17 @@ export function periodLabel(shown: number, completed: number): string {
 }
 
 /**
- * The player's game history: up to twenty completed appearances, one statistic
- * charted at a time, with every game listed below it. All of it is what
- * happened — the bars are neutral and nothing here is a projection. Comparing
- * against a line is an optional panel, closed until asked for.
+ * The player's game history: the latest 10 or 20 completed appearances, one
+ * statistic charted at a time. The bars, summary, game log and line comparison
+ * all read the same chosen games, and a short history is shown as it is. All of
+ * it is what happened — nothing here is a projection. The game log and the line
+ * comparison are closed until asked for.
  */
 export function PropObservation({ games, completed, windowMax = HISTORY_GAMES, dnpGames, opponent, h2h, h2hMeetings, odds, note }: PropObservationProps) {
-  const rows = games.slice(-HISTORY_GAMES)
-  const played = Math.max(completed ?? games.length, rows.length)
+  const [range, setRange] = useState<(typeof HISTORY_RANGES)[number]>(HISTORY_RANGES[0])
+  const available = games.slice(-HISTORY_GAMES)
+  const rows = available.slice(-range)
+  const played = Math.max(completed ?? games.length, available.length)
   const [prop, setProp] = useState<PropKey>('pts')
   const [picked, setPicked] = useState<string | null>(null)
   const [comparing, setComparing] = useState(false)
@@ -90,7 +95,9 @@ export function PropObservation({ games, completed, windowMax = HISTORY_GAMES, d
   const line = lines[prop] ?? defaultLine(values)
   const rate = hitRate(values, line)
   const meta = PROPS.find((p) => p.key === prop)!
-  const selected = Math.max(0, picked === null ? rows.length - 1 : rows.findIndex((g) => g.gameId === picked))
+  // A game picked in the wider range may be outside the narrower one.
+  const found = rows.findIndex((g) => g.gameId === picked)
+  const selected = found === -1 ? Math.max(0, rows.length - 1) : found
   const h2hAverage = h2h ? summarize(h2h.map((g) => propValue(g, prop))).average : null
 
   return (
@@ -101,7 +108,7 @@ export function PropObservation({ games, completed, windowMax = HISTORY_GAMES, d
       </div>
       <p data-history-period className="mt-1 text-xs text-[var(--text-secondary)]">
         {periodLabel(rows.length, played)}.
-        {played > rows.length && windowMax < HISTORY_GAMES ? ` The current publication carries up to ${windowMax} games per player.` : ''}
+        {rows.length < Math.min(range, played) && windowMax < range ? ` The current publication carries up to ${windowMax} games per player.` : ''}
         {dnpGames ? ` ${dnpGames} did-not-play ${dnpGames === 1 ? 'game is' : 'games are'} excluded.` : ''}
       </p>
       {note ? <div className="mt-2">{note}</div> : null}
@@ -112,11 +119,19 @@ export function PropObservation({ games, completed, windowMax = HISTORY_GAMES, d
         </p>
       ) : (
         <>
-          <div role="group" aria-label="Statistic" className="mt-3 flex flex-wrap gap-1 [&>*]:flex-auto sm:[&>*]:flex-none">
-            {PROPS.map((p) => (
-              <button key={p.key} type="button" aria-pressed={prop === p.key} onClick={() => setProp(p.key)}
-                className={`${chip} ${prop === p.key ? on : off}`}>{p.name}</button>
-            ))}
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-between">
+            <div role="group" aria-label="Statistic" className="flex flex-wrap gap-1 [&>*]:flex-auto sm:[&>*]:flex-none">
+              {PROPS.map((p) => (
+                <button key={p.key} type="button" aria-pressed={prop === p.key} onClick={() => setProp(p.key)}
+                  className={`${chip} ${prop === p.key ? on : off}`}>{p.name}</button>
+              ))}
+            </div>
+            <div role="group" aria-label="Games shown" className="flex flex-wrap gap-1 [&>*]:flex-auto sm:[&>*]:flex-none">
+              {HISTORY_RANGES.map((size) => (
+                <button key={size} type="button" aria-pressed={range === size} onClick={() => setRange(size)}
+                  className={`${chip} ${range === size ? on : off}`}>Last {size}</button>
+              ))}
+            </div>
           </div>
 
           <div className="card mt-3 p-3 sm:p-4">
@@ -131,11 +146,15 @@ export function PropObservation({ games, completed, windowMax = HISTORY_GAMES, d
               {summary.missing ? `; ${summary.missing} without one ${summary.missing === 1 ? 'is' : 'are'} left out` : ''}.
             </p>
 
-            <Chart key={prop} rows={rows} prop={prop} label={meta.name} selected={selected}
+            <Chart key={`${prop}-${range}`} rows={rows} prop={prop} label={meta.name} selected={selected}
               onSelect={(index) => setPicked(rows[index].gameId)} line={comparing ? line : null} />
           </div>
 
-          <div className="card mt-3 overflow-x-auto" role="region" aria-label="Games, newest first" tabIndex={0}>
+          <details data-game-log className="card mt-3">
+            <summary className="min-h-[44px] cursor-pointer px-3 py-3 text-xs text-[var(--accent-info)]">
+              Game log · {rows.length} {rows.length === 1 ? 'game' : 'games'}
+            </summary>
+          <div className="overflow-x-auto" role="region" aria-label="Games, newest first" tabIndex={0}>
             <table data-history-table>
               <caption className="sr-only">Actual results by game, newest first. A dash means the value was not published.</caption>
               <thead>
@@ -174,6 +193,7 @@ export function PropObservation({ games, completed, windowMax = HISTORY_GAMES, d
               </tbody>
             </table>
           </div>
+          </details>
 
           <div className="mt-3">
             <button type="button" aria-expanded={comparing} aria-controls={panelId} onClick={() => setComparing((open) => !open)}
@@ -199,10 +219,12 @@ export function PropObservation({ games, completed, windowMax = HISTORY_GAMES, d
                     }}
                     className="mt-1 min-h-[44px] w-24 rounded-md border border-[var(--border-color)] bg-transparent px-3 font-numeric text-base text-[var(--text-primary)]" />
                 </div>
-                <Fact label="Games over" value={rate.rate === null ? '—' : `${Math.round(rate.rate * 100)}%`}
-                  note={rate.sample ? `${rate.over} of ${rate.sample} past games` : 'no sample'} />
-                <Fact label={`Average vs ${opponent.abbreviation}`} value={fmt(h2hAverage)}
-                  note={h2h ? h2hMeetings && h2hMeetings > h2h.length ? `latest ${h2h.length} of ${h2hMeetings} meetings` : `${h2h.length} recorded meeting${h2h.length === 1 ? '' : 's'}` : 'meetings unavailable'} />
+                <dl className="contents">
+                  <Fact label="Games over" value={rate.rate === null ? '—' : `${Math.round(rate.rate * 100)}%`}
+                    note={rate.sample ? `${rate.over} of ${rate.sample} past games` : 'no sample'} />
+                  <Fact label={`Average vs ${opponent.abbreviation}`} value={fmt(h2hAverage)}
+                    note={h2h ? h2hMeetings && h2hMeetings > h2h.length ? `latest ${h2h.length} of ${h2hMeetings} meetings` : `${h2h.length} recorded meeting${h2h.length === 1 ? '' : 's'}` : 'meetings unavailable'} />
+                </dl>
               </div>
               <p data-hit-sample className="mt-2 text-[11px] text-[var(--text-tertiary)]">
                 {rate.over} over · {rate.under} under · {rate.push} push · n = {rate.sample}
