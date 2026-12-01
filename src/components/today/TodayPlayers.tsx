@@ -53,7 +53,7 @@ export function TodayPlayers({ data, teamNames, total = data.players.length }: {
   return (
     <div data-today-players className="min-w-0">
       {/* Two columns only where each gets 260px: the space here depends on the
-          standings panel and the sidebar, not on the viewport alone. */}
+          side column and the sidebar, not on the viewport alone. */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4">
         <PlayerColumn
           total={total}
@@ -214,8 +214,8 @@ function FeaturedColumn({ player, stat, teamNames }: {
         <StatTile label="MIN" value={totals.minutes} sample={totals.games} />
       </div>
       <p className="mt-2 text-[10px] leading-relaxed text-[var(--text-tertiary)]">
-        Averages over the player&apos;s last 20 completed appearances, or all of
-        them where there are fewer. Observed results, not a projection.
+        Averages over the last 20 completed appearances, or fewer. Observed
+        results, not a projection.
       </p>
 
       <RecentChart series={series} label={label} name={player.name} />

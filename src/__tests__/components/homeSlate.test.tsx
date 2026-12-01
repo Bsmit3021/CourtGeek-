@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import HomePage from '@/app/(app)/page'
+import GamesPage from '@/app/(app)/games/page'
 import PlayersPage from '@/app/(app)/players/page'
 import SeasonPage from '@/app/(app)/season/page'
 import openingSlate from '@/components/schedule/__tests__/fixtures/opening-slate.json'
@@ -26,25 +27,24 @@ beforeEach(() => {
 })
 afterEach(() => { jest.useRealTimers(); window.history.replaceState(null, '', '/') })
 
-test('Today leads with the games, with standings beside them and no banner', () => {
+test('Today leads with the games, Trending Players beside them, no standings and no banner', () => {
   global.fetch = jest.fn().mockRejectedValue(new Error('offline')) as any
   const view = render(<HomePage />)
   expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
   const cards = view.container.querySelectorAll('[data-game-id]')
   expect(cards.length).toBeGreaterThan(0)
   for (const card of cards) expect(card).toHaveAttribute('href', `/games/${card.getAttribute('data-game-id')}`)
-  const [slate, standings, players] = ['[aria-label="Daily slate"]', '[data-standings-panel]', '[data-today-players]']
+  const [slate, trending, players, preview] = ['[aria-label="Daily slate"]', '[data-trending-players]', '[data-today-players]', '[data-projection-preview]']
     .map(selector => view.container.querySelector(selector)!)
-  expect(slate.compareDocumentPosition(standings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(standings.compareDocumentPosition(players) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(screen.getByRole('complementary', { name: 'Trending players' })).toContainElement(trending as HTMLElement)
+  for (const [before, after] of [[slate, trending], [trending, players], [players, preview]]) {
+    expect(before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  }
+  expect(view.container.querySelector('[data-standings-panel]')).toBeNull()
+  expect(screen.queryByText('Standings')).toBeNull()
   expect(view.container.querySelector('#today-hero-title')).toBeNull()
   expect(screen.queryByRole('link', { name: /Scores & matchups/ })).toBeNull()
   expect(view.container.querySelector('#all-players')).toBeNull()
-  // Trending Players sits between the standings and the player panel; the
-  // sportsbook trending section stays gone.
-  const trending = view.container.querySelector('[data-trending-players]')!
-  expect(standings.compareDocumentPosition(trending) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(trending.compareDocumentPosition(players) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(view.container.querySelector('[data-trending-props]')).toBeNull()
   expect(view.container.textContent).not.toMatch(/coming soon|last ten|Trending Player Props/i)
   expect(view.container.textContent).toMatch(/last 20 completed appearances/)
@@ -61,8 +61,10 @@ test('Today moves between dates, and its players follow only the days they belon
   expect(window.location.search).toBe('?date=2026-10-19')
   expect(screen.getByRole('heading', { name: 'No published games in this view' })).toBeInTheDocument()
   expect(view.container.querySelector('[data-today-players]')).toBeNull()
+  expect(view.container.querySelector('[data-trending-players]')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Next published slate' }))
   expect(view.container.querySelector('[data-today-players]')).toBeInTheDocument()
+  expect(view.container.querySelector('[data-trending-players]')).toBeInTheDocument()
 })
 
 test('Players is the directory, without the sportsbook trending section', () => {
@@ -193,4 +195,11 @@ test('without a season projection the standings say so and no table is invented'
   expect(view.container.querySelector('table')).toBeNull()
   expect(screen.getByText(/Projected standings are unavailable/)).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Projected standings' })).toBeNull()
+})
+
+test('Games keeps the standings beside its games', () => {
+  global.fetch = jest.fn().mockRejectedValue(new Error('offline')) as any
+  const view = render(<GamesPage />)
+  expect(screen.getByRole('complementary', { name: 'League standings' }).querySelector('[data-standings-panel]')).toBeInTheDocument()
+  expect(view.container.querySelector('[data-trending-players]')).toBeNull()
 })

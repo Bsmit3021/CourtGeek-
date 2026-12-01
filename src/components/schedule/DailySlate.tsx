@@ -71,7 +71,7 @@ function SlateUrlSync({ restore }: { restore: () => void }) {
  * history entries. `/games` shows every filter; Today (`compact`) shows the
  * date strip and the cards.
  */
-export function DailySlate({ games, initialDay, compact = false, through, aside, dayViews }: {
+export function DailySlate({ games, initialDay, compact = false, through, aside, asideLabel = 'League standings', dayAsides, dayViews }: {
   games: SlateGame[]
   initialDay: string
   compact?: boolean
@@ -79,6 +79,9 @@ export function DailySlate({ games, initialDay, compact = false, through, aside,
   through?: string
   /** Beside the games from `lg`, and directly below them on narrower screens. */
   aside?: ReactNode
+  asideLabel?: string
+  /** An aside that belongs to one day, shown only with that day. */
+  dayAsides?: Record<string, ReactNode>
   /** Extra content shown under the games of the day it belongs to. */
   dayViews?: Record<string, ReactNode>
 }) {
@@ -149,12 +152,16 @@ export function DailySlate({ games, initialDay, compact = false, through, aside,
   const unbundled = !!through && selection.day > through
   const behind = !!readerDay && !games.some(game => easternDay(game.date_utc) >= readerDay)
   // Another day's extras are never shown, and a passed day's are withdrawn.
-  const dayView = readerDay && selection.day < readerDay ? undefined : dayViews?.[selection.day]
+  const passed = !!readerDay && selection.day < readerDay
+  const dayView = passed ? undefined : dayViews?.[selection.day]
+  const side = aside ?? (passed ? undefined : dayAsides?.[selection.day])
   const viewPending = !!dayViews && !dayView && !!readerDay && selection.day === readerDay && slate.length > 0
 
   return (
     <div className={cn('grid min-w-0 grid-cols-1 gap-4',
-      aside ? 'lg:grid-cols-[minmax(0,1fr)_280px] lg:grid-rows-[auto_1fr] lg:items-start xl:grid-cols-[minmax(0,1fr)_310px]' : '')}>
+      side && 'lg:grid-rows-[auto_1fr] lg:items-start',
+      side && (compact ? 'lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_360px]'
+        : 'lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_310px]'))}>
       <section aria-label="Daily slate" data-ready={ready} className="min-w-0">
         <Suspense fallback={null}><SlateUrlSync restore={restore} /></Suspense>
         <DateStrip day={selection.day} today={readerDay} previous={previous} next={next}
@@ -232,11 +239,13 @@ export function DailySlate({ games, initialDay, compact = false, through, aside,
           </div>
         </div>}
         <p className="mt-3 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-          Win chances are published pre-game probabilities. Live and final scores come from ESPN&apos;s current scoreboard and do not imply confirmed player availability.
+          {compact
+            ? 'Win chances are pre-game. Scores are from ESPN and do not confirm player availability.'
+            : <>Win chances are published pre-game probabilities. Live and final scores come from ESPN&apos;s current scoreboard and do not imply confirmed player availability.</>}
         </p>
       </section>
 
-      {aside ? <aside aria-label="League standings" className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{aside}</aside> : null}
+      {side ? <aside aria-label={asideLabel} className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{side}</aside> : null}
 
       {dayView ? <div className="min-w-0 lg:col-start-1">{dayView}</div> : viewPending ? (
         <div role="status" className="card min-w-0 self-start p-4 lg:col-start-1">
