@@ -60,7 +60,7 @@ export function TeamRoster({ team, players, snapshot, games, forms = {}, freshne
     </div>
     {available ? <>
       {hasStats ? <p className="mb-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-        Per-game averages over each player’s last {DIRECTORY_WINDOW} completed appearances this season, or all of them where there are fewer. Games for an earlier team count. GP is the number averaged.
+        Per-game averages over each player’s last {DIRECTORY_WINDOW} completed appearances this season, earlier teams included. GP is games averaged.
       </p> : <p role="status" className="mb-2 text-xs text-[var(--text-secondary)]">Player statistics are unavailable in this publication.</p>}
       {hasStats && freshness ? <HistoryFreshness freshness={freshness} /> : null}
       <SidewaysScroll label={`${team} roster table`} className="card">
@@ -105,7 +105,7 @@ export function TeamRoster({ team, players, snapshot, games, forms = {}, freshne
       </SidewaysScroll>
       <PhotoCredits players={sorted} context="team-roster" />
       <p className="mt-3 max-w-2xl text-xs leading-relaxed text-[var(--text-tertiary)]">
-        Source: ESPN team roster, snapshot last changed {new Date(snapshot.retrievedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' })}.{stale ? ' It may be out of date.' : ''} A roster listing does not show who is available, starts or plays.{next ? ` Player links open against ${next.opponent.name}, ${team}’s next published opponent.` : ''}
+        Source: ESPN team roster, snapshot last changed {new Date(snapshot.retrievedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' })}.{stale ? ' It may be out of date.' : ''} A roster listing does not show who is available, starts or plays.
       </p>
     </> : <p className="card p-4 text-sm text-[var(--text-secondary)]">{otherSeason ? 'The roster snapshot is from another season, so no current roster is shown.' : 'The current roster is unavailable in this publication.'}</p>}
   </section>

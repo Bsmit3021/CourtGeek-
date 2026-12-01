@@ -215,9 +215,8 @@ function WinProbabilityFigure({
 
       <figcaption className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
         Win probability for {homeLabel} through the game,{' '}
-        <strong className="text-[var(--text-secondary)]">from ESPN</strong> — a
-        different model from the one that made the forecast above. It reads
-        the score and the clock; ours reads neither and stops at tip-off.
+        <strong className="text-[var(--text-secondary)]">from ESPN</strong>’s
+        in-game model. Our forecast above stops at tip-off.
         {probability.comebackFrom !== null ? (
           <>
             {' '}

@@ -64,9 +64,7 @@ export function InjuryReport({ injuries, away, home }: {
         </div>
       )}
       <p className="mt-4 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-        <strong className="text-[var(--text-secondary)]">The forecast above has not read this</strong>{' '}
-        — the model has never seen a roster, and ESPN keeps no injury archive
-        to test one against.
+        <strong className="text-[var(--text-secondary)]">The forecast above has not read this</strong>.
       </p>
     </section>
   )

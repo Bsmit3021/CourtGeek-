@@ -24,9 +24,9 @@ const seasonLabel = (season: number) => `${season - 1}–${String(season).slice(
 const SEASON_TYPE: Record<number, string> = { 3: 'Playoffs', 5: 'Play-in' }
 
 function selectionNote({ basis, team }: OpponentSelection): string {
-  if (basis === 'next_scheduled') return `Showing the next scheduled opponent of ${team}, the team in this player’s latest recorded game. That does not confirm their current roster.`
+  if (basis === 'next_scheduled') return `Next scheduled opponent of ${team}. Does not confirm their current roster.`
   if (basis === 'recent_opponent') return 'Showing the opponent from this player’s latest recorded game. No next game could be established.'
-  if (basis === 'initial') return 'Browsing default, not a scheduled matchup: the first team alphabetically. No scheduled or recent opponent could be established for this player.'
+  if (basis === 'initial') return 'Default team, not a scheduled matchup.'
   return ''
 }
 
@@ -37,7 +37,7 @@ function countLabel(shown: number, meetings: number): string {
 
 /** What the meeting record covers, for a source note. */
 export function coverageDetail({ seasons, currentSeason, currentSeasonInProgress }: MatchupCoverage): string {
-  return `Coverage runs from ${seasonLabel(seasons[0])} to ${seasonLabel(seasons[seasons.length - 1])}${currentSeasonInProgress ? ` (${seasonLabel(currentSeason)} in progress)` : ''}, regular season, play-in and playoffs. Earlier meetings are not included, so these counts are not career totals. Games the player did not play are excluded.`
+  return `Coverage runs from ${seasonLabel(seasons[0])} to ${seasonLabel(seasons[seasons.length - 1])}${currentSeasonInProgress ? ` (${seasonLabel(currentSeason)} in progress)` : ''}, regular season, play-in and playoffs. Not career totals. Games not played are excluded.`
 }
 
 function CoverageNote({ coverage, opponent, detail }: { coverage: MatchupCoverage; opponent: string; detail: boolean }) {

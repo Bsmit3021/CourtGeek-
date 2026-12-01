@@ -73,12 +73,12 @@ test('the opponent form offers all 30 and carries other parameters, not vs', () 
 test('default and invalid selections are labeled', () => {
   show({ status: 'artifact_unavailable', opponent }, { opponent, basis: 'initial', team: null, rejected: '<b>' })
   expect(screen.getByRole('alert')).toHaveTextContent('“<b>” is not a known NBA team code')
-  expect(screen.getByText(/Browsing default, not a scheduled matchup/)).toBeInTheDocument()
+  expect(screen.getByText(/Default team, not a scheduled matchup/)).toBeInTheDocument()
 })
 
 test('the next-scheduled default does not claim the current roster', () => {
   show(observed([o('a', '2026-03-01T20:00:00Z')]), { opponent, basis: 'next_scheduled', team: 'NY', rejected: null })
-  expect(screen.getByText(/next scheduled opponent of NY/)).toHaveTextContent('does not confirm their current roster')
+  expect(screen.getByText(/Next scheduled opponent of NY/)).toHaveTextContent('Does not confirm their current roster')
 })
 
 test('wide tables scroll inside their card and tap targets stay large', () => {

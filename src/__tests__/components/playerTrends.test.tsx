@@ -56,10 +56,11 @@ const show = () => render(<TrendingPlayers data={data} teamNames={{ BOS: 'Boston
 test('Trending players filters by statistic and labels population, sample and freshness', () => {
   show()
   const improving = () => document.querySelector('[data-trending-list="improving"]') as HTMLElement | null
-  expect(document.querySelector('[data-trending-population]')).toHaveTextContent('4 of 30 roster-listed players qualify')
-  expect(within(improving()!).getByRole('link')).toHaveAttribute('href', '/players/espn/1#performance-trends')
+  // The qualification count is removed from the page; the filter still works.
+  expect(document.querySelector('[data-trending-population]')).toBeNull()
+  expect(within(improving()!).getByRole('link')).toHaveAttribute('href', '/players/espn/1#prop-observation')
   expect(improving()).toHaveTextContent('Point Riser')
-  expect(improving()).toHaveTextContent('Latest 19.2 · before 15.0 · 5 games each')
+  expect(improving()).toHaveTextContent('Latest 19.2 · before 15.0')
   expect(improving()).toHaveTextContent('last 11/27')
   expect(improving()!.querySelector('[data-trend-change]')).toHaveTextContent('▲+4.2')
   expect(document.querySelector('[data-trending-list="declining"] [data-trend-change]')).toHaveTextContent('▼−3.0')

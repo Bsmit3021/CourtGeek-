@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { ProjectionPreview } from '@/components/today/ProjectionPreview'
 import { TodayBoard } from '@/components/today/TodayBoard'
+import { TodayClock } from '@/components/today/TodayClock'
 import { TrendingPlayers } from '@/components/today/TrendingPlayers'
 import { TodaySearch } from '@/components/today/TodaySearch'
 import { getGameForecasts } from '@/lib/artifacts'
@@ -55,7 +56,10 @@ export default function HomePage() {
     <div>
       <header className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
-          <h1 className="text-2xl">Today</h1>
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <h1 className="text-2xl">Today</h1>
+            <TodayClock />
+          </div>
           {generatedAt ? (
             <p className="mt-1 font-numeric text-[11px] text-[var(--text-tertiary)]">
               Schedule published {publishedLabel(generatedAt)}

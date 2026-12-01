@@ -43,7 +43,7 @@ const choose = (name: string, value: string) => fireEvent.change(screen.getByRol
 
 test('rows show per-game averages over up to twenty appearances and say so', () => {
   show()
-  expect(document.querySelector('[data-averaging-period]')).toHaveTextContent('last 20 completed appearances this season, or all of them where there are fewer')
+  expect(document.querySelector('[data-averaging-period]')).toHaveTextContent('last 20 completed games, or all where there are fewer')
   // 15 games of 30 and 5 of 10, over the twenty published.
   expect([cell('1', 'games'), cell('1', 'pts'), cell('1', 'min')]).toEqual(['20', '25.0', '29.5'])
   // A missing value is left out of its average, not counted as zero.
@@ -51,6 +51,10 @@ test('rows show per-game averages over up to twenty appearances and say so', () 
   // No history at all stays absent.
   expect([cell('3', 'games'), cell('3', 'pts'), cell('3', 'min')]).toEqual(['0', '—', '—'])
   expect(row('1').querySelector('a')).toHaveAttribute('href', '/players/espn/1?from=g1#prop-observation')
+  const photo = row('1').querySelector('[data-headshot="image"] img')!
+  expect(photo).toHaveAttribute('src', 'https://a.espncdn.com/i/headshots/nba/players/full/1.png')
+  // A photo that fails to load leaves the initials in its place.
+  fireEvent.error(photo)
   expect(row('1').querySelector('[data-headshot="initials"]')).toHaveTextContent('JG')
   expect(row('1')).toHaveTextContent('BOS · G · vs NYK')
   expect(document.body.textContent).not.toMatch(/\bL(3|5|10)\b|season average/i)
@@ -124,7 +128,7 @@ test('the directory averages the same window the contract publishes', () => {
 
 test('a ten-game publication is labelled as ten', () => {
   render(<AllPlayersToday data={data} teamNames={names} forms={forms} windowMax={10} />)
-  expect(document.querySelector('[data-averaging-period]')).toHaveTextContent('last 10 completed appearances')
+  expect(document.querySelector('[data-averaging-period]')).toHaveTextContent('last 10 completed games')
 })
 
 test('an unreachable injury report says so instead of implying availability', async () => {
@@ -159,7 +163,7 @@ test('a game without lines says why, and odds, injury and availability stay sepa
     players: [bare('7', 'BOS', 'g1'), bare('8', 'LAL', 'g2')] })
   const early = row('7')
   expect(early.querySelector('[data-no-lines]')).toHaveTextContent('Lines were not captured before tip-off')
-  expect(row('8').querySelector('[data-no-lines]')).toHaveTextContent('Sportsbooks have not posted lines for this game yet')
+  expect(row('8').querySelector('[data-no-lines]')).toHaveTextContent('Lines not posted yet')
   // Still listed, with no prices and a status that never claims the player will play.
   expect(early.textContent).not.toMatch(/O -1|U -1/)
   await waitFor(() => expect(early.querySelector('[data-availability]')).toBeTruthy())

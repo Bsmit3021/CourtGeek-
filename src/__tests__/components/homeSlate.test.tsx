@@ -133,7 +133,8 @@ test('Teams keeps the projected standings; projection charts stay on Season Proj
   expect(screen.getByRole('heading', { level: 3, name: 'Western Conference' })).toBeInTheDocument()
   expect(screen.queryByText('Projected wins')).not.toBeInTheDocument()
   expect(screen.queryByText(/title chances over time/i)).not.toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Season projections' })).toHaveAttribute('href', '/projections')
+  // Season Projections folded into Teams; no link to the removed page remains.
+  expect(screen.queryByRole('link', { name: 'Season projections' })).toBeNull()
   expect(view.container.querySelector('a[href^="/standings"]')).toBeNull()
   expect(screen.queryByRole('link', { name: /head.to.head/i })).toBeNull()
   expect(view.container.querySelector('a[href^="/predict"], a[href^="/players/compare"]')).toBeNull()

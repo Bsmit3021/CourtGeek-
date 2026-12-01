@@ -81,7 +81,6 @@ export function TeamSchedule({ games, team, season, generatedAt, trainedThrough 
         <h2 id="team-schedule-title" className="text-lg">Team schedule</h2>
         <span className="font-numeric text-xs">{games.length} published games</span>
       </div>
-      <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">Upcoming games come first, then results. Scheduled games show pre-game predictions; final scores are published results.</p>
       <dl className="mt-4 text-xs">
         <div><dt className="text-[var(--text-tertiary)]">Predictions updated</dt><dd className="mt-1 font-numeric">{generatedAt ? stamp(generatedAt) : 'Unavailable'}</dd></div>
       </dl>
@@ -142,6 +141,6 @@ export function TeamSchedule({ games, team, season, generatedAt, trainedThrough 
       </ul> : <div className="border-t border-[var(--border-color)] p-5"><h3 className="text-sm">No published games match these filters</h3><p className="mt-2 text-sm text-[var(--text-secondary)]">Try another court or reset the schedule to see this team’s published fixtures.</p></div>}
       {more ? <div className="border-t border-[var(--border-color)] p-4"><button type="button" className={`${control} w-full sm:w-auto`} disabled={!ready} onClick={() => choose({ ...selection, count: selection.count + SCHEDULE_PAGE_SIZE })}>Show {Math.min(SCHEDULE_PAGE_SIZE, filtered.length - visible.length)} more games</button></div> : null}
     </> : <div className="p-5"><h3 className="text-sm">Schedule unavailable</h3><p className="mt-2 text-sm text-[var(--text-secondary)]">No schedule for {team} is in this publication, so the games are missing rather than absent. This is not a season with no games, and it is not a result. Earlier seasons are not shown here.</p></div>}
-    <p className="border-t border-[var(--border-color)] p-4 text-xs leading-relaxed text-[var(--text-tertiary)]">Published coverage only. Preseason and exhibition games are not included. Predictions do not use injuries or roster changes.</p>
+    <p className="border-t border-[var(--border-color)] p-4 text-xs leading-relaxed text-[var(--text-tertiary)]">Excludes preseason and exhibitions. Predictions do not use injuries or roster changes.</p>
   </section>
 }

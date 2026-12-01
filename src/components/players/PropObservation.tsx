@@ -17,11 +17,11 @@ import {
 } from '@/lib/propObservation'
 import { barColor } from '@/lib/barColor'
 import type { PlayerOdds, SportsbookLine } from '@/lib/courtgeekPlayerProps'
+import { analyzeHistory, signedChange } from '@/lib/playerTrends'
+import { MatchupAnchor } from '@/components/players/MatchupAnchor'
 
-/** The most appearances the view shows. */
-export const HISTORY_GAMES = 20
-/** The ranges a reader can pick; the first is where the view opens. */
-export const HISTORY_RANGES = [10, HISTORY_GAMES] as const
+/** The chart and its summary always show the latest ten completed appearances. */
+export const HISTORY_GAMES = 10
 
 export interface PropObservationProps {
   /** Published current-season appearances, oldest first. DNPs excluded. */
@@ -76,11 +76,12 @@ export function periodLabel(shown: number, completed: number): string {
  * it is what happened — nothing here is a projection. The game log and the line
  * comparison are closed until asked for.
  */
-export function PropObservation({ games, completed, windowMax = HISTORY_GAMES, dnpGames, opponent, h2h, h2hMeetings, odds, note }: PropObservationProps) {
-  const [range, setRange] = useState<(typeof HISTORY_RANGES)[number]>(HISTORY_RANGES[0])
-  const available = games.slice(-HISTORY_GAMES)
-  const rows = available.slice(-range)
-  const played = Math.max(completed ?? games.length, available.length)
+export function PropObservation({ games, completed, dnpGames, opponent, h2h, h2hMeetings, odds, note }: PropObservationProps) {
+  const rows = games.slice(-HISTORY_GAMES)
+  const played = Math.max(completed ?? games.length, rows.length)
+  // The existing trend calculation, over the same published games it always
+  // read; only the chart's display window is the latest ten.
+  const trends = analyzeHistory(games)
   const [prop, setProp] = useState<PropKey>('pts')
   const [picked, setPicked] = useState<string | null>(null)
   const [comparing, setComparing] = useState(false)
@@ -95,20 +96,20 @@ export function PropObservation({ games, completed, windowMax = HISTORY_GAMES, d
   const line = lines[prop] ?? defaultLine(values)
   const rate = hitRate(values, line)
   const meta = PROPS.find((p) => p.key === prop)!
-  // A game picked in the wider range may be outside the narrower one.
+  // Narrowed on the trend itself: an insufficient history has no change to show.
+  const trend = trends[prop].status === 'insufficient' ? null : trends[prop]
+  const change = trend ? Number(trend.change.toFixed(1)) : null
+  const changeTone = change === null || change === 0 ? 'text-[var(--text-secondary)]'
+    : change > 0 ? 'text-[var(--accent-primary)]' : 'text-[var(--accent-loss)]'
   const found = rows.findIndex((g) => g.gameId === picked)
   const selected = found === -1 ? Math.max(0, rows.length - 1) : found
   const h2hAverage = h2h ? summarize(h2h.map((g) => propValue(g, prop))).average : null
 
   return (
     <section id="prop-observation" aria-labelledby="game-history-title" className="mb-6 scroll-mt-20">
-      <div className="flex flex-wrap items-baseline gap-x-2">
-        <h2 id="game-history-title" className="text-base">Game history</h2>
-        <span className="rounded border border-[var(--border-color)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.08em] text-[var(--text-secondary)]">Actual results</span>
-      </div>
+      <h2 id="game-history-title" className="text-base">Game history</h2>
       <p data-history-period className="mt-1 text-xs text-[var(--text-secondary)]">
         {periodLabel(rows.length, played)}.
-        {rows.length < Math.min(range, played) && windowMax < range ? ` The current publication carries up to ${windowMax} games per player.` : ''}
         {dnpGames ? ` ${dnpGames} did-not-play ${dnpGames === 1 ? 'game is' : 'games are'} excluded.` : ''}
       </p>
       {note ? <div className="mt-2">{note}</div> : null}
@@ -119,34 +120,27 @@ export function PropObservation({ games, completed, windowMax = HISTORY_GAMES, d
         </p>
       ) : (
         <>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-between">
-            <div role="group" aria-label="Statistic" className="flex flex-wrap gap-1 [&>*]:flex-auto sm:[&>*]:flex-none">
-              {PROPS.map((p) => (
-                <button key={p.key} type="button" aria-pressed={prop === p.key} onClick={() => setProp(p.key)}
-                  className={`${chip} ${prop === p.key ? on : off}`}>{p.name}</button>
-              ))}
-            </div>
-            <div role="group" aria-label="Games shown" className="flex flex-wrap gap-1 [&>*]:flex-auto sm:[&>*]:flex-none">
-              {HISTORY_RANGES.map((size) => (
-                <button key={size} type="button" aria-pressed={range === size} onClick={() => setRange(size)}
-                  className={`${chip} ${range === size ? on : off}`}>Last {size}</button>
-              ))}
-            </div>
+          <div role="group" aria-label="Statistic" className="mt-3 flex flex-wrap gap-1 [&>*]:flex-auto sm:[&>*]:flex-none">
+            {PROPS.map((p) => (
+              <button key={p.key} type="button" aria-pressed={prop === p.key} onClick={() => setProp(p.key)}
+                className={`${chip} ${prop === p.key ? on : off}`}>{p.name}</button>
+            ))}
           </div>
 
           <div className="card mt-3 p-3 sm:p-4">
             <dl data-history-summary className="tiles [--gap:0.5rem] [--tile:3.75rem]">
-              <Fact label="Average" value={fmt(summary.average)} />
-              <Fact label="Highest" value={whole(summary.highest)} />
-              <Fact label="Lowest" value={whole(summary.lowest)} />
-              <Fact label="Sample" value={String(summary.sample)} />
+              <Fact label="Avg" value={fmt(summary.average)} />
+              <Fact label="High" value={whole(summary.highest)} />
+              <Fact label="Low" value={whole(summary.lowest)} />
             </dl>
-            <p data-history-sample className="mt-1 text-[11px] text-[var(--text-tertiary)]">
-              {meta.name} over {summary.sample} {summary.sample === 1 ? 'game' : 'games'} with a published value
-              {summary.missing ? `; ${summary.missing} without one ${summary.missing === 1 ? 'is' : 'are'} left out` : ''}.
-            </p>
 
-            <Chart key={`${prop}-${range}`} rows={rows} prop={prop} label={meta.name} selected={selected}
+            <p data-performance-change={prop} className="mt-3 flex flex-wrap items-baseline gap-x-2 font-numeric"
+              aria-label={trend ? `${meta.name} change ${signedChange(trend.change)} against the previous ${trend.window} games` : `${meta.name} change not calculated`}>
+              <span className={`numeric text-lg ${changeTone}`}>{trend ? signedChange(trend.change) : '—'}</span>
+              {trend ? <span className="text-[11px] text-[var(--text-tertiary)]">{meta.label} · vs previous {trend.window}</span> : null}
+            </p>
+            <MatchupAnchor id="prop-observation" />
+            <Chart key={prop} rows={rows} prop={prop} label={meta.name} selected={selected}
               onSelect={(index) => setPicked(rows[index].gameId)} line={comparing ? line : null} />
           </div>
 

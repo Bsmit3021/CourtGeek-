@@ -224,9 +224,8 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
       ) : null}
 
       <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-        Projections made before tip-off, not results; injuries and confirmed lineups are not inputs. The projected score is an
-        average outcome, not an exact-score call.
-        {publication.through ? <> Games through {etDay(`${publication.through}T17:00:00Z`)} are listed here; see <Link prefetch={false} href="/games" className="text-[var(--accent-info)] underline underline-offset-4">Games</Link> for later dates.</> : null}
+        Pre-game projections, not results. Injuries and lineups are not inputs.
+        {publication.through ? <> Listed through {etDay(`${publication.through}T17:00:00Z`)}; see <Link prefetch={false} href="/games" className="text-[var(--accent-info)] underline underline-offset-4">Games</Link> for later dates.</> : null}
       </p>
 
       <details className="card mt-3 px-4 py-1 text-xs text-[var(--text-secondary)]" data-testid="game-evidence">

@@ -53,21 +53,19 @@ const menu = () => screen.getByRole('dialog', { name: 'More pages' })
 const noMenu = () => waitFor(() => expect(screen.queryByRole('dialog', { name: 'More pages' })).toBeNull())
 
 describe('destinations', () => {
-  test('the sidebar lists the primary destinations, League, then How It Works', () => {
+  test('the sidebar lists the primary destinations with Teams, then How It Works', () => {
     render(chrome())
     const nav = sidebarNav()
     const links = (list: HTMLElement) => within(list).getAllByRole('link')
       .map(a => [a.textContent, a.getAttribute('href')])
-    const [primary, league, last, ...rest] = within(nav).getAllByRole('list')
+    const [primary, last, ...rest] = within(nav).getAllByRole('list')
     expect(rest).toEqual([])
     expect(links(primary)).toEqual([
       ['Today', '/'], ['Games', '/games'], ['Players', '/players'],
-      ['Predictions', '/forecast'],
+      ['Predictions', '/forecast'], ['Teams', '/season'],
     ])
-    expect(league).toHaveAccessibleName('League')
-    expect(links(league)).toEqual([
-      ['Teams', '/season'], ['Season Projections', '/projections'],
-    ])
+    expect(within(nav).queryByRole('list', { name: 'League' })).toBeNull()
+    expect(within(nav).queryByRole('link', { name: 'Season Projections' })).toBeNull()
     expect(links(last)).toEqual([['How It Works', '/how-it-works']])
     expect(last.parentElement).toHaveClass('shell-section-end')
     // Neither the primary group nor How It Works carries a heading.
@@ -86,10 +84,9 @@ describe('destinations', () => {
   test('More holds exactly the destinations the bar does not', () => {
     render(chrome())
     fireEvent.click(moreButton())
-    expect(hrefs(menu())).toEqual(['/season', '/projections', '/how-it-works'])
+    expect(hrefs(menu())).toEqual(['/season', '/how-it-works'])
     expect(within(menu()).getAllByRole('list').map(list => list.getAttribute('aria-labelledby')))
-      .toEqual(['more-league', null])
-    expect(within(menu()).getByRole('list', { name: 'League' })).toBeInTheDocument()
+      .toEqual([null, null])
     // How It Works sits under a divider, with no heading of its own.
     expect(menu().textContent).not.toMatch(/information/i)
     const last = within(menu()).getByRole('link', { name: 'How It Works' }).closest('ul')!
@@ -121,7 +118,7 @@ describe.each([false, true])('active route with reduced motion %s', reduced => {
   })
 
   test.each([
-    ['/season', '/season'], ['/teams/NY', '/season'], ['/projections', '/projections'],
+    ['/season', '/season'], ['/teams/NY', '/season'],
     ['/how-it-works', '/how-it-works'],
   ])('%s marks %s, and More on the bar', (pathname, href) => {
     mockPathname = pathname
@@ -157,7 +154,7 @@ describe('sidebar', () => {
     expect(toggle()).toHaveAttribute('aria-expanded', 'false')
     expect(window.localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe('collapsed')
     // A rail still names every destination.
-    expect(within(sidebarNav()).getByRole('link', { name: 'Season Projections' })).toBeInTheDocument()
+    expect(within(sidebarNav()).getByRole('link', { name: 'Teams' })).toBeInTheDocument()
 
     view.unmount()
     render(chrome())
@@ -212,7 +209,7 @@ describe('sidebar', () => {
 
 describe.each([false, true])('More menu with reduced motion %s', reduced => {
   beforeEach(() => { mockReducedMotion = reduced; width = 375 })
-  const menuLink = () => within(menu()).getByRole('link', { name: 'Season Projections' })
+  const menuLink = () => within(menu()).getByRole('link', { name: 'Teams' })
 
   test.each(['Escape', 'backdrop', 'Close', 'More'])('%s dismisses it, restores focus and allows reopening', async how => {
     render(chrome())
@@ -250,9 +247,9 @@ describe.each([false, true])('More menu with reduced motion %s', reduced => {
     const more = moreButton()
     fireEvent.click(more)
     if (how === 'choosing a link') fireEvent.click(menuLink())
-    mockPathname = '/projections'
-    view.rerender(chrome('Projections destination'))
-    const destination = screen.getByRole('heading', { name: 'Projections destination' })
+    mockPathname = '/season'
+    view.rerender(chrome('Teams destination'))
+    const destination = screen.getByRole('heading', { name: 'Teams destination' })
     destination.focus()
     await noMenu()
     fireEvent.keyDown(document, { key: 'Escape' })

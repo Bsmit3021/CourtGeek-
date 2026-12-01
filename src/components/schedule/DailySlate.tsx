@@ -247,9 +247,7 @@ export function DailySlate({ games, initialDay, compact = false, through, aside,
           </div>
         </div>}
         <p className="mt-3 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-          {compact
-            ? 'Win chances are pre-game. Scores are from ESPN and do not confirm player availability.'
-            : <>Win chances are published pre-game probabilities. Live and final scores come from ESPN&apos;s current scoreboard and do not imply confirmed player availability.</>}
+          Pre-game win chances. Scores from ESPN. Availability not confirmed.
         </p>
       </section>
 

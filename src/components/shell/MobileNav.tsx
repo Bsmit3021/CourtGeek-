@@ -175,8 +175,8 @@ function MoreMenu({ pathname, reduced, onDismiss, onNavigate }: {
           </button>
         </div>
         <nav aria-label="More pages">
-          {MORE_SECTIONS.map((section) => (
-            <div key={section.id} className={section.label ? undefined : 'mt-2 border-t border-[var(--border-color)] pt-2'}>
+          {MORE_SECTIONS.map((section, index) => (
+            <div key={section.id} className={section.label || index === 0 ? undefined : 'mt-2 border-t border-[var(--border-color)] pt-2'}>
               {section.label ? <p id={`more-${section.id}`} className="eyebrow px-2.5 pb-1 pt-2">{section.label}</p> : null}
               <ul aria-labelledby={section.label ? `more-${section.id}` : undefined} className="grid gap-0.5">
                 {section.items.map((item) => {

@@ -48,7 +48,7 @@ export default function GamesPage() {
       <header className="mb-4">
         <p className="eyebrow">Season {forecasts.season - 1}–{String(forecasts.season).slice(-2)}</p>
         <h1 className="mt-1 text-2xl">Games</h1>
-        <p className="mt-1 font-numeric text-[11px] text-[var(--text-tertiary)]">Forecast published {stamp(forecasts.generated_at)} · {forecasts.n_games.toLocaleString()} scheduled games</p>
+        <p className="mt-1 font-numeric text-[11px] text-[var(--text-tertiary)]">Published {stamp(forecasts.generated_at)} · {forecasts.n_games.toLocaleString()} games</p>
       </header>
 
       <div className="mb-6">

@@ -29,7 +29,7 @@ export function TeamRecord({ abbreviation }: { abbreviation: string }) {
     </dl>
     <p role="status" className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
       {standings.snapshot
-        ? <>{standings.snapshot.seasonLabel ?? standings.snapshot.season} season, observed standings from ESPN, last retrieved {retrievedLabel(standings.snapshot.fetchedAt)}. Rechecked about every 5 minutes while this page is open, not instantly.{standings.freshness === 'stale' ? <strong className="font-medium text-[var(--text-primary)]"> Stale: this record may be out of date.</strong> : null}{standings.failed ? ' The latest refresh failed.' : ''}</>
+        ? <>{standings.snapshot.seasonLabel ?? standings.snapshot.season} season, observed standings from ESPN, last retrieved {retrievedLabel(standings.snapshot.fetchedAt)}.{standings.freshness === 'stale' ? <strong className="font-medium text-[var(--text-primary)]"> Stale: this record may be out of date.</strong> : null}{standings.failed ? ' The latest refresh failed.' : ''}</>
         : waiting ? 'Loading current-season standings from ESPN.' : 'Current-season standings are unavailable right now. No earlier season is shown in their place.'}
     </p>
     <StandingsRetry standings={standings} show={standings.failed} />

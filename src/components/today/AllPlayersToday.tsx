@@ -17,7 +17,7 @@ const PAGE = 40
 const control = 'min-h-[44px] w-full min-w-0 rounded-md border border-[var(--border-color)] bg-[var(--input-bg)] px-3 text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)]'
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'
 const NO_LINES: Record<Exclude<GameLines, 'published'>, string> = {
-  not_posted: 'Sportsbooks have not posted lines for this game yet',
+  not_posted: 'Lines not posted yet',
   tipped_before_fetch: 'Lines were not captured before tip-off',
   no_file: 'No sportsbook lines are published for this slate',
 }
@@ -192,7 +192,7 @@ export function AllPlayersToday({ data, teamNames, forms, windowMax = 20, offSla
         </div>
 
         <p data-averaging-period className="mb-2 mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-          Averages per game over each player&apos;s last {period} completed appearances this season, or all of them where there are fewer. GP is the number averaged.
+          Per-game averages over the last {period} completed games, or all where there are fewer. GP is games averaged.
         </p>
 
         {filtered.length ? (
@@ -276,7 +276,7 @@ function Row({ player, form, stat, availability, lines, hasSlate }: {
   const over = form?.over[stat]
   const games = form?.games ?? 0
   const anyLine = !!slate && PROPS.some(({ key }) => slate.markets[key].line !== null)
-  const noLine = !slate ? 'Not on this slate' : anyLine ? `No ${label} line` : lines === 'published' ? 'No PTS, REB or AST line for this player' : NO_LINES[lines]
+  const noLine = !slate ? 'Not on this slate' : anyLine ? `No ${label} line` : lines === 'published' ? 'No line' : NO_LINES[lines]
   const team = player.team ?? ('lastTeam' in player && player.lastTeam ? `Last game: ${player.lastTeam}` : 'Team unavailable')
   const hits = over && over.sample ? `over in ${over.over} of ${over.sample}` : null
   const cell = 'numeric px-0.5 text-right align-middle text-xs sm:px-1.5 sm:text-[13px]'
