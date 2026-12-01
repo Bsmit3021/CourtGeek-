@@ -26,8 +26,9 @@ function scheduledStatus(tip: string, live: LiveScore | undefined, now: number |
   if (live?.state === 'in') return ['Live', periodLabel(live.period), live.displayClock].filter(Boolean).join(' ')
   if (live?.completed) return 'Final'
   if (live?.state === 'post') return 'Status unavailable'
-  if (now !== null && Date.parse(tip) + PLAUSIBLY_LIVE_MS < now) return 'Result not yet published'
-  return 'scheduled'
+  if (now === null) return 'checking status'
+  if (Date.parse(tip) + PLAUSIBLY_LIVE_MS < now) return 'Result not yet published'
+  return Date.parse(tip) > now ? 'scheduled' : 'status unconfirmed'
 }
 
 /** The season's games, upcoming then results. Numbers come from artifacts or the existing score feed. */

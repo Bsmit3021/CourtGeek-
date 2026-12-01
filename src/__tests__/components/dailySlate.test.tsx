@@ -139,3 +139,10 @@ test('a publication with nothing on or after the reader\'s day says it is behind
   show({ compact: true })
   expect(screen.getByText(/schedule isn't published yet/)).toBeInTheDocument()
 })
+
+test('what follows the games is given the selected date and changes with it', () => {
+  show({ compact: true, aside: <p>Aside</p>, below: (day) => <p data-testid="below">{day ?? 'unknown'}</p> })
+  expect(screen.getByTestId('below')).toHaveTextContent('2026-11-11')
+  fireEvent.click(screen.getByRole('button', { name: 'Next published slate' }))
+  expect(screen.getByTestId('below')).toHaveTextContent('2026-11-12')
+})

@@ -54,14 +54,14 @@ describe('ScoreCard', () => {
 
   it('never calls a passed tip-off upcoming when the scoreboard does not list it', () => {
     const tip = Date.parse(GAME.date_utc)
-    expect(gameStatus(undefined, GAME.date_utc, null, 'loading')).toBe('scheduled')
+    expect(gameStatus(undefined, GAME.date_utc, null, 'loading')).toBe('pending')
     expect(gameStatus(undefined, GAME.date_utc, tip - 60_000, 'ok')).toBe('upcoming')
     expect(gameStatus(undefined, GAME.date_utc, tip + 60_000, 'loading')).toBe('checking')
     expect(gameStatus(undefined, GAME.date_utc, tip + 60_000, 'ok')).toBe('unconfirmed')
     expect(gameStatus(undefined, GAME.date_utc, tip + 60_000, 'unavailable')).toBe('unconfirmed')
     expect(gameStatus(row({ state: 'post', completed: false }), GAME.date_utc, tip + 60_000, 'ok')).toBe('postponed')
     expect(gameStatus(row({ state: 'pre' }), GAME.date_utc, tip + 60_000, 'ok')).toBe('upcoming')
-    expect([statusBucket('postponed'), statusBucket('scheduled'), statusBucket('checking'), statusBucket('unconfirmed')])
-      .toEqual(['upcoming', 'upcoming', null, null])
+    expect([statusBucket('postponed'), statusBucket('pending'), statusBucket('checking'), statusBucket('unconfirmed')])
+      .toEqual(['upcoming', null, null, null])
   })
 })

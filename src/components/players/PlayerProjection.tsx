@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { Disclosure } from '@/components/primitives/Disclosure'
 import type { Cell } from '@/lib/betaForecastSchema'
 import { PROJECTION_TIMING, withheldReason, type PlayerProjectionView } from '@/lib/playerProjection'
 
@@ -28,6 +29,26 @@ const statTile = (id: string, label: string, cell: Cell, note: string) => (
  * of playing; minutes is a median.
  */
 export function PlayerProjection({ view }: { view: PlayerProjectionView }) {
+  const figures = view.status === 'unavailable' ? null : (
+    <div className="text-[var(--text-secondary)]">
+      <dl className="tiles [--cols:5] [--gap:0.375rem] [--tile:5.5rem]">
+        <Tile id="play" label="Chance of playing"
+          value={view.player.participation === null ? null : `${Math.round(view.player.participation * 100)}%`}
+          note={view.player.participation === null
+            ? withheldReason(view.player.reasons.find((r) => r.startsWith('participation')))
+            : 'Estimated'} />
+        {statTile('min', 'Expected minutes', view.player.minutes, 'Median, if playing')}
+        {statTile('pts', 'Points', view.player.stats.pts, 'If playing')}
+        {statTile('reb', 'Rebounds', view.player.stats.reb, 'If playing')}
+        {statTile('ast', 'Assists', view.player.stats.ast, 'If playing')}
+      </dl>
+      <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+        Experimental estimates: testing was inconclusive, so no verified probability or accuracy figure is claimed.
+        Minutes, points, rebounds and assists assume the player appears and are not reduced for the chance of sitting out.{' '}
+        {view.game.timing.mode === 'pregame' ? 'Issued before tip-off' : 'Issued after tip-off from earlier data only'}, {stamp(view.game.timing.issued_at_utc)}.
+      </p>
+    </div>
+  )
   return (
     <section aria-labelledby="profile-next-forecast" data-projection-status={view.status}
       className="card mb-4 border-dashed p-3">
@@ -53,7 +74,7 @@ export function PlayerProjection({ view }: { view: PlayerProjectionView }) {
           </p>
           {view.status === 'started' ? (
             <p role="status" data-stale="started" className="mb-2 text-xs text-[var(--accent-warn)]">
-              This game has already tipped off. These are not estimates for the next game.
+              This game has already tipped off. Its saved estimates are not for the next game.
             </p>
           ) : null}
           {view.outdated ? (
@@ -61,22 +82,9 @@ export function PlayerProjection({ view }: { view: PlayerProjectionView }) {
               Last published {stamp(view.publishedAt)}. These may be out of date.
             </p>
           ) : null}
-          <dl className="tiles [--cols:5] [--gap:0.375rem] [--tile:5.5rem]">
-            <Tile id="play" label="Chance of playing"
-              value={view.player.participation === null ? null : `${Math.round(view.player.participation * 100)}%`}
-              note={view.player.participation === null
-                ? withheldReason(view.player.reasons.find((r) => r.startsWith('participation')))
-                : 'Estimated'} />
-            {statTile('min', 'Expected minutes', view.player.minutes, 'Median, if playing')}
-            {statTile('pts', 'Points', view.player.stats.pts, 'If playing')}
-            {statTile('reb', 'Rebounds', view.player.stats.reb, 'If playing')}
-            {statTile('ast', 'Assists', view.player.stats.ast, 'If playing')}
-          </dl>
-          <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-            Experimental estimates: testing was inconclusive, so no verified probability or accuracy figure is claimed.
-            Minutes, points, rebounds and assists assume the player appears and are not reduced for the chance of sitting out.{' '}
-            {view.game.timing.mode === 'pregame' ? 'Issued before tip-off' : 'Issued after tip-off from earlier data only'}, {stamp(view.game.timing.issued_at_utc)}.
-          </p>
+          {view.status === 'started' ? (
+            <Disclosure title="Show saved pre-game estimates">{figures}</Disclosure>
+          ) : figures}
         </>
       )}
     </section>

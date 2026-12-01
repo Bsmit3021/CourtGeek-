@@ -3,9 +3,16 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 
 import ForecastPage, { metadata } from '@/app/(app)/forecast/page'
 import { GamePanel, type GamePublication, type PredictedGame } from '@/components/predictions/GamePanel'
+import { PlayerPanel } from '@/components/predictions/PlayerPanel'
 import { PredictionsView } from '@/components/predictions/PredictionsView'
 import { DISCLAIMER, type BetaForecast } from '@/lib/betaForecast'
 import { toPublicForecast } from '@/lib/publicForecast'
+
+/** What the static page holds before the browser runs: jsdom needs TextEncoder for it. */
+function renderToString(node: React.ReactElement): string {
+  Object.assign(globalThis, { TextEncoder: require('node:util').TextEncoder })
+  return require('react-dom/server').renderToStaticMarkup(node)
+}
 
 const cell = (v: number | null, reason: string | null = null) => ({ value: v, reason })
 
@@ -210,9 +217,31 @@ describe('player projections', () => {
     first.unmount()
     jest.setSystemTime(new Date('2026-11-20T02:00:00Z'))
     show(f)
-    expect(order()).toHaveLength(2)
+    // With nothing left ahead, saved estimates still wait to be asked for.
+    expect(order()).toEqual([])
     expect(document.querySelector('[data-stale="publication"]')).toHaveTextContent('may be out of date')
+    expect(document.querySelector('[data-stale="started"]')).toHaveTextContent('Saved estimates are hidden until you ask for them')
+    expect(screen.getByTestId('empty')).toHaveTextContent('No upcoming game has player estimates right now.')
+    expect(screen.getByRole('checkbox', { name: 'Show saved estimates for started games (2)' })).not.toBeChecked()
+    fireEvent.click(screen.getByRole('button', { name: 'Show saved estimates' }))
+    expect(order()).toHaveLength(2)
     expect(document.querySelector('[data-stale="started"]')).toHaveTextContent('saved estimates, not upcoming or live')
+  })
+
+  it('keeps an after-tip-off publication hidden until asked, and lists nothing before the clock is read', () => {
+    jest.setSystemTime(new Date('2026-11-14T02:00:00Z'))
+    show(forecast('late_issued_historical_data_estimate'))
+    expect(order()).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: 'Show saved estimates' }))
+    expect(order()).toEqual(['player-a1'])
+  })
+
+  it('lists nothing in the server-rendered page, so a started game cannot appear as upcoming', () => {
+    const html = renderToString(<PlayerPanel forecast={toPublicForecast(forecast())} now={null} />)
+    expect(html).toContain('Checking tip-off times')
+    expect(html).not.toContain('data-projection-cards')
+    expect(html).not.toContain('No estimates match')
+    expect(renderToString(<GamePanel publication={publication} now={null} />)).not.toContain('data-predicted-game')
   })
 
   it('opens a linked game and the linked view', () => {
@@ -306,6 +335,16 @@ describe('game predictions', () => {
     expect(gameOrder()).toEqual(['g2', 'g3'])
     fireEvent.click(screen.getByRole('checkbox', { name: 'Show saved predictions for started games (1)' }))
     expect(document.querySelector('[data-predicted-game="g1"]')).toHaveTextContent('Game started · saved pre-game figures')
+  })
+
+  it('hides saved predictions when every game has started, until asked', () => {
+    show(Date.parse('2026-12-31T00:00:00Z'))
+    expect(gameOrder()).toEqual([])
+    expect(document.querySelector('[data-stale="started"]')).toHaveTextContent('Saved predictions are hidden until you ask for them')
+    expect(document.querySelector('[data-games-empty]')).toHaveTextContent('No upcoming game predictions are published.')
+    fireEvent.click(screen.getByRole('button', { name: 'Show saved predictions' }))
+    expect(gameOrder()).toHaveLength(3)
+    expect(document.querySelector('[data-stale="started"]')).toHaveTextContent('saved pre-game predictions, not results')
   })
 
   it('reports the scored record, including that the market did better', () => {

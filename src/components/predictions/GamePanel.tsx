@@ -61,10 +61,12 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
   const [filters, setFilters] = useState(false)
 
   const begun = now === null ? 0 : games.filter((g) => Date.parse(g.date_utc) <= now).length
-  const includeStarted = started || (begun > 0 && begun === games.length)
+  const allStarted = begun > 0 && begun === games.length
+  const withheld = allStarted && !started
+  // Started games are shown only on request; with no clock, none is listed yet.
   const open = useMemo(
-    () => games.filter((g) => now === null || includeStarted || Date.parse(g.date_utc) > now),
-    [games, now, includeStarted],
+    () => (now === null ? [] : games.filter((g) => started || Date.parse(g.date_utc) > now)),
+    [games, now, started],
   )
   const days = useMemo(() => Array.from(new Set(open.map((g) => easternDay(g.date_utc)))).sort(), [open])
   const teams = useMemo(() => [...new Map(games.flatMap((g) => [g.away, g.home]).map((t) => [t.abbreviation, t.name]))]
@@ -76,7 +78,7 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
       && (!team || g.home.abbreviation === team || g.away.abbreviation === team)
       && (!q || [g.home, g.away].some((t) => t.name.toLowerCase().includes(q) || t.abbreviation.toLowerCase() === q))), sort)
   }, [open, chosenDay, team, query, sort])
-  useEffect(() => setShown(PAGE), [query, team, chosenDay, sort, includeStarted])
+  useEffect(() => setShown(PAGE), [query, team, chosenDay, sort, started])
   const outdated = now !== null && now - Date.parse(generatedAt) > PROJECTION_STALE_AFTER_MS
 
   return (
@@ -88,6 +90,12 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
       {outdated ? (
         <p role="status" data-stale="publication" className="mb-2 text-xs text-[var(--accent-warn)]">
           This publication is more than 36 hours old and may be out of date.
+        </p>
+      ) : null}
+
+      {allStarted ? (
+        <p role="status" data-stale="started" className="mb-2 text-xs text-[var(--accent-warn)]">
+          Every listed game has tipped off. {started ? 'These are saved pre-game predictions, not results.' : 'Saved predictions are hidden until you ask for them.'}
         </p>
       ) : null}
 
@@ -123,16 +131,18 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
       <div className="mb-1 flex flex-wrap items-center gap-x-4">
         {begun ? (
           <label className={check}>
-            <input type="checkbox" checked={includeStarted} onChange={(e) => setStarted(e.target.checked)} />
+            <input type="checkbox" checked={started} onChange={(e) => setStarted(e.target.checked)} />
             Show saved predictions for started games ({begun})
           </label>
         ) : null}
         <span role="status" className="ml-auto flex min-h-[44px] items-center font-numeric text-[11px] text-[var(--text-tertiary)]">
-          {rows.length} {rows.length === 1 ? 'game' : 'games'}
+          {now === null ? '' : `${rows.length} ${rows.length === 1 ? 'game' : 'games'}`}
         </span>
       </div>
 
-      {rows.length ? (
+      {now === null ? (
+        <p role="status" data-pending className="card min-h-[60vh] p-4 text-sm text-[var(--text-secondary)]">Checking tip-off times…</p>
+      ) : rows.length ? (
         <SidewaysScroll label="Game predictions table" className="card">
           <table data-game-table className="min-w-[17.75rem] table-fixed sm:min-w-[34rem]">
             <caption className="sr-only">Published pre-game predictions. Projected figures, not results.</caption>
@@ -198,8 +208,11 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
       ) : (
         <div className="card p-4">
           <p data-games-empty className="text-sm text-[var(--text-secondary)]">
-            {games.length ? 'No games match these filters.' : 'No upcoming game predictions are published.'}
+            {!games.length || withheld ? 'No upcoming game predictions are published.' : 'No games match these filters.'}
           </p>
+          {withheld ? (
+            <button type="button" onClick={() => setStarted(true)} className="mt-2 min-h-[44px] text-xs text-[var(--accent-info)] underline underline-offset-4">Show saved predictions</button>
+          ) : null}
           {query || team || chosenDay ? (
             <button type="button" onClick={() => { setQuery(''); setTeam(''); setDay('') }}
               className="mt-2 min-h-[44px] text-xs text-[var(--accent-info)] underline underline-offset-4">Clear filters</button>
