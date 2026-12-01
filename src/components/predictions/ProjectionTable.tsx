@@ -2,19 +2,15 @@ import Link from 'next/link'
 import { Fragment } from 'react'
 
 import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
-import { etStamp } from '@/components/predictions/format'
-import { INTERVAL_LABEL, LATE, STATS, type Cell, type IntervalLevel, type PublicGame, type PublicPlayer, type Stat } from '@/lib/betaForecastSchema'
+import { INTERVAL_LABEL, STATS, type Cell, type IntervalLevel, type PublicGame, type PublicPlayer, type Stat } from '@/lib/betaForecastSchema'
 import { cellRange, withheldReason } from '@/lib/playerProjection'
 import { cn } from '@/lib/utils'
 
 export type ProjectionSortKey = 'name' | 'part' | 'min' | Stat
 export interface ProjectionRow { player: PublicPlayer; game: PublicGame }
 
-const LABEL: Record<Stat, string> = { pts: 'PTS', reb: 'REB', ast: 'AST' }
-const SPOKEN: Record<ProjectionSortKey, string> = {
-  name: 'player name', part: 'chance of playing', min: 'expected minutes', pts: 'points', reb: 'rebounds', ast: 'assists',
-}
-const percent = (value: number | null) => (value === null ? '—' : `${Math.round(value * 100)}%`)
+export const LABEL: Record<Stat, string> = { pts: 'PTS', reb: 'REB', ast: 'AST' }
+export const percent = (value: number | null) => (value === null ? '—' : `${Math.round(value * 100)}%`)
 const one = (value: number | null) => (value === null ? '—' : value.toFixed(1))
 
 export const hasNoEstimate = (p: PublicPlayer) =>
@@ -41,7 +37,7 @@ function levels(cell: Cell): string | undefined {
   return `Nominal ranges, if the player appears: ${all}`
 }
 
-function Figure({ cell, id }: { cell: Cell; id: string }) {
+export function Figure({ cell, id }: { cell: Cell; id: string }) {
   const range = cellRange(cell)
   if (cell.value === null) {
     return <><span className="text-[var(--text-tertiary)]">—</span><span className="sr-only"> {withheldReason(cell.reason)}</span></>
@@ -59,34 +55,15 @@ function Figure({ cell, id }: { cell: Cell; id: string }) {
 }
 
 /**
- * Published player estimates as one table. Every figure is the artifact's own;
- * the 80% range sits under it. Chance of playing and minutes have their own
- * columns from `sm` and sit under the name on a phone.
+ * One team's published player estimates on a game page, as a table. Every figure
+ * is the artifact's own; the 80% range sits under it. Chance of playing and
+ * minutes have their own columns from `sm` and sit under the name on a phone.
+ * The page states the issue time once, above the tables.
  */
-export function ProjectionTable({ rows, caption, showGame = true, now = null, sort, onSort }: {
-  rows: ProjectionRow[]
-  caption: string
-  showGame?: boolean
-  /** Null until the page has mounted, so nothing is called started before then. */
-  now?: number | null
-  sort?: { key: ProjectionSortKey; descending: boolean }
-  onSort?: (key: ProjectionSortKey) => void
-}) {
-  const head = (key: ProjectionSortKey, text: string, className: string, left = false) => {
-    const active = sort?.key === key
-    return (
-      <th scope="col" className={cn(left ? 'px-2 text-left' : 'px-0.5 text-right sm:px-1.5', className)}
-        aria-sort={!onSort ? undefined : active ? (sort!.descending ? 'descending' : 'ascending') : 'none'}>
-        {onSort ? (
-          <button type="button" aria-label={`${text}: sort by ${SPOKEN[key]}`} data-testid={`sort-${key}`} onClick={() => onSort(key)}
-            className={cn('inline-flex min-h-[36px] w-full items-center gap-0.5 uppercase', !left && 'justify-end',
-              active ? 'text-[var(--selected-text)]' : 'hover:text-[var(--text-primary)]')}>
-            {text}<span aria-hidden="true" className="w-2 text-[9px]">{active ? (sort!.descending ? '↓' : '↑') : ''}</span>
-          </button>
-        ) : text}
-      </th>
-    )
-  }
+export function ProjectionTable({ rows, caption }: { rows: ProjectionRow[]; caption: string }) {
+  const head = (text: string, className: string) => (
+    <th scope="col" className={cn('px-0.5 text-right sm:px-1.5', className)}>{text}</th>
+  )
 
   return (
     <SidewaysScroll label="Player projections table" className="card">
@@ -94,17 +71,14 @@ export function ProjectionTable({ rows, caption, showGame = true, now = null, so
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
-            {head('name', 'Player', '', true)}
-            {head('part', 'Plays', 'hidden w-16 sm:table-cell lg:w-20')}
-            {head('min', 'MIN', 'hidden w-[4.5rem] sm:table-cell lg:w-24')}
-            {STATS.map((s) => <Fragment key={s}>{head(s, LABEL[s], 'w-[3.625rem] sm:w-[4.5rem] lg:w-24')}</Fragment>)}
+            <th scope="col" className="px-2 text-left">Player</th>
+            {head('Plays', 'hidden w-16 sm:table-cell lg:w-20')}
+            {head('MIN', 'hidden w-[4.5rem] sm:table-cell lg:w-24')}
+            {STATS.map((s) => <Fragment key={s}>{head(LABEL[s], 'w-[3.625rem] sm:w-[4.5rem] lg:w-24')}</Fragment>)}
           </tr>
         </thead>
         <tbody>
           {rows.map(({ player: p, game: g }) => {
-            const empty = hasNoEstimate(p)
-            const late = g.timing.mode === LATE
-            const started = now !== null && Date.parse(g.tipoff_utc) <= now
             const minutes = cellRange(p.minutes)
             const notes = withheldNotes(p)
             return (
@@ -115,14 +89,8 @@ export function ProjectionTable({ rows, caption, showGame = true, now = null, so
                     <span className="min-w-0 break-words">{p.name}</span>
                   </Link>
                   <span className="block text-[10px] leading-snug text-[var(--text-tertiary)]">
-                    {p.team} vs {p.opponent}{showGame ? ` · ${etStamp(g.tipoff_utc)}` : ''}
+                    {p.team} vs {p.opponent}
                   </span>
-                  {/* One game's table states its issue time above, once. */}
-                  {showGame ? (
-                    <span data-testid={`status-${p.athlete_id}`} className={cn('block text-[10px] leading-snug', late || started ? 'text-[var(--accent-warn)]' : 'text-[var(--text-secondary)]')}>
-                      {empty ? 'No estimate · ' : ''}{late ? 'Issued after tip-off' : 'Issued'} {etStamp(g.timing.issued_at_utc)}{started ? ' · Game started' : ''}
-                    </span>
-                  ) : null}
                   <span className="block font-numeric text-[10px] leading-snug text-[var(--text-secondary)] sm:hidden" data-compact-minutes>
                     Plays {percent(p.participation)} · MIN {one(p.minutes.value)}{minutes ? ` (${one(minutes.lower)}–${one(minutes.upper)})` : ''}
                   </span>

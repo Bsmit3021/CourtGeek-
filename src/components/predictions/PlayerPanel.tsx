@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { check, choice, control, more } from '@/components/predictions/controls'
 import { etStamp } from '@/components/predictions/format'
-import { hasNoEstimate, hasRanges, ProjectionConditions, ProjectionTable, type ProjectionRow, type ProjectionSortKey } from '@/components/predictions/ProjectionTable'
+import { ProjectionCards } from '@/components/predictions/ProjectionCards'
+import { hasNoEstimate, hasRanges, ProjectionConditions, type ProjectionRow, type ProjectionSortKey } from '@/components/predictions/ProjectionTable'
 import { LATE, PREGAME, type PublicForecast } from '@/lib/betaForecastSchema'
 import { PROJECTION_TIMING, PROJECTION_STALE_AFTER_MS } from '@/lib/playerProjection'
 
@@ -14,6 +15,8 @@ const SORTS: Array<{ key: ProjectionSortKey; label: string }> = [
   { key: 'min', label: 'Expected minutes' }, { key: 'part', label: 'Chance of playing' }, { key: 'name', label: 'Name' },
 ]
 const natural = (key: ProjectionSortKey) => ({ key, descending: key !== 'name' })
+const direction = ({ key, descending }: { key: ProjectionSortKey; descending: boolean }) =>
+  key === 'name' ? (descending ? 'Z to A' : 'A to Z') : descending ? 'highest first' : 'lowest first'
 
 const value = ({ player }: ProjectionRow, key: Exclude<ProjectionSortKey, 'name'>) =>
   key === 'part' ? player.participation : key === 'min' ? player.minutes.value : player.stats[key].value
@@ -109,7 +112,7 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
         </p>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-[minmax(160px,1.4fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-[minmax(160px,1.4fr)_minmax(0,1.3fr)_minmax(0,0.9fr)_minmax(0,1.4fr)]">
         <label className="col-span-2 min-w-0 md:col-span-1"><span className="sr-only">Search players</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search players" className={control} />
         </label>
@@ -125,11 +128,18 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
             {teams.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         </label>
-        <label className="min-w-0"><span className="sr-only">Sort by</span>
-          <select value={sort.key} onChange={(e) => setSort(natural(e.target.value as ProjectionSortKey))} className={control}>
-            {SORTS.map((s) => <option key={s.key} value={s.key}>Sort: {s.label}</option>)}
-          </select>
-        </label>
+        <div className="flex min-w-0 gap-1">
+          <label className="min-w-0 flex-1"><span className="sr-only">Sort by</span>
+            <select value={sort.key} onChange={(e) => setSort(natural(e.target.value as ProjectionSortKey))} className={control}>
+              {SORTS.map((s) => <option key={s.key} value={s.key}>Sort: {s.label}</option>)}
+            </select>
+          </label>
+          <button type="button" data-testid="sort-direction" onClick={() => setSort((s) => ({ ...s, descending: !s.descending }))}
+            aria-label={`Reverse order, now ${direction(sort)}`} title={`Reverse order, now ${direction(sort)}`}
+            className="min-h-[44px] w-11 shrink-0 rounded-md border border-[var(--border-color)] text-sm text-[var(--text-primary)] hover:border-[var(--border-hover)]">
+            <span aria-hidden="true">{sort.descending ? '↓' : '↑'}</span>
+          </button>
+        </div>
       </div>
       <div className="mb-1 flex flex-wrap items-center gap-x-4">
         {started.length ? (
@@ -150,8 +160,7 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
       </div>
 
       {rows.length ? (
-        <ProjectionTable rows={rows.slice(0, shown)} caption="Published player estimates" now={now} sort={sort}
-          onSort={(key) => setSort((s) => (s.key === key ? { key, descending: !s.descending } : natural(key)))} />
+        <ProjectionCards rows={rows.slice(0, shown)} label="Published player estimates" now={now} />
       ) : (
         <div className="card p-4">
           <p data-testid="empty" className="text-sm text-[var(--text-secondary)]">
@@ -179,7 +188,7 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
           <p data-testid="validation-notice">Test record: {forecast.not_validated}</p>
           <p>
             {ranges ? 'Hover a range to see its 50% and 90% versions. The percentages are the levels the ranges were built for, not a measured hit rate. ' : ''}
-            A dash means the publisher held that estimate back, for the reason shown under the name. Each game is issued
+            A dash means the publisher held that estimate back, for the reason shown on the card. Each game is issued
             once and is not revised.
           </p>
         </div>

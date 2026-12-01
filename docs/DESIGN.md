@@ -337,8 +337,9 @@ secondary in the player panel below it.
 `/forecast` is titled Predictions and never says Beta. It has two views held in
 the URL: Player projections and Game predictions. One line at the top says that
 player testing was inconclusive; the test record and the scored record of saved
-game predictions sit in "Evidence" disclosures. Both views are compact tables
-with search, sort and filters; offer a control only when it can change
+game predictions sit in "Evidence" disclosures. Player projections are one card
+per player (owner, 2026-11-30), with a sort menu and a direction button; game
+predictions are a compact table. Both have search, sort and filters; offer a control only when it can change
 something. Every estimate keeps its issue time, 80% range or standard
 deviation and conditioning, and a publication without ranges says so rather than
 describing ranges. Started games are set aside by default and labelled
@@ -440,7 +441,8 @@ viewBox under 480px so labels stay legible.
 | `GameCard` | A missing market renders as "no line published", never as a zero edge. A pre-game score reads `vs`, never `– - –`. |
 | `ScoreCard` | The compact card on Today and Games. State in words, a dash until a score exists, the loser set back by ink and weight rather than opacity. |
 | `Scoreboard` | The matchup table on a game page. Same rules as `ScoreCard`; team names become abbreviations on a phone. |
-| `ProjectionTable` | Published player estimates. Chance and minutes move under the name on a phone. |
+| `ProjectionCards` | Published player estimates on Predictions, one card per player. |
+| `ProjectionTable` | A team’s player estimates on a game page. Chance and minutes move under the name on a phone. |
 | `EvidencePanel` | **Not a tab.** Every percentage on the site is unfalsifiable without it. |
 | `CalibrationChart` | Dot area = sample size. Ships a `<details>` table view. |
 | `PlayoffBracket` | Geometry is computed in `bracketLayout.ts` and asserted by tests. Never nested flexbox. Pans; never scaled down. |

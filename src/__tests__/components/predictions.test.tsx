@@ -126,6 +126,15 @@ describe('player projections', () => {
     expect(document.querySelector('[data-conditions]')).toHaveTextContent('nominal 80% ranges, not a measured or guaranteed figure')
   })
 
+  it('gives every player their own card', () => {
+    show(second())
+    const cards = within(screen.getByRole('list', { name: 'Published player estimates' })).getAllByRole('listitem')
+    expect(cards).toHaveLength(2)
+    expect(within(cards[0]).getByRole('heading', { level: 3 })).toHaveTextContent('Second Shown')
+    for (const label of ['Plays', 'MIN', 'PTS', 'REB', 'AST']) expect(cards[0]).toHaveTextContent(label)
+    expect(document.querySelector('[data-panel="players"] table')).toBeNull()
+  })
+
   it('hides players with no estimate until asked', () => {
     show()
     expect(screen.queryByTestId('player-a2')).toBeNull()
@@ -137,11 +146,14 @@ describe('player projections', () => {
   it('searches, filters by team and game, and sorts with absent values last', () => {
     show(second())
     expect(order()).toEqual(['player-a3', 'player-a1'])
-    fireEvent.click(screen.getByTestId('sort-pts'))
+    const direction = screen.getByTestId('sort-direction')
+    expect(direction).toHaveAccessibleName('Reverse order, now highest first')
+    fireEvent.click(direction)
+    expect(direction).toHaveAccessibleName('Reverse order, now lowest first')
     expect(order()).toEqual(['player-a1', 'player-a3'])
-    fireEvent.click(screen.getByTestId('sort-reb'))
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), { target: { value: 'reb' } })
     expect(order()).toEqual(['player-a3', 'player-a1'])
-    fireEvent.click(screen.getByTestId('sort-reb'))
+    fireEvent.click(direction)
     expect(order()).toEqual(['player-a3', 'player-a1'])
     fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), { target: { value: 'name' } })
     expect(order()).toEqual(['player-a3', 'player-a1'])
