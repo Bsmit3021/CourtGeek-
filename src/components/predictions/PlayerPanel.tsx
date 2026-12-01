@@ -60,10 +60,13 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
 
   const ofKind = useMemo(() => forecast.games.filter((g) => g.timing.mode === kind), [forecast, kind])
   const started = now === null ? [] : ofKind.filter((g) => Date.parse(g.tipoff_utc) <= now)
-  // A game reached by link, or a publication with nothing left ahead, is shown.
-  const includeStarted = startedChoice ?? (started.length === ofKind.length || started.some((g) => g.game_id === game))
+  // Started games are shown only on request: the checkbox, the after-tip-off view, or a link to that game.
+  const includeStarted = startedChoice ?? (kindChoice === LATE || started.some((g) => g.game_id === game))
+  const allStarted = started.length > 0 && started.length === ofKind.length
+  const withheld = allStarted && !includeStarted
+  // With no clock, no game can be called upcoming, so none is listed yet.
   const games = useMemo(
-    () => ofKind.filter((g) => now === null || includeStarted || Date.parse(g.tipoff_utc) > now),
+    () => (now === null ? [] : ofKind.filter((g) => includeStarted || Date.parse(g.tipoff_utc) > now)),
     [ofKind, now, includeStarted],
   )
   const chosen = games.some((g) => g.game_id === game) ? game : ''
@@ -95,9 +98,9 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
           This publication is more than 36 hours old and may be out of date.
         </p>
       ) : null}
-      {now !== null && ofKind.length > 0 && started.length === ofKind.length ? (
+      {allStarted ? (
         <p role="status" data-stale="started" className="mb-2 text-xs text-[var(--accent-warn)]">
-          Every listed game has tipped off. These are saved estimates, not upcoming or live figures.
+          Every listed game has tipped off. {includeStarted ? 'These are saved estimates, not upcoming or live figures.' : 'Saved estimates are hidden until you ask for them.'}
         </p>
       ) : null}
 
@@ -164,17 +167,24 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
           </label>
         ) : null}
         <span role="status" className="ml-auto flex min-h-[44px] items-center font-numeric text-[11px] text-[var(--text-tertiary)]">
-          {rows.length} {rows.length === 1 ? 'player' : 'players'}
+          {now === null ? '' : `${rows.length} ${rows.length === 1 ? 'player' : 'players'}`}
         </span>
       </div>
 
-      {rows.length ? (
+      {now === null ? (
+        <p role="status" data-pending className="card min-h-[60vh] p-4 text-sm text-[var(--text-secondary)]">Checking tip-off times…</p>
+      ) : rows.length ? (
         <ProjectionCards rows={rows.slice(0, shown)} label="Published player estimates" now={now} />
       ) : (
         <div className="card p-4">
           <p data-testid="empty" className="text-sm text-[var(--text-secondary)]">
-            {forecast.games.length ? 'No estimates match these filters.' : `No games are listed in this publication. ${PROJECTION_TIMING}`}
+            {!forecast.games.length ? `No games are listed in this publication. ${PROJECTION_TIMING}`
+              : withheld ? `No upcoming game has player estimates right now. ${PROJECTION_TIMING}`
+                : 'No estimates match these filters.'}
           </p>
+          {withheld ? (
+            <button type="button" onClick={() => setStarted(true)} className="mt-2 min-h-[44px] text-xs text-[var(--accent-info)] underline underline-offset-4">Show saved estimates</button>
+          ) : null}
           {query || chosen || side ? (
             <button type="button" onClick={clear} className="mt-2 min-h-[44px] text-xs text-[var(--accent-info)] underline underline-offset-4">Clear filters</button>
           ) : null}

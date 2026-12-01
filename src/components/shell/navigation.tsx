@@ -20,10 +20,8 @@ export interface Destination {
 
 export interface NavSection {
   id: string
-  /** Heading over the group. The primary destinations have none. */
+  /** Heading over the group. Primary destinations and How It Works have none. */
   label?: string
-  /** Heading in the phone More menu only, for a group the sidebar leaves untitled. */
-  moreLabel?: string
   /** Held at the bottom of the sidebar. */
   end?: boolean
   items: Destination[]
@@ -49,7 +47,6 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     id: 'information',
-    moreLabel: 'Information',
     end: true,
     items: [
       { href: '/how-it-works', label: 'How It Works', icon: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17ZM12 11v5M12 7.8h.01' },

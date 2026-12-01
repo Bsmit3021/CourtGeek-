@@ -12,16 +12,19 @@ import { cn } from '@/lib/utils'
  * first, minutes beneath them. Every figure is the artifact's own, with its 80%
  * range, and each card keeps the game and issue time the figures belong to.
  */
-export function ProjectionCards({ rows, label, now, photoContext = null }: {
+export function ProjectionCards({ rows, label, now, photoContext = null, columns }: {
   rows: ProjectionRow[]
   label: string
   /** Null until the page has mounted, so nothing is called started before then. */
   now: number | null
   /** The photo approval that covers this surface; without one, cards show initials. */
   photoContext?: DisplayContext | null
+  /** Narrower cards, for a column beside other content. */
+  columns?: 'narrow'
 }) {
   return (
-    <ul aria-label={label} data-projection-cards className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-2">
+    <ul aria-label={label} data-projection-cards className={cn('grid gap-2', columns === 'narrow'
+      ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))]' : 'grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))]')}>
       {rows.map(({ player: p, game: g }) => {
         const late = g.timing.mode === LATE
         const started = now !== null && Date.parse(g.tipoff_utc) <= now

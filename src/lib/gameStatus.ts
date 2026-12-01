@@ -11,7 +11,7 @@ import type { LiveScore } from './espnLive'
 
 export type ScorePhase = 'live' | 'upcoming' | 'final'
 export type ScoreboardRead = 'loading' | 'ok' | 'unavailable'
-export type GameStatus = ScorePhase | 'postponed' | 'scheduled' | 'checking' | 'unconfirmed'
+export type GameStatus = ScorePhase | 'postponed' | 'pending' | 'checking' | 'unconfirmed'
 
 /** Live, upcoming or final. A postponed game (post, not completed) is upcoming. */
 export function scorePhase(live?: LiveScore): ScorePhase {
@@ -28,14 +28,15 @@ export function gameStatus(
   read: ScoreboardRead,
 ): GameStatus {
   if (live) return live.state === 'post' && !live.completed ? 'postponed' : scorePhase(live)
-  if (now === null) return 'scheduled'
+  if (now === null) return 'pending'
   if (Date.parse(dateUtc) > now) return 'upcoming'
   return read === 'loading' ? 'checking' : 'unconfirmed'
 }
 
-/** The filter and group a status belongs to; null shows under All Games only. */
+/** The filter and group a status belongs to; null shows under All Games only.
+ *  A game is never counted as upcoming before its tip-off has been checked. */
 export function statusBucket(status: GameStatus): ScorePhase | null {
-  if (status === 'checking' || status === 'unconfirmed') return null
+  if (status === 'pending' || status === 'checking' || status === 'unconfirmed') return null
   return status === 'live' || status === 'final' ? status : 'upcoming'
 }
 
@@ -44,7 +45,7 @@ export const STATUS_LABEL: Record<GameStatus, string> = {
   final: 'Final',
   upcoming: 'Upcoming',
   postponed: 'Postponed',
-  scheduled: 'Scheduled',
+  pending: 'Checking status',
   checking: 'Checking score',
   unconfirmed: 'Status unavailable',
 }

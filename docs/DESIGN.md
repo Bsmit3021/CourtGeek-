@@ -236,8 +236,8 @@ child route with its own entry is excluded from its parent (`excludes`).
 
 The sidebar reads, top to bottom: Today, Games, Players and Predictions with no
 heading; **League** (Teams, Season Projections); How It Works alone at the
-bottom, with no heading, above the collapse button. The More sheet keeps its two
-titled groups, League and Information (`moreLabel`).
+bottom, with no heading, above the collapse button. The More sheet lists the
+same: League, then How It Works under a divider with no heading.
 
 | Width | Navigation |
 |---|---|
@@ -263,7 +263,8 @@ them on narrower screens: Trending Players on Today, `StandingsPanel` on
 team filter, all held in the URL.
 
 Today reads: title, publication time and search; games with that day's Trending
-Players beside them; then the projection preview. It has no player list (owner,
+Players beside them; the projection preview directly under the games, in their
+column from `lg` (below Trending Players on narrower screens). It has no player list (owner,
 2026-11-30): the directory is `/players`. Today shows two weeks of the schedule.
 Trending Players exist only for the current and next published days and are
 withdrawn for a passed day, when the games take the full width; on the reader's
@@ -271,14 +272,16 @@ own day without them the column says they are not published yet. There is no
 banner, hero or artwork.
 
 **Projection preview** (`ProjectionPreview`, `lib/projectionPreview.ts`): up to
-six `ProjectionCards`, highest published points first, from pre-game issues whose
-tip-off is still ahead on the reader's clock. It always carries the publication
+six `ProjectionCards` for the selected date, highest published points first, from
+pre-game issues whose tip-off is still ahead on the reader's clock. It lists
+nothing until that clock and the date are read, and says whether a date has no
+publication or only started games. It always carries the publication
 time, the inconclusive-testing and conditioning notes, a 36-hour staleness
-warning and a link to Predictions, and says so when nothing upcoming is
-published.
+warning and a link to Predictions.
 
 Game state is always a word (`src/lib/gameStatus.ts`). Live and Final come only
-from ESPN's current scoreboard. A passed tip-off with no scoreboard row reads
+from ESPN's current scoreboard. Before the browser has read the clock a game
+reads `Checking status` and counts under All Games only. A passed tip-off with no scoreboard row reads
 `Checking score` or `Status unavailable`, never `Upcoming`.
 
 ### Players
@@ -405,7 +408,10 @@ and projected score on its own line, headed "Proj." so a projection never reads 
 a result. Both views show search and sort; game or date and team sit behind a
 Filters button that counts the ones in use and opens for a linked game. Offer a
 control only when it can change something. Started games are shown only on
-request ("Show saved estimates/predictions for started games"). Evidence and
+request, even when every listed game has started: the "Show saved
+estimates/predictions" controls, the after-tip-off view, or a link to that game.
+No game is listed until the reader's clock is read. A profile keeps a started
+game's saved estimates closed under "Show saved pre-game estimates". Evidence and
 Forecast details are closed at the foot of each view.
 
 No photo approval names the Predictions page, so its cards show initials; Today's
@@ -434,7 +440,7 @@ within 14 hours of tip-off, subject to successful publication.
 
 `/how-it-works` is a plain-language account of data, player history,
 estimates, season projections, trends, accuracy and limits. It sits at the
-bottom of the sidebar, and under Information in the More sheet on phones. Every
+bottom of the sidebar and of the More sheet on phones. Every
 claim on it is traceable to code or a published artifact; numbers that move
 (such as accuracy figures) link to the page that carries them.
 

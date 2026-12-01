@@ -71,7 +71,7 @@ function SlateUrlSync({ restore }: { restore: () => void }) {
  * history entries. `/games` shows every filter; Today (`compact`) shows the
  * date strip and the cards.
  */
-export function DailySlate({ games, initialDay, compact = false, through, aside, asideLabel = 'League standings', dayAsides }: {
+export function DailySlate({ games, initialDay, compact = false, through, aside, asideLabel = 'League standings', dayAsides, below }: {
   games: SlateGame[]
   initialDay: string
   compact?: boolean
@@ -82,6 +82,8 @@ export function DailySlate({ games, initialDay, compact = false, through, aside,
   asideLabel?: string
   /** An aside that belongs to one day, shown only with that day. */
   dayAsides?: Record<string, ReactNode>
+  /** Under the games, in their column. Given the selected day, or null until the reader's day is known. */
+  below?: (day: string | null) => ReactNode
 }) {
   const [selection, setSelection] = useState({ day: initialDay, team: '', status: 'all' as StatusFilter })
   const [ready, setReady] = useState(false)
@@ -164,6 +166,8 @@ export function DailySlate({ games, initialDay, compact = false, through, aside,
   return (
     <div className={cn('grid min-w-0 grid-cols-1 gap-4',
       !!side && 'lg:items-start',
+      // The second row absorbs a tall aside, so what follows the games stays directly under them.
+      !!side && !!below && 'lg:grid-rows-[auto_1fr]',
       !!side && (compact ? 'lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_360px]'
         : 'lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_310px]'))}>
       <section aria-label="Daily slate" data-ready={ready} className="min-w-0">
@@ -249,7 +253,8 @@ export function DailySlate({ games, initialDay, compact = false, through, aside,
         </p>
       </section>
 
-      {side ? <aside aria-label={asideLabel} className="min-w-0 lg:col-start-2 lg:row-start-1">{side}</aside> : null}
+      {side ? <aside aria-label={asideLabel} className={cn('min-w-0 lg:col-start-2 lg:row-start-1', !!below && 'lg:row-span-2')}>{side}</aside> : null}
+      {below ? <div className="min-w-0 lg:col-start-1">{below(ready ? selection.day : null)}</div> : null}
     </div>
   )
 }

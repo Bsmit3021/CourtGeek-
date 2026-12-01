@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
-import { DailySlate } from '@/components/schedule/DailySlate'
 import { ProjectionPreview } from '@/components/today/ProjectionPreview'
+import { TodayBoard } from '@/components/today/TodayBoard'
 import { TrendingPlayers } from '@/components/today/TrendingPlayers'
 import { TodaySearch } from '@/components/today/TodaySearch'
 import { getGameForecasts } from '@/lib/artifacts'
@@ -20,8 +20,8 @@ const TODAY_DAYS = 14
 
 /**
  * Today leads with the games: a date strip and compact game cards with Trending
- * Players beside them, player and team search above, then a short preview of the
- * published player projections. Standings are
+ * Players beside them, player and team search above, and a short preview of the
+ * selected date's player projections under the games. Standings are
  * on /games; the full player directory is on /players.
  */
 export default function HomePage() {
@@ -44,6 +44,10 @@ export default function HomePage() {
     />
   }
   const projections = loadPublicForecast()
+  const preview = {
+    games: projections.status === 'ok' ? previewGames(projections.forecast) : [],
+    generatedAt: projections.status === 'ok' ? projections.forecast.generated_at_utc : null,
+  }
   const start = slate ? days.indexOf(slate) : -1
   const bundled = start === -1 ? [] : days.slice(start, start + TODAY_DAYS)
 
@@ -62,8 +66,9 @@ export default function HomePage() {
       </header>
 
       {slate ? (
-        <DailySlate
+        <TodayBoard
           compact
+          preview={preview}
           games={toSlateGames(bundled.flatMap(([, games]) => games))}
           initialDay={slate[0]}
           through={bundled.at(-1)![0]}
@@ -74,17 +79,13 @@ export default function HomePage() {
           }}
         />
       ) : (
-        <section className="card p-4" aria-labelledby="home-unavailable">
+        <><section className="card p-4" aria-labelledby="home-unavailable">
           <h2 id="home-unavailable" className="text-sm">No slate published</h2>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">No games are scheduled in this publication.</p>
           <Link prefetch={false} href="/games" className="mt-2 inline-flex min-h-[44px] items-center text-xs text-[var(--accent-info)] underline underline-offset-4">Browse daily slates →</Link>
         </section>
+        <ProjectionPreview {...preview} /></>
       )}
-
-      <ProjectionPreview
-        games={projections.status === 'ok' ? previewGames(projections.forecast) : []}
-        generatedAt={projections.status === 'ok' ? projections.forecast.generated_at_utc : null}
-      />
     </div>
   )
 }

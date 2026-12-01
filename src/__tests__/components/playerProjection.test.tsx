@@ -84,3 +84,16 @@ test('the published forecast feeds the view', () => {
   const view = selectPlayerProjection(published, first.players[0].athlete_id, new Date(Date.parse(first.tipoff_utc) - 3_600_000))
   expect(view.status).toBe('upcoming')
 })
+
+test('a started game keeps its saved estimates closed until asked, and an upcoming one shows them', () => {
+  show(selectPlayerProjection(result([game('past', '2026-11-27T00:00:00Z', [player()])]), '1', NOW))
+  const asked = screen.getByText('Show saved pre-game estimates').closest('details')!
+  expect(asked).not.toHaveAttribute('open')
+  expect(asked.querySelector('[data-projection="pts"]')).toBeInTheDocument()
+})
+
+test('an upcoming game needs no asking', () => {
+  show(selectPlayerProjection(result([game('next', '2026-11-30T00:00:00Z', [player()])]), '1', NOW))
+  expect(screen.queryByText('Show saved pre-game estimates')).toBeNull()
+  expect(document.querySelector('[data-projection="pts"]')!.closest('details')).toBeNull()
+})

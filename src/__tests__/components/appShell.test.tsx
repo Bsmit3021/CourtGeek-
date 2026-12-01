@@ -88,9 +88,12 @@ describe('destinations', () => {
     fireEvent.click(moreButton())
     expect(hrefs(menu())).toEqual(['/season', '/projections', '/how-it-works'])
     expect(within(menu()).getAllByRole('list').map(list => list.getAttribute('aria-labelledby')))
-      .toEqual(['more-league', 'more-information'])
+      .toEqual(['more-league', null])
     expect(within(menu()).getByRole('list', { name: 'League' })).toBeInTheDocument()
-    expect(within(menu()).getByRole('list', { name: 'Information' })).toBeInTheDocument()
+    // How It Works sits under a divider, with no heading of its own.
+    expect(menu().textContent).not.toMatch(/information/i)
+    const last = within(menu()).getByRole('link', { name: 'How It Works' }).closest('ul')!
+    expect(last.parentElement).toHaveClass('border-t')
   })
 
   test('no retired or unbuilt label appears anywhere in the chrome', () => {
