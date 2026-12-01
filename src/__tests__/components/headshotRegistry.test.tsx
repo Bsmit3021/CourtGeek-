@@ -31,24 +31,23 @@ test('registry photos without a licence credit are dropped before any check', ()
   expect(permittedAthleteImage({ provider: 'nba', id: '1966' }, 'team-roster')).toBeNull()
 })
 
-test('an approved photo shows on both roster types and everyone else keeps initials', () => {
+test('a registered photo takes priority in its context and other players use ESPN', () => {
   const view = render(<TeamRoster team="PHI" games={[]} snapshot={{ season: 2027, retrievedAt: new Date().toISOString() }}
     players={[{ id: '1966', name: 'LeBron James', team: 'PHI', position: 'F' }, { id: '3975', name: 'Stephen Curry', team: 'PHI', position: 'G' }]} />)
   const lebron = view.container.querySelector('[data-roster-player="1966"] img')!
   expect(lebron).toHaveAttribute('src', '/athletes/espn/1966.jpg')
   expect(lebron).toHaveAttribute('loading', 'lazy')
-  expect(view.container.querySelector('[data-roster-player="3975"] [data-headshot="initials"]')).toHaveTextContent('SC')
+  expect(view.container.querySelector('[data-roster-player="3975"] img')).toHaveAttribute('src', 'https://a.espncdn.com/i/headshots/nba/players/full/3975.png')
   fireEvent.error(lebron)
   expect(view.container.querySelector('[data-roster-player="1966"] [data-headshot="initials"]')).toHaveTextContent('LJ')
   view.unmount()
   const list = render(<PlayerHeadshot identity={{ provider: 'espn', id: '1966' }} name="LeBron James" context="game-roster" />)
   expect(list.container.querySelector('img')).toHaveAttribute('src', '/athletes/espn/1966.jpg')
   list.unmount()
-  // Roster approval does not carry over to pages with prop odds.
+  // The registered local photo stays scoped; other contexts use the provider headshot.
   for (const context of ['player-profile', 'mvp-watchlist'] as const) {
     const other = render(<PlayerHeadshot identity={{ provider: 'espn', id: '1966' }} name="LeBron James" context={context} />)
-    expect(other.container.querySelector('img')).toBeNull()
-    expect(other.container.querySelector('[data-headshot="initials"]')).toHaveTextContent('LJ')
+    expect(other.container.querySelector('img')).toHaveAttribute('src', 'https://a.espncdn.com/i/headshots/nba/players/full/1966.png')
     other.unmount()
   }
 })

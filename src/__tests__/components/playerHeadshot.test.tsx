@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { PhotoCredits } from '@/components/players/PhotoCredits'
-import { PlayerHeadshot, initialsOf } from '@/components/players/PlayerHeadshot'
+import { PlayerHeadshot, initialsOf, espnHeadshotUrl } from '@/components/players/PlayerHeadshot'
 import { PlayerProfileView } from '@/components/players/PlayerProfileView'
 import { TeamRoster } from '@/components/teams/TeamRoster'
 import type { AthleteImageAsset } from '@/lib/athleteIdentity'
@@ -18,23 +18,39 @@ const permitted: AthleteImageAsset = {
 }
 
 describe('PlayerHeadshot', () => {
-  test('defaults to styled initials and requests no image', () => {
+  test('loads the matching ESPN image by default and falls back to initials on error', () => {
     const view = render(<PlayerHeadshot identity={identity} name="CJ McCollum" context="team-roster" />)
+    const img = view.container.querySelector('img')!
+    expect(img).toHaveAttribute('src', 'https://a.espncdn.com/i/headshots/nba/players/full/2490149.png')
+    expect(img).toHaveAttribute('loading', 'lazy')
+    expect(view.container.firstElementChild).toHaveAttribute('aria-hidden', 'true')
+    fireEvent.error(img)
     expect(view.container.querySelector('img')).toBeNull()
     expect(view.container.querySelector('[data-headshot="initials"]')).toHaveTextContent('CM')
-    expect(view.container.firstElementChild).toHaveAttribute('aria-hidden', 'true')
     expect(initialsOf(null)).toBe('—')
     expect(initialsOf("  de'Aaron  fox ")).toBe('DF')
   })
-  test('never builds a CDN URL or accepts an asset for another athlete or without permission', () => {
-    const cdn = { ...permitted, src: 'https://a.espncdn.com/i/headshots/nba/players/full/2490149.png' }
+  test('rejects other ID namespaces and malformed IDs', () => {
+    expect(espnHeadshotUrl({ provider: 'nba', id: '2490149' })).toBeNull()
+    expect(espnHeadshotUrl({ provider: 'espn', id: '../1' })).toBeNull()
+    const view = render(<PlayerHeadshot identity={identity} name={null} context="player-profile" />)
+    expect(view.container.querySelector('img')).toBeNull()
+  })
+  test('an unrelated or unverified supplied asset cannot replace the matching ESPN headshot', () => {
     const otherAthlete = { ...permitted, subject: { provider: 'espn', id: '1' } as const }
     const unverified = { ...permitted, permission: { ...permitted.permission, status: 'unverified' as const } }
-    for (const asset of [cdn, otherAthlete, unverified]) {
+    for (const asset of [otherAthlete, unverified]) {
       const view = render(<PlayerHeadshot identity={identity} name="CJ McCollum" context="team-roster" asset={asset} />)
-      expect(view.container.querySelector('img')).toBeNull()
+      expect(view.container.querySelector('img')).toHaveAttribute('src', espnHeadshotUrl(identity))
       view.unmount()
     }
+  })
+  test('context-free cards load ESPN portraits, and changing athletes after an error loads the new image', () => {
+    const view = render(<PlayerHeadshot identity={identity} name="CJ McCollum" context={null} />)
+    fireEvent.error(view.container.querySelector('img')!)
+    const next = { provider: 'espn', id: '1966' } as const
+    view.rerender(<PlayerHeadshot identity={next} name="LeBron James" context={null} />)
+    expect(view.container.querySelector('img')).toHaveAttribute('src', espnHeadshotUrl(next))
   })
   test('a verified, permitted local asset renders lazily in lists and falls back to initials when broken', () => {
     const view = render(<PlayerHeadshot identity={identity} name="CJ McCollum" context="team-roster" asset={permitted} />)
@@ -53,7 +69,7 @@ test('every roster-page player shows an avatar beside the visible name', () => {
   const view = render(<TeamRoster team="ATL" players={players} snapshot={{ season: 2027, retrievedAt: new Date().toISOString() }} games={[]} />)
   const rows = view.container.querySelectorAll('[data-roster-player]')
   expect(rows).toHaveLength(2)
-  rows.forEach((row) => expect(row.querySelector('[data-headshot="initials"]')).toBeInTheDocument())
+  rows.forEach((row, i) => expect(row.querySelector('img')).toHaveAttribute('src', espnHeadshotUrl({ provider: 'espn', id: players[i].id })))
   expect(screen.getByText('Alpha Guard')).toBeInTheDocument()
 })
 

@@ -2,27 +2,15 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { permittedAthleteImage } from '@/lib/athleteIdentity'
+import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
 import type { MvpContender, MvpWatchlist as Watchlist } from '@/lib/courtgeekMvpWatchlist'
 import { currentSeason } from '@/lib/standings'
 
 /** Past this with no new game, the list is labelled as possibly out of date. */
 export const MVP_STALE_AFTER_MS = 4 * 24 * 3_600_000
 
-/**
- * A portrait-sized area. Shows an image only if the site's permission check
- * returns one for this athlete; today none is verified, so it shows initials.
- */
 function Portrait({ contender }: { contender: MvpContender }) {
-  const [failed, setFailed] = useState(false)
-  const permitted = permittedAthleteImage({ provider: 'espn', id: contender.athleteId }, 'mvp-watchlist')
-  const initials = contender.name.split(/\s+/).map(part => Array.from(part)[0]).slice(0, 2).join('')
-  return <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-sm bg-[var(--muted-bg)]">
-    {permitted && !failed
-      // eslint-disable-next-line @next/next/no-img-element
-      ? <img src={permitted.src} alt={`${contender.name} portrait`} loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover object-top" />
-      : <span aria-hidden="true" className="font-numeric text-2xl font-semibold text-[var(--text-secondary)]">{initials}</span>}
-  </div>
+  return <PlayerHeadshot identity={{ provider: 'espn', id: contender.athleteId }} name={contender.name} context="mvp-watchlist" size="portrait" />
 }
 
 const longDate = (value: string, timeZone: string) => new Date(value).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone })

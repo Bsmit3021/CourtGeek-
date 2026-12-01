@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
 import { useEffect, useState } from 'react'
 
 import { PROPS, propResult, RESULT_FILL } from '@/lib/propObservation'
@@ -53,6 +54,7 @@ function Entry({ entry, rank }: { entry: TrendingProp; rank: number }) {
         data-trending-entry={entry.athleteId}
         className="flex min-w-0 items-center gap-3 rounded-[14px] border border-[var(--border-color)] p-3 transition-colors hover:border-[var(--border-hover)]">
         <span className="font-numeric text-[11px] text-[var(--text-tertiary)]">{rank}</span>
+        <PlayerHeadshot identity={{ provider: 'espn', id: entry.athleteId }} name={entry.name} context="today-props" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-xs font-medium text-[var(--text-primary)]">{entry.name}</span>
           <span className="block font-numeric text-[10px] text-[var(--text-tertiary)]">

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Fragment } from 'react'
+import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
 
 import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
 import { INTERVAL_LABEL, STATS, type Cell, type IntervalLevel, type PublicGame, type PublicPlayer, type Stat } from '@/lib/betaForecastSchema'
@@ -85,7 +86,8 @@ export function ProjectionTable({ rows, caption }: { rows: ProjectionRow[]; capt
               <tr key={`${g.game_id}-${p.athlete_id}`} data-testid={`player-${p.athlete_id}`}>
                 <th scope="row" className="px-2 py-1.5 text-left align-top font-normal normal-case tracking-normal">
                   <Link href={`/players/espn/${p.athlete_id}?from=${g.game_id}`} prefetch={false}
-                    className="inline-flex min-h-[24px] max-w-full items-center text-[13px] font-medium text-[var(--text-primary)] hover:text-[var(--accent-brand)]">
+                    className="inline-flex min-h-[24px] max-w-full flex-wrap items-center gap-1.5 text-[13px] font-medium text-[var(--text-primary)] hover:text-[var(--accent-brand)]">
+                    <PlayerHeadshot identity={{ provider: 'espn', id: p.athlete_id }} name={p.name} context={null} />
                     <span className="min-w-0 break-words">{p.name}</span>
                   </Link>
                   <span className="block text-[10px] leading-snug text-[var(--text-tertiary)]">

@@ -98,10 +98,13 @@ describe('MvpWatchlist', () => {
     expect(card).toHaveTextContent('No qualifying 2026–27 games yet')
     expect(card).not.toHaveTextContent('0.0')
   })
-  test('no athlete image renders or is requested', () => {
+  test('each MVP card renders its matching public ESPN headshot', () => {
     const view = render(<MvpWatchlist watchlist={list} />)
-    expect(view.container.querySelectorAll('img')).toHaveLength(0)
-    for (const c of list.contenders) expect(permittedAthleteImage({ provider: 'espn', id: c.athleteId }, 'mvp-watchlist')).toBeNull()
+    expect(view.container.querySelectorAll('img')).toHaveLength(list.contenders.length)
+    for (const c of list.contenders) {
+      expect(view.container.querySelector(`[data-mvp-card="${c.athleteId}"] img`)).toHaveAttribute('src', `https://a.espncdn.com/i/headshots/nba/players/full/${c.athleteId}.png`)
+      expect(permittedAthleteImage({ provider: 'espn', id: c.athleteId }, 'mvp-watchlist')).toBeNull()
+    }
   })
   test('an old as-of date is labelled stale, and a fresh one is not', () => {
     const fresh = render(<MvpWatchlist watchlist={{ ...list, asOf: '2026-11-05T03:30:00Z' }} />)

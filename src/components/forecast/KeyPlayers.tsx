@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { PlayerHeadshot } from '@/components/players/PlayerHeadshot'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import type { KeyPlayer, KeyPlayers as KeyPlayersData } from '@/lib/keyPlayers'
@@ -74,8 +75,13 @@ function Player({ player, teamName, gameId, stale }: { player: KeyPlayer | null;
     <Link href={`/players/espn/${player.athleteId}?from=${gameId}#prop-observation`} prefetch={false}
       data-key-player={player.athleteId}
       className="block min-w-0 rounded-[var(--radius-inner,14px)] border border-[var(--border-color)] p-3 transition-colors hover:border-[var(--border-hover)]">
-      <p className="truncate text-xs font-medium text-[var(--text-primary)]">{player.name}</p>
-      <p className="font-numeric text-[10px] text-[var(--text-tertiary)]">{player.team} · {player.category}</p>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <PlayerHeadshot identity={{ provider: 'espn', id: player.athleteId }} name={player.name} context="today-props" />
+        <div className="min-w-0 flex-1 basis-[4rem]">
+          <p className="break-words text-xs font-medium text-[var(--text-primary)]">{player.name}</p>
+          <p className="font-numeric text-[10px] text-[var(--text-tertiary)]">{player.team} · {player.category}</p>
+        </div>
+      </div>
       <dl className="mt-2 space-y-1.5 text-[11px]">
         <div>
           <dt className="text-[var(--text-tertiary)]">Sportsbook line</dt>
