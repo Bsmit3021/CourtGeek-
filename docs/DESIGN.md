@@ -392,9 +392,19 @@ the URL: Player projections and Game predictions. One line at the top says that
 player testing was inconclusive; the test record and the scored record of saved
 game predictions sit in "Evidence" disclosures, and the results cutoff sits in
 Forecast details. Player projections are one card
-per player (owner, 2026-11-30), with a sort menu and a direction button; game
-predictions are a compact table. Both have search, sort and filters; offer a control only when it can change
-something. Every estimate keeps its issue time, 80% range or standard
+per player (owner, 2026-11-30): headshot (initials unless a photo is approved
+for that surface), points, rebounds and assists first, then estimated minutes and
+"Chance of playing" (never "Plays"), withheld reasons and the issue time. Game
+predictions are a compact table with a team mark per side, each side's win chance
+and projected score on its own line, headed "Proj." so a projection never reads as
+a result. Both views show search and sort; game or date and team sit behind a
+Filters button that counts the ones in use and opens for a linked game. Offer a
+control only when it can change something. Started games are shown only on
+request ("Show saved estimates/predictions for started games"). Evidence and
+Forecast details are closed at the foot of each view.
+
+No photo approval names the Predictions page, so its cards show initials; Today's
+preview uses the `today-props` approval. Every estimate keeps its issue time, 80% range or standard
 deviation and conditioning, and a publication without ranges says so rather than
 describing ranges. Started games are set aside by default and labelled
 when shown; a publication older than 36 hours says so. Estimates issued after
@@ -495,7 +505,7 @@ viewBox under 480px so labels stay legible.
 | `GameCard` | A missing market renders as "no line published", never as a zero edge. A pre-game score reads `vs`, never `– - –`. |
 | `ScoreCard` | The compact card on Today and Games. State in words, a dash until a score exists, the loser set back by ink and weight rather than opacity. |
 | `Scoreboard` | The matchup table on a game page. Same rules as `ScoreCard`; team names become abbreviations on a phone. |
-| `ProjectionCards` | Published player estimates on Predictions, one card per player. |
+| `ProjectionCards` | Published player estimates on Predictions and Today’s preview, one card per player. |
 | `ProjectionTable` | A team’s player estimates on a game page. Chance and minutes move under the name on a phone. |
 | `EvidencePanel` | **Not a tab.** The conclusion is visible; scores and method open on request. |
 | `Disclosure` | Closed-by-default Methodology, Forecast details and Source information. |

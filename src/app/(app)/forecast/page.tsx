@@ -37,8 +37,8 @@ function gamePublication(): GamePublication | null {
       game_id: g.game_id, date_utc: g.date_utc, p_home: g.p_home, p_away: g.p_away, exp_margin: g.exp_margin,
       exp_total: g.exp_total, exp_home_score: g.exp_home_score, exp_away_score: g.exp_away_score,
       margin_sd: g.margin_sd, total_sd: g.total_sd,
-      home: { abbreviation: g.home.abbreviation, name: g.home.name },
-      away: { abbreviation: g.away.abbreviation, name: g.away.name },
+      home: { abbreviation: g.home.abbreviation, name: g.home.name, logo: g.home.logo ?? null },
+      away: { abbreviation: g.away.abbreviation, name: g.away.name, logo: g.away.logo ?? null },
     }))
   const record = getLiveRecord()
   return {

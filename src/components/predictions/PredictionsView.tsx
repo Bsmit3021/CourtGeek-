@@ -52,9 +52,9 @@ export function PredictionsView({ players, games }: { players: PublicResult; gam
     <div>
       <header className="mb-3">
         <h1 className="text-2xl">Predictions</h1>
-        <p role="note" data-testid="experimental-note" className="mt-1 max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)]">
-          Estimates made before games, not results. Player estimates are experimental: testing was inconclusive, so no
-          accuracy figure or verified probability is claimed for them.
+        <p role="note" data-testid="experimental-note" className="mt-1 max-w-3xl text-xs leading-relaxed text-[var(--text-secondary)]">
+          Estimates, not results. Player estimates are experimental: testing was inconclusive, so no accuracy figure or
+          verified probability is claimed for them.
         </p>
       </header>
       <div role="group" aria-label="Prediction type" className="mb-3 flex flex-wrap gap-1">

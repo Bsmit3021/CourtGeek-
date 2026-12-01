@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 
 import { check, choice, control, more } from '@/components/predictions/controls'
+import { FilterToggle } from '@/components/predictions/FilterToggle'
+import { Disclosure } from '@/components/primitives/Disclosure'
 import { etStamp } from '@/components/predictions/format'
 import { ProjectionCards } from '@/components/predictions/ProjectionCards'
 import { hasNoEstimate, hasRanges, ProjectionConditions, type ProjectionRow, type ProjectionSortKey } from '@/components/predictions/ProjectionTable'
@@ -51,7 +53,10 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
   const [startedChoice, setStarted] = useState<boolean | null>(null)
   const [empties, setEmpties] = useState(false)
   const [shown, setShown] = useState(PAGE)
+  const [filters, setFilters] = useState(false)
   useEffect(() => setGame(initialGame), [initialGame])
+  // A game reached by link must be visible, not a hidden filter.
+  useEffect(() => { if (initialGame) setFilters(true) }, [initialGame])
 
   const ofKind = useMemo(() => forecast.games.filter((g) => g.timing.mode === kind), [forecast, kind])
   const started = now === null ? [] : ofKind.filter((g) => Date.parse(g.tipoff_utc) <= now)
@@ -85,7 +90,6 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
       <p className="mb-2 font-numeric text-[11px] text-[var(--text-tertiary)]" data-testid="updated">
         Last published {etStamp(forecast.generated_at_utc)}
       </p>
-      <p data-projection-timing className="mb-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">{PROJECTION_TIMING}</p>
       {outdated ? (
         <p role="status" data-stale="publication" className="mb-2 text-xs text-[var(--accent-warn)]">
           This publication is more than 36 hours old and may be out of date.
@@ -112,24 +116,12 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
         </p>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-[minmax(160px,1.4fr)_minmax(0,1.3fr)_minmax(0,0.9fr)_minmax(0,1.4fr)]">
-        <label className="col-span-2 min-w-0 md:col-span-1"><span className="sr-only">Search players</span>
+      <div className="flex flex-wrap gap-2">
+        <label className="min-w-0 flex-1 basis-[12rem]"><span className="sr-only">Search players</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search players" className={control} />
         </label>
-        <label className="col-span-2 min-w-0 md:col-span-1"><span className="sr-only">Game</span>
-          <select value={chosen} onChange={(e) => { setGame(e.target.value); setTeam('') }} className={control}>
-            <option value="">All games</option>
-            {games.map((g) => <option key={g.game_id} value={g.game_id}>{g.fixture} · {etStamp(g.tipoff_utc)}</option>)}
-          </select>
-        </label>
-        <label className="min-w-0"><span className="sr-only">Team</span>
-          <select value={side} onChange={(e) => setTeam(e.target.value)} className={control}>
-            <option value="">All teams</option>
-            {teams.map((t) => <option key={t} value={t}>{t}</option>)}
-          </select>
-        </label>
-        <div className="flex min-w-0 gap-1">
-          <label className="min-w-0 flex-1"><span className="sr-only">Sort by</span>
+        <div className="flex min-w-0 flex-1 basis-[12rem] gap-2 sm:flex-none">
+          <label className="min-w-0 flex-1 sm:w-48 sm:flex-none"><span className="sr-only">Sort by</span>
             <select value={sort.key} onChange={(e) => setSort(natural(e.target.value as ProjectionSortKey))} className={control}>
               {SORTS.map((s) => <option key={s.key} value={s.key}>Sort: {s.label}</option>)}
             </select>
@@ -139,13 +131,30 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
             className="min-h-[44px] w-11 shrink-0 rounded-md border border-[var(--border-color)] text-sm text-[var(--text-primary)] hover:border-[var(--border-hover)]">
             <span aria-hidden="true">{sort.descending ? '↓' : '↑'}</span>
           </button>
+          <FilterToggle open={filters} active={(chosen ? 1 : 0) + (side ? 1 : 0)} controls="player-filters" onToggle={() => setFilters((v) => !v)} />
+        </div>
+      </div>
+      <div id="player-filters" hidden={!filters} className="mt-2">
+        <div className="grid gap-2 sm:grid-cols-2">
+          <label className="min-w-0"><span className="sr-only">Game</span>
+            <select value={chosen} onChange={(e) => { setGame(e.target.value); setTeam('') }} className={control}>
+              <option value="">All games</option>
+              {games.map((g) => <option key={g.game_id} value={g.game_id}>{g.fixture} · {etStamp(g.tipoff_utc)}</option>)}
+            </select>
+          </label>
+          <label className="min-w-0"><span className="sr-only">Team</span>
+            <select value={side} onChange={(e) => setTeam(e.target.value)} className={control}>
+              <option value="">All teams</option>
+              {teams.map((t) => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </label>
         </div>
       </div>
       <div className="mb-1 flex flex-wrap items-center gap-x-4">
         {started.length ? (
           <label className={check}>
             <input type="checkbox" checked={includeStarted} onChange={(e) => setStarted(e.target.checked)} />
-            Include started games ({started.length})
+            Show saved estimates for started games ({started.length})
           </label>
         ) : null}
         {empty ? (
@@ -164,7 +173,7 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
       ) : (
         <div className="card p-4">
           <p data-testid="empty" className="text-sm text-[var(--text-secondary)]">
-            {forecast.games.length ? 'No estimates match these filters.' : 'No games are listed in this publication.'}
+            {forecast.games.length ? 'No estimates match these filters.' : `No games are listed in this publication. ${PROJECTION_TIMING}`}
           </p>
           {query || chosen || side ? (
             <button type="button" onClick={clear} className="mt-2 min-h-[44px] text-xs text-[var(--accent-info)] underline underline-offset-4">Clear filters</button>
@@ -179,20 +188,23 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
 
       <div className="mt-2"><ProjectionConditions ranges={ranges} /></div>
       <details className="card mt-3 px-4 py-1 text-xs text-[var(--text-secondary)]" data-testid="player-evidence">
-        <summary className="min-h-[44px] cursor-pointer py-3">Evidence and technical details</summary>
+        <summary className="min-h-[44px] cursor-pointer py-3">Evidence</summary>
         <div className="space-y-2 pb-3 leading-relaxed">
           <p>
             These estimates come from fixed models that were tested on past games. The test did not settle whether they are
             reliable enough to rely on, so they are published as experimental.
           </p>
           <p data-testid="validation-notice">Test record: {forecast.not_validated}</p>
-          <p>
-            {ranges ? 'Hover a range to see its 50% and 90% versions. The percentages are the levels the ranges were built for, not a measured hit rate. ' : ''}
-            A dash means the publisher held that estimate back, for the reason shown on the card. Each game is issued
-            once and is not revised.
-          </p>
         </div>
       </details>
+      <Disclosure title="Forecast details" className="mt-1 px-4">
+        <p data-projection-timing>{PROJECTION_TIMING}</p>
+        <p>
+          {ranges ? 'Hover a range to see its 50% and 90% versions. The percentages are the levels the ranges were built for, not a measured hit rate. ' : ''}
+          A dash means the publisher held that estimate back, for the reason shown on the card. Each game is issued once and
+          is not revised.
+        </p>
+      </Disclosure>
     </section>
   )
 }

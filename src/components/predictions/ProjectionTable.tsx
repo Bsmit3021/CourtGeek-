@@ -72,7 +72,7 @@ export function ProjectionTable({ rows, caption }: { rows: ProjectionRow[]; capt
         <thead>
           <tr>
             <th scope="col" className="px-2 text-left">Player</th>
-            {head('Plays', 'hidden w-16 sm:table-cell lg:w-20')}
+            {head('Chance of playing', 'hidden w-20 whitespace-normal sm:table-cell lg:w-24')}
             {head('MIN', 'hidden w-[4.5rem] sm:table-cell lg:w-24')}
             {STATS.map((s) => <Fragment key={s}>{head(LABEL[s], 'w-[3.625rem] sm:w-[4.5rem] lg:w-24')}</Fragment>)}
           </tr>
@@ -92,7 +92,7 @@ export function ProjectionTable({ rows, caption }: { rows: ProjectionRow[]; capt
                     {p.team} vs {p.opponent}
                   </span>
                   <span className="block font-numeric text-[10px] leading-snug text-[var(--text-secondary)] sm:hidden" data-compact-minutes>
-                    Plays {percent(p.participation)} · MIN {one(p.minutes.value)}{minutes ? ` (${one(minutes.lower)}–${one(minutes.upper)})` : ''}
+                    Chance of playing {percent(p.participation)} · MIN {one(p.minutes.value)}{minutes ? ` (${one(minutes.lower)}–${one(minutes.upper)})` : ''}
                   </span>
                   {notes.map((text) => <span key={text} data-withheld className="block text-[10px] leading-snug text-[var(--text-tertiary)]">{text}</span>)}
                 </th>
@@ -128,7 +128,7 @@ export function ProjectionConditions({ ranges }: { ranges: boolean }) {
       {ranges
         ? 'The smaller figures are nominal 80% ranges, not a measured or guaranteed figure.'
         : 'These estimates were published without ranges, so how far a result may fall from them is not stated.'}{' '}
-      &ldquo;Plays&rdquo; is the estimated chance of appearing.
+      Chance of playing is estimated separately.
     </p>
   )
 }
