@@ -65,7 +65,7 @@ export default function HowItWorksPage() {
         </p>
       </Section>
 
-      <Section id="trends" title="Trends and consistency">
+      <Section id="trends" title="Performance trends">
         <p>
           A player’s latest games are split into two equal halves, the newer and the one before it, using up to 20 games. At least
           10 are needed for a label.
@@ -77,8 +77,7 @@ export default function HowItWorksPage() {
         </p>
         <p>
           Trend labels describe games already played. Some still happen by chance, and none predicts what happens next. Today’s list
-          shows only players who qualify, so it can be short or empty. Consistency shows the middle half of games, the lowest and
-          highest results, and game-to-game variation.
+          shows only players who qualify, so it can be short or empty.
         </p>
       </Section>
 

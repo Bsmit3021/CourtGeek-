@@ -19,13 +19,10 @@ test('a profile states each trend in words, signs and both averages', () => {
   expect(document.body.textContent).not.toMatch(/probab|confidence|score of|rating|predicted/i)
 })
 
-test('consistency shows typical ranges and keeps history apart from uncertainty', () => {
+test('a profile has no consistency section', () => {
   render(<PlayerTrends games={games} />)
-  expect(row('consistency', 'pts')).toHaveTextContent('PTS12.510–1510–152.620')
-  expect(row('consistency', 'ast')).toHaveTextContent('AST44–44–40.020')
-  expect(document.querySelector('[data-typical-ranges]')).toHaveTextContent('Points: the middle half of 20 games ran from 10 to 15 (width 5).')
-  expect(document.querySelector('#consistency')).toHaveTextContent('not the uncertainty of a prediction')
-  expect(document.querySelector('#consistency')).toHaveTextContent('No single consistency score')
+  expect(document.querySelector('#consistency')).toBeNull()
+  expect(screen.queryByRole('heading', { name: 'Consistency' })).toBeNull()
 })
 
 test('an odd sample says which game was left out', () => {
@@ -37,7 +34,6 @@ test('short and incomplete histories are named, with no invented numbers', () =>
   const view = render(<PlayerTrends games={games.slice(0, 6)} />)
   for (const stat of ['pts', 'reb', 'ast']) {
     expect(row('trend', stat)).toHaveTextContent('Insufficient history — needs 10 completed appearances, has 6')
-    expect(row('consistency', stat).querySelectorAll('td')).toHaveLength(1)
   }
   expect(screen.queryByRole('img')).toBeNull()
   view.rerender(<PlayerTrends games={games.map((g, i) => (i === 20 ? { ...g, pts: null } : g))} />)
