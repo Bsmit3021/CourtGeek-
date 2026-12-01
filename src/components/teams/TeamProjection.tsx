@@ -17,7 +17,12 @@ export function TeamProjection({ projections, teamId }: { projections: SeasonPro
         <>
           <p className="mb-1 mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">Estimates, not results.</p>
           <ProjectionStamp season={projections.season} simulations={projections.simulations} gamesPlayed={projections.games_played}
-            gamesRemaining={projections.games_remaining} generatedAt={projections.generated_at} />
+            gamesRemaining={projections.games_remaining} generatedAt={projections.generated_at}>
+            <p>
+              Likely wins is the middle 80% of simulated seasons. Playoff chance includes reaching the playoffs through the
+              play-in; play-in chance is finishing 7th–10th.
+            </p>
+          </ProjectionStamp>
           <dl className="tiles mt-3 [--cols:6]">
             <StatTile {...tile} label="Projected W–L">{team.wins.toFixed(1)}–{team.losses.toFixed(1)}</StatTile>
             <StatTile {...tile} label="Likely wins">{num(team.wins_p10, 0)}–{num(team.wins_p90, 0)}</StatTile>
@@ -26,10 +31,7 @@ export function TeamProjection({ projections, teamId }: { projections: SeasonPro
             <StatTile {...tile} label="Conference title">{pct(team.p_conference_title)}</StatTile>
             <StatTile {...tile} label="NBA title">{pct(team.p_championship)}</StatTile>
           </dl>
-          <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-            Likely wins is the middle 80% of simulated seasons. Playoff chance includes reaching the playoffs through the
-            play-in; play-in chance is finishing 7th–10th. Injuries and roster changes are not inputs.
-          </p>
+          <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">Injuries and roster changes are not inputs.</p>
           <Link href="/season#projected-standings" prefetch={false} className="inline-flex min-h-[44px] items-center text-xs text-[var(--accent-info)] underline underline-offset-4">
             Projected standings →
           </Link>

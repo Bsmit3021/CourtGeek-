@@ -1,3 +1,4 @@
+import { Disclosure } from '@/components/primitives/Disclosure'
 import type { PlayerHistoryFreshness } from '@/lib/courtgeekPlayerHistory'
 
 const day = (value: string) =>
@@ -56,21 +57,24 @@ export function HistoryFreshness({ freshness }: { freshness: PlayerHistoryFreshn
           ? ['Not recently confirmed', `The daily results check has not succeeded recently, so games played since may be missing. Games are shown${through}.`, true]
           : [null, `Whether this record is current could not be confirmed. Games are shown${through}.`, false]
 
+  // "Recently checked" needs no sentence on screen; every warning does.
+  const quiet = freshness.status === 'checked'
+
   return (
-    <p
-      data-freshness={freshness.status}
-      className="mb-3 max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)]"
-    >
-      {label ? (
-        <strong
-          className={`mr-1.5 font-numeric text-[10px] font-normal uppercase tracking-[0.1em] ${warn ? 'text-[var(--accent-warn)]' : 'text-[var(--text-primary)]'}`}
-        >
-          {label}
-        </strong>
-      ) : null}
-      {label ? ' ' : null}
-      {body} {published}
-      {freshness.status === 'checked' || freshness.status === 'stale' ? checked : null}
-    </p>
+    <div data-freshness={freshness.status} className="mb-3 max-w-2xl">
+      <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+        {label ? (
+          <strong
+            className={`mr-1.5 font-numeric text-[10px] font-normal uppercase tracking-[0.1em] ${warn ? 'text-[var(--accent-warn)]' : 'text-[var(--text-primary)]'}`}
+          >
+            {label}
+          </strong>
+        ) : null}
+        {label ? ' ' : null}
+        {quiet ? null : <>{body} </>}{published}
+        {freshness.status === 'checked' || freshness.status === 'stale' ? checked : null}
+      </p>
+      {quiet ? <Disclosure title="Source information"><p>{body}</p></Disclosure> : null}
+    </div>
   )
 }

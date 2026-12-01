@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 
+import { Disclosure } from '@/components/primitives/Disclosure'
 import { useLiveScores } from '@/components/live/LiveScores'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
 import { PLAUSIBLY_LIVE_MS, periodLabel, type LiveScore } from '@/lib/espnLive'
@@ -80,10 +81,12 @@ export function TeamSchedule({ games, team, season, generatedAt, trainedThrough 
         <span className="font-numeric text-xs">{games.length} published games</span>
       </div>
       <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">Upcoming games come first, then results. Scheduled games show pre-game predictions; final scores are published results.</p>
-      <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
+      <dl className="mt-4 text-xs">
         <div><dt className="text-[var(--text-tertiary)]">Predictions updated</dt><dd className="mt-1 font-numeric">{generatedAt ? stamp(generatedAt) : 'Unavailable'}</dd></div>
-        <div><dt className="text-[var(--text-tertiary)]">Results used through</dt><dd className="mt-1 font-numeric">{trainedThrough ? stamp(trainedThrough) : 'Unavailable'}</dd></div>
       </dl>
+      <Disclosure title="Forecast details">
+        <p className="font-numeric" data-trained-through>Results used through {trainedThrough ? stamp(trainedThrough) : 'Unavailable'}</p>
+      </Disclosure>
     </div>
     {games.length ? <>
       <div className="grid gap-3 border-b border-[var(--border-color)] p-4 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] sm:items-end sm:p-5">

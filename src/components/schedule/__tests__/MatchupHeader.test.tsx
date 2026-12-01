@@ -27,9 +27,9 @@ test('renders one matchup with scalar forecast timing and the correct Eastern pa
   expect(screen.getByText(stamp(trainedThrough))).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Daily slate' })).toHaveAttribute('href', '/games?date=2026-10-20')
   expect(screen.getByText('Home · 2025–26 · 62–20')).toBeInTheDocument()
-  const timing = screen.getByText('Win chances & forecast timing').closest('details')!
+  const timing = screen.getByText('Forecast details').closest('details')!
   expect(timing.open).toBe(false)
-  fireEvent.click(screen.getByText('Win chances & forecast timing'))
+  fireEvent.click(screen.getByText('Forecast details'))
   expect(timing.open).toBe(true)
   expect(document.querySelector('[data-scoreboard]')).toBeInTheDocument()
   expect(screen.getAllByRole('link', { name: new RegExp(game.home.name) })[0]).toHaveAttribute('href', `/teams/${game.home.abbreviation}`)
@@ -84,7 +84,7 @@ test('keeps an absent results cutoff explicit', () => {
 
 test('a forecast made after the tip-off is not offered as pre-game timing', () => {
   render(<MatchupHeader game={game} generatedAt="2027-01-01T00:00:00Z" records={{}} />)
-  expect(screen.queryByText('Win chances & forecast timing')).toBeNull()
+  expect(screen.queryByText('Forecast details')).toBeNull()
 })
 
 test.each([

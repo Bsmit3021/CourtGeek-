@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { Disclosure } from '@/components/primitives/Disclosure'
 import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
 import { etStamp } from '@/components/predictions/format'
 import { hasNoEstimate, hasRanges } from '@/components/predictions/ProjectionTable'
@@ -38,7 +39,6 @@ export function SavedPrediction({ outcome, players, game }: {
         <div data-saved-outcome="matched">
           <p className="mt-1 font-numeric text-[11px] text-[var(--text-tertiary)]">
             Saved {etStamp(outcome.savedAt)}, {daysBefore(outcome.savedAt, game.date)} before tip-off
-            {outcome.modelVersion ? ` · model ${outcome.modelVersion}` : ''}
           </p>
           <SidewaysScroll label="Saved prediction and result table" className="card mt-1">
             <table data-outcome-table className="min-w-[14rem] table-fixed">
@@ -65,6 +65,9 @@ export function SavedPrediction({ outcome, players, game }: {
               </tbody>
             </table>
           </SidewaysScroll>
+          {outcome.modelVersion ? <Disclosure title="Forecast details">
+            <p className="font-numeric" data-model-version>Model version {outcome.modelVersion}</p>
+          </Disclosure> : null}
         </div>
       )}
 

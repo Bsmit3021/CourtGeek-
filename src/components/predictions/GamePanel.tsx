@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 
 import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
+import { Disclosure } from '@/components/primitives/Disclosure'
 import { check, control, more } from '@/components/predictions/controls'
 import { etDay, etStamp } from '@/components/predictions/format'
 import { note } from '@/components/players/Estimate'
@@ -79,8 +80,10 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
       <h2 id="game-predictions-title" className="sr-only">Game predictions</h2>
       <p className="mb-2 font-numeric text-[11px] text-[var(--text-tertiary)]" data-games-updated>
         Published {etStamp(generatedAt)}
-        {publication.trainedThrough ? ` · results used through ${etStamp(publication.trainedThrough)}` : ''}
       </p>
+      {publication.trainedThrough ? <Disclosure title="Forecast details">
+        <p className="font-numeric" data-trained-through>Results used through {etStamp(publication.trainedThrough)}</p>
+      </Disclosure> : null}
       {outdated ? (
         <p role="status" data-stale="publication" className="mb-2 text-xs text-[var(--accent-warn)]">
           This publication is more than 36 hours old and may be out of date.

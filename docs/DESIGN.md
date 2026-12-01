@@ -284,6 +284,31 @@ window is "Latest N of M", never a season average. Bars are one tab stop moved
 with arrows, Home and End. Line comparison is closed until asked for; over,
 under and push carry a shape and a word as well as a colour.
 
+### Detail on request (owner, 2026-11-30)
+
+The default view carries the number a reader came for, its uncertainty and how
+fresh it is. Technical detail sits in a closed disclosure (`Disclosure`, or a
+`details` with the same summary style):
+
+| Disclosure | Holds |
+|---|---|
+| Evidence → Show scores and method | Brier scores, gap to market, calibration error, bootstrap interval, basis, date scored |
+| Methodology | simulation count and column definitions for season projections |
+| Forecast details | model version, results-used-through cutoff; on an upcoming game, the win chance and timing |
+| Source information | coverage and provenance notes |
+| Conference title history | the probability history, last on Season Projections |
+| After-the-game reconstruction | the backtest for a finished game |
+
+Never behind a disclosure: the Evidence conclusion (such as the market being
+more accurate) and the unverified-benchmark notice, inconclusive-testing and
+estimate wording, ranges and standard deviations, injury information, stale or
+behind warnings, coverage gaps, a concise source and an updated time. No
+standard error is displayed anywhere. Provider identifiers and source labels are
+never shown. Team strength appears as a ranked order (`StrengthRankings`), not
+as rating numbers. Sources and a "Recently checked" record keep one visible line;
+the longer sentence opens on request. No preseason-projection or upset-board
+page exists; if either returns it belongs in a historical archive.
+
 ### Trends and consistency
 
 `src/lib/playerTrends.ts` is the one calculation. Latest 20 appearances, at
@@ -337,7 +362,8 @@ secondary in the player panel below it.
 `/forecast` is titled Predictions and never says Beta. It has two views held in
 the URL: Player projections and Game predictions. One line at the top says that
 player testing was inconclusive; the test record and the scored record of saved
-game predictions sit in "Evidence" disclosures. Player projections are one card
+game predictions sit in "Evidence" disclosures, and the results cutoff sits in
+Forecast details. Player projections are one card
 per player (owner, 2026-11-30), with a sort menu and a direction button; game
 predictions are a compact table. Both have search, sort and filters; offer a control only when it can change
 something. Every estimate keeps its issue time, 80% range or standard
@@ -390,14 +416,14 @@ as a pre-game prediction.
 | Route | Sidebar | Holds |
 |---|---|---|
 | `/season` | Teams | the 30 teams with observed record and projected chances, then projected standings |
-| `/projections` | Season Projections | championship chances, projected wins, conference-title history, power ratings, evidence, awards |
+| `/projections` | Season Projections | championship chances, projected wins, team strength rankings, evidence, awards, then closed conference-title history |
 | `/teams/[abbr]` | marks Teams | current record, season performance, projection, schedule, roster averages |
 
 Observed and projected never share a table without saying which is which:
 "Actual results" and "Estimates, not results" head their sections, projections
-carry a dashed edge on team pages, and each projection shows its simulation
-count, games used and update time, with a warning past 36 hours while games
-remain. Projected standings keep rank, team, projected record, playoffs and NBA
+carry a dashed edge on team pages, and each projection shows its games used and
+update time, with a warning past 36 hours while games remain; the simulation
+count is under Methodology. Projected standings keep rank, team, projected record, playoffs and NBA
 title on a phone; the rest moves to a second line. Cut lines under 6th and 10th
 are borders explained in words, never rank colours. There is no standings page;
 observed records show in the panel on Today and Games. On `/season`
@@ -443,7 +469,9 @@ viewBox under 480px so labels stay legible.
 | `Scoreboard` | The matchup table on a game page. Same rules as `ScoreCard`; team names become abbreviations on a phone. |
 | `ProjectionCards` | Published player estimates on Predictions, one card per player. |
 | `ProjectionTable` | A team’s player estimates on a game page. Chance and minutes move under the name on a phone. |
-| `EvidencePanel` | **Not a tab.** Every percentage on the site is unfalsifiable without it. |
+| `EvidencePanel` | **Not a tab.** The conclusion is visible; scores and method open on request. |
+| `Disclosure` | Closed-by-default Methodology, Forecast details and Source information. |
+| `StrengthRankings` | Teams in published strength order, without rating numbers. |
 | `CalibrationChart` | Dot area = sample size. Ships a `<details>` table view. |
 | `PlayoffBracket` | Geometry is computed in `bracketLayout.ts` and asserted by tests. Never nested flexbox. Pans; never scaled down. |
 

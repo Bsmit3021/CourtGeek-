@@ -47,7 +47,7 @@ try {
     await guard.focus()
     await page.keyboard.press('Enter')
     await page.getByRole('heading', { name: 'QA Guard', exact: true }).waitFor()
-    await page.getByText('Source: ESPN final game summary. Stats describe this game only. Source update time unavailable.', { exact: true }).waitFor()
+    await page.getByText('Source: ESPN final game summary. This game only.', { exact: true }).waitFor()
     assert.equal(await page.getByText('29', { exact: true }).count(), 1)
     assert.equal(await page.getByText('Unavailable', { exact: true }).count(), 3)
     assert.equal(await page.locator('article img').count(), 0)

@@ -21,7 +21,7 @@ test('titles the section and shows latest 3 of 5, newest first, with team then',
   expect(screen.getByText(/Latest 3 of 5 recorded played meetings\./)).toHaveTextContent('Spans 2 seasons: 2024–25, 2025–26.')
   expect(rows().map(r => within(r).getAllByRole('cell')[1].textContent)).toEqual(['SAC', 'SAC', 'CHI'])
   expect(within(rows()[0]).getByRole('link')).toHaveTextContent('Mar 1, 2026')
-  expect(screen.getByText(/not career totals/)).toBeInTheDocument()
+  expect(screen.getByText(/^Source: ESPN game summaries\. Recorded coverage only, not career totals\./)).toBeVisible()
   expect(screen.getByText(/ESPN game summaries/)).toBeInTheDocument()
 })
 

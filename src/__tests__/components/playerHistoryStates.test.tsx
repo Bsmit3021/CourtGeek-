@@ -38,6 +38,8 @@ describe('freshness note', () => {
     expect(note).toHaveTextContent('Recently checked')
     expect(note).toHaveTextContent("No completed game this site tracks is newer than this record's latest game (Oct 12, 2026).")
     expect(note).toHaveTextContent('That does not confirm every game is included.')
+    expect(note.querySelector('details')!.open).toBe(false)
+    expect(note.querySelector('p')).not.toHaveTextContent('That does not confirm')
     expect(note).not.toHaveTextContent(/up to date|Every game this site has recorded as final is included/i)
     expect(note).toHaveTextContent('Published Oct 28, 2026, 3:40 AM ET.')
     expect(note).toHaveTextContent('Results last checked Nov 5, 2026, 6:05 AM ET.')
@@ -46,6 +48,7 @@ describe('freshness note', () => {
   test('delayed names how many finals the record is missing', () => {
     const note = show({ ...base, status: 'delayed', missing_games: 3, latest_missing_at: '2026-10-14T02:30:00+00:00' })
     expect(note).toHaveTextContent('Behind')
+    expect(note.querySelector('details')).toBeNull()
     expect(note).toHaveTextContent('3 completed games after Oct 12, 2026 are final on this site but not yet in this record (latest Oct 13, 2026).')
   })
   test('stale says the daily check has stopped and when it last succeeded', () => {

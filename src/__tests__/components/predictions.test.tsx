@@ -249,7 +249,10 @@ describe('game predictions', () => {
     expect(row).toHaveTextContent('+1.0±12.5 SD')
     expect(row).toHaveTextContent('220.0±18.0 SD')
     expect(within(row).getByRole('link', { name: /Boston Celtics at New York Knicks, game details/ })).toHaveAttribute('href', '/games/g1')
-    expect(document.querySelector('[data-games-updated]')).toHaveTextContent('results used through')
+    const used = document.querySelector('[data-trained-through]')!
+    expect(used).toHaveTextContent('Results used through')
+    expect(used.closest('details')!.open).toBe(false)
+    expect(document.querySelector('[data-games-updated]')).not.toHaveTextContent(/results used through/i)
   })
 
   it('searches, filters by team and date, and sorts', () => {

@@ -5,6 +5,7 @@ import { PlayerProjection } from '@/components/players/PlayerProjection'
 import { PlayerTrends } from '@/components/players/PlayerTrends'
 import { PropObservation, type PropObservationProps } from '@/components/players/PropObservation'
 import { BackLink } from '@/components/primitives/BackLink'
+import { Disclosure } from '@/components/primitives/Disclosure'
 import { StatTile } from '@/components/primitives/StatTile'
 import { athleteImageCredit, permittedAthleteImage } from '@/lib/athleteIdentity'
 import type { MatchupView, OpponentSelection } from '@/lib/courtgeekMatchups'
@@ -20,7 +21,7 @@ const unavailableCopy = {
   team_mapping_unavailable: 'This game has no verified ESPN team mapping in the archive. Its internal team IDs cannot identify an ESPN player’s team.',
   team_not_in_game: 'The selected team is not a participant in this published game. No player line is shown.',
   box_score_unavailable: 'The game result is published, but its ESPN player box score is unavailable. Try this game again later.',
-  player_not_in_game: 'This ESPN athlete ID is not present for the selected team in this game’s box score. No name or statistics are inferred.',
+  player_not_in_game: 'This player is not listed for the selected team in this game’s box score. No name or statistics are inferred.',
 }
 
 const date = (value: string) => new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' })
@@ -102,7 +103,6 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
                 Compare player
               </Link>
             ) : null}
-            <p className="mt-2 font-numeric text-[11px] text-[var(--text-tertiary)]">ESPN athlete ID {profile.identity.id}</p>
             {!portrait ? <p className="mt-1 text-xs text-[var(--text-tertiary)]">Portrait unavailable</p> : null}
             {credit ? (
               <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-tertiary)]" data-photo-credit>
@@ -112,9 +112,15 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
               </p>
             ) : null}
             {roster && (rosterBacked || listing) ? (
-              <p className="mt-2 text-xs leading-relaxed text-[var(--text-tertiary)]">
-                Source: ESPN team roster, snapshot last changed {date(roster.retrievedAt)}.{listing?.stale ? ' The team may be out of date.' : ''} A roster listing does not show who is active, starts or has played.
-              </p>
+              <>
+                <p className="mt-2 text-xs leading-relaxed text-[var(--text-tertiary)]" data-roster-source>
+                  Source: ESPN roster, last changed {date(roster.retrievedAt)}.
+                  {listing?.stale ? <span className="text-[var(--accent-warn)]"> The team may be out of date.</span> : null}
+                </p>
+                <Disclosure title="Source information">
+                  <p>ESPN team roster snapshot. A roster listing does not show who is active, starts or has played.</p>
+                </Disclosure>
+              </>
             ) : null}
           </div>
         </div>
@@ -134,7 +140,6 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
             </span>
             <span className="text-xs text-[var(--accent-info)]">Game &amp; full box score →</span>
           </Link>
-          <p className="mt-2 text-xs text-[var(--text-tertiary)]">Score matchup uses normalized franchise codes.</p>
         </section>
       ) : null}
 
@@ -164,7 +169,7 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
               ) : null}
             </>
           )}
-          <p className="mt-3 text-xs leading-relaxed text-[var(--text-tertiary)]">Source: ESPN final game summary. Stats describe this game only. Source update time unavailable.</p>
+          <p className="mt-3 text-xs leading-relaxed text-[var(--text-tertiary)]">Source: ESPN final game summary. This game only.</p>
         </section>
       ) : null}
 
@@ -192,19 +197,20 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
         </section>
       ) : null}
 
-      <section aria-labelledby="profile-coverage" className="mb-6">
-        <h2 id="profile-coverage" className="mb-3 text-sm">Season &amp; career coverage</h2>
-        <dl className="card divide-y divide-[var(--border-color)] px-4">
+      {game ? <p className="text-xs text-[var(--text-tertiary)]">Results archive published {game.archivePublishedAt ? date(game.archivePublishedAt) : 'at an unavailable time'}.</p> : null}
+      <Disclosure title="Source information" className="mb-6">
+        <h2 className="text-xs text-[var(--text-secondary)]">Season &amp; career coverage</h2>
+        <dl data-coverage className="card divide-y divide-[var(--border-color)] px-4">
           {['Current roster', 'Season totals & averages', 'Career statistics'].map(label => (
-            <div key={label} className="flex flex-wrap justify-between gap-2 py-4">
-              <dt className="text-sm text-[var(--text-secondary)]">{label}</dt>
-              <dd className="font-numeric text-xs">{label === 'Current roster' && listing ? `${listing.abbreviation} (roster-listed)` : 'Unavailable'}</dd>
+            <div key={label} className="flex flex-wrap justify-between gap-2 py-3">
+              <dt className="text-[var(--text-secondary)]">{label}</dt>
+              <dd className="font-numeric">{label === 'Current roster' && listing ? `${listing.abbreviation} (roster-listed)` : 'Unavailable'}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-3 max-w-2xl text-xs leading-relaxed text-[var(--text-tertiary)]">Franchise references use normalized names, which may be modern names for historical games. The published archive has no {listing ? '' : 'verified roster or '}career dataset. A game’s team and position do not establish current membership; partial game coverage does not establish season averages.</p>
-      </section>
-      {game ? <p className="text-xs text-[var(--text-tertiary)]">Results archive published {game.archivePublishedAt ? date(game.archivePublishedAt) : 'at an unavailable time'}. Player lines are read separately from ESPN.</p> : null}
+        <p>Franchise references use normalized names, which may be modern names for historical games. The published archive has no {listing ? '' : 'verified roster or '}career dataset. A game’s team and position do not establish current membership; partial game coverage does not establish season averages.</p>
+        {game ? <p>Score matchup uses normalized franchise codes. Player lines are read separately from ESPN; their update time is unavailable.</p> : null}
+      </Disclosure>
     </article>
   )
 }

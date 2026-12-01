@@ -29,7 +29,7 @@ export function MatchupHeader({ game, generatedAt, trainedThrough, records }: {
       detail={`${dayLabel(day)} · ${gameTime(game.date_utc)}`} />
     <p className="mt-2 text-xs text-[var(--text-secondary)]">{game.venue ?? 'Venue unavailable'}{game.neutral_site ? ' · neutral venue' : ''}</p>
     {pregame ? <details className="mt-2 border-t border-[var(--border-color)]">
-      <summary className="min-h-[44px] cursor-pointer py-3 text-xs text-[var(--accent-info)]">Win chances &amp; forecast timing</summary>
+      <summary className="min-h-[44px] cursor-pointer py-3 text-xs text-[var(--accent-info)]">Forecast details</summary>
       <p className="eyebrow mb-3 pt-2">Published pre-game win probability</p>
       <ProbabilityBar homeLabel={game.home.abbreviation} awayLabel={game.away.abbreviation} pHome={game.p_home} />
       <dl className="mt-4 grid gap-3 border-t border-[var(--border-color)] pt-4 text-xs sm:grid-cols-2">

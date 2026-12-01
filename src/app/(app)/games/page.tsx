@@ -1,4 +1,5 @@
 import { EvidencePanel } from '@/components/evidence/EvidencePanel'
+import { Disclosure } from '@/components/primitives/Disclosure'
 import { DailySlate } from '@/components/schedule/DailySlate'
 import { SeasonCalendar } from '@/components/schedule/SeasonCalendar'
 import { StandingsPanel } from '@/components/standings/StandingsPanel'
@@ -58,19 +59,16 @@ export default function GamesPage() {
 
       {!anchored ? (
         <p className="mb-6 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-          Week numbers are counted from the earliest fixture published here
-          rather than from the season opener, because the forecast artifact
-          carries no opening date. Republish it with a current
-          <code className="font-numeric"> forecast_season </code>
-          run to anchor them.
+          Week numbers count from the earliest published fixture, not the season opener.
         </p>
       ) : null}
 
       <EvidencePanel measured={projections?.measured} />
 
-      <p className="mt-4 font-numeric text-[10px] text-[var(--text-tertiary)]">
-        model {forecasts.model_version} · generated {stamp(forecasts.generated_at)}
-      </p>
+      <Disclosure title="Forecast details" className="mt-2">
+        <p className="font-numeric">Model version {forecasts.model_version} · generated {stamp(forecasts.generated_at)}</p>
+        {forecasts.trained_through ? <p className="font-numeric">Results used through {stamp(forecasts.trained_through)}</p> : null}
+      </Disclosure>
     </div>
   )
 }

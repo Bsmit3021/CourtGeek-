@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Fragment } from 'react'
 
+import { Disclosure } from '@/components/primitives/Disclosure'
 import { ProjectionStamp } from '@/components/projections/ProjectionStamp'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
 import type { PowerRating, SeasonProjections, TeamProjection } from '@/lib/artifacts'
@@ -30,7 +31,14 @@ export function ProjectedStandings({ projections, ratings }: { projections: Seas
         <Link href="/" prefetch={false} className="text-[var(--accent-info)] underline underline-offset-4">Today</Link>.
       </p>
       <ProjectionStamp season={projections.season} simulations={projections.simulations} gamesPlayed={projections.games_played}
-        gamesRemaining={projections.games_remaining} generatedAt={projections.generated_at} />
+        gamesRemaining={projections.games_remaining} generatedAt={projections.generated_at}>
+        <p>
+          Record so far is the record the simulation started from. Likely wins is the middle 80% of simulated seasons. Playoffs
+          is the chance of reaching the 16-team playoffs, including through the play-in; Play-in is the chance of finishing
+          7th–10th; Conf. title is the chance of winning the conference; NBA title is the chance of winning the championship.
+          0% means almost no simulation produced that result, not that it is impossible.
+        </p>
+      </ProjectionStamp>
 
       <div className="mt-3 grid gap-4">
         {CONFERENCES.map((conference) => {
@@ -98,13 +106,11 @@ export function ProjectedStandings({ projections, ratings }: { projections: Seas
       </div>
 
       <p className="mt-3 max-w-3xl text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-        Order is average projected wins; the heavier lines sit under 6th and 10th place. Record so far is the record the
-        simulation started from. Likely wins is the middle 80% of simulated seasons. Playoffs is the chance of reaching the
-        16-team playoffs, including through the play-in; Play-in is the chance of finishing 7th–10th; Conf. title is the chance
-        of winning the conference; NBA title is the chance of winning the championship. 0% means almost no simulation produced
-        that result, not that it is impossible. Injuries and roster changes are not inputs.
+        Order is average projected wins; the heavier lines sit under 6th and 10th place. Injuries and roster changes are not inputs.
       </p>
-      <p className="mt-2 font-numeric text-[10px] text-[var(--text-tertiary)]">Model version {projections.model_version} · generated {stamp(projections.generated_at)}</p>
+      <Disclosure title="Forecast details">
+        <p className="font-numeric">Model version {projections.model_version} · generated {stamp(projections.generated_at)}</p>
+      </Disclosure>
     </section>
   )
 }

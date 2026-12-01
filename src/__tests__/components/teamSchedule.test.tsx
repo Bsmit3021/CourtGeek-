@@ -52,7 +52,8 @@ test('missing publication stays unavailable with no probability or fabricated re
   expect(screen.getByRole('heading', { name: 'Schedule unavailable' })).toBeInTheDocument()
   expect(screen.queryByText(/win chance/)).not.toBeInTheDocument()
   expect(screen.queryByLabelText('Schedule month')).not.toBeInTheDocument()
-  expect(screen.getAllByText('Unavailable')).toHaveLength(2)
+  expect(screen.getAllByText('Unavailable')).toHaveLength(1)
+  expect(document.querySelector('[data-trained-through]')).toHaveTextContent('Results used through Unavailable')
 })
 
 test('progressive disclosure is shareable, clamped on reload and reset with the filters', () => {
