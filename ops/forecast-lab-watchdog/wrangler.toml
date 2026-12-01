@@ -1,0 +1,19 @@
+# Cloudflare Worker: Forecast Lab watchdog. Deploy only after approval.
+name = "forecast-lab-watchdog"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Every 30 minutes. Free plan allows up to five cron triggers.
+[triggers]
+crons = ["*/30 * * * *"]
+
+[vars]
+REPO_OWNER = "Bsmit3021"
+REPO_NAME = "CourtGeek-"
+BRANCH = "main"
+DRY_RUN = "true"
+
+# Key-value state: one small JSON document (last dispatch, recent dispatches, alert dedupe).
+[[kv_namespaces]]
+binding = "STATE"
+id = "REPLACE_AFTER_PROVISIONING"
