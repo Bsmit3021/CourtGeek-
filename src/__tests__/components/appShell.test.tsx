@@ -53,19 +53,27 @@ const menu = () => screen.getByRole('dialog', { name: 'More pages' })
 const noMenu = () => waitFor(() => expect(screen.queryByRole('dialog', { name: 'More pages' })).toBeNull())
 
 describe('destinations', () => {
-  test('the sidebar lists three titled groups of real destinations', () => {
+  test('the sidebar lists the primary destinations, League, then How It Works', () => {
     render(chrome())
     const nav = sidebarNav()
-    const group = (name: string) => within(within(nav).getByRole('list', { name })).getAllByRole('link')
+    const links = (list: HTMLElement) => within(list).getAllByRole('link')
       .map(a => [a.textContent, a.getAttribute('href')])
-    expect(group('Discover')).toEqual([
+    const [primary, league, last, ...rest] = within(nav).getAllByRole('list')
+    expect(rest).toEqual([])
+    expect(links(primary)).toEqual([
       ['Today', '/'], ['Games', '/games'], ['Players', '/players'],
       ['Predictions', '/forecast'],
     ])
-    expect(group('League Analytics')).toEqual([
+    expect(league).toHaveAccessibleName('League')
+    expect(links(league)).toEqual([
       ['Teams', '/season'], ['Season Projections', '/projections'],
     ])
-    expect(within(nav).getAllByRole('list')).toHaveLength(3)
+    expect(links(last)).toEqual([['How It Works', '/how-it-works']])
+    expect(last.parentElement).toHaveClass('shell-section-end')
+    // Neither the primary group nor How It Works carries a heading.
+    expect(primary).not.toHaveAttribute('aria-labelledby')
+    expect(last).not.toHaveAttribute('aria-labelledby')
+    expect(nav.textContent).not.toMatch(/discover|league analytics|information/i)
   })
 
   test('the phone bar is four tabs and More', () => {
@@ -79,6 +87,10 @@ describe('destinations', () => {
     render(chrome())
     fireEvent.click(moreButton())
     expect(hrefs(menu())).toEqual(['/season', '/projections', '/how-it-works'])
+    expect(within(menu()).getAllByRole('list').map(list => list.getAttribute('aria-labelledby')))
+      .toEqual(['more-league', 'more-information'])
+    expect(within(menu()).getByRole('list', { name: 'League' })).toBeInTheDocument()
+    expect(within(menu()).getByRole('list', { name: 'Information' })).toBeInTheDocument()
   })
 
   test('no retired or unbuilt label appears anywhere in the chrome', () => {
@@ -107,6 +119,7 @@ describe.each([false, true])('active route with reduced motion %s', reduced => {
 
   test.each([
     ['/season', '/season'], ['/teams/NY', '/season'], ['/projections', '/projections'],
+    ['/how-it-works', '/how-it-works'],
   ])('%s marks %s, and More on the bar', (pathname, href) => {
     mockPathname = pathname
     render(chrome())

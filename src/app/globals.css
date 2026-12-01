@@ -407,6 +407,7 @@ tbody tr:has(a):hover { background: var(--card-hover); }
   padding-top: 0.25rem;
   border-top: 1px solid var(--nav-border);
 }
+.shell-section.shell-section-end { margin-top: auto; }
 @media (min-width: 768px) {
   .shell-content { margin-left: var(--sidebar-current); }
 }
