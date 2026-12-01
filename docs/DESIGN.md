@@ -250,12 +250,26 @@ Escape, Close and the backdrop return focus to the button.
 
 Both lead with `DailySlate`: a one-row date strip (five dates on a phone,
 seven from `sm`), then compact game cards in one auto-filling grid ordered live,
-upcoming, final, with
-`StandingsPanel` beside them from `lg` and directly below them on narrower
-screens. `/games` adds All Games, Live, Upcoming and Final filters, a date
-field and a team filter, all held in the URL. Today shows two weeks of the
-schedule, search above it and that day's players below it. There is no banner,
+upcoming, final. One column sits beside the games from `lg` and directly below
+them on narrower screens: Trending Players on Today, `StandingsPanel` on
+`/games`. Standings are not on Today (owner, 2026-11-30).
+
+`/games` adds All Games, Live, Upcoming and Final filters, a date field and a
+team filter, all held in the URL.
+
+Today reads: title, publication time and search; games with that day's Trending
+Players beside them; the day's players under the games; then the projection
+preview. Today shows two weeks of the schedule. Trending Players and the player
+panel exist only for the current and next published days and are withdrawn for
+a passed day; without them the games take the full width. There is no banner,
 hero or artwork.
+
+**Projection preview** (`ProjectionPreview`, `lib/projectionPreview.ts`): up to
+six `ProjectionCards`, highest published points first, from pre-game issues whose
+tip-off is still ahead on the reader's clock. It always carries the publication
+time, the inconclusive-testing and conditioning notes, a 36-hour staleness
+warning and a link to Predictions, and says so when nothing upcoming is
+published.
 
 Game state is always a word (`src/lib/gameStatus.ts`). Live and Final come only
 from ESPN's current scoreboard. A passed tip-off with no scoreboard row reads
@@ -355,7 +369,9 @@ gap for a missing value, has a keyboard slider and a full table.
 Trending Players is on Today only, per slate date, ranked by change
 (`src/lib/trendingPlayers.ts`). It lists only players who qualify, up to five
 each way, and a list may be short or empty; never fill it. It uses no sportsbook line. Posted lines stay
-secondary in the player panel below it.
+secondary in the player panel. The method sits under "How these are chosen";
+"Past games, not predictions", the population counts and the history freshness
+stay visible.
 
 ### Predictions
 
@@ -426,7 +442,7 @@ update time, with a warning past 36 hours while games remain; the simulation
 count is under Methodology. Projected standings keep rank, team, projected record, playoffs and NBA
 title on a phone; the rest moves to a second line. Cut lines under 6th and 10th
 are borders explained in words, never rank colours. There is no standings page;
-observed records show in the panel on Today and Games. On `/season`
+observed records show in the panel on Games. On `/season`
 and the roster, tables fit 320px without sideways scrolling. Charts narrow their
 viewBox under 480px so labels stay legible.
 

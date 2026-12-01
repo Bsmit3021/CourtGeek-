@@ -68,14 +68,15 @@ export function TrendingPlayers({ data, teamNames, teamLogos, published, through
   }
 
   return (
-    <section aria-labelledby="trending-players-title" data-trending-players className="mb-5 min-w-0">
+    <section aria-labelledby="trending-players-title" data-trending-players className="min-w-0">
       <h2 id="trending-players-title" className="text-base">Trending players</h2>
-      <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-        On this date&apos;s teams: each player&apos;s latest games against the equal run before them, from up to 20. Past games,
-        not predictions. Only players who qualify are listed.
-      </p>
+      <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">Past games, not predictions.</p>
       <details data-trending-rule className="text-[11px] leading-relaxed text-[var(--text-tertiary)]">
         <summary className="min-h-[44px] cursor-pointer py-3 text-xs text-[var(--accent-info)]">How these are chosen</summary>
+        <p className="pb-2">
+          On this date&apos;s teams, each player&apos;s latest games are compared with the equal run before them, from up to 20. Only
+          players who qualify are listed.
+        </p>
         <p className="pb-2">{TREND_RULE_TEXT}</p>
       </details>
       <div role="group" aria-label="Trending statistic" className="mt-2 flex flex-wrap gap-1 [&>*]:flex-auto sm:[&>*]:flex-none">
@@ -89,8 +90,8 @@ export function TrendingPlayers({ data, teamNames, teamLogos, published, through
       </div>
 
       <p data-trending-population role="status" className="my-2 text-[11px] text-[var(--text-tertiary)]">
-        {view.eligible} of {view.listed} roster-listed players qualify (at least {TREND_MIN_GAMES} appearances with every value):
-        {' '}{view.counts.improving} trending up, {view.counts.stable} with no clear trend, {view.counts.declining} trending down.
+        {view.eligible} of {view.listed} roster-listed players qualify ({TREND_MIN_GAMES}+ complete games): {view.counts.improving} up,
+        {' '}{view.counts.stable} no clear trend, {view.counts.declining} down.
       </p>
 
       {view.eligible ? (
