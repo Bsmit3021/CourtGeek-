@@ -234,6 +234,11 @@ only routes that exist; a new destination joins in the change that builds its
 page. Detail routes mark their parent (`owns`), so a team page marks Teams; a
 child route with its own entry is excluded from its parent (`excludes`).
 
+The sidebar reads, top to bottom: Today, Games, Players and Predictions with no
+heading; **League** (Teams, Season Projections); How It Works alone at the
+bottom, with no heading, above the collapse button. The More sheet keeps its two
+titled groups, League and Information (`moreLabel`).
+
 | Width | Navigation |
 |---|---|
 | under `768px` | top bar, plus bottom tabs: Today, Games, Players, Predictions, More |
@@ -428,8 +433,8 @@ within 14 hours of tip-off, subject to successful publication.
 ### How It Works
 
 `/how-it-works` is a plain-language account of data, player history,
-estimates, season projections, trends, accuracy and limits. It sits under an
-Information heading in the sidebar and in the More sheet on phones. Every
+estimates, season projections, trends, accuracy and limits. It sits at the
+bottom of the sidebar, and under Information in the More sheet on phones. Every
 claim on it is traceable to code or a published artifact; numbers that move
 (such as accuracy figures) link to the page that carries them.
 
@@ -449,7 +454,7 @@ primary; saved estimates are smaller and prefixed "Est". The backtest is a
 closed disclosure called "After-the-game reconstruction" and is never presented
 as a pre-game prediction.
 
-### League analytics
+### League
 
 | Route | Sidebar | Holds |
 |---|---|---|

@@ -101,14 +101,16 @@ export function Sidebar({ pathname, sidebar }: { pathname: string; sidebar: Retu
           </span>
         </IntentLink>
 
-        <nav id="primary-sidebar" aria-label="Primary" className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
+        <nav id="primary-sidebar" aria-label="Primary" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-2">
           {NAV_SECTIONS.map((section) => (
-            <div key={section.id} className="shell-section">
-              <p id={`nav-${section.id}`}
-                className="shell-text whitespace-nowrap px-2.5 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-tertiary)]">
-                {section.label}
-              </p>
-              <ul aria-labelledby={`nav-${section.id}`} className="grid gap-0.5">
+            <div key={section.id} className={cn('shell-section', section.end && 'shell-section-end')}>
+              {section.label ? (
+                <p id={`nav-${section.id}`}
+                  className="shell-text whitespace-nowrap px-2.5 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-tertiary)]">
+                  {section.label}
+                </p>
+              ) : null}
+              <ul aria-labelledby={section.label ? `nav-${section.id}` : undefined} className="grid gap-0.5">
                 {section.items.map((item) => {
                   const active = isActive(pathname, item)
                   return (
