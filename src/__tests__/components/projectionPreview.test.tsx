@@ -28,12 +28,12 @@ test('selects published points leaders in games still ahead, unchanged and never
   expect(previewGames(forecast)[1].players[0]).toBe(forecast.games[1].players[7])
 })
 
-test('shows MIN, PTS, REB and AST with the limits and a way to all predictions', () => {
+test('shows PTS, REB, AST and minutes with the limits and a way to all predictions', () => {
   jest.useFakeTimers({ doNotFake: ['setTimeout', 'clearTimeout', 'nextTick', 'setImmediate', 'queueMicrotask'] })
   jest.setSystemTime(new Date('2026-11-14T02:00:00Z'))
   render(<ProjectionPreview games={previewGames(forecast)} generatedAt={forecast.generated_at_utc} />)
   const first = within(screen.getByRole('list', { name: 'Player projection preview' })).getAllByRole('listitem')[0]
-  for (const text of ['Player n7', 'MIN30.0', 'PTS17.0', 'REB5.0', 'AST4.0', 'Issued']) expect(first).toHaveTextContent(text)
+  for (const text of ['Player n7', 'Est. minutes30.0', 'PTS17.0', 'REB5.0', 'AST4.0', 'Chance of playing90%', 'Issued']) expect(first).toHaveTextContent(text)
   expect(screen.getByRole('link', { name: 'All predictions →' })).toHaveAttribute('href', '/forecast')
   expect(document.querySelector('[data-projection-preview]')).toHaveTextContent('testing was inconclusive')
   expect(document.querySelector('[data-conditions]')).toHaveTextContent('assume the player appears')

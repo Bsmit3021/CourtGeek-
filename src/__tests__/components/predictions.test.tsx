@@ -58,6 +58,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers())
 
 const show = (f: BetaForecast = forecast()) => render(<PredictionsView players={{ status: 'ok', forecast: toPublicForecast(f) }} games={null} />)
+const openFilters = () => fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
 const order = () => screen.queryAllByTestId(/^player-(a\d|La\d)$/).map((r) => r.getAttribute('data-testid'))
 const second = () => {
   const f = forecast()
@@ -131,7 +132,11 @@ describe('player projections', () => {
     const cards = within(screen.getByRole('list', { name: 'Published player estimates' })).getAllByRole('listitem')
     expect(cards).toHaveLength(2)
     expect(within(cards[0]).getByRole('heading', { level: 3 })).toHaveTextContent('Second Shown')
-    for (const label of ['Plays', 'MIN', 'PTS', 'REB', 'AST']) expect(cards[0]).toHaveTextContent(label)
+    // Points, rebounds and assists lead; minutes and the chance of playing support them.
+    expect(Array.from(cards[0].querySelectorAll('dt'), (n) => n.textContent)).toEqual(['PTS', 'REB', 'AST', 'Est. minutes', 'Chance of playing'])
+    expect(cards[0].textContent).not.toMatch(/\bPlays\b/)
+    expect(cards[0].querySelector('[data-headshot="initials"]')).toHaveTextContent('SS')
+    expect(cards[0].querySelector('img')).toBeNull()
     expect(document.querySelector('[data-panel="players"] table')).toBeNull()
   })
 
@@ -157,8 +162,15 @@ describe('player projections', () => {
     expect(order()).toEqual(['player-a3', 'player-a1'])
     fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), { target: { value: 'name' } })
     expect(order()).toEqual(['player-a3', 'player-a1'])
+    expect(screen.queryByRole('combobox', { name: 'Team' })).toBeNull()
+    openFilters()
     fireEvent.change(screen.getByRole('combobox', { name: 'Team' }), { target: { value: 'AAA' } })
     expect(order()).toEqual(['player-a1'])
+    // Closed filters still say one is in use.
+    openFilters()
+    expect(screen.getByRole('button', { name: 'Filters (1)' })).toHaveAttribute('aria-expanded', 'false')
+    expect(order()).toEqual(['player-a1'])
+    openFilters()
     fireEvent.change(screen.getByRole('combobox', { name: 'Game' }), { target: { value: '401' } })
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search players' }), { target: { value: 'nobody' } })
     expect(screen.getByTestId('empty')).toHaveTextContent('No estimates match these filters')
@@ -193,7 +205,7 @@ describe('player projections', () => {
     jest.setSystemTime(new Date('2026-11-14T02:00:00Z'))
     const first = show(f)
     expect(order()).toEqual(['player-a9'])
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Include started games (1)' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Show saved estimates for started games (1)' }))
     expect(screen.getByTestId('status-a1')).toHaveTextContent('Game started')
     first.unmount()
     jest.setSystemTime(new Date('2026-11-20T02:00:00Z'))
@@ -211,6 +223,7 @@ describe('player projections', () => {
     fireEvent.click(screen.getByTestId('view-players'))
     expect(window.location.search).toBe('?game=401')
     expect(screen.getByRole('combobox', { name: 'Game' })).toHaveValue('401')
+    expect(screen.getByRole('button', { name: 'Filters (1)' })).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('says when nothing is published', () => {
@@ -249,15 +262,28 @@ describe('game predictions', () => {
     expect(row).toHaveTextContent('+1.0±12.5 SD')
     expect(row).toHaveTextContent('220.0±18.0 SD')
     expect(within(row).getByRole('link', { name: /Boston Celtics at New York Knicks, game details/ })).toHaveAttribute('href', '/games/g1')
+    // One decorative mark per side; with no published logo it shows the code.
+    expect(row.querySelectorAll('th [aria-hidden="true"]')).toHaveLength(2)
+    expect(Array.from(document.querySelectorAll('[data-game-table] thead th'), (n) => n.textContent))
+      .toEqual(['Game', 'Win chance', 'Proj. score', 'Proj. home margin', 'Proj. total'])
     const used = document.querySelector('[data-trained-through]')!
     expect(used).toHaveTextContent('Results used through')
     expect(used.closest('details')!.open).toBe(false)
     expect(document.querySelector('[data-games-updated]')).not.toHaveTextContent(/results used through/i)
   })
 
+  it('shows each side’s published mark beside its code', () => {
+    const marked = { ...publication, games: [{ ...publication.games[0], home: { ...publication.games[0].home, logo: 'https://a.espncdn.com/i/teamlogos/nba/500/ny.png' } }] }
+    show(undefined, marked)
+    const images = document.querySelectorAll('[data-predicted-game="g1"] img')
+    expect(images).toHaveLength(1)
+    expect(images[0].getAttribute('src')).toContain('teamlogos/nba/500/ny.png')
+  })
+
   it('searches, filters by team and date, and sorts', () => {
     show()
     expect(gameOrder()).toEqual(['g1', 'g2', 'g3'])
+    openFilters()
     const sort = screen.getByRole('combobox', { name: 'Sort games by' })
     fireEvent.change(sort, { target: { value: 'favorite' } })
     expect(gameOrder()).toEqual(['g2', 'g3', 'g1'])
@@ -278,7 +304,7 @@ describe('game predictions', () => {
   it('sets started games aside until asked', () => {
     show(Date.parse('2026-11-14T01:00:00Z'))
     expect(gameOrder()).toEqual(['g2', 'g3'])
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Include started games (1)' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Show saved predictions for started games (1)' }))
     expect(document.querySelector('[data-predicted-game="g1"]')).toHaveTextContent('Game started · saved pre-game figures')
   })
 

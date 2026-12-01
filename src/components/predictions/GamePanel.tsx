@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
 import { Disclosure } from '@/components/primitives/Disclosure'
+import { TeamLogo } from '@/components/primitives/TeamLogo'
+import { FilterToggle } from '@/components/predictions/FilterToggle'
 import { check, control, more } from '@/components/predictions/controls'
 import { etDay, etStamp } from '@/components/predictions/format'
 import { note } from '@/components/players/Estimate'
@@ -15,7 +17,8 @@ import { PROJECTION_STALE_AFTER_MS } from '@/lib/playerProjection'
 import { cn } from '@/lib/utils'
 
 export type PredictedGame = Pick<GameForecast, 'game_id' | 'date_utc' | 'p_home' | 'p_away' | 'exp_margin' | 'exp_total' | 'exp_home_score' | 'exp_away_score' | 'margin_sd' | 'total_sd'>
-  & { home: { abbreviation: string; name: string }; away: { abbreviation: string; name: string } }
+  & { home: PredictedSide; away: PredictedSide }
+export interface PredictedSide { abbreviation: string; name: string; logo?: string | null }
 
 export interface GamePublication {
   generatedAt: string
@@ -55,6 +58,7 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
   const [sort, setSort] = useState<SortKey>('time')
   const [started, setStarted] = useState(false)
   const [shown, setShown] = useState(PAGE)
+  const [filters, setFilters] = useState(false)
 
   const begun = now === null ? 0 : games.filter((g) => Date.parse(g.date_utc) <= now).length
   const includeStarted = started || (begun > 0 && begun === games.length)
@@ -81,42 +85,46 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
       <p className="mb-2 font-numeric text-[11px] text-[var(--text-tertiary)]" data-games-updated>
         Published {etStamp(generatedAt)}
       </p>
-      {publication.trainedThrough ? <Disclosure title="Forecast details">
-        <p className="font-numeric" data-trained-through>Results used through {etStamp(publication.trainedThrough)}</p>
-      </Disclosure> : null}
       {outdated ? (
         <p role="status" data-stale="publication" className="mb-2 text-xs text-[var(--accent-warn)]">
           This publication is more than 36 hours old and may be out of date.
         </p>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-[minmax(160px,1.4fr)_repeat(3,minmax(0,1fr))]">
-        <label className="col-span-2 min-w-0 md:col-span-1"><span className="sr-only">Search teams</span>
+      <div className="flex flex-wrap gap-2">
+        <label className="min-w-0 flex-1 basis-[12rem]"><span className="sr-only">Search teams</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search teams" className={control} />
         </label>
-        <label className="min-w-0"><span className="sr-only">Date</span>
-          <select value={chosenDay} onChange={(e) => setDay(e.target.value)} className={control}>
-            <option value="">All dates</option>
-            {days.map((d) => <option key={d} value={d}>{etDay(`${d}T17:00:00Z`)}</option>)}
-          </select>
-        </label>
-        <label className="min-w-0"><span className="sr-only">Team</span>
-          <select value={team} onChange={(e) => setTeam(e.target.value)} className={control}>
-            <option value="">All teams</option>
-            {teams.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-          </select>
-        </label>
-        <label className="col-span-2 min-w-0 md:col-span-1"><span className="sr-only">Sort games by</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className={control}>
-            {SORTS.map((s) => <option key={s.key} value={s.key}>Sort: {s.label}</option>)}
-          </select>
-        </label>
+        <div className="flex min-w-0 flex-1 basis-[12rem] gap-2 sm:flex-none">
+          <label className="min-w-0 flex-1 sm:w-56 sm:flex-none"><span className="sr-only">Sort games by</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className={control}>
+              {SORTS.map((s) => <option key={s.key} value={s.key}>Sort: {s.label}</option>)}
+            </select>
+          </label>
+          <FilterToggle open={filters} active={(chosenDay ? 1 : 0) + (team ? 1 : 0)} controls="game-filters" onToggle={() => setFilters((v) => !v)} />
+        </div>
+      </div>
+      <div id="game-filters" hidden={!filters} className="mt-2">
+        <div className="grid gap-2 sm:grid-cols-2">
+          <label className="min-w-0"><span className="sr-only">Date</span>
+            <select value={chosenDay} onChange={(e) => setDay(e.target.value)} className={control}>
+              <option value="">All dates</option>
+              {days.map((d) => <option key={d} value={d}>{etDay(`${d}T17:00:00Z`)}</option>)}
+            </select>
+          </label>
+          <label className="min-w-0"><span className="sr-only">Team</span>
+            <select value={team} onChange={(e) => setTeam(e.target.value)} className={control}>
+              <option value="">All teams</option>
+              {teams.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+            </select>
+          </label>
+        </div>
       </div>
       <div className="mb-1 flex flex-wrap items-center gap-x-4">
         {begun ? (
           <label className={check}>
             <input type="checkbox" checked={includeStarted} onChange={(e) => setStarted(e.target.checked)} />
-            Include started games ({begun})
+            Show saved predictions for started games ({begun})
           </label>
         ) : null}
         <span role="status" className="ml-auto flex min-h-[44px] items-center font-numeric text-[11px] text-[var(--text-tertiary)]">
@@ -127,42 +135,51 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
       {rows.length ? (
         <SidewaysScroll label="Game predictions table" className="card">
           <table data-game-table className="min-w-[17.75rem] table-fixed sm:min-w-[34rem]">
-            <caption className="sr-only">Published pre-game predictions</caption>
+            <caption className="sr-only">Published pre-game predictions. Projected figures, not results.</caption>
             <thead>
               <tr>
                 <th scope="col" className="px-2">Game</th>
-                <th scope="col" className="w-[5.25rem] px-1 text-right sm:w-24 sm:px-2">Win chance</th>
-                <th scope="col" className="w-[5.25rem] px-1 text-right sm:w-24 sm:px-2"><abbr title="Projected score" className="no-underline">Score</abbr></th>
-                <th scope="col" className="hidden w-28 px-2 text-right sm:table-cell">Home margin</th>
-                <th scope="col" className="hidden w-28 px-2 text-right sm:table-cell">Total</th>
+                <th scope="col" className="w-[4.5rem] px-1 text-right sm:w-24 sm:px-2">Win chance</th>
+                <th scope="col" className="w-[4.75rem] px-1 text-right sm:w-24 sm:px-2">Proj. score</th>
+                <th scope="col" className="hidden w-28 px-2 text-right sm:table-cell">Proj. home margin</th>
+                <th scope="col" className="hidden w-24 px-2 text-right sm:table-cell">Proj. total</th>
               </tr>
             </thead>
             <tbody>
               {rows.slice(0, shown).map((g) => {
                 const begunRow = now !== null && Date.parse(g.date_utc) <= now
                 const sides = [g.away, g.home]
+                // The three cells share one line height, so each team's figures sit on its own line.
+                const line = 'flex h-7 items-center justify-end whitespace-nowrap'
+                const favored = (i: number) => (i ? g.p_home > g.p_away : g.p_away > g.p_home)
                 return (
                   <tr key={g.game_id} data-predicted-game={g.game_id}>
                     <th scope="row" className="px-2 py-1.5 text-left align-top font-normal normal-case tracking-normal">
                       <Link href={`/games/${g.game_id}`} prefetch={false} aria-label={`${g.away.abbreviation} @ ${g.home.abbreviation}: ${g.away.name} at ${g.home.name}, game details`}
-                        className="inline-flex min-h-[32px] items-center text-[13px] font-medium text-[var(--text-primary)] underline decoration-[var(--border-hover)] underline-offset-4 hover:text-[var(--accent-brand)]">
-                        {g.away.abbreviation} @ {g.home.abbreviation}
+                        className="block min-h-[56px] text-[var(--text-primary)] hover:text-[var(--accent-brand)]">
+                        {sides.map((t, i) => (
+                          <span key={t.abbreviation} className="flex h-7 min-w-0 items-center gap-2">
+                            <TeamLogo logo={t.logo} abbreviation={t.abbreviation} name={t.name} size={22} decorative />
+                            <span className="text-[13px] font-medium lg:hidden">{i ? '@ ' : ''}{t.abbreviation}</span>
+                            <span className="hidden min-w-0 text-[13px] font-medium leading-tight lg:inline">{i ? '@ ' : ''}{t.name}</span>
+                          </span>
+                        ))}
                       </Link>
                       <span className="block text-[10px] leading-snug text-[var(--text-tertiary)]">{etStamp(g.date_utc)}</span>
-                      {begunRow ? <span className="block text-[10px] text-[var(--accent-warn)]">Game started · saved pre-game figures</span> : null}
+                      {begunRow ? <span className="block text-[10px] leading-snug text-[var(--accent-warn)]">Game started · saved pre-game figures; open the game for the score</span> : null}
                       <span className="block font-numeric text-[10px] leading-snug text-[var(--text-secondary)] sm:hidden">
-                        Margin {g.home.abbreviation} {signed(g.exp_margin)} ±{num(g.margin_sd, 1)} · Total {num(g.exp_total, 1)} ±{num(g.total_sd, 1)}
+                        Proj. margin {g.home.abbreviation} {signed(g.exp_margin)} ±{num(g.margin_sd, 1)} · total {num(g.exp_total, 1)} ±{num(g.total_sd, 1)}
                       </span>
                     </th>
-                    <td className="numeric px-1 py-2 text-right align-top text-xs sm:px-2">
-                      {sides.map((t, i) => <span key={t.abbreviation} className="block whitespace-nowrap">
-                        <span className="text-[var(--text-tertiary)]">{t.abbreviation}</span>{' '}
-                        <span className="text-[var(--text-primary)]">{pct(i ? g.p_home : g.p_away, 0)}</span>
+                    <td className="numeric px-1 py-1.5 text-right align-top text-[13px] sm:px-2">
+                      {sides.map((t, i) => <span key={t.abbreviation} className={line}>
+                        <span className="sr-only">{t.abbreviation} </span>
+                        <span className={favored(i) ? 'font-semibold text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}>{pct(i ? g.p_home : g.p_away, 0)}</span>
                       </span>)}
                     </td>
-                    <td className="numeric px-1 py-2 text-right align-top text-xs sm:px-2">
-                      {sides.map((t, i) => <span key={t.abbreviation} className="block whitespace-nowrap">
-                        <span className="text-[var(--text-tertiary)]">{t.abbreviation}</span>{' '}
+                    <td className="numeric px-1 py-1.5 text-right align-top text-[13px] sm:px-2">
+                      {sides.map((t, i) => <span key={t.abbreviation} className={line}>
+                        <span className="sr-only">{t.abbreviation} </span>
                         <span className="text-[var(--text-primary)]">{Math.round(i ? g.exp_home_score : g.exp_away_score)}</span>
                       </span>)}
                     </td>
@@ -194,9 +211,8 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
       ) : null}
 
       <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-        Pre-game predictions from published team results; injuries and confirmed lineups are not inputs. The projected score
-        is an average outcome, not an exact-score call. Margin is home minus away, and ±SD is one standard deviation of the
-        model&apos;s spread of outcomes.
+        Projections made before tip-off, not results; injuries and confirmed lineups are not inputs. The projected score is an
+        average outcome, not an exact-score call.
         {publication.through ? <> Games through {etDay(`${publication.through}T17:00:00Z`)} are listed here; see <Link prefetch={false} href="/games" className="text-[var(--accent-info)] underline underline-offset-4">Games</Link> for later dates.</> : null}
       </p>
 
@@ -221,6 +237,10 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
           </div>
         ) : <p className="pb-3">No finished game with a saved prediction has been scored yet.</p>}
       </details>
+      <Disclosure title="Forecast details" className="mt-1 px-4">
+        {publication.trainedThrough ? <p className="font-numeric" data-trained-through>Results used through {etStamp(publication.trainedThrough)}</p> : null}
+        <p>Margin is home minus away. ±SD is one standard deviation of the model&apos;s spread of outcomes.</p>
+      </Disclosure>
     </section>
   )
 }

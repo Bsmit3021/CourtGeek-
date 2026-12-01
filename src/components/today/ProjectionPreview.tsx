@@ -41,7 +41,7 @@ export function ProjectionPreview({ games, generatedAt }: {
             verified probability is claimed.{generatedAt ? ` Published ${etStamp(generatedAt)}.` : ''}
           </p>
           {outdated ? <p role="status" data-stale="publication" className="mb-2 text-xs text-[var(--accent-warn)]">This publication is more than 36 hours old and may be out of date.</p> : null}
-          <ProjectionCards rows={rows} label="Player projection preview" now={now} />
+          <ProjectionCards rows={rows} label="Player projection preview" now={now} photoContext="today-props" />
           <div className="mt-2"><ProjectionConditions ranges={hasRanges(rows.map((r) => r.player))} /></div>
         </>
       ) : (

@@ -29,8 +29,11 @@ export function initialsOf(name: string | null): string {
 
 export function PlayerHeadshot({ identity, name, context, size = 'sm', jersey = null, asset = null }: {
   identity: AthleteIdentity
-  /** Where this avatar renders; a photo shows only if approved for it. */
-  context: DisplayContext
+  /**
+   * Where this avatar renders; a photo shows only if approved for it. Null for
+   * a surface no approval names, which always shows initials.
+   */
+  context: DisplayContext | null
   name: string | null
   size?: keyof typeof SIZES
   jersey?: string | null
@@ -39,7 +42,7 @@ export function PlayerHeadshot({ identity, name, context, size = 'sm', jersey = 
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   // An explicit asset is checked alone; otherwise the verified registry.
-  const permitted = permittedAthleteImage(identity, context, asset ? [asset] : undefined)
+  const permitted = context ? permittedAthleteImage(identity, context, asset ? [asset] : undefined) : null
   const { box, px } = SIZES[size]
   const showImage = !!permitted && failedSrc !== permitted.src
   return (
