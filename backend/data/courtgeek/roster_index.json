@@ -1,4 +1,4 @@
-{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-12-01T10:13:41Z","team_count":30,"player_count":531,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
+{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-12-03T06:59:06Z","team_count":30,"player_count":531,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
 ["1966","LeBron James","20","PHI","F"],
 ["3195","Mike Conley","2","BOS","G"],
 ["3202","Kevin Durant","10","HOU","F"],
@@ -93,7 +93,7 @@
 ["3899664","Simone Fontecchio","14","MIA","F"],
 ["3904625","Tacko Fall","20","PHI","C"],
 ["3907387","Ben Simmons","23","SAC","G"],
-["3907497","Dejounte Murray","3","NO","G"],
+["3907497","Dejounte Murray","21","PHX","G"],
 ["3907498","Matisse Thybulle","13","LAL","G"],
 ["3907823","Terance Mann","17","BKN","G"],
 ["3908809","Donovan Mitchell","5","CLE","G"],
@@ -286,7 +286,7 @@
 ["4433621","Jalen Duren","8","DET","C"],
 ["4433627","Keyonte George","26","UTAH","G"],
 ["4433629","Ryan Nembhard","7","DEN","G"],
-["4437244","Jalen Green","21","PHX","G"],
+["4437244","Jalen Green","3","NO","G"],
 ["4565698","Bryce Hopkins","7","DEN","F"],
 ["4566434","Franz Wagner","19","ORL","F"],
 ["4576060","Ryan Kalkbrenner","30","CHA","C"],
