@@ -504,10 +504,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add backend/data/courtgeek/player_props.json || true
-          if git diff --cached --quiet -- backend/data/courtgeek/player_props.json; then
+          if [ -d backend/data/courtgeek/prop_line_archive ]; then git add backend/data/courtgeek/prop_line_archive; fi
+          if git diff --cached --quiet -- backend/data/courtgeek/player_props.json backend/data/courtgeek/prop_line_archive; then
             echo "player props unchanged"
           else
-            git commit -m "chore: refresh player props [automated]" -- backend/data/courtgeek/player_props.json
+            git commit -m "chore: refresh player props [automated]" -- backend/data/courtgeek/player_props.json backend/data/courtgeek/prop_line_archive
             git pull --rebase --autostash origin main || true
             git push
           fi

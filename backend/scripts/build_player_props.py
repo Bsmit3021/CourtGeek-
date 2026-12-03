@@ -325,6 +325,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     logger.info("%d games, %d players, dropped %s, quota remaining %s",
                 len(payload["games"]), len(payload["players"]), payload["dropped"], client.remaining)
     if not args.dry_run:
+        if out.resolve() == OUT.resolve():
+            from backend.scripts.archive_prop_lines import archive_lines
+            try:
+                archive_lines(payload, out.parent / 'prop_line_archive', datetime.now(timezone.utc))
+            except (OSError, ValueError, KeyError, TypeError):
+                logger.exception('Prop-line archive failed; live props will still publish')
         publish(out, payload)
     return 0
 

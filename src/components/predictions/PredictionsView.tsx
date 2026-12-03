@@ -5,6 +5,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { choice } from '@/components/predictions/controls'
 import { GamePanel, type GamePublication } from '@/components/predictions/GamePanel'
 import { PlayerPanel } from '@/components/predictions/PlayerPanel'
+import { DailyPropPerformance } from '@/components/predictions/DailyPropPerformance'
+import type { PropPerformance } from '@/lib/dailyPropPerformance'
 import type { PublicResult } from '@/lib/betaForecastSchema'
 import { PROJECTION_TIMING } from '@/lib/playerProjection'
 
@@ -25,7 +27,7 @@ function useNow(): number | null {
  * Player estimates and game predictions, kept apart. The choice (and a linked
  * game) is held in the URL.
  */
-export function PredictionsView({ players, games }: { players: PublicResult; games: GamePublication | null }) {
+export function PredictionsView({ players, games, performance }: { players: PublicResult; games: GamePublication | null; performance?: PropPerformance }) {
   const now = useNow()
   const [view, setView] = useState<View>('players')
   const [game, setGame] = useState('')
@@ -50,11 +52,14 @@ export function PredictionsView({ players, games }: { players: PublicResult; gam
 
   return (
     <div>
-      <header className="mb-3">
+      <header className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1">
         <h1 className="text-2xl">Predictions</h1>
         <p role="note" data-testid="experimental-note" className="mt-1 max-w-3xl text-xs leading-relaxed text-[var(--text-secondary)]">
           Estimates, not results. Player estimates are experimental: testing was inconclusive, so no accuracy is claimed.
         </p>
+        </div>
+        {performance ? <DailyPropPerformance performance={performance} now={now} /> : null}
       </header>
       <div role="group" aria-label="Prediction type" className="mb-3 flex flex-wrap gap-1">
         {([['players', 'Player projections'], ['games', 'Game predictions']] as const).map(([key, text]) => (

@@ -3,6 +3,7 @@ import { PredictionsView } from '@/components/predictions/PredictionsView'
 import { getGameForecasts, getLiveRecord } from '@/lib/artifacts'
 import { easternDay } from '@/lib/courtside'
 import { loadPublicForecast } from '@/lib/publicForecast'
+import { loadDailyPropPerformance } from '@/lib/loadDailyPropPerformance'
 
 export const metadata = { title: 'Predictions', description: 'NBA player projections and pre-game predictions, with their issue times and limits.' }
 export const dynamic = 'force-static'
@@ -21,7 +22,7 @@ const DAYS_AHEAD = 14
  * made before tip-off, with the scored record of saved ones as evidence.
  */
 export default function PredictionsPage() {
-  return <PredictionsView players={loadPublicForecast()} games={gamePublication()} />
+  return <PredictionsView players={loadPublicForecast()} games={gamePublication()} performance={loadDailyPropPerformance()} />
 }
 
 function gamePublication(): GamePublication | null {
