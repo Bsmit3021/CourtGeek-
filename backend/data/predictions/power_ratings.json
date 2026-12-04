@@ -1,7 +1,7 @@
 {
   "season": 2027,
-  "generated_at": "2026-12-03T11:59:49+00:00",
-  "model_version": "2026.08.1+eb6d6230",
+  "generated_at": "2026-12-04T10:50:39+00:00",
+  "model_version": "2026.08.1+6e2a2a08",
   "teams": [
     {
       "team_id": 27,
@@ -58,22 +58,31 @@
       "rank": 6
     },
     {
+      "team_id": 25,
+      "name": "Portland Trail Blazers",
+      "abbreviation": "POR",
+      "conference": "Western Conference",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/por.png",
+      "elo": 1595.2,
+      "rank": 7
+    },
+    {
       "team_id": 20,
       "name": "New York Knicks",
       "abbreviation": "NY",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/ny.png",
       "elo": 1593.7,
-      "rank": 7
+      "rank": 8
     },
     {
-      "team_id": 25,
-      "name": "Portland Trail Blazers",
-      "abbreviation": "POR",
-      "conference": "Western Conference",
-      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/por.png",
-      "elo": 1592.4,
-      "rank": 8
+      "team_id": 16,
+      "name": "Miami Heat",
+      "abbreviation": "MIA",
+      "conference": "Eastern Conference",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/mia.png",
+      "elo": 1570.1,
+      "rank": 9
     },
     {
       "team_id": 23,
@@ -82,15 +91,6 @@
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
       "elo": 1569.4,
-      "rank": 9
-    },
-    {
-      "team_id": 16,
-      "name": "Miami Heat",
-      "abbreviation": "MIA",
-      "conference": "Eastern Conference",
-      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/mia.png",
-      "elo": 1568.4,
       "rank": 10
     },
     {
@@ -144,7 +144,7 @@
       "abbreviation": "CLE",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/cle.png",
-      "elo": 1493.9,
+      "elo": 1505.4,
       "rank": 16
     },
     {
@@ -189,7 +189,7 @@
       "abbreviation": "CHI",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/chi.png",
-      "elo": 1440.7,
+      "elo": 1429.2,
       "rank": 21
     },
     {
@@ -243,7 +243,7 @@
       "abbreviation": "UTAH",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/utah.png",
-      "elo": 1371.3,
+      "elo": 1368.5,
       "rank": 27
     },
     {
@@ -261,7 +261,7 @@
       "abbreviation": "WSH",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/wsh.png",
-      "elo": 1344.9,
+      "elo": 1343.1,
       "rank": 29
     },
     {
