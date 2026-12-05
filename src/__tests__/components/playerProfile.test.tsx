@@ -119,7 +119,7 @@ describe('roster-backed identity', () => {
     expect(screen.getByRole('link', { name: 'Golden State Warriors' })).toHaveAttribute('href', '/teams/GS')
     expect(screen.getByText('Position C')).toBeInTheDocument()
     expect(document.body.textContent).not.toContain('3102531')
-    expect(document.querySelector('[data-roster-source]')).toHaveTextContent('Source: ESPN roster, last changed Nov 6, 2026.')
+    expect(document.querySelector('[data-roster-source]')).toBeNull()
     expect(screen.getByText(/does not show who is active, starts or has played/).closest('details')!.open).toBe(false)
     expect(screen.getByText('GS (roster-listed)')).toBeInTheDocument()
     expect(screen.queryByText(/Starter|Bench/)).not.toBeInTheDocument()

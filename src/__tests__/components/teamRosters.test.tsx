@@ -107,12 +107,12 @@ describe('the selected game on the player page', () => {
 
   test('a final game warns against look-ahead and marks itself', () => {
     render(<OpponentMatchup view={view} selection={selection} action="/x" params={[]} selectedGame={game('final')} />)
-    expect(note()).toHaveTextContent('They are not the three games before it')
+    expect(note()).toBeNull()
     expect(screen.getByText('Selected game')).toBeInTheDocument()
   })
   test('a game not yet final says earlier completed meetings only', () => {
     render(<OpponentMatchup view={view} selection={selection} action="/x" params={[]} selectedGame={game('not_final')} />)
-    expect(note()).toHaveTextContent('Only earlier completed meetings are shown')
+    expect(note()).toBeNull()
   })
   test('a manual change of opponent drops the claim', () => {
     const lakers = opponentByAbbreviation('LAL')!

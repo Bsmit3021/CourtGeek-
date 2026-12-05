@@ -32,16 +32,15 @@ test('picks the earliest game still ahead, otherwise the latest one listed', () 
 
 test('every estimate keeps its meaning and conditioning', () => {
   show(selectPlayerProjection(result([game('next', '2026-11-30T00:00:00Z', [player()])]), '1', NOW))
-  expect(screen.getByText('Estimate, not a result')).toBeInTheDocument()
+  expect(screen.queryByText('Estimate, not a result')).toBeNull()
   expect(tile('play')).toHaveTextContent('Chance of playing98%Estimated')
   expect(tile('min')).toHaveTextContent('Expected minutes36.5Median, if playing')
   expect(tile('pts')).toHaveTextContent('Points26.4If playing')
   expect(tile('reb')).toHaveTextContent('Rebounds6.9If playing')
   expect(tile('ast')).toHaveTextContent('Assists8.2If playing')
   const section = document.querySelector('section')!
-  expect(section).toHaveTextContent('assume the player appears and are not reduced for the chance of sitting out')
-  expect(section).toHaveTextContent('testing was inconclusive, so no verified probability or accuracy figure is claimed')
-  expect(section).toHaveTextContent('Issued before tip-off')
+  expect(section).not.toHaveTextContent('testing was inconclusive')
+  expect(section).toHaveTextContent('Next Game Predictions')
   expect(section.textContent).not.toMatch(/beta|lightgbm|calibrat|8D\.|quantile/i)
   expect(screen.queryByRole('status')).toBeNull()
 })
@@ -64,7 +63,7 @@ test('a started game, an old publication and a late issue are each said', () => 
   expect(screen.getByRole('heading', { name: 'Pre-game estimates' })).toBeInTheDocument()
   expect(document.querySelector('[data-stale="started"]')).toHaveTextContent('already tipped off')
   expect(document.querySelector('[data-stale="publication"]')).toHaveTextContent('may be out of date')
-  expect(document.querySelector('section')).toHaveTextContent('Issued after tip-off from earlier data only')
+  expect(document.querySelector('section')).not.toHaveTextContent('Experimental estimates')
 })
 
 test.each([

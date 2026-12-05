@@ -113,10 +113,9 @@ export function PlayerProfileView({ profile, history, matchup, roster, props, pr
                 {' '}via <a href={credit.sourceUrl} rel="noopener" target="_blank" className="underline underline-offset-2">Wikimedia Commons</a>. Resized.
               </p>
             ) : null}
-            {rosterNote ? (
+            {rosterNote && listing?.stale ? (
               <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-tertiary)]" data-roster-source>
-                Source: ESPN roster, last changed {date(roster!.retrievedAt)}.
-                {listing?.stale ? <span className="text-[var(--accent-warn)]"> The team may be out of date.</span> : null}
+                <span className="text-[var(--accent-warn)]">The team may be out of date.</span>
               </p>
             ) : null}
           </div>

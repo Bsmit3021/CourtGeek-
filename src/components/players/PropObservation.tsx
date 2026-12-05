@@ -108,11 +108,11 @@ export function PropObservation({ games, completed, dnpGames, opponent, h2h, h2h
   return (
     <section id="prop-observation" aria-labelledby="game-history-title" className="mb-6 scroll-mt-20">
       <h2 id="game-history-title" className="text-base">Game history</h2>
-      <p data-history-period className="mt-1 text-xs text-[var(--text-secondary)]">
-        {periodLabel(rows.length, played)}.
-        {dnpGames ? ` ${dnpGames} did-not-play ${dnpGames === 1 ? 'game is' : 'games are'} excluded.` : ''}
-      </p>
-      {note ? <div className="mt-2">{note}</div> : null}
+      {dnpGames ? (
+        <p data-game-period-note className="mt-1 text-xs text-[var(--text-secondary)]">
+          {dnpGames} did-not-play {dnpGames === 1 ? 'game is' : 'games are'} excluded.
+        </p>
+      ) : null}
 
       {!rows.length ? (
         <p role="status" className="card mt-3 p-4 text-sm text-[var(--text-secondary)]">
@@ -299,7 +299,7 @@ function Chart({ rows, prop, label, selected, onSelect, line }: {
                 data-bar={row.gameId} data-result={result ?? undefined} tabIndex={active ? 0 : -1} aria-pressed={active}
                 aria-label={`${longDate(row.dateUtc)} ${versus(row)}: ${v === null ? 'not published' : `${whole(v)} ${label.toLowerCase()}`}${result && result !== 'missing' ? `, ${MARK[result].word} ${line}` : ''}`}
                 onClick={() => onSelect(index)} onMouseEnter={() => onSelect(index)}
-                className="group flex min-w-0 max-w-[44px] flex-1 flex-col items-center justify-end rounded-sm focus-visible:outline-offset-0">
+                className="group flex min-w-0 flex-1 flex-col items-center justify-end rounded-sm focus-visible:outline-offset-0">
                 <span aria-hidden="true" className={`numeric mb-0.5 whitespace-nowrap text-[9px] leading-none ${active ? 'text-[var(--text-primary)]' : 'invisible text-[var(--text-secondary)] sm:visible'}`}>
                   {v === null ? '—' : whole(v)}
                 </span>

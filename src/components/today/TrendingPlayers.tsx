@@ -88,10 +88,6 @@ export function TrendingPlayers({ data, teamNames, teamLogos, published, through
         </p>
       )}
 
-      <p data-trending-freshness className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-        {published ? `Player history published ${published}${through ? `, with games through ${through}` : ''}.` : 'Player history is not published.'}
-        {' '}Does not confirm availability.
-      </p>
     </section>
   )
 }

@@ -23,39 +23,14 @@ const stat = (value: number | null) =>
 const seasonLabel = (season: number) => `${season - 1}–${String(season).slice(-2)}`
 const SEASON_TYPE: Record<number, string> = { 3: 'Playoffs', 5: 'Play-in' }
 
-function selectionNote({ basis, team }: OpponentSelection): string {
-  if (basis === 'next_scheduled') return `Next scheduled opponent of ${team}. Does not confirm their current roster.`
-  if (basis === 'recent_opponent') return 'Showing the opponent from this player’s latest recorded game. No next game could be established.'
-  if (basis === 'initial') return 'Default team, not a scheduled matchup.'
-  return ''
-}
-
-function countLabel(shown: number, meetings: number): string {
-  if (meetings > shown) return `Latest ${shown} of ${meetings} recorded played meetings.`
-  return `${meetings} recorded played ${meetings === 1 ? 'meeting' : 'meetings'}.`
-}
-
 /** What the meeting record covers, for a source note. */
 export function coverageDetail({ seasons, currentSeason, currentSeasonInProgress }: MatchupCoverage): string {
   return `Coverage runs from ${seasonLabel(seasons[0])} to ${seasonLabel(seasons[seasons.length - 1])}${currentSeasonInProgress ? ` (${seasonLabel(currentSeason)} in progress)` : ''}, regular season, play-in and playoffs. Not career totals. Games not played are excluded.`
 }
 
-function CoverageNote({ coverage, opponent, detail }: { coverage: MatchupCoverage; opponent: string; detail: boolean }) {
-  const { unavailableGames, identityOmissions, pendingGames } = coverage
-  const gaps = [
-    unavailableGames ? `${unavailableGames} ${opponent} ${unavailableGames === 1 ? 'game has' : 'games have'} no ESPN player data` : null,
-    identityOmissions ? `${identityOmissions} ${opponent} ${identityOmissions === 1 ? 'game omits' : 'games omit'} an unidentified, non-playing source line` : null,
-    pendingGames ? `${pendingGames} completed ${opponent} ${pendingGames === 1 ? 'game is' : 'games are'} not yet in this record` : null,
-  ].filter(Boolean)
+function CoverageNote({ coverage, detail }: { coverage: MatchupCoverage; opponent: string; detail: boolean }) {
   return (
     <div className="mt-3 max-w-2xl space-y-2 text-xs leading-relaxed text-[var(--text-tertiary)]">
-      <p>Source: ESPN game summaries. Recorded coverage only, not career totals.</p>
-      {gaps.length ? (
-        <p data-coverage-gaps>
-          <strong className="font-normal text-[var(--accent-warn)]">Historical record incomplete:</strong>{' '}
-          {gaps.join('; ')}.
-        </p>
-      ) : null}
       {detail ? <Disclosure title="Source information"><p>{coverageDetail(coverage)}</p></Disclosure> : null}
     </div>
   )
@@ -119,9 +94,6 @@ export function OpponentMatchup({ view, selection, action, params, selectedGame,
   // Only while the opponent shown is one of that game's teams: a manual change
   // of opponent is no longer about the selected game.
   const fromGame = selectedGame?.teams.includes(opponent.abbreviation) ? selectedGame : null
-  const gameNote = !fromGame ? null : fromGame.status === 'final'
-    ? `Opponent from the selected game (${fromGame.label}, final). These are the latest recorded meetings overall, so they may include that game or later ones. They are not the three games before it.`
-    : `Opponent from the selected game (${fromGame.label}). Only earlier completed meetings are shown.`
   return (
     <section id="opponent-matchup" aria-labelledby="opponent-matchup-title" className="mb-8 scroll-mt-20">
       <MatchupAnchor id="opponent-matchup" />
@@ -141,10 +113,6 @@ export function OpponentMatchup({ view, selection, action, params, selectedGame,
       </div>
 
       {selection.rejected ? <p role="alert" className="mb-2 max-w-2xl text-xs text-[var(--accent-warn)]">“{selection.rejected}” is not a known NBA team code, so it was ignored.</p> : null}
-      {selection.basis !== 'requested' ? <p className="mb-3 max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)]">{selectionNote(selection)}</p> : null}
-
-      {gameNote ? <p data-selected-game className="mb-3 max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)]">{gameNote}</p> : null}
-
       {view.status === 'artifact_unavailable' ? (
         <div role="status" className="card p-5">
           <h3 className="text-sm">Matchup data unavailable</h3>
@@ -154,10 +122,6 @@ export function OpponentMatchup({ view, selection, action, params, selectedGame,
         <>
           {view.status === 'observed' ? (
             <>
-              <p className="mb-3 text-xs text-[var(--text-secondary)]">
-                {countLabel(view.observations.length, view.meetings)}
-                {seasons.length > 1 ? ` Spans ${seasons.length} seasons: ${[...seasons].reverse().map(seasonLabel).join(', ')}.` : ''}
-              </p>
               <MeetingRows observations={view.observations} opponent={opponent.name} selectedGameId={fromGame?.id} />
             </>
           ) : (

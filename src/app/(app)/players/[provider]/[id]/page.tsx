@@ -88,7 +88,6 @@ export default async function PlayerPage({ params, searchParams }: {
       : view.status === 'no_recorded_meetings' ? [] : null,
     h2hMeetings: view.status === 'observed' ? view.meetings : undefined,
     odds: getPlayerOdds(id),
-    note: freshness ? <HistoryFreshness freshness={freshness} detail={false} /> : null,
   } : null
   const projection = selectPlayerProjection(loadPublicForecast(), id, new Date())
 
