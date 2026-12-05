@@ -246,9 +246,6 @@ export function DailySlate({ games, initialDay, compact = false, through, aside,
             {selection.team && <button type="button" className={control} onClick={() => select({ team: '' })}>Show all teams</button>}
           </div>
         </div>}
-        <p className="mt-3 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-          Pre-game win chances. Scores from ESPN. Availability not confirmed.
-        </p>
       </section>
 
       {side ? <aside aria-label={asideLabel} className={cn('min-w-0 lg:col-start-2 lg:row-start-1', !!below && 'lg:row-span-2')}>{side}</aside> : null}

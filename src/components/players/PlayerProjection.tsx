@@ -42,10 +42,6 @@ export function PlayerProjection({ view }: { view: PlayerProjectionView }) {
         {statTile('reb', 'Rebounds', view.player.stats.reb, 'If playing')}
         {statTile('ast', 'Assists', view.player.stats.ast, 'If playing')}
       </dl>
-      <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-        Experimental estimates: testing was inconclusive, so no verified probability or accuracy figure is claimed. Minutes, points, rebounds and assists assume the player appears and are not reduced for the chance of sitting out.{' '}
-        {view.game.timing.mode === 'pregame' ? 'Issued before tip-off' : 'Issued after tip-off from earlier data only'}, {stamp(view.game.timing.issued_at_utc)}.
-      </p>
     </div>
   )
   return (
@@ -53,8 +49,7 @@ export function PlayerProjection({ view }: { view: PlayerProjectionView }) {
       className="card mb-4 border-dashed p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <h2 id="profile-next-forecast" className="text-base">{view.status === 'started' ? 'Pre-game estimates' : 'Next game estimates'}</h2>
-          <span className="rounded border border-dashed border-[var(--border-color)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.08em] text-[var(--text-secondary)]">Estimate, not a result</span>
+          <h2 id="profile-next-forecast" className="text-base">{view.status === 'started' ? 'Pre-game estimates' : 'Next Game Predictions'}</h2>
         </div>
         <Link href="/forecast" prefetch={false} className="inline-flex min-h-[44px] items-center text-xs text-[var(--accent-info)] underline underline-offset-4">All predictions →</Link>
       </div>

@@ -65,7 +65,8 @@ test('Trending players filters by statistic and labels population, sample and fr
   expect(improving()!.querySelector('[data-trend-change]')).toHaveTextContent('▲+4.2')
   expect(document.querySelector('[data-trending-list="declining"] [data-trend-change]')).toHaveTextContent('▼−3.0')
   expect(screen.getAllByRole('img', { name: /^Points by game, oldest first: 15, 15/ })).toHaveLength(2)
-  expect(document.querySelector('[data-trending-freshness]')).toHaveTextContent('published Nov 29, 9:16 PM ET, with games through Nov 28')
+  // The history-freshness line is removed from the page.
+  expect(document.querySelector('[data-trending-freshness]')).toBeNull()
 
   fireEvent.click(screen.getByRole('button', { name: 'Rebounds' }))
   expect(screen.getByRole('button', { name: 'Rebounds' })).toHaveAttribute('aria-pressed', 'true')

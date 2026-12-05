@@ -53,7 +53,9 @@ test('the view always shows the latest ten, with no range picker', () => {
   expect(screen.queryByRole('group', { name: 'Games shown' })).toBeNull()
   expect(screen.queryByRole('button', { name: /Last (10|20)/ })).toBeNull()
   expect(screen.queryByText('Actual results')).toBeNull()
-  expect(text('[data-history-period]')).toBe('Latest 10 of 25 appearances this season. 1 did-not-play game is excluded.')
+  // The period wording is removed; the did-not-play note stays.
+  expect(document.querySelector('[data-history-period]')).toBeNull()
+  expect(document.body.textContent).toContain('1 did-not-play game is excluded.')
   expect(bars()).toHaveLength(10)
   expect(rows()).toHaveLength(10)
   // Average, highest and lowest only. No sample tile.
@@ -107,14 +109,14 @@ test('the bars are one tab stop and move with arrows, Home, End and click', () =
 
 test('a short history shows only what exists', () => {
   render(<PropObservation {...base({ games: many.slice(-2), completed: 2, dnpGames: 0 })} />)
-  expect(text('[data-history-period]')).toBe('All 2 appearances this season.')
+  expect(document.querySelector('[data-history-period]')).toBeNull()
   expect(bars()).toHaveLength(2)
   expect(rows()).toHaveLength(2)
 })
 
 test('a ten-game publication is shown as ten, with no note about a wider window', () => {
   render(<PropObservation {...base({ games: many.slice(-10), completed: 25, windowMax: 10, dnpGames: 0 })} />)
-  expect(text('[data-history-period]')).toBe('Latest 10 of 25 appearances this season.')
+  expect(document.querySelector('[data-history-period]')).toBeNull()
   expect(bars()).toHaveLength(10)
 })
 
@@ -129,7 +131,7 @@ test('a missing value is a dash and a stub, a published zero is a zero', () => {
 
 test('a player with no appearances gets a statement, not an empty chart', () => {
   render(<PropObservation {...base({ games: [], completed: 0, dnpGames: 2 })} />)
-  expect(text('[data-history-period]')).toBe('No completed appearances this season. 2 did-not-play games are excluded.')
+  expect(text('[data-game-period-note]')).toBe('2 did-not-play games are excluded.')
   expect(screen.getByRole('status')).toHaveTextContent('No completed games published')
   expect(screen.queryByRole('table')).toBeNull()
   expect(bars()).toHaveLength(0)
@@ -245,7 +247,7 @@ describe('the latest ten, and the change above the chart', () => {
     expect(rows().map((r) => r.getAttribute('data-game-row'))).toEqual(latestTen.map((game) => game.gameId).reverse())
     expect(bars().map((b) => b.getAttribute('aria-label')!.split(': ')[1])).toEqual(
       latestTen.map((game) => (game[key] === null ? 'not published' : `${game[key]} ${name.toLowerCase()}`)))
-    expect(text('[data-history-period]')).toContain('3 did-not-play games are excluded.')
+    expect(document.body.textContent).toContain('3 did-not-play games are excluded.')
   })
 
   // The trend rule needs every value present in its window, so these use a complete run.
@@ -306,10 +308,10 @@ describe('the latest ten, and the change above the chart', () => {
     expect(text('[data-hit-sample]')).toBe('0 over · 9 under · 0 push · n = 9 · 1 without a published value')
   })
 
-  test.each([[7, 'All 7 appearances this season.'], [14, 'Latest 10 of 14 appearances this season.']])('%i games are never padded', (count, label) => {
+  test.each([[7], [14]])('%i games are never padded', (count) => {
     render(<PropObservation {...base({ games: season.slice(-count), completed: count, dnpGames: 0 })} />)
     expect(bars()).toHaveLength(Math.min(count, 10))
     expect(rows()).toHaveLength(Math.min(count, 10))
-    expect(text('[data-history-period]')).toBe(label)
+    expect(document.querySelector('[data-history-period]')).toBeNull()
   })
 })

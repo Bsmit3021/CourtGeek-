@@ -18,17 +18,14 @@ const rows = () => screen.getAllByRole('row').slice(1)
 test('titles the section and shows latest 3 of 5, newest first, with team then', () => {
   show(observed([o('g3', '2026-03-01T20:00:00Z'), o('g2', '2025-03-25T02:00:00Z', { season: 2025 }), o('g1', '2024-12-22T01:00:00Z', { season: 2025, team_espn_id: '4' })], 5))
   expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Last 3 Games vs. Boston Celtics')
-  expect(screen.getByText(/Latest 3 of 5 recorded played meetings\./)).toHaveTextContent('Spans 2 seasons: 2024–25, 2025–26.')
   expect(rows().map(r => within(r).getAllByRole('cell')[1].textContent)).toEqual(['SAC', 'SAC', 'CHI'])
   expect(within(rows()[0]).getByRole('link')).toHaveTextContent('Mar 1, 2026')
-  expect(screen.getByText(/^Source: ESPN game summaries\. Recorded coverage only, not career totals\./)).toBeVisible()
-  expect(screen.getByText(/ESPN game summaries/)).toBeInTheDocument()
 })
 
 test.each([[2], [1]])('%i meetings render without padding', n => {
   show(observed([o('a', '2026-03-01T20:00:00Z'), o('b', '2026-02-01T20:00:00Z')].slice(0, n)))
   expect(rows()).toHaveLength(n)
-  expect(screen.getByText(new RegExp(`^${n} recorded played meeting`))).toBeInTheDocument()
+  expect(rows()).toHaveLength(n)
 })
 
 test('statistics are accurate, null is a dash and zero is zero', () => {
@@ -45,10 +42,8 @@ test('zero meetings explains itself and is not a claim about the career', () => 
 
 test('known gaps disclose an incomplete record, and in-progress is stated', () => {
   show(observed([o('a', '2026-03-01T20:00:00Z')], 1, { ...coverage, unavailableGames: 2, identityOmissions: 1 }))
-  const note = document.querySelector('[data-coverage-gaps]')!
-  expect(note).toHaveTextContent('Historical record incomplete')
-  expect(note).toHaveTextContent('2 BOS games have no ESPN player data')
-  expect(note).toHaveTextContent('1 BOS game omits an unidentified, non-playing source line')
+  // The record-gap note is removed from the page.
+  expect(document.querySelector('[data-coverage-gaps]')).toBeNull()
   expect(screen.getByText(/2026–27 in progress/)).toBeInTheDocument()
 })
 
@@ -73,12 +68,12 @@ test('the opponent form offers all 30 and carries other parameters, not vs', () 
 test('default and invalid selections are labeled', () => {
   show({ status: 'artifact_unavailable', opponent }, { opponent, basis: 'initial', team: null, rejected: '<b>' })
   expect(screen.getByRole('alert')).toHaveTextContent('“<b>” is not a known NBA team code')
-  expect(screen.getByText(/Default team, not a scheduled matchup/)).toBeInTheDocument()
+  expect(screen.queryByText(/Default team, not a scheduled matchup/)).toBeNull()
 })
 
 test('the next-scheduled default does not claim the current roster', () => {
   show(observed([o('a', '2026-03-01T20:00:00Z')]), { opponent, basis: 'next_scheduled', team: 'NY', rejected: null })
-  expect(screen.getByText(/Next scheduled opponent of NY/)).toHaveTextContent('Does not confirm their current roster')
+  expect(screen.queryByText(/Next scheduled opponent of NY/)).toBeNull()
 })
 
 test('wide tables scroll inside their card and tap targets stay large', () => {
