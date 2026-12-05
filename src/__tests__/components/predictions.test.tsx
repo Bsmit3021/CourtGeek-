@@ -208,7 +208,7 @@ describe('player projections', () => {
 
   it('sets started games aside, and says so when every game has started or the publication is old', () => {
     const f = forecast()
-    const later = { ...f.games[0], game_id: '403', tipoff_utc: '2026-11-16T01:00:00Z', players: [{ ...f.games[0].players[0], athlete_id: 'a9', name: 'Later Player' }] }
+    const later = { ...f.games[0], game_id: '403', tipoff_utc: '2026-11-14T03:00:00Z', players: [{ ...f.games[0].players[0], athlete_id: 'a9', name: 'Later Player' }] }
     f.games.push(later)
     jest.setSystemTime(new Date('2026-11-14T02:00:00Z'))
     const first = show(f)
@@ -221,12 +221,8 @@ describe('player projections', () => {
     // With nothing left ahead, saved estimates still wait to be asked for.
     expect(order()).toEqual([])
     expect(document.querySelector('[data-stale="publication"]')).toHaveTextContent('may be out of date')
-    expect(document.querySelector('[data-stale="started"]')).toHaveTextContent('Saved estimates are hidden until you ask for them')
-    expect(screen.getByTestId('empty')).toHaveTextContent('No upcoming game has player estimates right now.')
-    expect(screen.getByRole('checkbox', { name: 'Show saved estimates for started games (2)' })).not.toBeChecked()
-    fireEvent.click(screen.getByRole('button', { name: 'Show saved estimates' }))
-    expect(order()).toHaveLength(2)
-    expect(document.querySelector('[data-stale="started"]')).toHaveTextContent('saved estimates, not upcoming or live')
+    expect(screen.getByTestId('empty')).toHaveTextContent('No player projections are published for the current NBA slate.')
+    expect(screen.queryByRole('checkbox', { name: /Show saved estimates/ })).toBeNull()
   })
 
   it('keeps an after-tip-off publication hidden until asked, and lists nothing before the clock is read', () => {

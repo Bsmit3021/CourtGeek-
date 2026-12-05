@@ -313,6 +313,7 @@ function comebackFrom(points: WinProbabilityPoint[]): number | null {
 /* -------------------------------------------------------------- injuries */
 
 export interface InjuryEntry {
+  athleteId?: string
   player: string
   position: string | null
   status: string
@@ -368,11 +369,12 @@ const INJURIES_REVALIDATE_SECONDS = 21_600
 
 export async function getEspnInjuries(
   teamNames: string[],
+  live = false,
 ): Promise<InjuryReportData> {
   let response: Response
   try {
     response = await fetch(INJURIES, {
-      next: { revalidate: INJURIES_REVALIDATE_SECONDS },
+      ...(live ? { cache: 'no-store' as const } : { next: { revalidate: INJURIES_REVALIDATE_SECONDS } }),
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
@@ -414,7 +416,9 @@ export async function getEspnInjuries(
         continue
       }
       const details = injuryObject(entry?.details)
+      const athleteId = providerId(athlete?.id)
       entries.push({
+        ...(athleteId ? { athleteId } : {}),
         player,
         position: injuryText(injuryObject(athlete?.position)?.abbreviation),
         status,

@@ -10,6 +10,8 @@ import { ProjectionCards } from '@/components/predictions/ProjectionCards'
 import { hasNoEstimate, hasRanges, ProjectionConditions, type ProjectionRow, type ProjectionSortKey } from '@/components/predictions/ProjectionTable'
 import { LATE, PREGAME, type PublicForecast } from '@/lib/betaForecastSchema'
 import { PROJECTION_TIMING, PROJECTION_STALE_AFTER_MS } from '@/lib/playerProjection'
+import { confirmedUnavailable, postponedProjectionGame, todaysProjectionGames } from '@/lib/projectionAvailability'
+import { useProjectionAvailability } from './useProjectionAvailability'
 
 const PAGE = 40
 const SORTS: Array<{ key: ProjectionSortKey; label: string }> = [
@@ -40,10 +42,13 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
   now: number | null
   initialGame?: string
 }) {
+  const today = useMemo(() => todaysProjectionGames(forecast.games, now), [forecast, now])
+  const availability = useProjectionAvailability(today)
+  const eligible = useMemo(() => today.filter(g => !postponedProjectionGame(g, availability.scores)), [today, availability.scores])
   const counts = useMemo(() => ({
-    pregame: forecast.games.filter((g) => g.timing.mode === PREGAME).length,
-    late: forecast.games.filter((g) => g.timing.mode === LATE).length,
-  }), [forecast])
+    pregame: eligible.filter((g) => g.timing.mode === PREGAME).length,
+    late: eligible.filter((g) => g.timing.mode === LATE).length,
+  }), [eligible])
   const [kindChoice, setKind] = useState<typeof PREGAME | typeof LATE | null>(null)
   const kind = kindChoice ?? (counts.pregame || !counts.late ? PREGAME : LATE)
   const [query, setQuery] = useState('')
@@ -58,7 +63,7 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
   // A game reached by link must be visible, not a hidden filter.
   useEffect(() => { if (initialGame) setFilters(true) }, [initialGame])
 
-  const ofKind = useMemo(() => forecast.games.filter((g) => g.timing.mode === kind), [forecast, kind])
+  const ofKind = useMemo(() => eligible.filter((g) => g.timing.mode === kind), [eligible, kind])
   const started = now === null ? [] : ofKind.filter((g) => Date.parse(g.tipoff_utc) <= now)
   // Started games are shown only on request: the checkbox, the after-tip-off view, or a link to that game.
   const includeStarted = startedChoice ?? (kindChoice === LATE || started.some((g) => g.game_id === game))
@@ -75,10 +80,11 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
 
   const matching = useMemo(() => {
     const q = query.trim().toLowerCase()
+    if (!availability.checked) return []
     return games.filter((g) => !chosen || g.game_id === chosen).flatMap((g) => g.players
-      .filter((p) => (!side || p.team === side) && (!q || p.name.toLowerCase().includes(q)))
+      .filter((p) => !confirmedUnavailable(p, g, availability.report) && (!side || p.team === side) && (!q || p.name.toLowerCase().includes(q)))
       .map((player) => ({ player, game: g })))
-  }, [games, chosen, side, query])
+  }, [games, chosen, side, query, availability.checked, availability.report])
   const empty = matching.filter((r) => hasNoEstimate(r.player)).length
   const rows = useMemo(() => sortRows(matching.filter((r) => empties || !hasNoEstimate(r.player)), sort), [matching, empties, sort])
   useEffect(() => setShown(PAGE), [kind, query, chosen, side, sort, empties, includeStarted])
@@ -98,6 +104,7 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
           This publication is more than 36 hours old and may be out of date.
         </p>
       ) : null}
+      {availability.unavailable ? <p role="status" className="mb-2 text-xs text-[var(--accent-warn)]">ESPN availability could not be fully refreshed. Unconfirmed absences may still be listed.</p> : null}
       {allStarted ? (
         <p role="status" data-stale="started" className="mb-2 text-xs text-[var(--accent-warn)]">
           Every listed game has tipped off. {includeStarted ? 'These are saved estimates, not upcoming or live figures.' : 'Saved estimates are hidden until you ask for them.'}
@@ -173,12 +180,16 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
 
       {now === null ? (
         <p role="status" data-pending className="card min-h-[60vh] p-4 text-sm text-[var(--text-secondary)]">Checking tip-off times…</p>
+      ) : !availability.checked ? (
+        <p role="status" className="card p-4 text-sm text-[var(--text-secondary)]">Checking player availability…</p>
       ) : rows.length ? (
         <ProjectionCards rows={rows.slice(0, shown)} label="Published player estimates" now={now} />
       ) : (
         <div className="card p-4">
           <p data-testid="empty" className="text-sm text-[var(--text-secondary)]">
             {!forecast.games.length ? `No games are listed in this publication. ${PROJECTION_TIMING}`
+              : !today.length ? 'No player projections are published for the current NBA slate.'
+              : !eligible.length ? 'No current-slate games are available.'
               : withheld ? `No upcoming game has player estimates right now. ${PROJECTION_TIMING}`
                 : 'No estimates match these filters.'}
           </p>
@@ -211,7 +222,7 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
         <p data-projection-timing>{PROJECTION_TIMING}</p>
         <p>
           {ranges ? 'Hover a range to see its 50% and 90% versions. The percentages are the levels the ranges were built for, not a measured hit rate. ' : ''}
-          A dash means the publisher held that estimate back, for the reason shown on the card. Each game is issued once and
+          Players confirmed unavailable by ESPN are hidden from today’s slate; uncertain statuses are not treated as confirmed absences. A dash means the publisher held that estimate back, for the reason shown on the card. Each game is issued once and
           is not revised.
         </p>
       </Disclosure>
