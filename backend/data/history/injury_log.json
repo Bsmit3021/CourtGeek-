@@ -2,8 +2,8 @@
  "note": "Append-only transition log of NBA availability. A row is written when a player's status changes, not every day, and `observed_at` is when THIS PIPELINE saw the change rather than when it happened. Anything scored against this must key on observed_at or it will read the future. ESPN keeps no injury history; this file is the only record of it that will exist.",
  "source": "https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/injuries",
  "first_observed": "2026-08-17T15:55:26+00:00",
- "last_observed": "2026-12-04T10:51:08+00:00",
- "n_rows": 2842,
+ "last_observed": "2026-12-05T15:34:20+00:00",
+ "n_rows": 2863,
  "rows": [
   {
    "team": "Atlanta Hawks",
@@ -28424,6 +28424,216 @@
    "return_date": null,
    "espn_date": null,
    "observed_at": "2026-12-04T10:51:08+00:00"
+  },
+  {
+   "team": "Atlanta Hawks",
+   "player": "Luguentz Dort",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Left shoulder bruise",
+   "return_date": "2026-12-08",
+   "espn_date": "2026-12-05T07:00Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Atlanta Hawks",
+   "player": "Mouhamed Gueye",
+   "position": "F",
+   "status": "Out",
+   "detail": "Left foot fracture",
+   "return_date": "2026-12-19",
+   "espn_date": "2026-11-13T00:06Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Dallas Mavericks",
+   "player": "Caleb Martin",
+   "position": "F",
+   "status": "Out",
+   "detail": "Left ankle sprain",
+   "return_date": "2026-12-14",
+   "espn_date": "2026-12-05T01:43Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Dallas Mavericks",
+   "player": "Marcus Sasser",
+   "position": "G",
+   "status": "Out",
+   "detail": "Left leg",
+   "return_date": "2026-12-14",
+   "espn_date": "2026-12-05T01:44Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Detroit Pistons",
+   "player": "Cade Cunningham",
+   "position": "G",
+   "status": "Out",
+   "detail": "Right knee",
+   "return_date": "2026-12-13",
+   "espn_date": "2026-12-04T22:19Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Detroit Pistons",
+   "player": "Ebuka Okorie",
+   "position": "G",
+   "status": "Out",
+   "detail": "Left oblique strain",
+   "return_date": "2026-12-05",
+   "espn_date": "2026-12-04T22:19Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Golden State Warriors",
+   "player": "Moses Moody",
+   "position": "G",
+   "status": "Out",
+   "detail": "Left knee surgery",
+   "return_date": "2026-12-30",
+   "espn_date": "2026-10-16T16:14Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Indiana Pacers",
+   "player": "Quenton Jackson",
+   "position": "G",
+   "status": "Out",
+   "detail": "Foot fracture",
+   "return_date": "2027-02-26",
+   "espn_date": "2026-12-04T18:42Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "LA Clippers",
+   "player": "Yanic Konan Niederhauser",
+   "position": "C",
+   "status": "Out",
+   "detail": "Right toe soreness",
+   "return_date": "2026-12-10",
+   "espn_date": "2026-12-04T20:51Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "New Orleans Pelicans",
+   "player": "Julian Reese",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Right knee",
+   "return_date": "2026-12-06",
+   "espn_date": "2026-11-25T16:11Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Orlando Magic",
+   "player": "Paolo Banchero",
+   "position": "F",
+   "status": "Out",
+   "detail": "Right ankle sprain",
+   "return_date": "2026-12-14",
+   "espn_date": "2026-12-04T17:10Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Philadelphia 76ers",
+   "player": "Dean Wade",
+   "position": "F",
+   "status": "Out",
+   "detail": "Left hamstring",
+   "return_date": "2026-12-12",
+   "espn_date": "2026-12-03T22:07Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Philadelphia 76ers",
+   "player": "Jaylen Brown",
+   "position": "G",
+   "status": "Out",
+   "detail": "Left hamstring",
+   "return_date": "2026-12-12",
+   "espn_date": "2026-12-03T22:04Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Portland Trail Blazers",
+   "player": "Damian Lillard",
+   "position": "G",
+   "status": "Out",
+   "detail": "Right calf soreness",
+   "return_date": "2026-12-12",
+   "espn_date": "2026-12-05T01:06Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Portland Trail Blazers",
+   "player": "Jrue Holiday",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Left shoulder soreness",
+   "return_date": "2026-12-05",
+   "espn_date": "2026-12-05T01:09Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Portland Trail Blazers",
+   "player": "Yang Hansen",
+   "position": "C",
+   "status": "Out",
+   "detail": "Left ankle sprain",
+   "return_date": "2026-12-12",
+   "espn_date": "2026-12-05T01:11Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "San Antonio Spurs",
+   "player": "Tobias Harris",
+   "position": "F",
+   "status": "Out",
+   "detail": "Left calf strain",
+   "return_date": "2026-12-08",
+   "espn_date": "2026-12-04T15:06Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Toronto Raptors",
+   "player": "Kawhi Leonard",
+   "position": "F",
+   "status": "Out",
+   "detail": "Left knee inflammation",
+   "return_date": "2026-12-13",
+   "espn_date": "2026-12-04T20:43Z",
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Dallas Mavericks",
+   "player": "Tobi Lawal",
+   "position": "F",
+   "status": "Available",
+   "detail": null,
+   "return_date": null,
+   "espn_date": null,
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Houston Rockets",
+   "player": "Fred VanVleet",
+   "position": "G",
+   "status": "Available",
+   "detail": null,
+   "return_date": null,
+   "espn_date": null,
+   "observed_at": "2026-12-05T15:34:20+00:00"
+  },
+  {
+   "team": "Houston Rockets",
+   "player": "Isaiah Crawford",
+   "position": "F",
+   "status": "Available",
+   "detail": null,
+   "return_date": null,
+   "espn_date": null,
+   "observed_at": "2026-12-05T15:34:20+00:00"
   }
  ]
 }

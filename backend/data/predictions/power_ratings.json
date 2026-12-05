@@ -1,7 +1,7 @@
 {
   "season": 2027,
-  "generated_at": "2026-12-04T10:50:39+00:00",
-  "model_version": "2026.08.1+6e2a2a08",
+  "generated_at": "2026-12-05T15:33:42+00:00",
+  "model_version": "2026.08.1+20b212ec",
   "teams": [
     {
       "team_id": 27,
@@ -9,7 +9,7 @@
       "abbreviation": "SA",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/sa.png",
-      "elo": 1681.4,
+      "elo": 1685.8,
       "rank": 1
     },
     {
@@ -76,13 +76,22 @@
       "rank": 8
     },
     {
+      "team_id": 1,
+      "name": "Atlanta Hawks",
+      "abbreviation": "ATL",
+      "conference": "Eastern Conference",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/atl.png",
+      "elo": 1570.3,
+      "rank": 9
+    },
+    {
       "team_id": 16,
       "name": "Miami Heat",
       "abbreviation": "MIA",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/mia.png",
       "elo": 1570.1,
-      "rank": 9
+      "rank": 10
     },
     {
       "team_id": 23,
@@ -90,16 +99,7 @@
       "abbreviation": "PHI",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
-      "elo": 1569.4,
-      "rank": 10
-    },
-    {
-      "team_id": 1,
-      "name": "Atlanta Hawks",
-      "abbreviation": "ATL",
-      "conference": "Eastern Conference",
-      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/atl.png",
-      "elo": 1562.1,
+      "elo": 1561.1,
       "rank": 11
     },
     {
@@ -171,7 +171,7 @@
       "abbreviation": "DAL",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/dal.png",
-      "elo": 1477.7,
+      "elo": 1473.3,
       "rank": 19
     },
     {
