@@ -7,7 +7,7 @@ import { FilterToggle } from '@/components/predictions/FilterToggle'
 import { Disclosure } from '@/components/primitives/Disclosure'
 import { etStamp } from '@/components/predictions/format'
 import { ProjectionCards } from '@/components/predictions/ProjectionCards'
-import { hasNoEstimate, hasRanges, ProjectionConditions, type ProjectionRow, type ProjectionSortKey } from '@/components/predictions/ProjectionTable'
+import { hasNoEstimate, hasRanges, type ProjectionRow, type ProjectionSortKey } from '@/components/predictions/ProjectionTable'
 import { LATE, PREGAME, type PublicForecast } from '@/lib/betaForecastSchema'
 import { PROJECTION_TIMING, PROJECTION_STALE_AFTER_MS } from '@/lib/playerProjection'
 import { confirmedUnavailable, postponedProjectionGame, todaysProjectionGames } from '@/lib/projectionAvailability'
@@ -183,7 +183,7 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
       ) : !availability.checked ? (
         <p role="status" className="card p-4 text-sm text-[var(--text-secondary)]">Checking player availability…</p>
       ) : rows.length ? (
-        <ProjectionCards rows={rows.slice(0, shown)} label="Published player estimates" now={now} />
+        <ProjectionCards rows={rows.slice(0, shown)} label="Published player estimates" now={now} issuedAbove={false} />
       ) : (
         <div className="card p-4">
           <p data-testid="empty" className="text-sm text-[var(--text-secondary)]">
@@ -207,17 +207,6 @@ export function PlayerPanel({ forecast, now, initialGame = '' }: {
         </button>
       ) : null}
 
-      <div className="mt-2"><ProjectionConditions ranges={ranges} /></div>
-      <details className="card mt-3 px-4 py-1 text-xs text-[var(--text-secondary)]" data-testid="player-evidence">
-        <summary className="min-h-[44px] cursor-pointer py-3">Evidence</summary>
-        <div className="space-y-2 pb-3 leading-relaxed">
-          <p>
-            These estimates come from fixed models that were tested on past games. The test did not settle whether they are
-            reliable enough to rely on, so they are published as experimental.
-          </p>
-          <p data-testid="validation-notice">Test record: {forecast.not_validated}</p>
-        </div>
-      </details>
       <Disclosure title="Forecast details" className="mt-1 px-4">
         <p data-projection-timing>{PROJECTION_TIMING}</p>
         <p>

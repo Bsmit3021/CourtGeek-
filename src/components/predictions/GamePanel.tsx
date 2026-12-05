@@ -51,7 +51,7 @@ const verdictText: Record<string, string> = {
 
 /** Search, filter and sort over the published pre-game predictions. */
 export function GamePanel({ publication, now }: { publication: GamePublication; now: number | null }) {
-  const { games, record, generatedAt } = publication
+  const { games, generatedAt } = publication
   const [query, setQuery] = useState('')
   const [team, setTeam] = useState('')
   const [day, setDay] = useState('')
@@ -228,27 +228,6 @@ export function GamePanel({ publication, now }: { publication: GamePublication; 
         {publication.through ? <> Listed through {etDay(`${publication.through}T17:00:00Z`)}; see <Link prefetch={false} href="/games" className="text-[var(--accent-info)] underline underline-offset-4">Games</Link> for later dates.</> : null}
       </p>
 
-      <details className="card mt-3 px-4 py-1 text-xs text-[var(--text-secondary)]" data-testid="game-evidence">
-        <summary className="min-h-[44px] cursor-pointer py-3">Evidence: how saved game predictions have done</summary>
-        {record && record.n > 0 ? (
-          <div className="space-y-2 pb-3 leading-relaxed">
-            <p>{record.n} finished games have a prediction saved before tip-off. The earliest saved one for each game is scored.</p>
-            <dl className="tiles [--gap:0.5rem]">
-              {([['Picked the winner', pct(record.model.accuracy)], ['Brier score', num(record.model.brier, 4)],
-                ['Typical margin miss', `${num(record.margin.mae, 1)} pts`], ['Typical total miss', `${num(record.total.mae, 1)} pts`]] as const).map(([label, value]) => (
-                <div key={label}><dt className="text-[var(--text-tertiary)]">{label}</dt><dd className="numeric text-sm text-[var(--text-primary)]">{value}</dd></div>
-              ))}
-            </dl>
-            <p>
-              Brier score runs from 0 (perfect) upward; lower is better. A miss is the mean absolute error.
-              {record.median_lead_hours !== null ? ` Half of these were saved more than ${Math.round(record.median_lead_hours / 24)} days before the game.` : ''}
-            </p>
-            {record.paired_vs_market && verdictText[record.paired_vs_market.verdict] ? (
-              <p data-market-verdict={record.paired_vs_market.verdict}>{verdictText[record.paired_vs_market.verdict]} ({record.paired_vs_market.n} games)</p>
-            ) : <p data-market-verdict="unsettled">The comparison with closing market lines is not settled.</p>}
-          </div>
-        ) : <p className="pb-3">No finished game with a saved prediction has been scored yet.</p>}
-      </details>
       <Disclosure title="Forecast details" className="mt-1 px-4">
         {publication.trainedThrough ? <p className="font-numeric" data-trained-through>Results used through {etStamp(publication.trainedThrough)}</p> : null}
         <p>Margin is home minus away. ±SD is one standard deviation of the model&apos;s spread of outcomes.</p>

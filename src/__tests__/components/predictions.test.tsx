@@ -84,11 +84,10 @@ describe('player projections', () => {
 
   it('states the inconclusive testing plainly, and keeps the test record in evidence', () => {
     const { container } = show()
-    expect(screen.getByTestId('experimental-note')).toHaveTextContent('testing was inconclusive, so no accuracy is claimed')
-    const evidence = screen.getByTestId('player-evidence') as HTMLDetailsElement
-    expect(evidence.open).toBe(false)
-    expect(within(evidence).getByTestId('validation-notice')).toHaveTextContent('INCONCLUSIVE')
-    expect(container.textContent!.match(/INCONCLUSIVE/g)).toHaveLength(1)
+    expect(screen.queryByTestId('experimental-note')).toBeNull()
+    // The Evidence section is removed from the Predictions page.
+    expect(screen.queryByTestId('player-evidence')).toBeNull()
+    expect(container.textContent!.match(/INCONCLUSIVE/g)).toBeNull()
     expect(container.textContent).not.toMatch(/85%|highly accurate|baseline|warehouse|quarantin|LightGBM|conformal|8B/i)
   })
 
@@ -102,13 +101,13 @@ describe('player projections', () => {
     expect(screen.getByTestId('player-a1')).toHaveTextContent('REB: Held back by the publisher')
     expect(screen.getByTestId('player-a1').textContent).not.toMatch(/data_quality|_/)
     expect(within(screen.getByTestId('player-a1')).getByRole('link')).toHaveAttribute('href', '/players/espn/a1?from=401')
-    expect(document.querySelector('[data-conditions]')).toHaveTextContent('assume the player appears and are not reduced')
+    expect(document.querySelector('[data-conditions]')).toBeNull()
     expect(screen.getByTestId('updated')).toHaveTextContent('Last published')
   })
 
-  it('states when the estimates were issued once, when they share a time', () => {
+  it('does not repeat the shared issue time on the Predictions page', () => {
     show()
-    expect(document.querySelector('[data-shared-issue]')).toHaveTextContent('Issued Fri, Nov 13, 7:30 PM ET')
+    expect(document.querySelector('[data-shared-issue]')).toBeNull()
     expect(screen.queryByTestId('status-a1')).toBeNull()
   })
 
@@ -126,13 +125,13 @@ describe('player projections', () => {
   it('shows no range for the older artifact without intervals, and does not describe any', () => {
     show()
     expect(screen.queryByTestId('range-pts-a1')).toBeNull()
-    expect(document.querySelector('[data-conditions]')).toHaveTextContent('published without ranges')
+    expect(document.querySelector('[data-conditions]')).toBeNull()
     expect(document.body.textContent).not.toMatch(/80%|Hover a range/)
   })
 
   it('describes the ranges only when there are some', () => {
     show(withIntervals())
-    expect(document.querySelector('[data-conditions]')).toHaveTextContent('nominal 80% ranges, not a measured or guaranteed figure')
+    expect(document.querySelector('[data-conditions]')).toBeNull()
   })
 
   it('gives every player their own card', () => {
@@ -344,12 +343,9 @@ describe('game predictions', () => {
     expect(document.querySelector('[data-stale="started"]')).toHaveTextContent('saved pre-game predictions, not results')
   })
 
-  it('reports the scored record, including that the market did better', () => {
+  it('shows no evidence section on the game predictions view', () => {
     show()
-    const evidence = screen.getByTestId('game-evidence')
-    expect(evidence).toHaveTextContent('286 finished games')
-    expect(evidence).toHaveTextContent('65.0%')
-    expect(evidence.querySelector('[data-market-verdict="market_better"]')).toHaveTextContent('the market was more accurate')
+    expect(screen.queryByTestId('game-evidence')).toBeNull()
   })
 
   it('flags an old publication and an empty one', () => {
