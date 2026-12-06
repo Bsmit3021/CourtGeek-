@@ -21,7 +21,6 @@ export function DailyPropPerformance({ performance, now }: { performance: PropPe
           </div>
         })}
       </div>
-      <p className="mt-1 text-[10px] text-[var(--text-tertiary)] sm:text-right">Matched final results · directional hit rate</p>
     </section>
   )
 }

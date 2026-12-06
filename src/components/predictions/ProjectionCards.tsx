@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
  * first, minutes beneath them. Every figure is the artifact's own, with its 80%
  * range, and each card keeps the game and issue time the figures belong to.
  */
-export function ProjectionCards({ rows, label, now, photoContext = null, columns }: {
+export function ProjectionCards({ rows, label, now, photoContext = null, columns, issuedAbove = true }: {
   rows: ProjectionRow[]
   label: string
   /** Null until the page has mounted, so nothing is called started before then. */
@@ -21,6 +21,8 @@ export function ProjectionCards({ rows, label, now, photoContext = null, columns
   photoContext?: DisplayContext | null
   /** Narrower cards, for a column beside other content. */
   columns?: 'narrow'
+  /** Whether the shared issue time is stated above the cards. */
+  issuedAbove?: boolean
 }) {
   // Every card in this list was issued at the same instant: say it once, above
   // the cards. Cards keep their own time when the issue times differ.
@@ -28,7 +30,7 @@ export function ProjectionCards({ rows, label, now, photoContext = null, columns
   const shared = issues.size === 1 ? [...issues][0] : null
   return (
     <>
-    {shared ? <p data-shared-issue className="mb-2 font-numeric text-[11px] text-[var(--text-tertiary)]">Issued {etStamp(shared)}</p> : null}
+    {shared && issuedAbove ? <p data-shared-issue className="mb-2 font-numeric text-[11px] text-[var(--text-tertiary)]">Issued {etStamp(shared)}</p> : null}
     <ul aria-label={label} data-projection-cards className={cn('grid gap-2', columns === 'narrow'
       ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))]' : 'grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))]')}>
       {rows.map(({ player: p, game: g }) => {

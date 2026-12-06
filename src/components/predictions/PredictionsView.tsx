@@ -55,9 +55,6 @@ export function PredictionsView({ players, games, performance }: { players: Publ
       <header className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
         <h1 className="text-2xl">Predictions</h1>
-        <p role="note" data-testid="experimental-note" className="mt-1 max-w-3xl text-xs leading-relaxed text-[var(--text-secondary)]">
-          Estimates, not results. Player estimates are experimental: testing was inconclusive, so no accuracy is claimed.
-        </p>
         </div>
         {performance ? <DailyPropPerformance performance={performance} now={now} /> : null}
       </header>
