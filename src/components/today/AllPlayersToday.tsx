@@ -12,7 +12,6 @@ import { isOnSlate, sortPlayers, type DirectoryPlayer, type OffSlatePlayer, type
 import { PROPS, type PropKey } from '@/lib/propObservation'
 import { cn } from '@/lib/utils'
 
-const STALE_AFTER_MS = 3 * 3_600_000
 const PAGE = 40
 const control = 'min-h-[44px] w-full min-w-0 rounded-md border border-[var(--border-color)] bg-[var(--input-bg)] px-3 text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)]'
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'
@@ -26,7 +25,7 @@ const POSITION: Record<string, string> = { G: 'Guards', F: 'Forwards', C: 'Cente
 
 const SORTS: Array<{ key: SortKey; label: string }> = [
   { key: 'role', label: 'Recent role' }, { key: 'pts', label: 'Points' }, { key: 'reb', label: 'Rebounds' },
-  { key: 'ast', label: 'Assists' }, { key: 'min', label: 'Minutes' }, { key: 'games', label: 'Games' }, { key: 'name', label: 'Name' },
+  { key: 'ast', label: 'Assists' }, { key: 'min', label: 'Minutes' }, { key: 'name', label: 'Name' },
 ]
 /** Numbers open highest first; a name opens A to Z. */
 const natural = (key: SortKey): Sort => ({ key, descending: key !== 'name' && key !== 'role' })
@@ -69,10 +68,8 @@ export function AllPlayersToday({ data, teamNames, forms, windowMax = 20, offSla
   const [withLine, setWithLine] = useState(false)
   const [sort, setSort] = useState<Sort>(natural('role'))
   const [shown, setShown] = useState(PAGE)
-  const [now, setNow] = useState<number | null>(null)
   const [availability, setAvailability] = useState<Availability>({ status: 'loading' })
 
-  useEffect(() => setNow(Date.now()), [])
   // One request for the whole slate, made only when there are players to label.
   useEffect(() => {
     if (!data.players.length) return
@@ -101,7 +98,6 @@ export function AllPlayersToday({ data, teamNames, forms, windowMax = 20, offSla
   }, [pool, scope, roleRank, forms, query, game, team, position, stat, withLine, sort])
   useEffect(() => setShown(PAGE), [scope, query, game, team, position, stat, withLine, sort])
 
-  const stale = now !== null && !!data.oddsGeneratedAt && now - Date.parse(data.oddsGeneratedAt) > STALE_AFTER_MS
   const label = PROPS.find((p) => p.key === stat)!.label
   const gameLines = useMemo(() => new Map(data.games.map((g) => [g.gameId, g.lines])), [data.games])
   const period = Math.min(windowMax, 20)
@@ -114,9 +110,9 @@ export function AllPlayersToday({ data, teamNames, forms, windowMax = 20, offSla
       <th scope="col" className={cn('px-0.5 text-right sm:px-1.5', className)}
         aria-sort={active ? (sort.descending ? 'descending' : 'ascending') : 'none'}>
         <button type="button" aria-label={`${text}: sort by ${spoken}`} onClick={() => setSort(active ? { key, descending: !sort.descending } : natural(key))}
-          className={cn('inline-flex min-h-[36px] w-full items-center justify-end gap-0.5 font-numeric uppercase',
+          className={cn('relative inline-flex min-h-[36px] w-full items-center justify-end font-numeric uppercase',
             active ? 'text-[var(--selected-text)]' : 'hover:text-[var(--text-primary)]')}>
-          {text}<span aria-hidden="true" className="w-2 text-[9px]">{active ? (sort.descending ? '↓' : '↑') : ''}</span>
+{active ? <span aria-hidden="true" className="absolute -left-3 text-[9px]">{sort.descending ? '↓' : '↑'}</span> : null}{text}
         </button>
       </th>
     )
@@ -127,10 +123,7 @@ export function AllPlayersToday({ data, teamNames, forms, windowMax = 20, offSla
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 id="all-players-title" className="text-sm">Directory</h2>
         <p className="font-numeric text-[10px] text-[var(--text-tertiary)]" data-all-players-stamp>
-          {hasSlate ? data.oddsGeneratedAt
-            ? <span className={stale ? 'text-[var(--accent-warn)]' : undefined}>{stale ? 'Stale · ' : ''}Lines {time(data.oddsGeneratedAt)}</span>
-            : 'No lines published for this slate' : null}
-          {data.historyGeneratedAt ? <>{hasSlate ? ' · ' : ''}Player stats updated {time(data.historyGeneratedAt)}</> : null}
+          {data.historyGeneratedAt ? <>Player stats updated {time(data.historyGeneratedAt)}</> : null}
         </p>
       </div>
 
@@ -191,28 +184,27 @@ export function AllPlayersToday({ data, teamNames, forms, windowMax = 20, offSla
           <span className="ml-auto font-numeric text-[11px] text-[var(--text-tertiary)]" role="status">{filtered.length} {filtered.length === 1 ? 'player' : 'players'}</span>
         </div>
 
-        <p data-averaging-period className="mb-2 mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-          Per-game averages over the last {period} completed games, or all where there are fewer. GP is games averaged.
+        <p data-averaging-note className="mt-3 mb-1 font-numeric text-[10px] leading-relaxed text-[var(--text-tertiary)]">
+          Averages shown are from each player&apos;s previous {period} completed games this season.
         </p>
 
         {filtered.length ? (
-          <SidewaysScroll label="Player averages table" className="card">
+          <SidewaysScroll label="Player averages table" className="card mt-4">
             <table data-player-table className="min-w-[17rem] table-fixed sm:min-w-[28rem] lg:min-w-[38rem] xl:min-w-[44rem]">
               <caption className="sr-only">{scope === 'all' ? 'All published players' : 'Players on this slate'} with per-game averages over up to {period} appearances</caption>
               <thead>
                 <tr>
-                  <th scope="col" className="px-2" aria-sort={sort.key === 'name' ? (sort.descending ? 'descending' : 'ascending') : 'none'}>
+                  <th scope="col" className="w-[34%] px-2" aria-sort={sort.key === 'name' ? (sort.descending ? 'descending' : 'ascending') : 'none'}>
                     <button type="button" aria-label="Player: sort by name" onClick={() => setSort(sort.key === 'name' ? { key: 'name', descending: !sort.descending } : natural('name'))}
                       className="inline-flex min-h-[36px] items-center uppercase hover:text-[var(--text-primary)]">
                       Player{sort.key === 'name' ? <span aria-hidden="true" className="ml-0.5">{sort.descending ? '↓' : '↑'}</span> : null}
                     </button>
                   </th>
-                  {header('games', 'GP', 'games played', 'hidden w-14 sm:table-cell')}
-                  {header('min', 'MIN', 'minutes', 'hidden w-16 sm:table-cell')}
-                  {header('pts', 'PTS', 'points', 'w-12 sm:w-16')}
-                  {header('reb', 'REB', 'rebounds', 'w-12 sm:w-16')}
-                  {header('ast', 'AST', 'assists', 'w-12 sm:w-16')}
-                  {hasSlate ? <th scope="col" className="hidden w-44 px-2 text-right lg:table-cell xl:w-72">{label} line</th> : null}
+                  {header('min', 'MIN', 'minutes', 'hidden w-[16%] sm:table-cell')}
+                  {header('pts', 'PTS', 'points', 'w-[16%]')}
+                  {header('reb', 'REB', 'rebounds', 'w-[16%]')}
+                  {header('ast', 'AST', 'assists', 'w-[16%] pr-4 sm:pr-6')}
+                  {hasSlate ? <th scope="col" className="hidden w-[18%] px-2 text-right lg:table-cell">{label} line</th> : null}
                 </tr>
               </thead>
               <tbody>
@@ -238,21 +230,6 @@ export function AllPlayersToday({ data, teamNames, forms, windowMax = 20, offSla
           </button>
         ) : null}
 
-        <details className="mt-2 text-xs text-[var(--text-secondary)]">
-          <summary className="min-h-[44px] cursor-pointer py-3">About these numbers</summary>
-          <p className="max-w-2xl pb-2 leading-relaxed">
-            Averages leave out any game that published no value for that statistic. &ldquo;Recent role&rdquo; orders players by
-            average minutes over their last 10 completed games, then points + rebounds + assists, never by odds or a model.
-            Player names, teams and positions come from the ESPN roster
-            {data.rosterRetrievedAt ? ` retrieved ${time(data.rosterRetrievedAt)}` : ''}; &ldquo;All players&rdquo; also includes
-            athletes known only from the game history, shown with their last recorded team.
-            {hasSlate ? <> Lines and injury status apply to this slate only. Line: the one listed by the most sportsbooks for this game (ties: the lower line); the price shown is the most
-            recently updated book at that line, and every book is on the player&apos;s page. &ldquo;Over&rdquo; counts the
-            games averaged that finished above the line; a push is in the count but is neither over nor under. These are past
-            results, not probabilities. Status is ESPN&apos;s injury report{availability.status === 'available' ? `, fetched ${time(availability.fetchedAt)}` : ''};
-            a player not on it is shown as &ldquo;No injury listed&rdquo;, which does not confirm the player will play.</> : null}
-          </p>
-        </details>
       </> : <p role="status" className="card p-4 text-sm text-[var(--text-secondary)]">
         No players are available for this slate: the roster snapshot or schedule is not published.
       </p>}
@@ -274,7 +251,6 @@ function Row({ player, form, stat, availability, lines, hasSlate }: {
   const market = slate?.markets[stat] ?? { line: null, books: 0, price: null }
   const label = PROPS.find((p) => p.key === stat)!.label
   const over = form?.over[stat]
-  const games = form?.games ?? 0
   const anyLine = !!slate && PROPS.some(({ key }) => slate.markets[key].line !== null)
   const noLine = !slate ? 'Not on this slate' : anyLine ? `No ${label} line` : lines === 'published' ? 'No line' : NO_LINES[lines]
   const team = player.team ?? ('lastTeam' in player && player.lastTeam ? `Last game: ${player.lastTeam}` : 'Team unavailable')
@@ -297,7 +273,6 @@ function Row({ player, form, stat, availability, lines, hasSlate }: {
             {/* These wrap rather than truncate: the sample size and the count over
                 a line must never be cut off on a narrow phone. */}
             <p className="font-numeric text-[10px] leading-snug text-[var(--text-tertiary)]">
-              <span data-games-compact className="whitespace-nowrap text-[var(--text-secondary)] sm:hidden">{games} GP · </span>
               {team}{player.position ? ` · ${player.position}` : ''}{slate ? <> · {slate.home ? 'vs' : '@'} {slate.opponent}</> : null}
             </p>
             {slate ? <p className="font-numeric text-[10px] leading-snug text-[var(--text-tertiary)]"><Status player={slate} availability={availability} /></p> : null}
@@ -307,9 +282,8 @@ function Row({ player, form, stat, availability, lines, hasSlate }: {
           </div>
         </div>
       </td>
-      <td className={cn(cell, 'hidden sm:table-cell')} data-cell="games">{games}</td>
       <td className={cn(cell, 'hidden sm:table-cell')} data-cell="min">{average(form?.min.average)}</td>
-      {PROPS.map(({ key }) => <td key={key} className={cn(cell, ink(key))} data-cell={key}>{average(form?.[key].average)}</td>)}
+      {PROPS.map(({ key }) => <td key={key} className={cn(cell, ink(key), key === 'ast' && 'pr-4 sm:pr-6')} data-cell={key}>{average(form?.[key].average)}</td>)}
       {hasSlate ? <td className="hidden px-2 text-right align-middle lg:table-cell" data-line={market.line ?? 'none'} data-no-lines={anyLine || !slate ? undefined : lines}>
         {market.line === null ? <span className="text-[11px] text-[var(--text-tertiary)]">{noLine}</span> : (
           <>

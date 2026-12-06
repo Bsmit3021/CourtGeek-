@@ -295,9 +295,8 @@ describe.each([false, true])('More menu with reduced motion %s', reduced => {
   })
 })
 
-test('the betting disclaimer stands without a link to a page that does not exist', () => {
+test('the footer no longer carries the betting disclaimer', () => {
   render(chrome())
-  const footer = screen.getByText(/Nothing here is\s+betting advice/)
-  expect(within(footer).queryByRole('link')).toBeNull()
+  expect(screen.queryByText(/betting advice/)).toBeNull()
   expect(screen.queryByRole('link', { name: 'How it works' })).toBeNull()
 })

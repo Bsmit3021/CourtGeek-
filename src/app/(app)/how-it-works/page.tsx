@@ -40,8 +40,7 @@ export default function HowItWorksPage() {
           The player directory averages cover up to the latest 20 completed games. Games a player sat out are not counted.
         </p>
         <p>
-          The change above the chart compares the newer half of the latest games with the half before it, using up to 20 games, and needs at least
-          10. It is a difference in past averages, not a forecast.
+          The change above the chart compares the newer half of the latest games with the half before it, using up to 10 games. It is a difference in past averages, not a forecast.
         </p>
       </Section>
 
@@ -54,10 +53,11 @@ export default function HowItWorksPage() {
         <p>Trend labels describe games already played. Some still happen by chance, and none predicts what happens next.</p>
       </Section>
 
-      <Section id="projections" title="Estimates for upcoming games">
+      <Section id="projections" title="Predictions for upcoming games">
         <p>
-          Game predictions give each team’s chance of winning, an expected score and an expected total. Player estimates give expected minutes,
-          points, rebounds and assists if the player plays, plus a chance of playing where one is published.
+          Game predictions come from a margin and total model built on team Elo ratings, with a home-court advantage. They give each team’s chance
+          of winning, an expected score and an expected total. Player predictions are experimental research estimates from a separate model: expected
+          minutes, points, rebounds and assists if the player plays, plus a chance of playing where one is published.
         </p>
         <p>{PROJECTION_TIMING} Until then a game has none.</p>
         <p>
@@ -67,19 +67,20 @@ export default function HowItWorksPage() {
 
       <Section id="season" title="Season projections">
         <p>
-          Season projections play out the rest of the season many thousands of times using team strength ratings and home-court advantage, a
-          simpler method than the game predictions. The chances on <Link prefetch={false} href="/season" className={link}>Teams</Link> are the
-          share of those simulations in which each result happened.
+          Season projections play out the rest of the season 20,000 times, game by game, using team Elo ratings and home-court advantage, then the
+          play-in and playoff bracket. Each simulation gives every team one strength offset for the whole season, because a team that is better
+          than its rating is better in all of its games. The playoff chances on <Link prefetch={false} href="/season" className={link}>Teams</Link> are
+          the share of those simulations in which each result happened.
         </p>
-        <p>Projected standings are estimates, not results. Current records are in the standings panel on <Link prefetch={false} href="/games" className={link}>Games</Link>.</p>
+        <p>Projected standings are estimates, not results.</p>
       </Section>
 
       <Section id="accuracy" title="How accurate it has been">
         <p>
-          The model is tested by replaying past seasons, using only the information that existed before each game. In those tests the betting
-          market’s prices were more accurate than this model. The current figures are on <Link prefetch={false} href="/games" className={link}>Games</Link>.
+          The game model is tested by replaying past seasons, using only the information that existed before each game, and scored with the Brier
+          score, where lower is better. In those tests the betting market’s prices were more accurate than this model.
         </p>
-        <p>Testing of the player estimates was inconclusive, so read them as experimental.</p>
+        <p>Testing of the player predictions was inconclusive, so no accuracy is claimed for them.</p>
       </Section>
 
       <Section id="limits" title="What it does not cover">

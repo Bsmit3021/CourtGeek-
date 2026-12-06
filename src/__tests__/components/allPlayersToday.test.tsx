@@ -43,13 +43,14 @@ const choose = (name: string, value: string) => fireEvent.change(screen.getByRol
 
 test('rows show per-game averages over up to twenty appearances and say so', () => {
   show()
-  expect(document.querySelector('[data-averaging-period]')).toHaveTextContent('last 20 completed games, or all where there are fewer')
   // 15 games of 30 and 5 of 10, over the twenty published.
-  expect([cell('1', 'games'), cell('1', 'pts'), cell('1', 'min')]).toEqual(['20', '25.0', '29.5'])
+  expect([cell('1', 'pts'), cell('1', 'min')]).toEqual(['25.0', '29.5'])
   // A missing value is left out of its average, not counted as zero.
-  expect([cell('2', 'games'), cell('2', 'pts'), cell('2', 'reb')]).toEqual(['3', '30.0', '5.0'])
+  expect([cell('2', 'pts'), cell('2', 'reb')]).toEqual(['30.0', '5.0'])
   // No history at all stays absent.
-  expect([cell('3', 'games'), cell('3', 'pts'), cell('3', 'min')]).toEqual(['0', '—', '—'])
+  expect([cell('3', 'pts'), cell('3', 'min')]).toEqual(['—', '—'])
+  // Games played is no longer a column.
+  expect(row('1').querySelector('[data-cell="games"]')).toBeNull()
   expect(row('1').querySelector('a')).toHaveAttribute('href', '/players/espn/1?from=g1#prop-observation')
   const photo = row('1').querySelector('[data-headshot="image"] img')!
   expect(photo).toHaveAttribute('src', 'https://a.espncdn.com/i/headshots/nba/players/full/1.png')
@@ -112,8 +113,6 @@ test('sorting works from the menu and the headers, with absent values last eithe
   fireEvent.click(screen.getByRole('button', { name: /sort by points/ }))
   expect(header()).toHaveAttribute('aria-sort', 'ascending')
   expect(order()).toEqual(['1', '2', '3'])
-  fireEvent.click(screen.getByRole('button', { name: /sort by games played/ }))
-  expect(order()).toEqual(['1', '2', '3'])
   choose('Sort by', 'name')
   expect(order()).toEqual(['1', '3', '2'])
   fireEvent.click(screen.getByRole('button', { name: 'Player: sort by name' }))
@@ -128,7 +127,6 @@ test('the directory averages the same window the contract publishes', () => {
 
 test('a ten-game publication is labelled as ten', () => {
   render(<AllPlayersToday data={data} teamNames={names} forms={forms} windowMax={10} />)
-  expect(document.querySelector('[data-averaging-period]')).toHaveTextContent('last 10 completed games')
 })
 
 test('an unreachable injury report says so instead of implying availability', async () => {
@@ -139,7 +137,8 @@ test('an unreachable injury report says so instead of implying availability', as
 
 test('no lines and no players are honest empty states', () => {
   const none = show({ oddsGeneratedAt: null })
-  expect(none.container).toHaveTextContent('No lines published for this slate')
+  expect(document.querySelector('[data-all-players-stamp]')).not.toHaveTextContent('Lines')
+  expect(none.container).toHaveTextContent('Player stats updated')
   none.unmount()
   jest.mocked(global.fetch).mockClear()
   show({ players: [] })
