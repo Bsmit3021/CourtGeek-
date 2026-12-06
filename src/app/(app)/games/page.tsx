@@ -1,17 +1,14 @@
-import { EvidencePanel } from '@/components/evidence/EvidencePanel'
-import { Disclosure } from '@/components/primitives/Disclosure'
+import { NewYorkDateTime } from '@/components/games/NewYorkDateTime'
 import { DailySlate } from '@/components/schedule/DailySlate'
 import { SeasonCalendar } from '@/components/schedule/SeasonCalendar'
 import { StandingsPanel } from '@/components/standings/StandingsPanel'
 import {
   getGameForecasts,
-  getSeasonProjections,
   groupByDay,
   groupByWeek,
 } from '@/lib/artifacts'
 import { selectSlateIndex } from '@/lib/slate'
 import { toSlateGames } from '@/lib/slateGame'
-import { stamp } from '@/lib/format'
 import { easternDay } from '@/lib/courtside'
 import Link from 'next/link'
 
@@ -21,7 +18,6 @@ export const dynamic = 'force-static'
 /** A shareable daily slate leads; weekly calendars mount when requested. */
 export default function GamesPage() {
   const forecasts = getGameForecasts()
-  const projections = getSeasonProjections()
 
   if (!forecasts || !forecasts.games.length) {
     return (
@@ -48,7 +44,7 @@ export default function GamesPage() {
       <header className="mb-4">
         <p className="eyebrow">Season {forecasts.season - 1}–{String(forecasts.season).slice(-2)}</p>
         <h1 className="mt-1 text-2xl">Games</h1>
-        <p className="mt-1 font-numeric text-[11px] text-[var(--text-tertiary)]">Published {stamp(forecasts.generated_at)} · {forecasts.n_games.toLocaleString()} games</p>
+        <NewYorkDateTime />
       </header>
 
       <div className="mb-6">
@@ -63,12 +59,6 @@ export default function GamesPage() {
         </p>
       ) : null}
 
-      <EvidencePanel measured={projections?.measured} />
-
-      <Disclosure title="Forecast details" className="mt-2">
-        <p className="font-numeric">Model version {forecasts.model_version} · generated {stamp(forecasts.generated_at)}</p>
-        {forecasts.trained_through ? <p className="font-numeric">Results used through {stamp(forecasts.trained_through)}</p> : null}
-      </Disclosure>
     </div>
   )
 }

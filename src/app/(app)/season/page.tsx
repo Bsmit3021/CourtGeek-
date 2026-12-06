@@ -1,4 +1,3 @@
-import { ProjectedStandings } from '@/components/projections/ProjectedStandings'
 import { TodayTeams, type TodayTeam } from '@/components/today/TodayTeams'
 import { getPowerRatings, getSeasonProjections } from '@/lib/artifacts'
 import { DIVISIONS, DIVISION_ORDER } from '@/lib/divisions'
@@ -7,8 +6,6 @@ import type { Conference } from '@/lib/standings'
 
 export const metadata = { title: 'Teams' }
 export const dynamic = 'force-static'
-
-const link = 'inline-flex min-h-[44px] items-center text-xs text-[var(--accent-info)] underline underline-offset-4'
 
 export default function SeasonPage() {
   const projections = getSeasonProjections()
@@ -35,17 +32,7 @@ export default function SeasonPage() {
 
   return (
     <div>
-      <TodayTeams teams={todayTeams}>
-        <nav aria-label="Teams page" className="mb-2 flex flex-wrap gap-x-5">
-          {projections ? <a href="#projected-standings" className={link}>Projected standings</a> : null}
-        </nav>
-      </TodayTeams>
-
-      {projections ? <ProjectedStandings projections={projections} ratings={ratings?.teams ?? []} /> : (
-        <p role="status" className="card p-4 text-sm text-[var(--text-secondary)]">
-          Projected standings are unavailable. No earlier season is shown in their place.
-        </p>
-      )}
+      <TodayTeams teams={todayTeams} />
     </div>
   )
 }

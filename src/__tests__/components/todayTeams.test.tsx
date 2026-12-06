@@ -25,20 +25,16 @@ test('shows actual records and provider ranks, in provider order, with a real 0�
   expect(card(view, 'POR')).toHaveTextContent('0–0 · Rank unverified')
   const order = [...view.container.querySelectorAll('[data-team-card]')].map(c => c.getAttribute('data-team-card'))
   expect(order).toEqual(['PHI', 'BOS', 'POR'])
-  const status = screen.getByRole('status')
-  expect(status).toHaveTextContent('Current-season standings: observed 2026-27 W–L records')
-  expect(status).toHaveTextContent(/last retrieved Nov \d+, \d+:\d\d [AP]M/)
-  // The 'rechecked about every five minutes' note now lives on How It Works.
-  expect(status).not.toHaveTextContent('not instantly')
-  expect(status).not.toHaveTextContent('Stale')
-  expect(status.textContent).not.toMatch(/\blive\b/i)
+  expect(screen.getByText('Teams and Current-season standings')).toBeInTheDocument()
+  expect(card(view, 'BOS').textContent).not.toMatch(/Title/)
 })
-test('stale records stay visible and are labelled', async () => {
+
+test('stale records still show their record values', async () => {
   global.fetch = jest.fn().mockResolvedValue(answer(new Date(NOW - 3_600_000).toISOString())) as any
   const view = render(<TodayTeams teams={teams} />)
-  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Stale'))
-  expect(card(view, 'BOS')).toHaveTextContent('6–2')
+  await waitFor(() => expect(card(view, 'BOS')).toHaveTextContent('6–2'))
 })
+
 test.each([
   ['provider failure', () => jest.fn().mockRejectedValue(new Error('offline'))],
   ['last season', () => jest.fn().mockResolvedValue(answer(new Date(NOW).toISOString(), 2026))],
@@ -47,14 +43,12 @@ test.each([
   global.fetch = make() as any
   const view = render(<TodayTeams teams={teams} />)
   await waitFor(() => expect(card(view, 'BOS')).toHaveTextContent('W–L unavailable'))
-  expect(screen.getByRole('status')).toHaveTextContent('No earlier season')
   expect(card(view, 'BOS')).not.toHaveTextContent('0–0')
   expect(card(view, 'BOS')).toHaveTextContent('81%')
-  expect(card(view, 'BOS')).toHaveTextContent('12.3%')
 })
-test('a missing projection says unavailable', async () => {
+
+test('a missing playoff projection says unavailable', async () => {
   global.fetch = jest.fn().mockRejectedValue(new Error('offline')) as any
   const view = render(<TodayTeams teams={teams} />)
-  await waitFor(() => expect(card(view, 'PHI')).toHaveTextContent('Title Unavailable'))
-  expect(card(view, 'POR')).toHaveTextContent('Playoffs Unavailable')
+  await waitFor(() => expect(card(view, 'POR')).toHaveTextContent('Playoffs Unavailable'))
 })

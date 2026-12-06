@@ -56,12 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* The footer rides the content column so every reader sees it. Its
             bottom padding clears the phone tab bar. */}
         <footer className="px-4 pb-[calc(88px+env(safe-area-inset-bottom,0px))] md:px-6 md:pb-8">
-          <div className="mx-auto w-full max-w-shell border-t border-[var(--border-color)] pt-4">
-            <p className="text-[10px] leading-relaxed text-[var(--text-tertiary)]">
-              Forecasts are compared with historical markets. Nothing here is
-              betting advice.
-            </p>
-          </div>
+          <div className="mx-auto w-full max-w-shell border-t border-[var(--border-color)] pt-4" />
         </footer>
       </div>
 

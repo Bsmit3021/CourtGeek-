@@ -49,8 +49,8 @@ test('shows PTS, REB, AST and minutes with the limits and a way to all predictio
   for (const text of ['Player n7', 'Est. minutes30.0', 'PTS17.0', 'REB5.0', 'AST4.0', 'Chance of playing90%']) expect(first).toHaveTextContent(text)
   expect(document.querySelector('[data-shared-issue]')).toHaveTextContent('Issued')
   expect(screen.getByRole('link', { name: 'All predictions →' })).toHaveAttribute('href', '/forecast')
-  expect(document.querySelector('[data-projection-preview]')).toHaveTextContent('testing was inconclusive')
-  expect(document.querySelector('[data-conditions]')).toHaveTextContent('assume the player appears')
+  expect(document.querySelector('[data-projection-preview]')).not.toHaveTextContent('testing was inconclusive')
+  expect(document.querySelector('[data-conditions]')).toBeNull()
   expect(document.querySelector('[data-stale="publication"]')).toBeNull()
 })
 
@@ -67,7 +67,7 @@ test('follows the selected date and says why a date has no cards', () => {
   const at = (day: string | null) => <ProjectionPreview games={previewGames(forecast)} generatedAt={forecast.generated_at_utc} day={day} />
   const view = render(at('2026-11-14'))
   expect(screen.getByRole('list', { name: 'Player projection preview' })).toHaveTextContent('Player n7')
-  expect(view.container).toHaveTextContent('Highest projected points for Saturday, November 14')
+  expect(view.container).not.toHaveTextContent('Highest projected points')
   view.rerender(at('2026-11-13'))
   expect(screen.queryByRole('list')).toBeNull()
   expect(screen.getByRole('status')).toHaveTextContent('Every game with player projections for Friday, November 13 has started.')

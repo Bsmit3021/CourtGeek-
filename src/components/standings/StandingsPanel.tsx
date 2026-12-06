@@ -7,7 +7,7 @@ import { SidewaysScroll } from '@/components/primitives/SidewaysScroll'
 import { TeamLogo } from '@/components/primitives/TeamLogo'
 import { StandingsRetry } from '@/components/standings/StandingsRetry'
 import { useStandings } from '@/hooks/useStandings'
-import { retrievedLabel, type Conference } from '@/lib/standings'
+import type { Conference } from '@/lib/standings'
 import { cn } from '@/lib/utils'
 
 const CONFERENCES: Conference[] = ['East', 'West']
@@ -95,7 +95,6 @@ export function StandingsPanel() {
           </table>
           </SidewaysScroll>
           <p role="status" className="mt-2 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
-            ESPN records, retrieved {retrievedLabel(standings.snapshot!.fetchedAt)}.
             {teams.some(team => team.conferenceRank === null) ? ' Seeds unverified; rows are in ESPN’s listed order.' : ''}
             {standings.freshness === 'stale' ? <strong className="font-medium text-[var(--text-primary)]"> Stale: may be out of date.</strong> : null}
             {standings.failed ? ' The latest refresh failed.' : ''}

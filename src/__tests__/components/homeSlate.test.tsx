@@ -126,38 +126,6 @@ test('a missing or empty publication shows an honest empty state and no players'
   expect(screen.getByRole('heading', { name: 'No slate published' })).toBeInTheDocument()
 })
 
-test('Teams keeps the projected standings; projection charts stay on Season Projections', () => {
-  const view = render(<SeasonPage />)
-  expect(screen.getByRole('heading', { level: 2, name: 'Projected standings' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { level: 3, name: 'Eastern Conference' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { level: 3, name: 'Western Conference' })).toBeInTheDocument()
-  expect(screen.queryByText('Projected wins')).not.toBeInTheDocument()
-  expect(screen.queryByText(/title chances over time/i)).not.toBeInTheDocument()
-  // Season Projections folded into Teams; no link to the removed page remains.
-  expect(screen.queryByRole('link', { name: 'Season projections' })).toBeNull()
-  expect(view.container.querySelector('a[href^="/standings"]')).toBeNull()
-  expect(screen.queryByRole('link', { name: /head.to.head/i })).toBeNull()
-  expect(view.container.querySelector('a[href^="/predict"], a[href^="/players/compare"]')).toBeNull()
-  expect(view.container.querySelector('#projected-standings')).toHaveTextContent('Projections, not results.')
-})
-
-test('projected standings show every team’s published figures in projected order, unchanged', () => {
-  const view = render(<SeasonPage />)
-  const projections = getSeasonProjections()!
-  const ratings = getPowerRatings()!
-  const rows = [...view.container.querySelectorAll('[data-projected-team]')]
-  expect(rows).toHaveLength(30)
-  const east = projections.teams.filter(t => t.conference === 'Eastern Conference').sort((a, b) => b.wins - a.wins)
-  const first = ratings.teams.find(t => t.team_id === east[0].team_id)!
-  expect(rows[0]).toHaveAttribute('data-projected-team', first.abbreviation)
-  for (const value of [`${east[0].current_wins}–${east[0].current_losses}`, `${east[0].wins.toFixed(1)}–${east[0].losses.toFixed(1)}`,
-    pct(east[0].p_playoffs, 0), pct(east[0].p_play_in, 0), pct(east[0].p_conference_title), pct(east[0].p_championship)]) {
-    expect(rows[0]).toHaveTextContent(value)
-  }
-  expect(rows[0].querySelector('a')).toHaveAttribute('href', `/teams/${first.abbreviation}`)
-  expect(rows.filter(row => row.hasAttribute('data-cut'))).toHaveLength(4)
-})
-
 test('the Teams page leads with the 30 teams', () => {
   const view = render(<SeasonPage />)
   const teams = view.container.querySelector('#home-teams')!
@@ -174,7 +142,6 @@ test('all 30 team cards render with published projections and no Elo or projecte
   const projection = projections.teams.find(t => t.team_id === boston.team_id)!
   const card = view.container.querySelector('[data-team-card="BOS"]')!
   expect(card).toHaveTextContent(pct(projection.p_playoffs, 0))
-  expect(card).toHaveTextContent(pct(projection.p_championship))
   expect(card).toHaveAttribute('href', '/teams/BOS')
   expect(card).not.toHaveTextContent(String(Math.round(boston.elo)))
   expect(card.textContent).not.toMatch(/elo|projected/i)
@@ -186,15 +153,6 @@ test('unpublished projections say unavailable on every card, never zero', () => 
   const cards = view.container.querySelectorAll('[data-team-card]')
   expect(cards).toHaveLength(30)
   expect(cards[0]).toHaveTextContent('Playoffs Unavailable')
-  expect(cards[0]).toHaveTextContent('Title Unavailable')
-})
-
-test('without a season projection the standings say so and no table is invented', () => {
-  jest.mocked(getSeasonProjections).mockReturnValueOnce(null)
-  const view = render(<SeasonPage />)
-  expect(view.container.querySelector('table')).toBeNull()
-  expect(screen.getByText(/Projected standings are unavailable/)).toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: 'Projected standings' })).toBeNull()
 })
 
 test('Games keeps the standings beside its games', () => {

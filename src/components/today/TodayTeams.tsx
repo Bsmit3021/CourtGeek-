@@ -35,12 +35,7 @@ export function TodayTeams({ teams, children }: { teams: TodayTeam[]; children?:
   return <section id="home-teams" aria-labelledby="home-teams-title" className="mb-8 scroll-mt-20">
     <h1 id="home-teams-title" className="mb-1 text-2xl">Teams</h1>
     {children}
-    <p role="status" className="mb-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-      {standings.snapshot
-        ? <>Current-season standings: observed {standings.snapshot.seasonLabel ?? standings.snapshot.season} W–L records and conference ranks from ESPN, last retrieved {retrievedLabel(standings.snapshot.fetchedAt)}.{standings.freshness === 'stale' ? <strong className="font-medium text-[var(--text-primary)]"> Stale: these records may be out of date.</strong> : null}{standings.failed ? ' The latest refresh failed.' : ''}</>
-        : waiting ? 'Loading current-season records from ESPN.' : 'Current-season records are unavailable right now. No earlier season is shown in their place.'}
-      {' '}Playoff and title chances are projections, not standings.
-    </p>
+    <p className="mb-3 text-xs leading-relaxed text-[var(--text-secondary)]">Teams and Current-season standings</p>
     <StandingsRetry standings={standings} show={standings.failed} />
     <div className="grid gap-4 lg:grid-cols-2">
       {CONFERENCES.map(([conference, title]) => <section key={conference} aria-label={title}>
@@ -60,7 +55,6 @@ export function TodayTeams({ teams, children }: { teams: TodayTeam[]; children?:
                 </span>
                 <span className="ml-auto shrink-0 text-right font-numeric text-[11px] text-[var(--text-secondary)]">
                   <span className="block">Playoffs <span className="numeric text-[var(--text-primary)]">{team.pPlayoffs === null ? 'Unavailable' : pct(team.pPlayoffs, 0)}</span></span>
-                  <span className="mt-0.5 block">Title <span className="numeric text-[var(--text-primary)]">{team.pTitle === null ? 'Unavailable' : pct(team.pTitle)}</span></span>
                 </span>
               </Link>
             </li>
