@@ -11,9 +11,9 @@
  "statistics_source": "espn:summary via CourtGeek warehouse",
  "roster_source": "espn:team-roster",
  "roster_retrieved_at": "2026-12-03T06:59:06Z",
- "as_of": "2026-12-05T02:30:00+00:00",
- "generated_at": "2026-12-05T15:34:40Z",
- "completed_games": 327,
+ "as_of": "2026-12-06T03:00:00+00:00",
+ "generated_at": "2026-12-06T15:37:18Z",
+ "completed_games": 329,
  "contenders": [
   {
    "rank": 1,
