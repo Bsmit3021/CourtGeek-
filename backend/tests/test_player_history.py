@@ -18,7 +18,6 @@ import pytest
 from backend.scripts import build_player_history as script
 from backend.scripts.build_player_history import build
 from backend.services.data.player_history import (
-    MAX_WINDOW,
     WINDOWS,
     iter_observed_athletes,
     read_player_history,
@@ -342,7 +341,7 @@ def test_the_artifact_is_bounded_by_the_window_and_reports_what_it_omits(warehou
     _completed_game(warehouse, "g90", 20)
     _line(warehouse, "g90", 20, athlete_id="900000002")
 
-    payload = build(warehouse, window=MAX_WINDOW, generated_at="2026-10-28T00:00:00+00:00")
+    payload = build(warehouse, window=10, generated_at="2026-10-28T00:00:00+00:00")
     assert payload["basis"] == "observed"
     assert payload["window_max"] == 10
     assert payload["athletes"] == 2
@@ -519,12 +518,12 @@ class TestDailyPublication:
 
         payload = json.loads(self._artifact(out_dir).read_text())
         entry = payload["players"][f"espn:{ATHLETE}"]
-        # The bounded L10 contract, the DNP count, attribution and schema
+        # The season-wide cap, the DNP count, attribution and schema
         # metadata all survive the round trip to disk.
-        assert payload["window_max"] == 10
-        assert len(entry["observations"]) == 10
+        assert payload["window_max"] == 20
+        assert len(entry["observations"]) == 12
         assert entry["completed_observations"] == 12
-        assert entry["truncated"] is True
+        assert entry["truncated"] is False
         assert entry["dnp_games"] == 1
         assert payload["basis"] == entry["basis"] == "observed"
         assert payload["schema_version"] == 6
@@ -743,8 +742,9 @@ class TestRetractionShrink:
     OTHER = "900000002"
 
     def _publish(self, source, out_dir, monkeypatch, *argv):
+        # These scenarios are written for a ten-game published window.
         monkeypatch.setattr(script, "WAREHOUSE_PATH", source)
-        return script.main(["--out-dir", str(out_dir), *argv])
+        return script.main(["--out-dir", str(out_dir), "--window", "10", *argv])
 
     def _read(self, out_dir):
         return json.loads((out_dir / script.FILENAME).read_text())
@@ -985,8 +985,9 @@ class TestSeasonRolloverGuard:
     still refuses everything else."""
 
     def _publish(self, source, out_dir, monkeypatch, *argv):
+        # These scenarios are written for a ten-game published window.
         monkeypatch.setattr(script, "WAREHOUSE_PATH", source)
-        return script.main(["--out-dir", str(out_dir), *argv])
+        return script.main(["--out-dir", str(out_dir), "--window", "10", *argv])
 
     def _read(self, out_dir):
         return json.loads((out_dir / script.FILENAME).read_text())

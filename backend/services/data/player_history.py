@@ -56,10 +56,11 @@ from backend.services.data.warehouse import Warehouse
 #: positive `limit` is legal — but these are the three that are tested.
 WINDOWS: Tuple[int, ...] = (3, 5, 10)
 
-#: The widest window served, and therefore how many observations per athlete
-#: a published artifact needs to carry. Bounding the artifact at the contract
-#: it serves is what keeps it from growing with the season.
-MAX_WINDOW: int = max(WINDOWS)
+#: How many observations per athlete a published artifact carries. Twenty is
+#: the whole-season cap the consumer directory reads, so every game this
+#: season is published. The artifact still stops growing once a player
+#: reaches twenty games.
+MAX_WINDOW: int = 20
 
 
 @dataclass(frozen=True)
