@@ -15937,9 +15937,61 @@
       "exp_total": 229.61,
       "ml_home": null,
       "ml_away": null
+    },
+    "401937079": {
+      "generated_at": "2026-12-06T15:36:24+00:00",
+      "model_version": "2026.08.1+6a09ab66",
+      "season": 2027,
+      "tipoff_utc": "2026-12-09T00:00:00+00:00",
+      "home_team": "ATL",
+      "away_team": "BOS",
+      "p_home": 0.507613,
+      "exp_margin": 0.741,
+      "exp_total": 213.33,
+      "ml_home": null,
+      "ml_away": null
+    },
+    "401937080": {
+      "generated_at": "2026-12-06T15:36:24+00:00",
+      "model_version": "2026.08.1+6a09ab66",
+      "season": 2027,
+      "tipoff_utc": "2026-12-09T02:30:00+00:00",
+      "home_team": "MEM",
+      "away_team": "SA",
+      "p_home": 0.372228,
+      "exp_margin": -3.622,
+      "exp_total": 218.6,
+      "ml_home": null,
+      "ml_away": null
+    },
+    "401938680": {
+      "generated_at": "2026-12-06T15:36:24+00:00",
+      "model_version": "2026.08.1+6a09ab66",
+      "season": 2027,
+      "tipoff_utc": "2026-12-11T00:00:00+00:00",
+      "home_team": "PHI",
+      "away_team": "DET",
+      "p_home": 0.511571,
+      "exp_margin": 0.867,
+      "exp_total": 217.83,
+      "ml_home": null,
+      "ml_away": null
+    },
+    "401938765": {
+      "generated_at": "2026-12-06T15:36:24+00:00",
+      "model_version": "2026.08.1+6a09ab66",
+      "season": 2027,
+      "tipoff_utc": "2026-12-11T01:00:00+00:00",
+      "home_team": "DAL",
+      "away_team": "POR",
+      "p_home": 0.428645,
+      "exp_margin": -1.774,
+      "exp_total": 221.56,
+      "ml_home": null,
+      "ml_away": null
     }
   },
   "note": "The first forecast published for each fixture, before its tip-off. Append-only: an entry is never revised, because the point of the file is what was actually claimed rather than the best number available afterwards. This is the durable copy of the live record; the warehouse holds every later snapshot and is not committed.",
-  "updated_at": "2026-11-28T17:47:00+00:00",
-  "n": 1226
+  "updated_at": "2026-12-06T15:36:24+00:00",
+  "n": 1230
 }
