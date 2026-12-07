@@ -2,7 +2,7 @@
   "season": 2027,
   "basis": "live",
   "metric": "p_conference_title",
-  "generated_at": "2026-12-06T15:37:01+00:00",
+  "generated_at": "2026-12-07T19:07:20+00:00",
   "tracked_per_conference": 6,
   "teams": {
     "NY": {
@@ -4326,6 +4326,44 @@
         "WSH": 0.0,
         "BKN": 0.0,
         "UTAH": 0.0,
+        "SAC": 0.0
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "generated_at": "2026-12-07T19:06:55+00:00",
+      "games_played": 336,
+      "model_version": "2026.08.1+416bcfc4",
+      "probabilities": {
+        "SA": 0.4056,
+        "BOS": 0.3146,
+        "HOU": 0.2123,
+        "MIN": 0.1601,
+        "DET": 0.1891,
+        "LAL": 0.1192,
+        "NY": 0.1162,
+        "ATL": 0.1065,
+        "MIA": 0.1109,
+        "PHI": 0.1022,
+        "POR": 0.0498,
+        "ORL": 0.0379,
+        "MEM": 0.0174,
+        "OKC": 0.0162,
+        "DEN": 0.0149,
+        "CLE": 0.0112,
+        "TOR": 0.0101,
+        "PHX": 0.0019,
+        "DAL": 0.0015,
+        "GS": 0.001,
+        "IND": 0.0004,
+        "CHI": 0.0005,
+        "CHA": 0.0003,
+        "LAC": 0.0,
+        "WSH": 0.0,
+        "UTAH": 0.0,
+        "NO": 0.0,
+        "BKN": 0.0,
+        "MIL": 0.0,
         "SAC": 0.0
       }
     }
