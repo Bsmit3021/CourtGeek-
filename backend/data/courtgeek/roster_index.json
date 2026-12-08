@@ -1,4 +1,4 @@
-{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-12-03T06:59:06Z","team_count":30,"player_count":531,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
+{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-12-08T18:06:47Z","team_count":30,"player_count":530,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
 ["1966","LeBron James","20","PHI","F"],
 ["3195","Mike Conley","2","BOS","G"],
 ["3202","Kevin Durant","10","HOU","F"],
@@ -23,7 +23,6 @@
 ["6589","Draymond Green","9","GS","F"],
 ["6606","Damian Lillard","22","POR","G"],
 ["6609","Khris Middleton","27","WSH","F"],
-["2488653","Mason Plumlee","23","SAC","C"],
 ["2490149","CJ McCollum","1","ATL","G"],
 ["2528210","Tim Hardaway Jr.","14","MIA","G"],
 ["2528426","Jordan Clarkson","18","NY","G"],
