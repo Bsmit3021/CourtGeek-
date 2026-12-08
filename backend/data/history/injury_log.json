@@ -2,8 +2,8 @@
  "note": "Append-only transition log of NBA availability. A row is written when a player's status changes, not every day, and `observed_at` is when THIS PIPELINE saw the change rather than when it happened. Anything scored against this must key on observed_at or it will read the future. ESPN keeps no injury history; this file is the only record of it that will exist.",
  "source": "https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/injuries",
  "first_observed": "2026-08-17T15:55:26+00:00",
- "last_observed": "2026-12-07T19:07:20+00:00",
- "n_rows": 2940,
+ "last_observed": "2026-12-08T18:10:40+00:00",
+ "n_rows": 2957,
  "rows": [
   {
    "team": "Atlanta Hawks",
@@ -29404,6 +29404,176 @@
    "return_date": null,
    "espn_date": null,
    "observed_at": "2026-12-07T19:07:20+00:00"
+  },
+  {
+   "team": "Chicago Bulls",
+   "player": "Josh Giddey",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Hamstring",
+   "return_date": "2026-12-10",
+   "espn_date": "2026-12-08T06:48Z",
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "Denver Nuggets",
+   "player": "Jamal Murray",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Left ankle",
+   "return_date": "2026-12-10",
+   "espn_date": "2026-12-07T19:30Z",
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "Golden State Warriors",
+   "player": "Gary Payton II",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Left knee",
+   "return_date": "2026-12-10",
+   "espn_date": "2026-12-08T15:41Z",
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "Memphis Grizzlies",
+   "player": "Cedric Coward",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Right calf soreness",
+   "return_date": "2026-12-08",
+   "espn_date": "2026-12-07T23:14Z",
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "Memphis Grizzlies",
+   "player": "Jerami Grant",
+   "position": "F",
+   "status": "Out",
+   "detail": "Left calf strain",
+   "return_date": "2026-12-08",
+   "espn_date": "2026-12-07T23:09Z",
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "Memphis Grizzlies",
+   "player": "Scotty Pippen Jr.",
+   "position": "G",
+   "status": "Out",
+   "detail": "Back soreness",
+   "return_date": "2026-12-08",
+   "espn_date": "2026-12-07T23:08Z",
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "Memphis Grizzlies",
+   "player": "Ty Jerome",
+   "position": "G",
+   "status": "Out",
+   "detail": "Right hamstring strain",
+   "return_date": "2026-12-11",
+   "espn_date": "2026-12-08T17:55Z",
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "Miami Heat",
+   "player": "Giannis Antetokounmpo",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Left toe soreness",
+   "return_date": "2026-12-10",
+   "espn_date": "2026-12-08T02:33Z",
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "Miami Heat",
+   "player": "Klay Thompson",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Left ankle",
+   "return_date": "2026-12-10",
+   "espn_date": "2026-12-08T02:21Z",
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "New Orleans Pelicans",
+   "player": "Bennedict Mathurin",
+   "position": "G",
+   "status": "Day-To-Day",
+   "detail": "Left foot",
+   "return_date": "2026-12-10",
+   "espn_date": "2026-12-08T15:13Z",
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "New Orleans Pelicans",
+   "player": "Karlo Matkovic",
+   "position": "F",
+   "status": "Day-To-Day",
+   "detail": "Left achilles soreness",
+   "return_date": "2026-12-10",
+   "espn_date": "2026-12-08T15:13Z",
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "Philadelphia 76ers",
+   "player": "Dean Wade",
+   "position": "F",
+   "status": "Out",
+   "detail": "Hamstring",
+   "return_date": "2026-12-10",
+   "espn_date": "2026-12-08T17:50Z",
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "San Antonio Spurs",
+   "player": "Tobias Harris",
+   "position": "F",
+   "status": "Out",
+   "detail": "Left calf strain",
+   "return_date": "2026-12-13",
+   "espn_date": "2026-12-07T22:59Z",
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "Toronto Raptors",
+   "player": "RJ Barrett",
+   "position": "F",
+   "status": "Out",
+   "detail": "Hamstring",
+   "return_date": "2026-12-10",
+   "espn_date": "2026-12-07T22:57Z",
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "Charlotte Hornets",
+   "player": "Coby White",
+   "position": "G",
+   "status": "Available",
+   "detail": null,
+   "return_date": null,
+   "espn_date": null,
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "Golden State Warriors",
+   "player": "Stephen Curry",
+   "position": "G",
+   "status": "Available",
+   "detail": null,
+   "return_date": null,
+   "espn_date": null,
+   "observed_at": "2026-12-08T18:10:40+00:00"
+  },
+  {
+   "team": "Miami Heat",
+   "player": "Pelle Larsson",
+   "position": "G",
+   "status": "Available",
+   "detail": null,
+   "return_date": null,
+   "espn_date": null,
+   "observed_at": "2026-12-08T18:10:40+00:00"
   }
  ]
 }
