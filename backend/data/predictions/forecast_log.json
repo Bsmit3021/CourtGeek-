@@ -15989,9 +15989,22 @@
       "exp_total": 221.56,
       "ml_home": null,
       "ml_away": null
+    },
+    "401909456": {
+      "generated_at": "2026-12-09T20:41:06+00:00",
+      "model_version": "2026.08.1+0235d1c6",
+      "season": 2027,
+      "tipoff_utc": "2026-12-12T01:00:00+00:00",
+      "home_team": "BOS",
+      "away_team": "SA",
+      "p_home": 0.370285,
+      "exp_margin": -3.688,
+      "exp_total": 215.71,
+      "ml_home": null,
+      "ml_away": null
     }
   },
   "note": "The first forecast published for each fixture, before its tip-off. Append-only: an entry is never revised, because the point of the file is what was actually claimed rather than the best number available afterwards. This is the durable copy of the live record; the warehouse holds every later snapshot and is not committed.",
-  "updated_at": "2026-12-06T15:36:24+00:00",
-  "n": 1230
+  "updated_at": "2026-12-09T20:41:06+00:00",
+  "n": 1231
 }
