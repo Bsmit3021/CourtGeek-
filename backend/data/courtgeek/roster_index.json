@@ -1,4 +1,4 @@
-{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-12-08T18:06:47Z","team_count":30,"player_count":530,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
+{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-12-09T20:37:36Z","team_count":30,"player_count":529,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
 ["1966","LeBron James","20","PHI","F"],
 ["3195","Mike Conley","2","BOS","G"],
 ["3202","Kevin Durant","10","HOU","F"],
@@ -242,7 +242,6 @@
 ["4432174","Cam Thomas","26","UTAH","G"],
 ["4432181","Julian Strawther","7","DEN","G"],
 ["4432185","Micah Peavy","25","OKC","G"],
-["4432187","Reece Beekman","27","WSH","G"],
 ["4432194","Day'Ron Sharpe","17","BKN","C"],
 ["4432241","Jamal Shead","28","TOR","G"],
 ["4432247","Jaylen Clark","16","MIN","G"],
@@ -473,6 +472,7 @@
 ["5106262","Zuby Ejiofor","1","ATL","F"],
 ["5106268","Nae'Qwan Tomlin","5","CLE","F"],
 ["5106283","Dillon Mitchell","2","BOS","F"],
+["5106708","John Ukomadu","27","WSH","F"],
 ["5107157","Ryan Conwell","14","MIA","G"],
 ["5107173","Danny Wolf","17","BKN","F"],
 ["5107199","Daniss Jenkins","8","DET","G"],
@@ -506,7 +506,6 @@
 ["5175647","Hugo Gonzalez","2","BOS","G"],
 ["5175737","Yaxel Lendeborg","9","GS","F"],
 ["5176517","Michael Ajayi","30","CHA","F"],
-["5177362","Riley Minix","5","CLE","F"],
 ["5203685","Khaman Maluach","21","PHX","C"],
 ["5211175","Zaccharie Risacher","6","DAL","F"],
 ["5211176","Tidjane Salaun","30","CHA","F"],
