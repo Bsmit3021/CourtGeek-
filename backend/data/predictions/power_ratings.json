@@ -1,7 +1,7 @@
 {
   "season": 2027,
-  "generated_at": "2026-12-11T11:08:44+00:00",
-  "model_version": "2026.08.1+1ea4954a",
+  "generated_at": "2026-12-12T11:28:50+00:00",
+  "model_version": "2026.08.1+5b17a99d",
   "teams": [
     {
       "team_id": 27,
@@ -9,7 +9,7 @@
       "abbreviation": "SA",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/sa.png",
-      "elo": 1695.7,
+      "elo": 1683.4,
       "rank": 1
     },
     {
@@ -18,7 +18,7 @@
       "abbreviation": "BOS",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/bos.png",
-      "elo": 1647.3,
+      "elo": 1659.6,
       "rank": 2
     },
     {
