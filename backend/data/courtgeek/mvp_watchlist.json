@@ -11,9 +11,9 @@
  "statistics_source": "espn:summary via CourtGeek warehouse",
  "roster_source": "espn:team-roster",
  "roster_retrieved_at": "2026-12-11T11:10:23Z",
- "as_of": "2026-12-12T01:00:00+00:00",
- "generated_at": "2026-12-12T11:29:38Z",
- "completed_games": 356,
+ "as_of": "2026-12-13T03:00:00+00:00",
+ "generated_at": "2026-12-13T09:20:30Z",
+ "completed_games": 364,
  "contenders": [
   {
    "rank": 1,
@@ -37,12 +37,12 @@
    "expert_points": 31,
    "team_abbreviation": "DEN",
    "team_espn_id": "7",
-   "games_played": 22,
-   "pts": 24.0,
-   "reb": 10.9,
+   "games_played": 23,
+   "pts": 23.8,
+   "reb": 10.7,
    "ast": 8.9,
-   "last_game": "2026-12-11T03:00:00+00:00",
-   "team_wins": 12,
+   "last_game": "2026-12-13T02:30:00+00:00",
+   "team_wins": 13,
    "team_losses": 10
   },
   {
@@ -82,12 +82,12 @@
    "expert_points": 8,
    "team_abbreviation": "MIA",
    "team_espn_id": "14",
-   "games_played": 21,
-   "pts": 28.1,
-   "reb": 12.4,
-   "ast": 5.1,
-   "last_game": "2026-12-11T00:30:00+00:00",
-   "team_wins": 15,
+   "games_played": 22,
+   "pts": 27.9,
+   "reb": 12.6,
+   "ast": 5.2,
+   "last_game": "2026-12-13T01:30:00+00:00",
+   "team_wins": 16,
    "team_losses": 8
   }
  ]
