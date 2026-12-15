@@ -1,17 +1,17 @@
 {
   "counts": {
-    "games": 12,
-    "interval_estimates_displayed": 1472,
-    "interval_estimates_withheld": 228,
+    "games": 13,
+    "interval_estimates_displayed": 1588,
+    "interval_estimates_withheld": 248,
     "late_issued_games": 0,
-    "players": 425,
-    "pregame_games": 12,
-    "stat_estimates_displayed": 1104,
-    "stat_estimates_generated": 1275,
-    "stat_estimates_withheld": 171
+    "players": 459,
+    "pregame_games": 13,
+    "stat_estimates_displayed": 1191,
+    "stat_estimates_generated": 1377,
+    "stat_estimates_withheld": 186
   },
   "disclaimer": "BETA \u2014 EXPERIMENTAL MODEL ESTIMATES",
-  "forecast_sha256": "81861e51fa5834cd4487d01e4b2dcebdfe5c7c832abb8c4f308966b490ce234c",
+  "forecast_sha256": "f66198b4063ad5fcd0014e3916a505bd4664ef4eac7f54b28795ed010dd1246e",
   "games": [
     {
       "away": "TOR",
@@ -44141,6 +44141,3509 @@
         "scheduled_tipoff_utc": "2026-12-16T01:00:00Z"
       },
       "tipoff_utc": "2026-12-16T01:00:00Z"
+    },
+    {
+      "away": "DEN",
+      "fixture": "DEN @ POR",
+      "freshness": {
+        "DEN": "usable",
+        "POR": "usable"
+      },
+      "game_id": "401910116",
+      "home": "POR",
+      "players": [
+        {
+          "athlete_id": "3112335",
+          "baseline_8b": {
+            "ast": 8.5,
+            "minutes": 34.4,
+            "pts": 23.5,
+            "reb": 10.13
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 31.78,
+                  "nominal_coverage": 0.5,
+                  "upper": 39.29
+                },
+                "0.8": {
+                  "lower": 28.1,
+                  "nominal_coverage": 0.8,
+                  "upper": 42.96
+                },
+                "0.9": {
+                  "lower": 25.27,
+                  "nominal_coverage": 0.9,
+                  "upper": 45.79
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 35.53
+          },
+          "name": "Nikola Jokic",
+          "opponent": "POR",
+          "participation": 0.9837,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 7.15,
+                    "nominal_coverage": 0.5,
+                    "upper": 9.27
+                  },
+                  "0.8": {
+                    "lower": 6.2,
+                    "nominal_coverage": 0.8,
+                    "upper": 10.22
+                  },
+                  "0.9": {
+                    "lower": 5.35,
+                    "nominal_coverage": 0.9,
+                    "upper": 11.06
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 8.21
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 20.44,
+                    "nominal_coverage": 0.5,
+                    "upper": 27.8
+                  },
+                  "0.8": {
+                    "lower": 17.04,
+                    "nominal_coverage": 0.8,
+                    "upper": 31.2
+                  },
+                  "0.9": {
+                    "lower": 14.66,
+                    "nominal_coverage": 0.9,
+                    "upper": 33.58
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 24.12
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 8.52,
+                    "nominal_coverage": 0.5,
+                    "upper": 11.59
+                  },
+                  "0.8": {
+                    "lower": 7.11,
+                    "nominal_coverage": 0.8,
+                    "upper": 13.0
+                  },
+                  "0.9": {
+                    "lower": 6.04,
+                    "nominal_coverage": 0.9,
+                    "upper": 14.07
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 10.06
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4683021",
+          "baseline_8b": {
+            "ast": 6.7,
+            "minutes": 35.0,
+            "pts": 23.9,
+            "reb": 9.26
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 30.96,
+                  "nominal_coverage": 0.5,
+                  "upper": 38.47
+                },
+                "0.8": {
+                  "lower": 27.28,
+                  "nominal_coverage": 0.8,
+                  "upper": 42.14
+                },
+                "0.9": {
+                  "lower": 24.45,
+                  "nominal_coverage": 0.9,
+                  "upper": 44.97
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 34.71
+          },
+          "name": "Deni Avdija",
+          "opponent": "DEN",
+          "participation": 0.9827,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 5.53,
+                    "nominal_coverage": 0.5,
+                    "upper": 7.65
+                  },
+                  "0.8": {
+                    "lower": 4.58,
+                    "nominal_coverage": 0.8,
+                    "upper": 8.6
+                  },
+                  "0.9": {
+                    "lower": 3.74,
+                    "nominal_coverage": 0.9,
+                    "upper": 9.45
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 6.59
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 20.06,
+                    "nominal_coverage": 0.5,
+                    "upper": 27.43
+                  },
+                  "0.8": {
+                    "lower": 16.67,
+                    "nominal_coverage": 0.8,
+                    "upper": 30.82
+                  },
+                  "0.9": {
+                    "lower": 14.28,
+                    "nominal_coverage": 0.9,
+                    "upper": 33.2
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 23.74
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 6.66,
+                    "nominal_coverage": 0.5,
+                    "upper": 9.73
+                  },
+                  "0.8": {
+                    "lower": 5.25,
+                    "nominal_coverage": 0.8,
+                    "upper": 11.14
+                  },
+                  "0.9": {
+                    "lower": 4.17,
+                    "nominal_coverage": 0.9,
+                    "upper": 12.21
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 8.19
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "3936299",
+          "baseline_8b": {
+            "ast": 4.16,
+            "minutes": 34.0,
+            "pts": 25.6,
+            "reb": 3.49
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 32.04,
+                  "nominal_coverage": 0.5,
+                  "upper": 39.55
+                },
+                "0.8": {
+                  "lower": 28.37,
+                  "nominal_coverage": 0.8,
+                  "upper": 43.23
+                },
+                "0.9": {
+                  "lower": 25.54,
+                  "nominal_coverage": 0.9,
+                  "upper": 46.05
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 35.8
+          },
+          "name": "Jamal Murray",
+          "opponent": "POR",
+          "participation": 0.9837,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 3.26,
+                    "nominal_coverage": 0.5,
+                    "upper": 5.38
+                  },
+                  "0.8": {
+                    "lower": 2.31,
+                    "nominal_coverage": 0.8,
+                    "upper": 6.33
+                  },
+                  "0.9": {
+                    "lower": 1.47,
+                    "nominal_coverage": 0.9,
+                    "upper": 7.18
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.32
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 19.71,
+                    "nominal_coverage": 0.5,
+                    "upper": 27.08
+                  },
+                  "0.8": {
+                    "lower": 16.32,
+                    "nominal_coverage": 0.8,
+                    "upper": 30.47
+                  },
+                  "0.9": {
+                    "lower": 13.94,
+                    "nominal_coverage": 0.9,
+                    "upper": 32.86
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 23.4
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.51,
+                    "nominal_coverage": 0.5,
+                    "upper": 5.58
+                  },
+                  "0.8": {
+                    "lower": 1.1,
+                    "nominal_coverage": 0.8,
+                    "upper": 6.99
+                  },
+                  "0.9": {
+                    "lower": 0.02,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.06
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.04
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "6606",
+          "baseline_8b": {
+            "ast": 4.72,
+            "minutes": 32.4,
+            "pts": 21.3,
+            "reb": 3.08
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 28.37,
+                  "nominal_coverage": 0.5,
+                  "upper": 35.88
+                },
+                "0.8": {
+                  "lower": 24.7,
+                  "nominal_coverage": 0.8,
+                  "upper": 39.56
+                },
+                "0.9": {
+                  "lower": 21.87,
+                  "nominal_coverage": 0.9,
+                  "upper": 42.38
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 32.13
+          },
+          "name": "Damian Lillard",
+          "opponent": "DEN",
+          "participation": 0.7509,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 4.13,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.25
+                  },
+                  "0.8": {
+                    "lower": 3.18,
+                    "nominal_coverage": 0.8,
+                    "upper": 7.2
+                  },
+                  "0.9": {
+                    "lower": 2.34,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.05
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 5.19
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 18.53,
+                    "nominal_coverage": 0.5,
+                    "upper": 25.89
+                  },
+                  "0.8": {
+                    "lower": 15.13,
+                    "nominal_coverage": 0.8,
+                    "upper": 29.29
+                  },
+                  "0.9": {
+                    "lower": 12.75,
+                    "nominal_coverage": 0.9,
+                    "upper": 31.67
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 22.21
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.17,
+                    "nominal_coverage": 0.5,
+                    "upper": 5.24
+                  },
+                  "0.8": {
+                    "lower": 0.76,
+                    "nominal_coverage": 0.8,
+                    "upper": 6.65
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 7.72
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.7
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4279888",
+          "baseline_8b": {
+            "ast": 5.14,
+            "minutes": 31.8,
+            "pts": 17.1,
+            "reb": 2.73
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 28.03,
+                  "nominal_coverage": 0.5,
+                  "upper": 35.54
+                },
+                "0.8": {
+                  "lower": 24.36,
+                  "nominal_coverage": 0.8,
+                  "upper": 39.22
+                },
+                "0.9": {
+                  "lower": 21.53,
+                  "nominal_coverage": 0.9,
+                  "upper": 42.04
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 31.79
+          },
+          "name": "Ja Morant",
+          "opponent": "DEN",
+          "participation": 0.8102,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 4.33,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.44
+                  },
+                  "0.8": {
+                    "lower": 3.38,
+                    "nominal_coverage": 0.8,
+                    "upper": 7.39
+                  },
+                  "0.9": {
+                    "lower": 2.53,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.24
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 5.38
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 14.87,
+                    "nominal_coverage": 0.5,
+                    "upper": 22.24
+                  },
+                  "0.8": {
+                    "lower": 11.48,
+                    "nominal_coverage": 0.8,
+                    "upper": 25.63
+                  },
+                  "0.9": {
+                    "lower": 9.09,
+                    "nominal_coverage": 0.9,
+                    "upper": 28.02
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 18.56
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.69,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.76
+                  },
+                  "0.8": {
+                    "lower": 0.28,
+                    "nominal_coverage": 0.8,
+                    "upper": 6.17
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 7.24
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.22
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4683678",
+          "baseline_8b": {
+            "ast": 2.84,
+            "minutes": 28.2,
+            "pts": 14.8,
+            "reb": 3.55
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 24.1,
+                  "nominal_coverage": 0.5,
+                  "upper": 31.61
+                },
+                "0.8": {
+                  "lower": 20.42,
+                  "nominal_coverage": 0.8,
+                  "upper": 35.29
+                },
+                "0.9": {
+                  "lower": 17.6,
+                  "nominal_coverage": 0.9,
+                  "upper": 38.11
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 27.86
+          },
+          "name": "Scoot Henderson",
+          "opponent": "DEN",
+          "participation": 0.9828,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.81,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.92
+                  },
+                  "0.8": {
+                    "lower": 0.86,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.87
+                  },
+                  "0.9": {
+                    "lower": 0.01,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.72
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.87
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 11.47,
+                    "nominal_coverage": 0.5,
+                    "upper": 18.83
+                  },
+                  "0.8": {
+                    "lower": 8.07,
+                    "nominal_coverage": 0.8,
+                    "upper": 22.22
+                  },
+                  "0.9": {
+                    "lower": 5.69,
+                    "nominal_coverage": 0.9,
+                    "upper": 24.61
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 15.15
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.06,
+                    "nominal_coverage": 0.5,
+                    "upper": 5.13
+                  },
+                  "0.8": {
+                    "lower": 0.65,
+                    "nominal_coverage": 0.8,
+                    "upper": 6.54
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 7.61
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.6
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "3995",
+          "baseline_8b": {
+            "ast": 5.39,
+            "minutes": 31.4,
+            "pts": 15.1,
+            "reb": 4.46
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 27.27,
+                  "nominal_coverage": 0.5,
+                  "upper": 34.78
+                },
+                "0.8": {
+                  "lower": 23.59,
+                  "nominal_coverage": 0.8,
+                  "upper": 38.46
+                },
+                "0.9": {
+                  "lower": 20.77,
+                  "nominal_coverage": 0.9,
+                  "upper": 41.28
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 31.02
+          },
+          "name": "Jrue Holiday",
+          "opponent": "DEN",
+          "participation": 0.9276,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 4.32,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.44
+                  },
+                  "0.8": {
+                    "lower": 3.37,
+                    "nominal_coverage": 0.8,
+                    "upper": 7.39
+                  },
+                  "0.9": {
+                    "lower": 2.53,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.24
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 5.38
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 11.39,
+                    "nominal_coverage": 0.5,
+                    "upper": 18.76
+                  },
+                  "0.8": {
+                    "lower": 8.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 22.15
+                  },
+                  "0.9": {
+                    "lower": 5.62,
+                    "nominal_coverage": 0.9,
+                    "upper": 24.54
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 15.08
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.65,
+                    "nominal_coverage": 0.5,
+                    "upper": 5.72
+                  },
+                  "0.8": {
+                    "lower": 1.24,
+                    "nominal_coverage": 0.8,
+                    "upper": 7.13
+                  },
+                  "0.9": {
+                    "lower": 0.17,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.2
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.18
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4431736",
+          "baseline_8b": {
+            "ast": 1.8,
+            "minutes": 35.6,
+            "pts": 13.1,
+            "reb": 5.6
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 29.98,
+                  "nominal_coverage": 0.5,
+                  "upper": 37.49
+                },
+                "0.8": {
+                  "lower": 26.3,
+                  "nominal_coverage": 0.8,
+                  "upper": 41.16
+                },
+                "0.9": {
+                  "lower": 23.48,
+                  "nominal_coverage": 0.9,
+                  "upper": 43.99
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 33.73
+          },
+          "name": "Toumani Camara",
+          "opponent": "DEN",
+          "participation": 0.9792,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.91,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.03
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.98
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.82
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.97
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 10.74,
+                    "nominal_coverage": 0.5,
+                    "upper": 18.11
+                  },
+                  "0.8": {
+                    "lower": 7.35,
+                    "nominal_coverage": 0.8,
+                    "upper": 21.5
+                  },
+                  "0.9": {
+                    "lower": 4.96,
+                    "nominal_coverage": 0.9,
+                    "upper": 23.89
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 14.42
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 3.67,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.75
+                  },
+                  "0.8": {
+                    "lower": 2.26,
+                    "nominal_coverage": 0.8,
+                    "upper": 8.16
+                  },
+                  "0.9": {
+                    "lower": 1.19,
+                    "nominal_coverage": 0.9,
+                    "upper": 9.23
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 5.21
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4431767",
+          "baseline_8b": {
+            "ast": 2.93,
+            "minutes": 31.6,
+            "pts": 14.4,
+            "reb": 4.5
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 27.8,
+                  "nominal_coverage": 0.5,
+                  "upper": 35.31
+                },
+                "0.8": {
+                  "lower": 24.13,
+                  "nominal_coverage": 0.8,
+                  "upper": 38.99
+                },
+                "0.9": {
+                  "lower": 21.3,
+                  "nominal_coverage": 0.9,
+                  "upper": 41.81
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 31.56
+          },
+          "name": "Christian Braun",
+          "opponent": "POR",
+          "participation": 0.9842,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.66,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.78
+                  },
+                  "0.8": {
+                    "lower": 0.71,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.73
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.57
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.72
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 10.23,
+                    "nominal_coverage": 0.5,
+                    "upper": 17.6
+                  },
+                  "0.8": {
+                    "lower": 6.84,
+                    "nominal_coverage": 0.8,
+                    "upper": 20.99
+                  },
+                  "0.9": {
+                    "lower": 4.46,
+                    "nominal_coverage": 0.9,
+                    "upper": 23.38
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 13.92
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.8,
+                    "nominal_coverage": 0.5,
+                    "upper": 5.87
+                  },
+                  "0.8": {
+                    "lower": 1.39,
+                    "nominal_coverage": 0.8,
+                    "upper": 7.28
+                  },
+                  "0.9": {
+                    "lower": 0.32,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.35
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.33
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "5105565",
+          "baseline_8b": {
+            "ast": 2.74,
+            "minutes": 30.4,
+            "pts": 12.1,
+            "reb": 12.06
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 26.51,
+                  "nominal_coverage": 0.5,
+                  "upper": 34.02
+                },
+                "0.8": {
+                  "lower": 22.83,
+                  "nominal_coverage": 0.8,
+                  "upper": 37.69
+                },
+                "0.9": {
+                  "lower": 20.0,
+                  "nominal_coverage": 0.9,
+                  "upper": 40.52
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 30.26
+          },
+          "name": "Donovan Clingan",
+          "opponent": "DEN",
+          "participation": 0.9847,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.62,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.74
+                  },
+                  "0.8": {
+                    "lower": 0.67,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.69
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.54
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.68
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 9.68,
+                    "nominal_coverage": 0.5,
+                    "upper": 17.04
+                  },
+                  "0.8": {
+                    "lower": 6.29,
+                    "nominal_coverage": 0.8,
+                    "upper": 20.44
+                  },
+                  "0.9": {
+                    "lower": 3.9,
+                    "nominal_coverage": 0.9,
+                    "upper": 22.82
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 13.36
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 9.77,
+                    "nominal_coverage": 0.5,
+                    "upper": 12.84
+                  },
+                  "0.8": {
+                    "lower": 8.36,
+                    "nominal_coverage": 0.8,
+                    "upper": 14.25
+                  },
+                  "0.9": {
+                    "lower": 7.28,
+                    "nominal_coverage": 0.9,
+                    "upper": 15.32
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 11.3
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "3138196",
+          "baseline_8b": {
+            "ast": 3.1,
+            "minutes": 25.8,
+            "pts": 13.4,
+            "reb": 2.73
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 21.87,
+                  "nominal_coverage": 0.5,
+                  "upper": 29.38
+                },
+                "0.8": {
+                  "lower": 18.19,
+                  "nominal_coverage": 0.8,
+                  "upper": 33.06
+                },
+                "0.9": {
+                  "lower": 15.37,
+                  "nominal_coverage": 0.9,
+                  "upper": 35.88
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 25.62
+          },
+          "name": "Cameron Johnson",
+          "opponent": "POR",
+          "participation": 0.9762,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.76,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.88
+                  },
+                  "0.8": {
+                    "lower": 0.81,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.83
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.67
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.82
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 7.66,
+                    "nominal_coverage": 0.5,
+                    "upper": 15.03
+                  },
+                  "0.8": {
+                    "lower": 4.27,
+                    "nominal_coverage": 0.8,
+                    "upper": 18.42
+                  },
+                  "0.9": {
+                    "lower": 1.89,
+                    "nominal_coverage": 0.9,
+                    "upper": 20.81
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 11.35
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.33,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.41
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.82
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.89
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.87
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "3978",
+          "baseline_8b": {
+            "ast": 1.71,
+            "minutes": 21.0,
+            "pts": 11.1,
+            "reb": 2.11
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 18.5,
+                  "nominal_coverage": 0.5,
+                  "upper": 26.01
+                },
+                "0.8": {
+                  "lower": 14.82,
+                  "nominal_coverage": 0.8,
+                  "upper": 29.68
+                },
+                "0.9": {
+                  "lower": 12.0,
+                  "nominal_coverage": 0.9,
+                  "upper": 32.51
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 22.25
+          },
+          "name": "DeMar DeRozan",
+          "opponent": "POR",
+          "participation": 0.98,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.86,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.97
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.92
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.77
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.91
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 6.86,
+                    "nominal_coverage": 0.5,
+                    "upper": 14.23
+                  },
+                  "0.8": {
+                    "lower": 3.47,
+                    "nominal_coverage": 0.8,
+                    "upper": 17.62
+                  },
+                  "0.9": {
+                    "lower": 1.08,
+                    "nominal_coverage": 0.9,
+                    "upper": 20.0
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 10.54
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.14,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.21
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.62
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.69
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.68
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "3064290",
+          "baseline_8b": {
+            "ast": 2.78,
+            "minutes": 25.4,
+            "pts": 9.0,
+            "reb": 4.54
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 22.46,
+                  "nominal_coverage": 0.5,
+                  "upper": 29.97
+                },
+                "0.8": {
+                  "lower": 18.79,
+                  "nominal_coverage": 0.8,
+                  "upper": 33.65
+                },
+                "0.9": {
+                  "lower": 15.96,
+                  "nominal_coverage": 0.9,
+                  "upper": 36.47
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 26.22
+          },
+          "name": "Aaron Gordon",
+          "opponent": "POR",
+          "participation": 0.9829,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.49,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.61
+                  },
+                  "0.8": {
+                    "lower": 0.54,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.56
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.41
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.55
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 5.38,
+                    "nominal_coverage": 0.5,
+                    "upper": 12.74
+                  },
+                  "0.8": {
+                    "lower": 1.98,
+                    "nominal_coverage": 0.8,
+                    "upper": 16.13
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 18.52
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 9.06
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.99,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.06
+                  },
+                  "0.8": {
+                    "lower": 1.58,
+                    "nominal_coverage": 0.8,
+                    "upper": 7.47
+                  },
+                  "0.9": {
+                    "lower": 0.51,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.55
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.53
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "5081727",
+          "baseline_8b": {
+            "ast": 1.81,
+            "minutes": 26.0,
+            "pts": 7.9,
+            "reb": 3.71
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 22.94,
+                  "nominal_coverage": 0.5,
+                  "upper": 30.45
+                },
+                "0.8": {
+                  "lower": 19.26,
+                  "nominal_coverage": 0.8,
+                  "upper": 34.12
+                },
+                "0.9": {
+                  "lower": 16.44,
+                  "nominal_coverage": 0.9,
+                  "upper": 36.95
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 26.69
+          },
+          "name": "Sidy Cissoko",
+          "opponent": "DEN",
+          "participation": 0.9829,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.07,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.18
+                  },
+                  "0.8": {
+                    "lower": 0.12,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.13
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.98
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.13
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 5.28,
+                    "nominal_coverage": 0.5,
+                    "upper": 12.65
+                  },
+                  "0.8": {
+                    "lower": 1.89,
+                    "nominal_coverage": 0.8,
+                    "upper": 16.04
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 18.42
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 8.96
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.36,
+                    "nominal_coverage": 0.5,
+                    "upper": 5.43
+                  },
+                  "0.8": {
+                    "lower": 0.95,
+                    "nominal_coverage": 0.8,
+                    "upper": 6.84
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 7.91
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.9
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4698719",
+          "baseline_8b": {
+            "ast": 0.27,
+            "minutes": 20.6,
+            "pts": 5.5,
+            "reb": 4.17
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 15.16,
+                  "nominal_coverage": 0.5,
+                  "upper": 22.67
+                },
+                "0.8": {
+                  "lower": 11.49,
+                  "nominal_coverage": 0.8,
+                  "upper": 26.35
+                },
+                "0.9": {
+                  "lower": 8.66,
+                  "nominal_coverage": 0.9,
+                  "upper": 29.17
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 18.92
+          },
+          "name": "Trevon Brazile",
+          "opponent": "POR",
+          "participation": 0.9645,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 1.93
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 2.88
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.72
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 0.87
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 3.57,
+                    "nominal_coverage": 0.5,
+                    "upper": 10.94
+                  },
+                  "0.8": {
+                    "lower": 0.18,
+                    "nominal_coverage": 0.8,
+                    "upper": 14.33
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 16.71
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 7.25
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.9,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.97
+                  },
+                  "0.8": {
+                    "lower": 0.49,
+                    "nominal_coverage": 0.8,
+                    "upper": 6.38
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 7.45
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.43
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4914336",
+          "baseline_8b": {
+            "ast": 1.07,
+            "minutes": 13.6,
+            "pts": 8.6,
+            "reb": 1.39
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 8.92,
+                  "nominal_coverage": 0.5,
+                  "upper": 16.43
+                },
+                "0.8": {
+                  "lower": 5.24,
+                  "nominal_coverage": 0.8,
+                  "upper": 20.1
+                },
+                "0.9": {
+                  "lower": 2.42,
+                  "nominal_coverage": 0.9,
+                  "upper": 22.93
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 12.67
+          },
+          "name": "Shaedon Sharpe",
+          "opponent": "DEN",
+          "participation": 0.6354,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.11,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.22
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.17
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.02
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.17
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.69,
+                    "nominal_coverage": 0.5,
+                    "upper": 10.06
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 13.45
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 15.84
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 6.38
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.95
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.36
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.43
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.41
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4277848",
+          "baseline_8b": {
+            "ast": 0.47,
+            "minutes": 15.0,
+            "pts": 6.3,
+            "reb": 4.3
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 10.68,
+                  "nominal_coverage": 0.5,
+                  "upper": 18.19
+                },
+                "0.8": {
+                  "lower": 7.01,
+                  "nominal_coverage": 0.8,
+                  "upper": 21.87
+                },
+                "0.9": {
+                  "lower": 4.18,
+                  "nominal_coverage": 0.9,
+                  "upper": 24.7
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 14.44
+          },
+          "name": "Marvin Bagley III",
+          "opponent": "POR",
+          "participation": 0.9361,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 1.86
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 2.81
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.66
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 0.8
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.22,
+                    "nominal_coverage": 0.5,
+                    "upper": 9.58
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 12.97
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 15.36
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 5.9
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.55,
+                    "nominal_coverage": 0.5,
+                    "upper": 5.62
+                  },
+                  "0.8": {
+                    "lower": 1.14,
+                    "nominal_coverage": 0.8,
+                    "upper": 7.03
+                  },
+                  "0.9": {
+                    "lower": 0.07,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.1
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.08
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "5105592",
+          "baseline_8b": {
+            "ast": 0.5,
+            "minutes": 11.6,
+            "pts": 8.2,
+            "reb": 2.19
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 6.7,
+                  "nominal_coverage": 0.5,
+                  "upper": 14.21
+                },
+                "0.8": {
+                  "lower": 3.02,
+                  "nominal_coverage": 0.8,
+                  "upper": 17.88
+                },
+                "0.9": {
+                  "lower": 0.2,
+                  "nominal_coverage": 0.9,
+                  "upper": 20.71
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 10.45
+          },
+          "name": "Cam Whitmore",
+          "opponent": "POR",
+          "participation": 0.4837,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 1.82
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 2.77
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.61
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 0.76
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.67,
+                    "nominal_coverage": 0.5,
+                    "upper": 9.04
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 12.43
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 14.82
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 5.36
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.29,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.36
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.77
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.85
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.83
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4433629",
+          "baseline_8b": {
+            "ast": 3.76,
+            "minutes": 18.8,
+            "pts": 4.2,
+            "reb": 1.35
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 10.52,
+                  "nominal_coverage": 0.5,
+                  "upper": 18.03
+                },
+                "0.8": {
+                  "lower": 6.84,
+                  "nominal_coverage": 0.8,
+                  "upper": 21.7
+                },
+                "0.9": {
+                  "lower": 4.01,
+                  "nominal_coverage": 0.9,
+                  "upper": 24.53
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 14.27
+          },
+          "name": "Ryan Nembhard",
+          "opponent": "POR",
+          "participation": 0.8193,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.61,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.73
+                  },
+                  "0.8": {
+                    "lower": 0.66,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.68
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.52
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.67
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.56,
+                    "nominal_coverage": 0.5,
+                    "upper": 8.93
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 12.32
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 14.71
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 5.25
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.99
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.4
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.48
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.46
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4703889",
+          "baseline_8b": {
+            "ast": 0.29,
+            "minutes": 12.4,
+            "pts": 4.2,
+            "reb": 1.83
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 9.32,
+                  "nominal_coverage": 0.5,
+                  "upper": 16.83
+                },
+                "0.8": {
+                  "lower": 5.64,
+                  "nominal_coverage": 0.8,
+                  "upper": 20.51
+                },
+                "0.9": {
+                  "lower": 2.82,
+                  "nominal_coverage": 0.9,
+                  "upper": 23.33
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 13.07
+          },
+          "name": "Jayson Kent",
+          "opponent": "DEN",
+          "participation": 0.7665,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 1.81
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 2.76
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.6
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 0.75
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.38,
+                    "nominal_coverage": 0.5,
+                    "upper": 8.75
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 12.14
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 14.52
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 5.06
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.58,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.65
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.06
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.13
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.11
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4706557",
+          "baseline_8b": {
+            "ast": 0.79,
+            "minutes": 14.8,
+            "pts": 4.1,
+            "reb": 1.57
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 7.39,
+                  "nominal_coverage": 0.5,
+                  "upper": 14.9
+                },
+                "0.8": {
+                  "lower": 3.72,
+                  "nominal_coverage": 0.8,
+                  "upper": 18.58
+                },
+                "0.9": {
+                  "lower": 0.89,
+                  "nominal_coverage": 0.9,
+                  "upper": 21.41
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 11.15
+          },
+          "name": "Chris Youngblood",
+          "opponent": "DEN",
+          "participation": 0.7793,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 1.86
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 2.81
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.65
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 0.8
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.09,
+                    "nominal_coverage": 0.5,
+                    "upper": 8.45
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 11.85
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 14.23
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.77
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.29,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.36
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.77
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.84
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.82
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4066211",
+          "baseline_8b": {
+            "ast": 1.03,
+            "minutes": 17.2,
+            "pts": 3.9,
+            "reb": 6.39
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 12.55,
+                  "nominal_coverage": 0.5,
+                  "upper": 20.06
+                },
+                "0.8": {
+                  "lower": 8.87,
+                  "nominal_coverage": 0.8,
+                  "upper": 23.74
+                },
+                "0.9": {
+                  "lower": 6.05,
+                  "nominal_coverage": 0.9,
+                  "upper": 26.56
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 16.3
+          },
+          "name": "Robert Williams III",
+          "opponent": "DEN",
+          "participation": 0.8584,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.09,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.21
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.16
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.0
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.15
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.71,
+                    "nominal_coverage": 0.5,
+                    "upper": 8.08
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 11.47
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 13.85
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.39
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 4.14,
+                    "nominal_coverage": 0.5,
+                    "upper": 7.21
+                  },
+                  "0.8": {
+                    "lower": 2.73,
+                    "nominal_coverage": 0.8,
+                    "upper": 8.62
+                  },
+                  "0.9": {
+                    "lower": 1.66,
+                    "nominal_coverage": 0.9,
+                    "upper": 9.69
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 5.67
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4578893",
+          "baseline_8b": {
+            "ast": 1.2,
+            "minutes": 10.6,
+            "pts": 2.1,
+            "reb": 1.45
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 7.02,
+                  "nominal_coverage": 0.5,
+                  "upper": 14.53
+                },
+                "0.8": {
+                  "lower": 3.34,
+                  "nominal_coverage": 0.8,
+                  "upper": 18.2
+                },
+                "0.9": {
+                  "lower": 0.51,
+                  "nominal_coverage": 0.9,
+                  "upper": 21.03
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 10.77
+          },
+          "name": "Vit Krejci",
+          "opponent": "DEN",
+          "participation": 0.7297,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.24,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.36
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.31
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.15
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.3
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.57,
+                    "nominal_coverage": 0.5,
+                    "upper": 7.94
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 11.33
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 13.72
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.26
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.29,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.36
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.78
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.85
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.83
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4592427",
+          "baseline_8b": {
+            "ast": 0.71,
+            "minutes": 17.6,
+            "pts": 2.5,
+            "reb": 1.92
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 12.93,
+                  "nominal_coverage": 0.5,
+                  "upper": 20.44
+                },
+                "0.8": {
+                  "lower": 9.26,
+                  "nominal_coverage": 0.8,
+                  "upper": 24.12
+                },
+                "0.9": {
+                  "lower": 6.43,
+                  "nominal_coverage": 0.9,
+                  "upper": 26.95
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 16.69
+          },
+          "name": "Spencer Jones",
+          "opponent": "POR",
+          "participation": 0.7984,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 1.97
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 2.92
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.77
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 0.91
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.47,
+                    "nominal_coverage": 0.5,
+                    "upper": 7.84
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 11.23
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 13.61
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.15
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.65,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.72
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.13
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.2
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.18
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4066399",
+          "baseline_8b": {
+            "ast": 1.06,
+            "minutes": 11.8,
+            "pts": 2.7,
+            "reb": 3.54
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 6.98,
+                  "nominal_coverage": 0.5,
+                  "upper": 14.49
+                },
+                "0.8": {
+                  "lower": 3.31,
+                  "nominal_coverage": 0.8,
+                  "upper": 18.17
+                },
+                "0.9": {
+                  "lower": 0.48,
+                  "nominal_coverage": 0.9,
+                  "upper": 20.99
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 10.74
+          },
+          "name": "Micah Potter",
+          "opponent": "DEN",
+          "participation": 0.6678,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.15,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.27
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.22
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.06
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.21
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 7.26
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 10.66
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 13.04
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.58
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.71,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.79
+                  },
+                  "0.8": {
+                    "lower": 0.3,
+                    "nominal_coverage": 0.8,
+                    "upper": 6.2
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 7.27
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.25
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "5217746",
+          "baseline_8b": {
+            "ast": 0.71,
+            "minutes": 6.4,
+            "pts": 2.7,
+            "reb": 1.74
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 2.17,
+                  "nominal_coverage": 0.5,
+                  "upper": 9.68
+                },
+                "0.8": {
+                  "lower": 0.0,
+                  "nominal_coverage": 0.8,
+                  "upper": 13.36
+                },
+                "0.9": {
+                  "lower": 0.0,
+                  "nominal_coverage": 0.9,
+                  "upper": 16.19
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 5.93
+          },
+          "name": "Yang Hansen",
+          "opponent": "DEN",
+          "participation": 0.5209,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.03
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 2.98
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.82
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 0.97
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.63
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 10.02
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 12.4
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.94
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.47,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.54
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.95
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.02
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.0
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4592435",
+          "baseline_8b": {
+            "ast": 0.19,
+            "minutes": 5.0,
+            "pts": 1.7,
+            "reb": 1.22
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 1.22,
+                  "nominal_coverage": 0.5,
+                  "upper": 8.73
+                },
+                "0.8": {
+                  "lower": 0.0,
+                  "nominal_coverage": 0.8,
+                  "upper": 12.41
+                },
+                "0.9": {
+                  "lower": 0.0,
+                  "nominal_coverage": 0.9,
+                  "upper": 15.23
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 4.98
+          },
+          "name": "Branden Carlson",
+          "opponent": "DEN",
+          "participation": 0.5202,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 1.7
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 2.65
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.49
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 0.64
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.4
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 9.79
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 12.18
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.72
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.23,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.3
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.71
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.78
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.76
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "3135046",
+          "baseline_8b": {
+            "ast": 1.49,
+            "minutes": 7.6,
+            "pts": 1.1,
+            "reb": 0.58
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 2.82,
+                  "nominal_coverage": 0.5,
+                  "upper": 10.33
+                },
+                "0.8": {
+                  "lower": 0.0,
+                  "nominal_coverage": 0.8,
+                  "upper": 14.0
+                },
+                "0.9": {
+                  "lower": 0.0,
+                  "nominal_coverage": 0.9,
+                  "upper": 16.83
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 6.57
+          },
+          "name": "Tyus Jones",
+          "opponent": "POR",
+          "participation": 0.5037,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.17,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.28
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.23
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.08
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.23
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.31
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 9.7
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 12.09
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.63
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.56
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.97
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.04
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.02
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4593043",
+          "baseline_8b": {
+            "ast": 0.28,
+            "minutes": 3.4,
+            "pts": 2.9,
+            "reb": 0.68
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 1.13,
+                  "nominal_coverage": 0.5,
+                  "upper": 8.64
+                },
+                "0.8": {
+                  "lower": 0.0,
+                  "nominal_coverage": 0.8,
+                  "upper": 12.32
+                },
+                "0.9": {
+                  "lower": 0.0,
+                  "nominal_coverage": 0.9,
+                  "upper": 15.14
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 4.88
+          },
+          "name": "John Tonje",
+          "opponent": "DEN",
+          "participation": 0.4684,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 1.78
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 2.73
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.57
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 0.72
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.31
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 9.7
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 12.09
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.62
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.01
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.42
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.49
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.48
+            }
+          },
+          "team": "POR"
+        },
+        {
+          "athlete_id": "4065813",
+          "baseline_8b": {},
+          "minutes": {
+            "intervals": {
+              "reason": "no_conditional_prediction",
+              "status": "abstained"
+            },
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Alpha Diallo",
+          "opponent": "POR",
+          "participation": 0.4822,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4431690",
+          "baseline_8b": {},
+          "minutes": {
+            "intervals": {
+              "reason": "no_conditional_prediction",
+              "status": "abstained"
+            },
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Zeke Nnaji",
+          "opponent": "POR",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4432181",
+          "baseline_8b": {},
+          "minutes": {
+            "intervals": {
+              "reason": "no_conditional_prediction",
+              "status": "abstained"
+            },
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Julian Strawther",
+          "opponent": "POR",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4433607",
+          "baseline_8b": {},
+          "minutes": {
+            "intervals": {
+              "reason": "no_conditional_prediction",
+              "status": "abstained"
+            },
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "DaRon Holmes II",
+          "opponent": "POR",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "DEN"
+        },
+        {
+          "athlete_id": "4565698",
+          "baseline_8b": {},
+          "minutes": {
+            "intervals": {
+              "reason": "no_conditional_prediction",
+              "status": "abstained"
+            },
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Bryce Hopkins",
+          "opponent": "POR",
+          "participation": 0.4792,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "DEN"
+        }
+      ],
+      "snapshot": {
+        "file": "backend/data/courtgeek/forecast_lab/snapshots/20261215T153910Z-34d494b99006.json.gz",
+        "forecast_sha256": "34d494b9900688691924b8462b4994e9786fa427d32a74b7a82eaf2b8df977b1",
+        "warehouse_sha256": "f1c4c1892bce3dac3cb331f380f4e04ddb3065020147c160ed29918c9f4f9ed5"
+      },
+      "timing": {
+        "authentic_pregame": true,
+        "issued_at_utc": "2026-12-15T15:39:10Z",
+        "minutes_after_tipoff": null,
+        "minutes_before_tipoff": 740.8,
+        "mode": "pregame",
+        "note": null,
+        "scheduled_tipoff_utc": "2026-12-16T04:00:00Z"
+      },
+      "tipoff_utc": "2026-12-16T04:00:00Z"
     }
   ],
   "gate": {
@@ -44155,7 +47658,7 @@
     "uncovered_findings": [],
     "unrelated_failures": []
   },
-  "generated_at_utc": "2026-12-15T11:57:30Z",
+  "generated_at_utc": "2026-12-15T15:39:10Z",
   "interval_notice": "Research estimates with nominal coverage only, not guaranteed accuracy. The levels are the 8D.2 split-conformal offsets' nominal 50%, 80% and 90%; no coverage was measured for an upcoming game, and Step 8D.1 remains INCONCLUSIVE. Each interval is conditional on the player playing and is not multiplied by the participation probability.",
   "label": "RESEARCH_ONLY",
   "model_provenance": {
@@ -44222,5 +47725,5 @@
     ]
   },
   "schema_version": "beta-forecast-2",
-  "warehouse_sha256": "cefe308e8f9691f6680d0da6c16a5bcaffdd1119ac76b6c890fbc77f89680041"
+  "warehouse_sha256": "f1c4c1892bce3dac3cb331f380f4e04ddb3065020147c160ed29918c9f4f9ed5"
 }
