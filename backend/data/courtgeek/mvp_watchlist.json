@@ -10,10 +10,10 @@
  },
  "statistics_source": "espn:summary via CourtGeek warehouse",
  "roster_source": "espn:team-roster",
- "roster_retrieved_at": "2026-12-14T09:45:47Z",
- "as_of": "2026-12-16T04:00:00+00:00",
- "generated_at": "2026-12-16T09:40:45Z",
- "completed_games": 383,
+ "roster_retrieved_at": "2026-12-17T12:51:00Z",
+ "as_of": "2026-12-17T02:47:00+00:00",
+ "generated_at": "2026-12-17T12:55:12Z",
+ "completed_games": 396,
  "contenders": [
   {
    "rank": 1,
@@ -22,12 +22,12 @@
    "expert_points": 102,
    "team_abbreviation": "SA",
    "team_espn_id": "24",
-   "games_played": 26,
-   "pts": 32.3,
-   "reb": 12.5,
+   "games_played": 27,
+   "pts": 32.1,
+   "reb": 12.6,
    "ast": 3.1,
-   "last_game": "2026-12-16T01:00:00+00:00",
-   "team_wins": 22,
+   "last_game": "2026-12-17T00:30:00+00:00",
+   "team_wins": 23,
    "team_losses": 6
   },
   {
@@ -52,12 +52,12 @@
    "expert_points": 28,
    "team_abbreviation": "LAL",
    "team_espn_id": "13",
-   "games_played": 21,
-   "pts": 35.9,
-   "reb": 6.7,
-   "ast": 7.9,
-   "last_game": "2026-12-07T00:00:00+00:00",
-   "team_wins": 19,
+   "games_played": 22,
+   "pts": 36.1,
+   "reb": 6.6,
+   "ast": 7.7,
+   "last_game": "2026-12-17T02:47:00+00:00",
+   "team_wins": 20,
    "team_losses": 6
   },
   {
@@ -67,12 +67,12 @@
    "expert_points": 26,
    "team_abbreviation": "OKC",
    "team_espn_id": "25",
-   "games_played": 24,
-   "pts": 31.3,
+   "games_played": 25,
+   "pts": 31.2,
    "reb": 4.2,
    "ast": 5.2,
-   "last_game": "2026-12-13T20:30:00+00:00",
-   "team_wins": 13,
+   "last_game": "2026-12-17T01:00:00+00:00",
+   "team_wins": 14,
    "team_losses": 12
   },
   {
@@ -82,13 +82,13 @@
    "expert_points": 8,
    "team_abbreviation": "MIA",
    "team_espn_id": "14",
-   "games_played": 23,
-   "pts": 27.9,
-   "reb": 12.7,
-   "ast": 5.4,
-   "last_game": "2026-12-15T01:00:00+00:00",
+   "games_played": 24,
+   "pts": 27.2,
+   "reb": 13.0,
+   "ast": 5.3,
+   "last_game": "2026-12-17T01:00:00+00:00",
    "team_wins": 17,
-   "team_losses": 8
+   "team_losses": 9
   }
  ]
 }
