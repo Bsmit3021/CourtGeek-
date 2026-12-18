@@ -1,7 +1,7 @@
 {
   "season": 2027,
-  "generated_at": "2026-12-17T12:54:17+00:00",
-  "model_version": "2026.08.1+11db2f7a",
+  "generated_at": "2026-12-18T12:34:06+00:00",
+  "model_version": "2026.08.1+59b6192e",
   "teams": [
     {
       "team_id": 27,
@@ -90,7 +90,7 @@
       "abbreviation": "ATL",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/atl.png",
-      "elo": 1549.3,
+      "elo": 1558.7,
       "rank": 10
     },
     {
@@ -103,13 +103,22 @@
       "rank": 11
     },
     {
+      "team_id": 25,
+      "name": "Portland Trail Blazers",
+      "abbreviation": "POR",
+      "conference": "Western Conference",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/por.png",
+      "elo": 1533.9,
+      "rank": 12
+    },
+    {
       "team_id": 22,
       "name": "Orlando Magic",
       "abbreviation": "ORL",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/orl.png",
       "elo": 1529.3,
-      "rank": 12
+      "rank": 13
     },
     {
       "team_id": 8,
@@ -117,26 +126,8 @@
       "abbreviation": "DEN",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/den.png",
-      "elo": 1528.3,
-      "rank": 13
-    },
-    {
-      "team_id": 25,
-      "name": "Portland Trail Blazers",
-      "abbreviation": "POR",
-      "conference": "Western Conference",
-      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/por.png",
-      "elo": 1524.7,
+      "elo": 1519.0,
       "rank": 14
-    },
-    {
-      "team_id": 7,
-      "name": "Dallas Mavericks",
-      "abbreviation": "DAL",
-      "conference": "Western Conference",
-      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/dal.png",
-      "elo": 1513.4,
-      "rank": 15
     },
     {
       "team_id": 23,
@@ -144,7 +135,16 @@
       "abbreviation": "PHI",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
-      "elo": 1507.8,
+      "elo": 1512.5,
+      "rank": 15
+    },
+    {
+      "team_id": 7,
+      "name": "Dallas Mavericks",
+      "abbreviation": "DAL",
+      "conference": "Western Conference",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/dal.png",
+      "elo": 1508.7,
       "rank": 16
     },
     {
@@ -175,21 +175,21 @@
       "rank": 19
     },
     {
-      "team_id": 12,
-      "name": "Indiana Pacers",
-      "abbreviation": "IND",
-      "conference": "Eastern Conference",
-      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/ind.png",
-      "elo": 1477.7,
-      "rank": 20
-    },
-    {
       "team_id": 10,
       "name": "Golden State Warriors",
       "abbreviation": "GS",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/gs.png",
       "elo": 1475.0,
+      "rank": 20
+    },
+    {
+      "team_id": 12,
+      "name": "Indiana Pacers",
+      "abbreviation": "IND",
+      "conference": "Eastern Conference",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/ind.png",
+      "elo": 1468.5,
       "rank": 21
     },
     {
