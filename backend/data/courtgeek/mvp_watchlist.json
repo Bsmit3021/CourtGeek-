@@ -11,9 +11,9 @@
  "statistics_source": "espn:summary via CourtGeek warehouse",
  "roster_source": "espn:team-roster",
  "roster_retrieved_at": "2026-12-21T14:55:54Z",
- "as_of": "2026-12-22T03:30:00+00:00",
- "generated_at": "2026-12-22T13:56:25Z",
- "completed_games": 435,
+ "as_of": "2026-12-23T03:30:00+00:00",
+ "generated_at": "2026-12-23T13:40:00Z",
+ "completed_games": 438,
  "contenders": [
   {
    "rank": 1,
@@ -67,13 +67,13 @@
    "expert_points": 26,
    "team_abbreviation": "OKC",
    "team_espn_id": "25",
-   "games_played": 27,
+   "games_played": 28,
    "pts": 30.9,
-   "reb": 4.2,
-   "ast": 5.2,
-   "last_game": "2026-12-21T00:00:00+00:00",
+   "reb": 4.1,
+   "ast": 5.1,
+   "last_game": "2026-12-23T01:00:00+00:00",
    "team_wins": 15,
-   "team_losses": 13
+   "team_losses": 14
   },
   {
    "rank": 5,
