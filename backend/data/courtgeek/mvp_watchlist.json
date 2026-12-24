@@ -11,9 +11,9 @@
  "statistics_source": "espn:summary via CourtGeek warehouse",
  "roster_source": "espn:team-roster",
  "roster_retrieved_at": "2026-12-21T14:55:54Z",
- "as_of": "2026-12-23T03:30:00+00:00",
- "generated_at": "2026-12-23T13:40:00Z",
- "completed_games": 438,
+ "as_of": "2026-12-24T03:30:00+00:00",
+ "generated_at": "2026-12-24T13:45:50Z",
+ "completed_games": 453,
  "contenders": [
   {
    "rank": 1,
@@ -22,12 +22,12 @@
    "expert_points": 102,
    "team_abbreviation": "SA",
    "team_espn_id": "24",
-   "games_played": 29,
-   "pts": 31.8,
-   "reb": 12.6,
-   "ast": 3.0,
-   "last_game": "2026-12-21T00:00:00+00:00",
-   "team_wins": 25,
+   "games_played": 30,
+   "pts": 31.6,
+   "reb": 12.7,
+   "ast": 2.9,
+   "last_game": "2026-12-24T00:30:00+00:00",
+   "team_wins": 26,
    "team_losses": 7
   },
   {
@@ -37,12 +37,12 @@
    "expert_points": 31,
    "team_abbreviation": "DEN",
    "team_espn_id": "7",
-   "games_played": 27,
-   "pts": 23.6,
-   "reb": 10.1,
+   "games_played": 28,
+   "pts": 23.3,
+   "reb": 10.0,
    "ast": 8.9,
-   "last_game": "2026-12-22T03:30:00+00:00",
-   "team_wins": 15,
+   "last_game": "2026-12-24T03:00:00+00:00",
+   "team_wins": 16,
    "team_losses": 12
   },
   {
@@ -52,13 +52,13 @@
    "expert_points": 28,
    "team_abbreviation": "LAL",
    "team_espn_id": "13",
-   "games_played": 24,
-   "pts": 36.5,
-   "reb": 6.6,
+   "games_played": 25,
+   "pts": 36.0,
+   "reb": 6.4,
    "ast": 7.8,
-   "last_game": "2026-12-22T03:00:00+00:00",
+   "last_game": "2026-12-24T03:00:00+00:00",
    "team_wins": 23,
-   "team_losses": 6
+   "team_losses": 7
   },
   {
    "rank": 4,
@@ -67,12 +67,12 @@
    "expert_points": 26,
    "team_abbreviation": "OKC",
    "team_espn_id": "25",
-   "games_played": 28,
-   "pts": 30.9,
+   "games_played": 29,
+   "pts": 30.5,
    "reb": 4.1,
    "ast": 5.1,
-   "last_game": "2026-12-23T01:00:00+00:00",
-   "team_wins": 15,
+   "last_game": "2026-12-24T01:00:00+00:00",
+   "team_wins": 16,
    "team_losses": 14
   },
   {
@@ -82,13 +82,13 @@
    "expert_points": 8,
    "team_abbreviation": "MIA",
    "team_espn_id": "14",
-   "games_played": 27,
+   "games_played": 28,
    "pts": 27.4,
-   "reb": 12.7,
+   "reb": 12.6,
    "ast": 5.3,
-   "last_game": "2026-12-22T00:30:00+00:00",
+   "last_game": "2026-12-24T00:30:00+00:00",
    "team_wins": 20,
-   "team_losses": 9
+   "team_losses": 10
   }
  ]
 }
