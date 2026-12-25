@@ -2,7 +2,7 @@
   "season": 2027,
   "basis": "live",
   "metric": "p_conference_title",
-  "generated_at": "2026-12-25T16:49:51+00:00",
+  "generated_at": "2026-12-25T17:44:07+00:00",
   "tracked_per_conference": 6,
   "teams": {
     "NY": {
@@ -5015,7 +5015,7 @@
     },
     {
       "date": "2026-12-25",
-      "generated_at": "2026-12-25T16:49:25+00:00",
+      "generated_at": "2026-12-25T17:43:49+00:00",
       "games_played": 452,
       "model_version": "2026.08.1+db34cd29",
       "probabilities": {
