@@ -1,15 +1,15 @@
 {
   "season": 2027,
   "season_start": "2026-10-20T19:00:00+00:00",
-  "generated_at": "2026-12-25T13:35:58+00:00",
+  "generated_at": "2026-12-25T16:49:25+00:00",
   "ingestion": {
     "source": "espn",
     "status": "ok",
-    "attempted_at": "2026-12-25T13:35:50+00:00",
+    "attempted_at": "2026-12-25T16:49:17+00:00",
     "seasons": [
       2027
     ],
-    "last_success_at": "2026-12-25T13:35:50+00:00",
+    "last_success_at": "2026-12-25T16:49:17+00:00",
     "event_count": 1298,
     "warehouse_updated": true,
     "error": null,
@@ -19,9 +19,9 @@
       "skipped": 0
     }
   },
-  "model_version": "2026.08.1+0dd6aa7e",
+  "model_version": "2026.08.1+db34cd29",
   "trained_through": "2026-12-24T03:30:00+00:00",
-  "artifact_sha256": "20f977a08cda532597e0815318a5dc2d436c47a400f0ee7da678caa964572e66",
+  "artifact_sha256": "e55392f4b06d907cfa78e62a5cbb47d16913bcc6aa2d5fd9f4916773d14ab093",
   "feature_pipeline": "season-boundary-and-schedule-v2",
   "n_games": 778,
   "n_priced": 0,
