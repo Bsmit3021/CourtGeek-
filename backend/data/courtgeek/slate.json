@@ -6,8 +6,8 @@
   "401909100",
   "401909101"
  ],
- "games_today": false,
- "nba_day": "2026-12-24",
+ "games_today": true,
+ "nba_day": "2026-12-25",
  "schema_version": 1,
  "slate_day": "2026-12-25"
 }
