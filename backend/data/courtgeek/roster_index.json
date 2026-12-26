@@ -1,4 +1,4 @@
-{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-12-21T14:55:54Z","team_count":30,"player_count":530,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
+{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-12-26T12:50:55Z","team_count":30,"player_count":529,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
 ["1966","LeBron James","20","PHI","F"],
 ["3195","Mike Conley","2","BOS","G"],
 ["3202","Kevin Durant","10","HOU","F"],
@@ -141,7 +141,6 @@
 ["4222252","Isaiah Hartenstein","25","OKC","C"],
 ["4277811","Collin Sexton","13","LAL","G"],
 ["4277813","Herbert Jones","3","NO","F"],
-["4277843","Gary Trent Jr.","15","MIL","G"],
 ["4277847","Wendell Carter Jr.","19","ORL","C"],
 ["4277848","Marvin Bagley III","7","DEN","F"],
 ["4277869","Jose Alvarado","18","NY","G"],
