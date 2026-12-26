@@ -1,17 +1,17 @@
 {
   "counts": {
-    "games": 12,
-    "interval_estimates_displayed": 1345,
-    "interval_estimates_withheld": 355,
+    "games": 13,
+    "interval_estimates_displayed": 1461,
+    "interval_estimates_withheld": 383,
     "late_issued_games": 0,
-    "players": 425,
-    "pregame_games": 12,
-    "stat_estimates_displayed": 981,
-    "stat_estimates_generated": 1275,
-    "stat_estimates_withheld": 294
+    "players": 461,
+    "pregame_games": 13,
+    "stat_estimates_displayed": 1068,
+    "stat_estimates_generated": 1383,
+    "stat_estimates_withheld": 315
   },
   "disclaimer": "BETA \u2014 EXPERIMENTAL MODEL ESTIMATES",
-  "forecast_sha256": "ed559cc741cd95ac58ed4bf43dfbb8bf3545c4d09c5cc751b27d41c640bbff63",
+  "forecast_sha256": "ec76c858c17811770cb8c298aacee19fd5b752d4044ecb8fd6bfbca12b124e64",
   "games": [
     {
       "away": "SA",
@@ -42072,6 +42072,3600 @@
         "scheduled_tipoff_utc": "2026-12-27T01:00:00Z"
       },
       "tipoff_utc": "2026-12-27T01:00:00Z"
+    },
+    {
+      "away": "MEM",
+      "fixture": "MEM @ LAC",
+      "freshness": {
+        "LAC": "usable",
+        "MEM": "usable"
+      },
+      "game_id": "401910194",
+      "home": "LAC",
+      "players": [
+        {
+          "athlete_id": "4903027",
+          "baseline_8b": {
+            "ast": 3.57,
+            "minutes": 29.8,
+            "pts": 21.8,
+            "reb": 7.33
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 28.16,
+                  "nominal_coverage": 0.5,
+                  "upper": 35.67
+                },
+                "0.8": {
+                  "lower": 24.49,
+                  "nominal_coverage": 0.8,
+                  "upper": 39.35
+                },
+                "0.9": {
+                  "lower": 21.66,
+                  "nominal_coverage": 0.9,
+                  "upper": 42.17
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 31.92
+          },
+          "name": "Cedric Coward",
+          "opponent": "LAC",
+          "participation": 0.9843,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.47,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.59
+                  },
+                  "0.8": {
+                    "lower": 1.52,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.54
+                  },
+                  "0.9": {
+                    "lower": 0.67,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.38
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.53
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 17.75,
+                    "nominal_coverage": 0.5,
+                    "upper": 25.12
+                  },
+                  "0.8": {
+                    "lower": 14.36,
+                    "nominal_coverage": 0.8,
+                    "upper": 28.51
+                  },
+                  "0.9": {
+                    "lower": 11.97,
+                    "nominal_coverage": 0.9,
+                    "upper": 30.9
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 21.44
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 5.85,
+                    "nominal_coverage": 0.5,
+                    "upper": 8.92
+                  },
+                  "0.8": {
+                    "lower": 4.44,
+                    "nominal_coverage": 0.8,
+                    "upper": 10.33
+                  },
+                  "0.9": {
+                    "lower": 3.37,
+                    "nominal_coverage": 0.9,
+                    "upper": 11.4
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 7.38
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "4433083",
+          "baseline_8b": {
+            "ast": 7.1,
+            "minutes": 32.2,
+            "pts": 17.7,
+            "reb": 4.2
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 29.19,
+                  "nominal_coverage": 0.5,
+                  "upper": 36.7
+                },
+                "0.8": {
+                  "lower": 25.51,
+                  "nominal_coverage": 0.8,
+                  "upper": 40.37
+                },
+                "0.9": {
+                  "lower": 22.68,
+                  "nominal_coverage": 0.9,
+                  "upper": 43.2
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 32.94
+          },
+          "name": "Cam Spencer",
+          "opponent": "LAC",
+          "participation": 0.9848,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 5.77,
+                    "nominal_coverage": 0.5,
+                    "upper": 7.89
+                  },
+                  "0.8": {
+                    "lower": 4.82,
+                    "nominal_coverage": 0.8,
+                    "upper": 8.84
+                  },
+                  "0.9": {
+                    "lower": 3.98,
+                    "nominal_coverage": 0.9,
+                    "upper": 9.68
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 6.83
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 14.82,
+                    "nominal_coverage": 0.5,
+                    "upper": 22.19
+                  },
+                  "0.8": {
+                    "lower": 11.43,
+                    "nominal_coverage": 0.8,
+                    "upper": 25.58
+                  },
+                  "0.9": {
+                    "lower": 9.05,
+                    "nominal_coverage": 0.9,
+                    "upper": 27.97
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 18.51
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.69,
+                    "nominal_coverage": 0.5,
+                    "upper": 5.76
+                  },
+                  "0.8": {
+                    "lower": 1.28,
+                    "nominal_coverage": 0.8,
+                    "upper": 7.18
+                  },
+                  "0.9": {
+                    "lower": 0.21,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.25
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.23
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "4065733",
+          "baseline_8b": {
+            "ast": 4.7,
+            "minutes": 27.2,
+            "pts": 17.6,
+            "reb": 3.13
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 22.07,
+                  "nominal_coverage": 0.5,
+                  "upper": 29.58
+                },
+                "0.8": {
+                  "lower": 18.39,
+                  "nominal_coverage": 0.8,
+                  "upper": 33.25
+                },
+                "0.9": {
+                  "lower": 15.56,
+                  "nominal_coverage": 0.9,
+                  "upper": 36.08
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 25.82
+          },
+          "name": "Ty Jerome",
+          "opponent": "LAC",
+          "participation": 0.9042,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.91,
+                    "nominal_coverage": 0.5,
+                    "upper": 5.03
+                  },
+                  "0.8": {
+                    "lower": 1.96,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.98
+                  },
+                  "0.9": {
+                    "lower": 1.11,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.82
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.97
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 12.86,
+                    "nominal_coverage": 0.5,
+                    "upper": 20.22
+                  },
+                  "0.8": {
+                    "lower": 9.47,
+                    "nominal_coverage": 0.8,
+                    "upper": 23.62
+                  },
+                  "0.9": {
+                    "lower": 7.08,
+                    "nominal_coverage": 0.9,
+                    "upper": 26.0
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 16.54
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.32,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.39
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.8
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.87
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.86
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "5041935",
+          "baseline_8b": {
+            "ast": 4.53,
+            "minutes": 25.0,
+            "pts": 15.3,
+            "reb": 7.25
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 22.6,
+                  "nominal_coverage": 0.5,
+                  "upper": 30.11
+                },
+                "0.8": {
+                  "lower": 18.92,
+                  "nominal_coverage": 0.8,
+                  "upper": 33.78
+                },
+                "0.9": {
+                  "lower": 16.1,
+                  "nominal_coverage": 0.9,
+                  "upper": 36.61
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 26.35
+          },
+          "name": "Cameron Boozer",
+          "opponent": "LAC",
+          "participation": 0.9784,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 3.21,
+                    "nominal_coverage": 0.5,
+                    "upper": 5.33
+                  },
+                  "0.8": {
+                    "lower": 2.26,
+                    "nominal_coverage": 0.8,
+                    "upper": 6.28
+                  },
+                  "0.9": {
+                    "lower": 1.42,
+                    "nominal_coverage": 0.9,
+                    "upper": 7.13
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.27
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 11.77,
+                    "nominal_coverage": 0.5,
+                    "upper": 19.14
+                  },
+                  "0.8": {
+                    "lower": 8.38,
+                    "nominal_coverage": 0.8,
+                    "upper": 22.53
+                  },
+                  "0.9": {
+                    "lower": 5.99,
+                    "nominal_coverage": 0.9,
+                    "upper": 24.91
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 15.45
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 5.4,
+                    "nominal_coverage": 0.5,
+                    "upper": 8.47
+                  },
+                  "0.8": {
+                    "lower": 3.99,
+                    "nominal_coverage": 0.8,
+                    "upper": 9.88
+                  },
+                  "0.9": {
+                    "lower": 2.92,
+                    "nominal_coverage": 0.9,
+                    "upper": 10.96
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 6.94
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "4396907",
+          "baseline_8b": {
+            "ast": 6.7,
+            "minutes": 26.6,
+            "pts": 15.8,
+            "reb": 1.67
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 24.09,
+                  "nominal_coverage": 0.5,
+                  "upper": 31.6
+                },
+                "0.8": {
+                  "lower": 20.41,
+                  "nominal_coverage": 0.8,
+                  "upper": 35.27
+                },
+                "0.9": {
+                  "lower": 17.59,
+                  "nominal_coverage": 0.9,
+                  "upper": 38.1
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 27.84
+          },
+          "name": "Darius Garland",
+          "opponent": "MEM",
+          "participation": 0.9757,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 4.48,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.6
+                  },
+                  "0.8": {
+                    "lower": 3.53,
+                    "nominal_coverage": 0.8,
+                    "upper": 7.55
+                  },
+                  "0.9": {
+                    "lower": 2.69,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.4
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 5.54
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 11.59,
+                    "nominal_coverage": 0.5,
+                    "upper": 18.96
+                  },
+                  "0.8": {
+                    "lower": 8.2,
+                    "nominal_coverage": 0.8,
+                    "upper": 22.35
+                  },
+                  "0.9": {
+                    "lower": 5.81,
+                    "nominal_coverage": 0.9,
+                    "upper": 24.74
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 15.28
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.62,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.69
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.1
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.17
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.16
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "3913176",
+          "baseline_8b": {
+            "ast": 3.56,
+            "minutes": 25.0,
+            "pts": 15.7,
+            "reb": 3.64
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 24.97,
+                  "nominal_coverage": 0.5,
+                  "upper": 32.48
+                },
+                "0.8": {
+                  "lower": 21.29,
+                  "nominal_coverage": 0.8,
+                  "upper": 36.15
+                },
+                "0.9": {
+                  "lower": 18.47,
+                  "nominal_coverage": 0.9,
+                  "upper": 38.98
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 28.72
+          },
+          "name": "Brandon Ingram",
+          "opponent": "MEM",
+          "participation": 0.9832,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.61,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.73
+                  },
+                  "0.8": {
+                    "lower": 1.66,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.68
+                  },
+                  "0.9": {
+                    "lower": 0.81,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.52
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.67
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 10.52,
+                    "nominal_coverage": 0.5,
+                    "upper": 17.88
+                  },
+                  "0.8": {
+                    "lower": 7.12,
+                    "nominal_coverage": 0.8,
+                    "upper": 21.27
+                  },
+                  "0.9": {
+                    "lower": 4.74,
+                    "nominal_coverage": 0.9,
+                    "upper": 23.66
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 14.2
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.69,
+                    "nominal_coverage": 0.5,
+                    "upper": 5.76
+                  },
+                  "0.8": {
+                    "lower": 1.27,
+                    "nominal_coverage": 0.8,
+                    "upper": 7.17
+                  },
+                  "0.9": {
+                    "lower": 0.2,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.24
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.22
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "5254165",
+          "baseline_8b": {
+            "ast": 2.38,
+            "minutes": 25.2,
+            "pts": 11.8,
+            "reb": 3.75
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 20.26,
+                  "nominal_coverage": 0.5,
+                  "upper": 27.77
+                },
+                "0.8": {
+                  "lower": 16.59,
+                  "nominal_coverage": 0.8,
+                  "upper": 31.45
+                },
+                "0.9": {
+                  "lower": 13.76,
+                  "nominal_coverage": 0.9,
+                  "upper": 34.27
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 24.02
+          },
+          "name": "Keaton Wagler",
+          "opponent": "MEM",
+          "participation": 0.9672,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.87,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.99
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.94
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.79
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.93
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 7.39,
+                    "nominal_coverage": 0.5,
+                    "upper": 14.75
+                  },
+                  "0.8": {
+                    "lower": 4.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 18.15
+                  },
+                  "0.9": {
+                    "lower": 1.61,
+                    "nominal_coverage": 0.9,
+                    "upper": 20.53
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 11.07
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.91,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.98
+                  },
+                  "0.8": {
+                    "lower": 0.5,
+                    "nominal_coverage": 0.8,
+                    "upper": 6.39
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 7.46
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.45
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4065778",
+          "baseline_8b": {
+            "ast": 2.4,
+            "minutes": 27.8,
+            "pts": 8.3,
+            "reb": 5.54
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 24.07,
+                  "nominal_coverage": 0.5,
+                  "upper": 31.58
+                },
+                "0.8": {
+                  "lower": 20.4,
+                  "nominal_coverage": 0.8,
+                  "upper": 35.26
+                },
+                "0.9": {
+                  "lower": 17.57,
+                  "nominal_coverage": 0.9,
+                  "upper": 38.08
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 27.83
+          },
+          "name": "Max Strus",
+          "opponent": "MEM",
+          "participation": 0.9818,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.13,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.25
+                  },
+                  "0.8": {
+                    "lower": 0.18,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.2
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.04
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.19
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 6.3,
+                    "nominal_coverage": 0.5,
+                    "upper": 13.67
+                  },
+                  "0.8": {
+                    "lower": 2.91,
+                    "nominal_coverage": 0.8,
+                    "upper": 17.06
+                  },
+                  "0.9": {
+                    "lower": 0.53,
+                    "nominal_coverage": 0.9,
+                    "upper": 19.45
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 9.99
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 3.81,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.88
+                  },
+                  "0.8": {
+                    "lower": 2.4,
+                    "nominal_coverage": 0.8,
+                    "upper": 8.29
+                  },
+                  "0.9": {
+                    "lower": 1.33,
+                    "nominal_coverage": 0.9,
+                    "upper": 9.36
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 5.35
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "2991070",
+          "baseline_8b": {
+            "ast": 1.64,
+            "minutes": 21.6,
+            "pts": 10.4,
+            "reb": 1.75
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 17.01,
+                  "nominal_coverage": 0.5,
+                  "upper": 24.52
+                },
+                "0.8": {
+                  "lower": 13.33,
+                  "nominal_coverage": 0.8,
+                  "upper": 28.2
+                },
+                "0.9": {
+                  "lower": 10.51,
+                  "nominal_coverage": 0.9,
+                  "upper": 31.02
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 20.77
+          },
+          "name": "Jerami Grant",
+          "opponent": "LAC",
+          "participation": 0.9772,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.62,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.74
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.69
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.53
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.68
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 6.22,
+                    "nominal_coverage": 0.5,
+                    "upper": 13.59
+                  },
+                  "0.8": {
+                    "lower": 2.83,
+                    "nominal_coverage": 0.8,
+                    "upper": 16.98
+                  },
+                  "0.9": {
+                    "lower": 0.44,
+                    "nominal_coverage": 0.9,
+                    "upper": 19.37
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 9.91
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.69,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.76
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.17
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.24
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.23
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "3064290",
+          "baseline_8b": {
+            "ast": 2.8,
+            "minutes": 25.2,
+            "pts": 8.1,
+            "reb": 4.73
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 21.8,
+                  "nominal_coverage": 0.5,
+                  "upper": 29.31
+                },
+                "0.8": {
+                  "lower": 18.12,
+                  "nominal_coverage": 0.8,
+                  "upper": 32.99
+                },
+                "0.9": {
+                  "lower": 15.3,
+                  "nominal_coverage": 0.9,
+                  "upper": 35.81
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 25.55
+          },
+          "name": "Aaron Gordon",
+          "opponent": "MEM",
+          "participation": 0.9801,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.74,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.85
+                  },
+                  "0.8": {
+                    "lower": 0.79,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.8
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.65
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.79
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 6.1,
+                    "nominal_coverage": 0.5,
+                    "upper": 13.47
+                  },
+                  "0.8": {
+                    "lower": 2.71,
+                    "nominal_coverage": 0.8,
+                    "upper": 16.86
+                  },
+                  "0.9": {
+                    "lower": 0.33,
+                    "nominal_coverage": 0.9,
+                    "upper": 19.25
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 9.79
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 3.25,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.32
+                  },
+                  "0.8": {
+                    "lower": 1.84,
+                    "nominal_coverage": 0.8,
+                    "upper": 7.73
+                  },
+                  "0.9": {
+                    "lower": 0.77,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.8
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.79
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "3448",
+          "baseline_8b": {
+            "ast": 1.43,
+            "minutes": 22.0,
+            "pts": 10.7,
+            "reb": 4.4
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 19.08,
+                  "nominal_coverage": 0.5,
+                  "upper": 26.59
+                },
+                "0.8": {
+                  "lower": 15.41,
+                  "nominal_coverage": 0.8,
+                  "upper": 30.27
+                },
+                "0.9": {
+                  "lower": 12.58,
+                  "nominal_coverage": 0.9,
+                  "upper": 33.1
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 22.84
+          },
+          "name": "Brook Lopez",
+          "opponent": "MEM",
+          "participation": 0.9808,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.56,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.68
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.63
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.47
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.62
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 6.01,
+                    "nominal_coverage": 0.5,
+                    "upper": 13.38
+                  },
+                  "0.8": {
+                    "lower": 2.62,
+                    "nominal_coverage": 0.8,
+                    "upper": 16.77
+                  },
+                  "0.9": {
+                    "lower": 0.23,
+                    "nominal_coverage": 0.9,
+                    "upper": 19.16
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 9.7
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.71,
+                    "nominal_coverage": 0.5,
+                    "upper": 5.78
+                  },
+                  "0.8": {
+                    "lower": 1.3,
+                    "nominal_coverage": 0.8,
+                    "upper": 7.19
+                  },
+                  "0.9": {
+                    "lower": 0.23,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.26
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.25
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "6580",
+          "baseline_8b": {
+            "ast": 2.12,
+            "minutes": 20.2,
+            "pts": 11.8,
+            "reb": 1.14
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 16.77,
+                  "nominal_coverage": 0.5,
+                  "upper": 24.28
+                },
+                "0.8": {
+                  "lower": 13.09,
+                  "nominal_coverage": 0.8,
+                  "upper": 27.95
+                },
+                "0.9": {
+                  "lower": 10.27,
+                  "nominal_coverage": 0.9,
+                  "upper": 30.78
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 20.52
+          },
+          "name": "Bradley Beal",
+          "opponent": "MEM",
+          "participation": 0.7975,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.07,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.19
+                  },
+                  "0.8": {
+                    "lower": 0.12,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.14
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.98
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.13
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 5.45,
+                    "nominal_coverage": 0.5,
+                    "upper": 12.82
+                  },
+                  "0.8": {
+                    "lower": 2.06,
+                    "nominal_coverage": 0.8,
+                    "upper": 16.21
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 18.6
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 9.13
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.95
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.36
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.43
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.42
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4600663",
+          "baseline_8b": {
+            "ast": 1.17,
+            "minutes": 21.4,
+            "pts": 9.2,
+            "reb": 6.84
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 17.33,
+                  "nominal_coverage": 0.5,
+                  "upper": 24.84
+                },
+                "0.8": {
+                  "lower": 13.65,
+                  "nominal_coverage": 0.8,
+                  "upper": 28.51
+                },
+                "0.9": {
+                  "lower": 10.83,
+                  "nominal_coverage": 0.9,
+                  "upper": 31.34
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 21.08
+          },
+          "name": "Zach Edey",
+          "opponent": "LAC",
+          "participation": 0.9786,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.35,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.46
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.41
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.26
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.4
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 5.3,
+                    "nominal_coverage": 0.5,
+                    "upper": 12.67
+                  },
+                  "0.8": {
+                    "lower": 1.91,
+                    "nominal_coverage": 0.8,
+                    "upper": 16.06
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 18.45
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 8.99
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 5.5,
+                    "nominal_coverage": 0.5,
+                    "upper": 8.57
+                  },
+                  "0.8": {
+                    "lower": 4.09,
+                    "nominal_coverage": 0.8,
+                    "upper": 9.98
+                  },
+                  "0.9": {
+                    "lower": 3.02,
+                    "nominal_coverage": 0.9,
+                    "upper": 11.05
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 7.03
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "4396818",
+          "baseline_8b": {
+            "ast": 2.93,
+            "minutes": 24.4,
+            "pts": 10.5,
+            "reb": 2.72
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 17.93,
+                  "nominal_coverage": 0.5,
+                  "upper": 25.44
+                },
+                "0.8": {
+                  "lower": 14.26,
+                  "nominal_coverage": 0.8,
+                  "upper": 29.12
+                },
+                "0.9": {
+                  "lower": 11.43,
+                  "nominal_coverage": 0.9,
+                  "upper": 31.94
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 21.69
+          },
+          "name": "Jordan Miller",
+          "opponent": "MEM",
+          "participation": 0.945,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.42,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.54
+                  },
+                  "0.8": {
+                    "lower": 0.47,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.49
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.34
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.48
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 5.1,
+                    "nominal_coverage": 0.5,
+                    "upper": 12.47
+                  },
+                  "0.8": {
+                    "lower": 1.71,
+                    "nominal_coverage": 0.8,
+                    "upper": 15.86
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 18.24
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 8.78
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.8,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.87
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.28
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.35
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.33
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4432810",
+          "baseline_8b": {
+            "ast": 0.3,
+            "minutes": 19.2,
+            "pts": 10.1,
+            "reb": 5.34
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 15.19,
+                  "nominal_coverage": 0.5,
+                  "upper": 22.7
+                },
+                "0.8": {
+                  "lower": 11.51,
+                  "nominal_coverage": 0.8,
+                  "upper": 26.37
+                },
+                "0.9": {
+                  "lower": 8.69,
+                  "nominal_coverage": 0.9,
+                  "upper": 29.2
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 18.94
+          },
+          "name": "Isaiah Stewart",
+          "opponent": "LAC",
+          "participation": 0.9675,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 1.96
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 2.91
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.76
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 0.9
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 5.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 12.36
+                  },
+                  "0.8": {
+                    "lower": 1.61,
+                    "nominal_coverage": 0.8,
+                    "upper": 15.76
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 18.14
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 8.68
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 3.88,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.95
+                  },
+                  "0.8": {
+                    "lower": 2.47,
+                    "nominal_coverage": 0.8,
+                    "upper": 8.36
+                  },
+                  "0.9": {
+                    "lower": 1.4,
+                    "nominal_coverage": 0.9,
+                    "upper": 9.43
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 5.41
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "5112087",
+          "baseline_8b": {
+            "ast": 1.25,
+            "minutes": 21.8,
+            "pts": 7.8,
+            "reb": 3.36
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 18.35,
+                  "nominal_coverage": 0.5,
+                  "upper": 25.86
+                },
+                "0.8": {
+                  "lower": 14.67,
+                  "nominal_coverage": 0.8,
+                  "upper": 29.53
+                },
+                "0.9": {
+                  "lower": 11.85,
+                  "nominal_coverage": 0.9,
+                  "upper": 32.36
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 22.1
+          },
+          "name": "Jaylen Wells",
+          "opponent": "LAC",
+          "participation": 0.9701,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.36,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.48
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.43
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.27
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.42
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 4.52,
+                    "nominal_coverage": 0.5,
+                    "upper": 11.89
+                  },
+                  "0.8": {
+                    "lower": 1.13,
+                    "nominal_coverage": 0.8,
+                    "upper": 15.28
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 17.66
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 8.2
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.85,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.92
+                  },
+                  "0.8": {
+                    "lower": 0.44,
+                    "nominal_coverage": 0.8,
+                    "upper": 6.33
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 7.4
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.39
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "4431785",
+          "baseline_8b": {
+            "ast": 1.75,
+            "minutes": 16.8,
+            "pts": 7.2,
+            "reb": 2.07
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 13.82,
+                  "nominal_coverage": 0.5,
+                  "upper": 21.33
+                },
+                "0.8": {
+                  "lower": 10.14,
+                  "nominal_coverage": 0.8,
+                  "upper": 25.0
+                },
+                "0.9": {
+                  "lower": 7.32,
+                  "nominal_coverage": 0.9,
+                  "upper": 27.83
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 17.57
+          },
+          "name": "Scotty Pippen Jr.",
+          "opponent": "LAC",
+          "participation": 0.9652,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.7,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.81
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.76
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.61
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.76
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 4.25,
+                    "nominal_coverage": 0.5,
+                    "upper": 11.62
+                  },
+                  "0.8": {
+                    "lower": 0.86,
+                    "nominal_coverage": 0.8,
+                    "upper": 15.01
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 17.39
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 7.93
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.92,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.99
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.4
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.47
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.46
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "4781746",
+          "baseline_8b": {
+            "ast": 4.0,
+            "minutes": 16.0,
+            "pts": 8.0,
+            "reb": 2.92
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 11.62,
+                  "nominal_coverage": 0.5,
+                  "upper": 19.13
+                },
+                "0.8": {
+                  "lower": 7.95,
+                  "nominal_coverage": 0.8,
+                  "upper": 22.81
+                },
+                "0.9": {
+                  "lower": 5.12,
+                  "nominal_coverage": 0.9,
+                  "upper": 25.63
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 15.38
+          },
+          "name": "Javon Small",
+          "opponent": "LAC",
+          "participation": 0.9341,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.06,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.17
+                  },
+                  "0.8": {
+                    "lower": 1.11,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.12
+                  },
+                  "0.9": {
+                    "lower": 0.26,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.97
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.11
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 4.08,
+                    "nominal_coverage": 0.5,
+                    "upper": 11.45
+                  },
+                  "0.8": {
+                    "lower": 0.69,
+                    "nominal_coverage": 0.8,
+                    "upper": 14.84
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 17.22
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 7.76
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.22,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.29
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.7
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.78
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.76
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "4702352",
+          "baseline_8b": {
+            "ast": 1.14,
+            "minutes": 24.8,
+            "pts": 6.5,
+            "reb": 2.8
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 18.47,
+                  "nominal_coverage": 0.5,
+                  "upper": 25.98
+                },
+                "0.8": {
+                  "lower": 14.8,
+                  "nominal_coverage": 0.8,
+                  "upper": 29.66
+                },
+                "0.9": {
+                  "lower": 11.97,
+                  "nominal_coverage": 0.9,
+                  "upper": 32.48
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 22.23
+          },
+          "name": "Kobe Sanders",
+          "opponent": "MEM",
+          "participation": 0.9341,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.35,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.47
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.42
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.26
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.41
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 3.8,
+                    "nominal_coverage": 0.5,
+                    "upper": 11.17
+                  },
+                  "0.8": {
+                    "lower": 0.41,
+                    "nominal_coverage": 0.8,
+                    "upper": 14.56
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 16.95
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 7.49
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.96,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.03
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.44
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.51
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.49
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4594326",
+          "baseline_8b": {
+            "ast": 2.31,
+            "minutes": 27.0,
+            "pts": 5.7,
+            "reb": 5.12
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 22.21,
+                  "nominal_coverage": 0.5,
+                  "upper": 29.72
+                },
+                "0.8": {
+                  "lower": 18.53,
+                  "nominal_coverage": 0.8,
+                  "upper": 33.39
+                },
+                "0.9": {
+                  "lower": 15.71,
+                  "nominal_coverage": 0.9,
+                  "upper": 36.22
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 25.96
+          },
+          "name": "Kris Murray",
+          "opponent": "LAC",
+          "participation": 0.9754,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.02,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.13
+                  },
+                  "0.8": {
+                    "lower": 0.07,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.08
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.93
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.08
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 3.54,
+                    "nominal_coverage": 0.5,
+                    "upper": 10.9
+                  },
+                  "0.8": {
+                    "lower": 0.14,
+                    "nominal_coverage": 0.8,
+                    "upper": 14.3
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 16.68
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 7.22
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 3.09,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.16
+                  },
+                  "0.8": {
+                    "lower": 1.68,
+                    "nominal_coverage": 0.8,
+                    "upper": 7.57
+                  },
+                  "0.9": {
+                    "lower": 0.61,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.64
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.62
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "5108024",
+          "baseline_8b": {
+            "ast": 0.23,
+            "minutes": 16.6,
+            "pts": 6.0,
+            "reb": 5.08
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 13.42,
+                  "nominal_coverage": 0.5,
+                  "upper": 20.93
+                },
+                "0.8": {
+                  "lower": 9.75,
+                  "nominal_coverage": 0.8,
+                  "upper": 24.61
+                },
+                "0.9": {
+                  "lower": 6.92,
+                  "nominal_coverage": 0.9,
+                  "upper": 27.43
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 17.18
+          },
+          "name": "Yanic Konan Niederhauser",
+          "opponent": "MEM",
+          "participation": 0.9634,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 1.92
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 2.87
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.72
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 0.87
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.81,
+                    "nominal_coverage": 0.5,
+                    "upper": 10.18
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 13.57
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 15.96
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 6.5
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 3.18,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.25
+                  },
+                  "0.8": {
+                    "lower": 1.77,
+                    "nominal_coverage": 0.8,
+                    "upper": 7.66
+                  },
+                  "0.9": {
+                    "lower": 0.7,
+                    "nominal_coverage": 0.9,
+                    "upper": 8.73
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.72
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "5105550",
+          "baseline_8b": {
+            "ast": 0.93,
+            "minutes": 12.4,
+            "pts": 6.6,
+            "reb": 2.04
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 10.14,
+                  "nominal_coverage": 0.5,
+                  "upper": 17.65
+                },
+                "0.8": {
+                  "lower": 6.46,
+                  "nominal_coverage": 0.8,
+                  "upper": 21.32
+                },
+                "0.9": {
+                  "lower": 3.63,
+                  "nominal_coverage": 0.9,
+                  "upper": 24.15
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 13.89
+          },
+          "name": "GG Jackson",
+          "opponent": "LAC",
+          "participation": 0.7735,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.14,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.26
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.21
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.05
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.2
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.33,
+                    "nominal_coverage": 0.5,
+                    "upper": 9.7
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 13.09
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 15.48
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 6.02
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.8,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.87
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.28
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.35
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.33
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "4684806",
+          "baseline_8b": {
+            "ast": 0.33,
+            "minutes": 14.4,
+            "pts": 7.2,
+            "reb": 2.63
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 11.7,
+                  "nominal_coverage": 0.5,
+                  "upper": 19.21
+                },
+                "0.8": {
+                  "lower": 8.02,
+                  "nominal_coverage": 0.8,
+                  "upper": 22.88
+                },
+                "0.9": {
+                  "lower": 5.2,
+                  "nominal_coverage": 0.9,
+                  "upper": 25.71
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 15.45
+          },
+          "name": "Taylor Hendricks",
+          "opponent": "LAC",
+          "participation": 0.8862,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 1.8
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 2.75
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.59
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 0.74
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 2.32,
+                    "nominal_coverage": 0.5,
+                    "upper": 9.69
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 13.08
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 15.47
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 6.01
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.3,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.37
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.78
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.85
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.84
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "4432170",
+          "baseline_8b": {
+            "ast": 0.98,
+            "minutes": 12.8,
+            "pts": 7.0,
+            "reb": 3.82
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 8.5,
+                  "nominal_coverage": 0.5,
+                  "upper": 16.01
+                },
+                "0.8": {
+                  "lower": 4.82,
+                  "nominal_coverage": 0.8,
+                  "upper": 19.68
+                },
+                "0.9": {
+                  "lower": 2.0,
+                  "nominal_coverage": 0.9,
+                  "upper": 22.51
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 12.25
+          },
+          "name": "Isaiah Jackson",
+          "opponent": "MEM",
+          "participation": 0.7228,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.07,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.19
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.14
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.98
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.13
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.96,
+                    "nominal_coverage": 0.5,
+                    "upper": 8.32
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 11.71
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 14.1
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.64
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.98,
+                    "nominal_coverage": 0.5,
+                    "upper": 5.05
+                  },
+                  "0.8": {
+                    "lower": 0.57,
+                    "nominal_coverage": 0.8,
+                    "upper": 6.46
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 7.53
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.51
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4845363",
+          "baseline_8b": {
+            "ast": 0.81,
+            "minutes": 7.6,
+            "pts": 2.9,
+            "reb": 0.95
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 5.18,
+                  "nominal_coverage": 0.5,
+                  "upper": 12.69
+                },
+                "0.8": {
+                  "lower": 1.51,
+                  "nominal_coverage": 0.8,
+                  "upper": 16.37
+                },
+                "0.9": {
+                  "lower": 0.0,
+                  "nominal_coverage": 0.9,
+                  "upper": 19.2
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 8.94
+          },
+          "name": "Cam Christie",
+          "opponent": "MEM",
+          "participation": 0.6269,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.03,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.15
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.1
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.94
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.09
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.87,
+                    "nominal_coverage": 0.5,
+                    "upper": 8.24
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 11.63
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 14.02
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.56
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.8
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.22
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.29
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.27
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "5106258",
+          "baseline_8b": {
+            "ast": 1.43,
+            "minutes": 15.2,
+            "pts": 3.8,
+            "reb": 3.63
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 10.71,
+                  "nominal_coverage": 0.5,
+                  "upper": 18.22
+                },
+                "0.8": {
+                  "lower": 7.04,
+                  "nominal_coverage": 0.8,
+                  "upper": 21.9
+                },
+                "0.9": {
+                  "lower": 4.21,
+                  "nominal_coverage": 0.9,
+                  "upper": 24.73
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 14.47
+          },
+          "name": "Gradey Dick",
+          "opponent": "MEM",
+          "participation": 0.7145,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.25,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.37
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.32
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.16
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.31
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.45,
+                    "nominal_coverage": 0.5,
+                    "upper": 7.82
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 11.21
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 13.59
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 4.13
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 1.67,
+                    "nominal_coverage": 0.5,
+                    "upper": 4.74
+                  },
+                  "0.8": {
+                    "lower": 0.26,
+                    "nominal_coverage": 0.8,
+                    "upper": 6.15
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 7.22
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.2
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4683934",
+          "baseline_8b": {
+            "ast": 1.03,
+            "minutes": 12.2,
+            "pts": 1.6,
+            "reb": 2.06
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 10.15,
+                  "nominal_coverage": 0.5,
+                  "upper": 17.66
+                },
+                "0.8": {
+                  "lower": 6.48,
+                  "nominal_coverage": 0.8,
+                  "upper": 21.34
+                },
+                "0.9": {
+                  "lower": 3.65,
+                  "nominal_coverage": 0.9,
+                  "upper": 24.16
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 13.91
+          },
+          "name": "Jahmai Mashack",
+          "opponent": "LAC",
+          "participation": 0.8607,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.21,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.33
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 3.28
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 4.12
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.27
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.07,
+                    "nominal_coverage": 0.5,
+                    "upper": 7.43
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 10.82
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 13.21
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.75
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.8,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.87
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 5.28
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.35
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.34
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "4595400",
+          "baseline_8b": {
+            "ast": 0.38,
+            "minutes": 7.6,
+            "pts": 3.1,
+            "reb": 1.06
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 5.13,
+                  "nominal_coverage": 0.5,
+                  "upper": 12.64
+                },
+                "0.8": {
+                  "lower": 1.45,
+                  "nominal_coverage": 0.8,
+                  "upper": 16.31
+                },
+                "0.9": {
+                  "lower": 0.0,
+                  "nominal_coverage": 0.9,
+                  "upper": 19.14
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 8.88
+          },
+          "name": "Olivier-Maxence Prosper",
+          "opponent": "LAC",
+          "participation": 0.5848,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 1.82
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 2.77
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.61
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 0.76
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 7.06
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 10.45
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 12.84
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 3.38
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 2.95
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.36
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 5.43
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.41
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "4593016",
+          "baseline_8b": {
+            "ast": 0.22,
+            "minutes": 7.0,
+            "pts": 1.9,
+            "reb": 2.05
+          },
+          "minutes": {
+            "intervals": {
+              "levels": {
+                "0.5": {
+                  "lower": 2.35,
+                  "nominal_coverage": 0.5,
+                  "upper": 9.86
+                },
+                "0.8": {
+                  "lower": 0.0,
+                  "nominal_coverage": 0.8,
+                  "upper": 13.53
+                },
+                "0.9": {
+                  "lower": 0.0,
+                  "nominal_coverage": 0.9,
+                  "upper": 16.36
+                }
+              },
+              "status": "predicted"
+            },
+            "reason": null,
+            "value": 6.1
+          },
+          "name": "Quinten Post",
+          "opponent": "LAC",
+          "participation": 0.4715,
+          "reasons": [],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 1.67
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 2.62
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 3.47
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 0.61
+            },
+            "pts": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.5,
+                    "upper": 6.43
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 9.82
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 12.21
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 2.75
+            },
+            "reb": {
+              "intervals": {
+                "levels": {
+                  "0.5": {
+                    "lower": 0.45,
+                    "nominal_coverage": 0.5,
+                    "upper": 3.52
+                  },
+                  "0.8": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.8,
+                    "upper": 4.93
+                  },
+                  "0.9": {
+                    "lower": 0.0,
+                    "nominal_coverage": 0.9,
+                    "upper": 6.0
+                  }
+                },
+                "status": "predicted"
+              },
+              "reason": null,
+              "value": 1.99
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "4398390",
+          "baseline_8b": {},
+          "minutes": {
+            "intervals": {
+              "reason": "no_conditional_prediction",
+              "status": "abstained"
+            },
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Jalen Pickett",
+          "opponent": "MEM",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4431690",
+          "baseline_8b": {},
+          "minutes": {
+            "intervals": {
+              "reason": "no_conditional_prediction",
+              "status": "abstained"
+            },
+            "reason": "conditional_ineligible:feature_history_gap",
+            "value": null
+          },
+          "name": "Zeke Nnaji",
+          "opponent": "MEM",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_history_gap",
+            "stats_withheld:conditional_ineligible:feature_history_gap"
+          ],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "pts": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            },
+            "reb": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_history_gap",
+              "value": null
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "4596528",
+          "baseline_8b": {},
+          "minutes": {
+            "intervals": {
+              "reason": "no_conditional_prediction",
+              "status": "abstained"
+            },
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Lawson Lovering",
+          "opponent": "LAC",
+          "participation": 0.4932,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "5075626",
+          "baseline_8b": {},
+          "minutes": {
+            "intervals": {
+              "reason": "no_conditional_prediction",
+              "status": "abstained"
+            },
+            "reason": "conditional_ineligible:feature_window_unusable",
+            "value": null
+          },
+          "name": "Baba Miller",
+          "opponent": "MEM",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:feature_window_unusable",
+            "stats_withheld:conditional_ineligible:feature_window_unusable"
+          ],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_window_unusable",
+              "value": null
+            },
+            "pts": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_window_unusable",
+              "value": null
+            },
+            "reb": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:feature_window_unusable",
+              "value": null
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "5105462",
+          "baseline_8b": {},
+          "minutes": {
+            "intervals": {
+              "reason": "no_conditional_prediction",
+              "status": "abstained"
+            },
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Richie Saunders",
+          "opponent": "LAC",
+          "participation": null,
+          "reasons": [
+            "participation_ineligible:insufficient_history",
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "MEM"
+        },
+        {
+          "athlete_id": "5105832",
+          "baseline_8b": {},
+          "minutes": {
+            "intervals": {
+              "reason": "no_conditional_prediction",
+              "status": "abstained"
+            },
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Nick Martinelli",
+          "opponent": "MEM",
+          "participation": 0.5404,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "LAC"
+        },
+        {
+          "athlete_id": "5231919",
+          "baseline_8b": {},
+          "minutes": {
+            "intervals": {
+              "reason": "no_conditional_prediction",
+              "status": "abstained"
+            },
+            "reason": "conditional_ineligible:insufficient_history",
+            "value": null
+          },
+          "name": "Karim Lopez",
+          "opponent": "LAC",
+          "participation": 0.4482,
+          "reasons": [
+            "stats_withheld:conditional_ineligible:insufficient_history"
+          ],
+          "stats": {
+            "ast": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "pts": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            },
+            "reb": {
+              "intervals": {
+                "reason": "no_conditional_prediction",
+                "status": "abstained"
+              },
+              "reason": "conditional_ineligible:insufficient_history",
+              "value": null
+            }
+          },
+          "team": "MEM"
+        }
+      ],
+      "snapshot": {
+        "file": "backend/data/courtgeek/forecast_lab/snapshots/20261226T155019Z-cea27d57691e.json.gz",
+        "forecast_sha256": "cea27d57691ea523ddc88709b5c366c1c8453f348d4cd602601afaea153cb836",
+        "warehouse_sha256": "25a892324a95a829f649040559e00deaefb37a6f60f863bd471effcb82d9c4c5"
+      },
+      "timing": {
+        "authentic_pregame": true,
+        "issued_at_utc": "2026-12-26T15:50:19Z",
+        "minutes_after_tipoff": null,
+        "minutes_before_tipoff": 699.7,
+        "mode": "pregame",
+        "note": null,
+        "scheduled_tipoff_utc": "2026-12-27T03:30:00Z"
+      },
+      "tipoff_utc": "2026-12-27T03:30:00Z"
     }
   ],
   "gate": {
@@ -42090,7 +45684,7 @@
     "uncovered_findings": [],
     "unrelated_failures": []
   },
-  "generated_at_utc": "2026-12-26T12:56:28Z",
+  "generated_at_utc": "2026-12-26T15:50:19Z",
   "interval_notice": "Research estimates with nominal coverage only, not guaranteed accuracy. The levels are the 8D.2 split-conformal offsets' nominal 50%, 80% and 90%; no coverage was measured for an upcoming game, and Step 8D.1 remains INCONCLUSIVE. Each interval is conditional on the player playing and is not multiplied by the participation probability.",
   "label": "RESEARCH_ONLY",
   "model_provenance": {
