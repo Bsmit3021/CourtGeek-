@@ -1,7 +1,7 @@
 {
   "season": 2027,
-  "generated_at": "2026-12-28T16:22:43+00:00",
-  "model_version": "2026.08.1+dbea29d8",
+  "generated_at": "2026-12-29T14:58:17+00:00",
+  "model_version": "2026.08.1+e2696c6f",
   "teams": [
     {
       "team_id": 27,
@@ -18,7 +18,7 @@
       "abbreviation": "BOS",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/bos.png",
-      "elo": 1689.2,
+      "elo": 1693.6,
       "rank": 2
     },
     {
@@ -31,13 +31,22 @@
       "rank": 3
     },
     {
+      "team_id": 18,
+      "name": "Minnesota Timberwolves",
+      "abbreviation": "MIN",
+      "conference": "Western Conference",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/min.png",
+      "elo": 1590.4,
+      "rank": 4
+    },
+    {
       "team_id": 21,
       "name": "Oklahoma City Thunder",
       "abbreviation": "OKC",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/okc.png",
       "elo": 1588.6,
-      "rank": 4
+      "rank": 5
     },
     {
       "team_id": 14,
@@ -46,15 +55,6 @@
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/lal.png",
       "elo": 1584.4,
-      "rank": 5
-    },
-    {
-      "team_id": 8,
-      "name": "Denver Nuggets",
-      "abbreviation": "DEN",
-      "conference": "Western Conference",
-      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/den.png",
-      "elo": 1578.4,
       "rank": 6
     },
     {
@@ -67,12 +67,12 @@
       "rank": 7
     },
     {
-      "team_id": 18,
-      "name": "Minnesota Timberwolves",
-      "abbreviation": "MIN",
+      "team_id": 8,
+      "name": "Denver Nuggets",
+      "abbreviation": "DEN",
       "conference": "Western Conference",
-      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/min.png",
-      "elo": 1576.5,
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/den.png",
+      "elo": 1564.4,
       "rank": 8
     },
     {
@@ -148,21 +148,21 @@
       "rank": 16
     },
     {
-      "team_id": 6,
-      "name": "Cleveland Cavaliers",
-      "abbreviation": "CLE",
-      "conference": "Eastern Conference",
-      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/cle.png",
-      "elo": 1504.0,
-      "rank": 17
-    },
-    {
       "team_id": 25,
       "name": "Portland Trail Blazers",
       "abbreviation": "POR",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/por.png",
       "elo": 1500.7,
+      "rank": 17
+    },
+    {
+      "team_id": 6,
+      "name": "Cleveland Cavaliers",
+      "abbreviation": "CLE",
+      "conference": "Eastern Conference",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/cle.png",
+      "elo": 1499.5,
       "rank": 18
     },
     {
@@ -180,7 +180,7 @@
       "abbreviation": "PHX",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/phx.png",
-      "elo": 1492.1,
+      "elo": 1496.1,
       "rank": 20
     },
     {
@@ -193,21 +193,21 @@
       "rank": 21
     },
     {
-      "team_id": 10,
-      "name": "Golden State Warriors",
-      "abbreviation": "GS",
-      "conference": "Western Conference",
-      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/gs.png",
-      "elo": 1458.4,
-      "rank": 22
-    },
-    {
       "team_id": 28,
       "name": "Toronto Raptors",
       "abbreviation": "TOR",
       "conference": "Eastern Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/tor.png",
-      "elo": 1455.6,
+      "elo": 1461.6,
+      "rank": 22
+    },
+    {
+      "team_id": 10,
+      "name": "Golden State Warriors",
+      "abbreviation": "GS",
+      "conference": "Western Conference",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/gs.png",
+      "elo": 1454.4,
       "rank": 23
     },
     {
@@ -252,7 +252,7 @@
       "abbreviation": "NO",
       "conference": "Western Conference",
       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/no.png",
-      "elo": 1337.6,
+      "elo": 1331.6,
       "rank": 28
     },
     {
