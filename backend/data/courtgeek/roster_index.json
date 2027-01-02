@@ -1,4 +1,4 @@
-{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2026-12-30T14:03:32Z","team_count":30,"player_count":528,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
+{"schema_version":1,"source":"espn:team-roster","season":2027,"retrieved_at":"2027-01-02T13:29:51Z","team_count":30,"player_count":526,"fields":["athlete_id","name","team_espn_id","team_abbreviation","position"],"players":[
 ["1966","LeBron James","20","PHI","F"],
 ["3195","Mike Conley","2","BOS","G"],
 ["3202","Kevin Durant","10","HOU","F"],
@@ -29,7 +29,6 @@
 ["2578185","Dorian Finney-Smith","1","ATL","F"],
 ["2580365","Larry Nance Jr.","11","IND","F"],
 ["2581018","Kentavious Caldwell-Pope","20","PHI","G"],
-["2581184","Anthony Gill","27","WSH","F"],
 ["2583632","Royce O'Neale","30","CHA","F"],
 ["2595516","Norman Powell","4","CHI","G"],
 ["2596112","Javonte Green","8","DET","G"],
@@ -413,7 +412,6 @@
 ["4997528","Nikola Jovic","14","MIA","F"],
 ["4997530","Khalifa Diop","5","CLE","C"],
 ["4997536","Gui Santos","9","GS","F"],
-["4997537","Tristan Vukcevic","27","WSH","F"],
 ["4997538","Karlo Matkovic","3","NO","F"],
 ["5023693","Tyrese Proctor","5","CLE","G"],
 ["5037871","Dylan Harper","24","SA","G"],
